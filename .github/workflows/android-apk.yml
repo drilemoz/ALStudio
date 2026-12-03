@@ -15,8 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      VERSION: '0.1.337'
-      VERSION_CODE: '338'
+      VERSION: '0.1.338'
+      VERSION_CODE: '339'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,6 +25,47 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Preparar assinatura persistente
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=()
+          for secret in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!secret:-}" ]]; then
+              missing+=("$secret")
+            fi
+          done
+          if (( ${#missing[@]} )); then
+            echo '::error::Release requer os 4 Secrets de assinatura estável.'
+            printf '::error::Secrets ausentes: %s\n' "${missing[*]}"
+            echo "Configure em https://github.com/$GITHUB_REPOSITORY/settings/secrets/actions"
+            {
+              echo '## Assinatura do ALStudio: configuração pendente'
+              printf 'Secrets ausentes: %s\n\n' "${missing[*]}"
+              echo "[Configurar secrets do repositório](https://github.com/$GITHUB_REPOSITORY/settings/secrets/actions)"
+              echo 'Consulte docs/ASSINATURA.md. Não é necessário trocar a chave nas próximas versões.'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          umask 077
+          store="$RUNNER_TEMP/alstudio-release.p12"
+          if ! printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$store"; then
+            rm -f "$store"
+            echo '::error::KEYSTORE_BASE64 inválido. Codifique o arquivo original em Base64.'
+            exit 1
+          fi
+          if ! java tools/ValidateSigningKey.java "$store" >/dev/null 2>&1; then
+            rm -f "$store"
+            echo '::error::Keystore, alias ou senhas inválidos. Confira os quatro Secrets.'
+            exit 1
+          fi
+          echo "ANDROID_KEYSTORE_FILE=$store" >> "$GITHUB_ENV"
+          echo 'Assinatura persistente ativada e validada.'
       - name: SDK Android API 36
         uses: android-actions/setup-android@v4
         with:
@@ -41,24 +82,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Preparar assinatura persistente
-        shell: bash
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
-            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/alstudio-release.p12"
-            chmod 600 "$RUNNER_TEMP/alstudio-release.p12"
-            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/alstudio-release.p12" >> "$GITHUB_ENV"
-            echo 'Assinatura persistente ativada.'
-          else
-            echo 'ERRO: Release requer os 4 Secrets de assinatura estável. Sem eles, a atualização Android não é confiável.' >&2
-            exit 1
-          fi
       - name: Validar código-fonte e regressões locais
         shell: bash
         run: |

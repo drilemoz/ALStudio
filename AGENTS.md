@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.338 — Diagnóstico da assinatura
+
+O log do workflow 2 mostrou quatro Secrets vazios e interrupção antes da compilação Android. O CI agora valida a assinatura antes da instalação do SDK, informa os nomes ausentes no resumo do GitHub Actions, verifica o Base64 e testa o acesso à chave privada. O canal `drilemoz/ALStudio`, pacote `alsistemas.alstudio`, SDK 36 e cinco APKs permanecem. VersionCode 339. Configure os Secrets uma vez conforme [docs/ASSINATURA.md](docs/ASSINATURA.md); o código não cria uma chave efêmera nem contorna a assinatura de Release.
+
 # ALStudio · versão 0.1.337 — Nova identidade
 
 Aplicativo unificado de edição de vídeo, áudio e biblioteca musical. Identificador e namespace: `alsistemas.alstudio`. Repositório e canal oficial: `drilemoz/ALStudio` (https://github.com/drilemoz/ALStudio/releases). APKs: `ALStudio-v0.1.337-{arm32,arm64,x86,x86_64,universal}.apk`. SDK 36 e versionCode 338. Instalação independente; dados privados e formatos de backup antigos não são migrados automaticamente. O histórico abaixo conserva as versões anteriores com os títulos normalizados à marca atual; capturas históricas não representam a interface atual.

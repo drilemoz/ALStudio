@@ -16,11 +16,14 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.337"
-    const val VERSION_CODE = 338
+    const val VERSION_NAME = "0.1.338"
+    const val VERSION_CODE = 339
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.338", listOf(
+            ReleaseFeature("signing-338", "Verificação de assinatura", "O workflow identifica credenciais ausentes antes de instalar o SDK e valida a chave antes de compilar.", "check")
+        )),
         ReleaseSummary("0.1.337", listOf(
             ReleaseFeature("identity-337", "ALStudio", "Nova identidade, pacote independente e atualizações pelo repositório ALStudio.", "check")
         )),
