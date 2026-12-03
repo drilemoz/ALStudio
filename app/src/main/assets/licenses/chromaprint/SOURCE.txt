@@ -1,0 +1,5 @@
+Chromaprint 1.6.0, https://github.com/acoustid/chromaprint/tree/v1.6.0
+Código upstream sem alterações, sob MIT e LGPL 2.1 (inclui código de reamostragem FFmpeg); KissFFT sob BSD-3-Clause.
+Licenças adicionais são copiadas do upstream durante tools/prepare_chromaprint.sh.
+A biblioteca é vinculada dinamicamente por libuai_fingerprint.so. Código e instruções de compilação: https://github.com/drilemoz/UAI-Cortes (v0.1.336 ou posterior). Origem da integração: Uai Music v0.1.0-alpha.39.
+É permitido modificar/recompilar a biblioteca e reinstalar o APK recompilado com sua própria assinatura. A biblioteca não é necessária para pesquisa por nome.

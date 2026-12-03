@@ -1,0 +1,17 @@
+{
+  "product": "Uai Cortes",
+  "name": "uai_cortes",
+  "displayName": "Uai Cortes",
+  "version": "0.1.336",
+  "packageFormat": 2,
+  "projectType": "android",
+  "framework": "Jetpack Compose",
+  "language": "Kotlin",
+  "android": {
+    "applicationId": "alsistemas.uaicortes",
+    "versionName": "0.1.336",
+    "versionCode": 337,
+    "compileSdk": 36,
+    "targetSdk": 36
+  }
+}

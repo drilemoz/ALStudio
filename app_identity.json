@@ -1,0 +1,9 @@
+{
+  "displayName": "Uai Cortes",
+  "version": "0.1.336",
+  "android": {
+    "applicationId": "alsistemas.uaicortes",
+    "versionName": "0.1.336",
+    "versionCode": 337
+  }
+}
