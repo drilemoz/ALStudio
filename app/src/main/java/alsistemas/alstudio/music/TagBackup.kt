@@ -9,7 +9,14 @@ import java.security.MessageDigest
 /** Exact leading ID3v2 snapshot. The entire remaining stream is bound by SHA-256. */
 internal object TagBackup {
     const val MAX_TAG = 16 * 1024 * 1024 + 10
-    private const val MAGIC = 0x414C5331 // ALS1
+    const val MAGIC_MP3 = 0x414C5331 // ALS1
+    const val MAGIC_M4A = 0x414C5332 // ALS2
+    const val MAGIC_FLAC = 0x414C5333 // ALS3
+    private fun magic(m4a: Boolean, flac: Boolean) = when {
+        flac -> MAGIC_FLAC
+        m4a -> MAGIC_M4A
+        else -> MAGIC_MP3
+    }
     data class Snapshot(val header: ByteArray, val bodyHash: ByteArray)
     private fun digest() = MessageDigest.getInstance("SHA-256")
     fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
@@ -54,10 +61,10 @@ internal object TagBackup {
     private fun checksum(s: Snapshot) = digest().apply { update(s.header); update(s.bodyHash) }.digest()
     fun write(output: OutputStream, s: Snapshot, m4a: Boolean = false, flac: Boolean = false) {
         require((if (flac) FlacTags.validSnapshot(s.header) else if (m4a) M4aTags.validSnapshot(s.header) else validHeader(s.header)) && s.bodyHash.size == 32)
-        val d = DataOutputStream(output); d.writeInt(if (flac) MAGIC + 2 else if (m4a) MAGIC + 1 else MAGIC); d.writeInt(s.header.size); d.write(s.header); d.write(s.bodyHash); d.write(checksum(s)); d.flush()
+        val d = DataOutputStream(output); d.writeInt(magic(m4a, flac)); d.writeInt(s.header.size); d.write(s.header); d.write(s.bodyHash); d.write(checksum(s)); d.flush()
     }
     fun read(input: InputStream, m4a: Boolean = false, flac: Boolean = false): Snapshot {
-        val d = DataInputStream(input); require(d.readInt() == (if (flac) MAGIC + 2 else if (m4a) MAGIC + 1 else MAGIC)) { "Formato de backup inválido" }
+        val d = DataInputStream(input); require(d.readInt() == (magic(m4a, flac))) { "Formato de backup inválido" }
         val n = d.readInt(); require(n in 0..MAX_TAG) { "Tamanho de backup inválido" }
         val s = Snapshot(ByteArray(n).also { d.readFully(it) }, ByteArray(32).also { d.readFully(it) })
         val sum = ByteArray(32); d.readFully(sum)

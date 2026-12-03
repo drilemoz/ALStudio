@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.340 — Correção de backup musical
+
+O workflow 4 compilou Kotlin Debug e Release, mas um dos 1.100 testes unitários falhou: `BackupArchiveTest.roundTripMp3AndM4a`. O importador ainda reconhecia os identificadores antigos UAI2/UAI3 enquanto `TagBackup` já escrevia ALS2/ALS3. Os três identificadores ALS1/ALS2/ALS3 agora são definidos em um único lugar e validados explicitamente para MP3, M4A e FLAC. Acrescentados testes de ida e volta dos três formatos e rejeição de identificadores desconhecidos ou incompatíveis. Mantidas as verificações de integridade, a identidade, o SDK 36, a assinatura persistente e os cinco APKs. VersionCode 341. A compilação Android completa e a publicação dependem do CI.
+
 # ALStudio · versão 0.1.339 — Compatibilidade do CI com a biblioteca musical
 
 O workflow 3 confirmou a assinatura persistente e parou na regressão Media3: o contrato anterior esperava cinco módulos, mas a integração musical utiliza também `media3-session`. O contrato agora exige os seis módulos na mesma versão 1.11.1, preservando a validação da exportação. VersionCode 340; SDK 36, identidade, canal e assinatura inalterados. A compilação Android continua sujeita à execução do CI.

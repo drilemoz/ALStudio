@@ -10,8 +10,10 @@ import org.junit.Test
 
 class BackupArchiveTest {
     private val hash = ByteArray(32) { it.toByte() }
-    private fun record(folder: File, path: String, title: String = "Original", m4a: Boolean = false): File {
-        val header = if (m4a) {
+    private fun record(folder: File, path: String, title: String = "Original", m4a: Boolean = false, flac: Boolean = false): File {
+        val header = if (flac) {
+            "fLaC".toByteArray() + byteArrayOf(128.toByte(), 0, 0, 34) + ByteArray(34)
+        } else if (m4a) {
             fun box(type: String, bytes: ByteArray) = ByteBuffer.allocate(4).putInt(bytes.size+8).array()+type.toByteArray()+bytes
             box("moov",box("mvhd",ByteArray(12))+box("trak",ByteArray(12)))
         } else {
@@ -19,7 +21,7 @@ class BackupArchiveTest {
             val edited=ByteArrayOutputStream().also { Mp3Tags.rewrite(audio.inputStream(),it,TagPatch(title=title)) }.toByteArray()
             TagBackup.capture(edited.inputStream()).header
         }
-        return File(folder,TagBackup.key(path,hash)+".alstudio").apply { outputStream().use { TagBackup.write(it,TagBackup.Snapshot(header,hash),m4a) } }
+        return File(folder,TagBackup.key(path,hash)+".alstudio").apply { outputStream().use { TagBackup.write(it,TagBackup.Snapshot(header,hash),m4a,flac) } }
     }
     private fun folders(test: (File, File) -> Unit) {
         val root=Files.createTempDirectory("archive-test").toFile()
@@ -33,6 +35,20 @@ class BackupArchiveTest {
     @Test fun roundTripMp3AndM4a()=folders { a,b ->
         val records=listOf(record(a,"primary:MP3"),record(a,"m4a:primary:M4A",m4a=true)); val r=BackupArchive.importArchive(b,export(a).inputStream())
         check(r.added==2 && r.existing==0); records.forEach { check(it.readBytes().contentEquals(File(b,it.name).readBytes())) }
+    }
+    @Test fun roundTripAllFormats()=folders { a,b ->
+        val records=listOf(record(a,"mp3"),record(a,"m4a",m4a=true),record(a,"flac",flac=true))
+        val r=BackupArchive.importArchive(b,export(a).inputStream())
+        check(r.added==3 && r.existing==0)
+        records.forEach { check(it.readBytes().contentEquals(File(b,it.name).readBytes())) }
+    }
+    @Test fun rejectsUnknownAndMismatchedFormat()=folders { a,b ->
+        val x=record(a,"m4a",m4a=true)
+        for (magic in listOf(0x414C5334,0x55414932,TagBackup.MAGIC_MP3,TagBackup.MAGIC_FLAC)) {
+            val changed=x.readBytes().apply { ByteBuffer.wrap(this).putInt(magic) }
+            check(runCatching { BackupArchive.importArchive(b,zip(x.name to changed).inputStream()) }.isFailure)
+            check(b.list().orEmpty().isEmpty())
+        }
     }
     @Test fun existingNeverOverwritten()=folders { a,b ->
         val x=record(a,"same","Novo"); val old=record(b,"same","Antigo"); val bytes=old.readBytes(); check(x.name==old.name)

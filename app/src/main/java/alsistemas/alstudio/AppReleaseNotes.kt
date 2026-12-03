@@ -16,11 +16,14 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.339"
-    const val VERSION_CODE = 340
+    const val VERSION_NAME = "0.1.340"
+    const val VERSION_CODE = 341
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.340", listOf(
+            ReleaseFeature("music-backup-340", "Backup musical", "Exportação e importação de backups MP3, M4A e FLAC reconhecem os identificadores ALStudio e preservam a validação de integridade.", "check")
+        )),
         ReleaseSummary("0.1.339", listOf(
             ReleaseFeature("media3-session-339", "Validação da biblioteca musical", "O CI reconhece o módulo Media3 Session usado pelo player musical, mantendo as verificações de versão e exportação.", "check")
         )),

@@ -34,8 +34,8 @@ internal object BackupArchive {
     private fun validate(file: File, name: String) {
         require(nameRule.matches(name) && file.length() in 72..maxRecord) { "Registro de backup inválido" }
         val magic = file.inputStream().buffered().use { java.io.DataInputStream(it).readInt() }
-        require(magic in 0x414C5331..0x55414933) { "Tipo de backup desconhecido" }
-        val snapshot = file.inputStream().buffered().use { TagBackup.read(it, magic == 0x55414932, magic == 0x55414933) }
+        require(magic == TagBackup.MAGIC_MP3 || magic == TagBackup.MAGIC_M4A || magic == TagBackup.MAGIC_FLAC) { "Tipo de backup desconhecido" }
+        val snapshot = file.inputStream().buffered().use { TagBackup.read(it, m4a = magic == TagBackup.MAGIC_M4A, flac = magic == TagBackup.MAGIC_FLAC) }
         require(name.substringAfter('-').removeSuffix(".alstudio") == TagBackup.hex(snapshot.bodyHash)) { "Identidade do backup divergente" }
     }
     fun export(folder: File, output: OutputStream, check: () -> Unit = {}, progress: (Int) -> Unit = {}): Int = synchronized(lock) {
