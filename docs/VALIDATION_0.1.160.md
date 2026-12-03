@@ -1,4 +1,4 @@
-# Validação Uai Cortes v0.1.160
+# Validação ALStudio v0.1.160
 
 Alterações: interface compacta de consumo, ajuda contextual, configuração unificada de limites e preços, referências públicas datadas e barras de sucesso semanticamente corretas.
 

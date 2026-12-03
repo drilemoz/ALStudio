@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.82 / versionCode 83 — melhorias na exportação
+# ALStudio 0.1.82 / versionCode 83 — melhorias na exportação
 
 ## Base e objetivo
 

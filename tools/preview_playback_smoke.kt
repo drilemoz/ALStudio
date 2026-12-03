@@ -1,4 +1,4 @@
-import alsistemas.uaicortes.PreviewPlayback
+import alsistemas.alstudio.PreviewPlayback
 fun main() {
   check(PreviewPlayback.SPEEDS.size == 14)
   check(PreviewPlayback.SPEEDS.first() == 0.1f && PreviewPlayback.SPEEDS.last() == 6f)

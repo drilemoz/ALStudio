@@ -1,8 +1,8 @@
-# Uai Cortes v0.1.86 — Correção do workflow 72
+# ALStudio v0.1.86 — Correção do workflow 72
 
 ## Evidência do log
 
-O arquivo enviado `UAI-Cortes-Gerar-APK-Uai-Cortes-72-logs.zip` registrou `:app:lintDebug FAILED`, após `:app:assembleRelease` ter executado. O Lint reportou 2 erros, 84 warnings e 2 hints. Primeiro erro explícito em `VideoEffects.kt:56`, acesso a `TextOverlay.TEXT_SIZE_PIXELS` no contorno. O mesmo acesso aparece na classe de sombra, que não tinha opt-in. O log resume somente o primeiro dos dois erros; não presumir que o segundo erro foi exibido individualmente.
+O arquivo enviado `ALStudio-Gerar-APK-ALStudio-72-logs.zip` registrou `:app:lintDebug FAILED`, após `:app:assembleRelease` ter executado. O Lint reportou 2 erros, 84 warnings e 2 hints. Primeiro erro explícito em `VideoEffects.kt:56`, acesso a `TextOverlay.TEXT_SIZE_PIXELS` no contorno. O mesmo acesso aparece na classe de sombra, que não tinha opt-in. O log resume somente o primeiro dos dois erros; não presumir que o segundo erro foi exibido individualmente.
 
 ## Correção
 

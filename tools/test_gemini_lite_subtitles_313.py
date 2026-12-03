@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-src = root / "app/src/main/java/alsistemas/uaicortes"
+src = root / "app/src/main/java/alsistemas/alstudio"
 read = lambda name: (src / (name + ".kt")).read_text()
 client, auto = read("GeminiSubtitleClient"), read("AutoSubtitleScreen")
 assert "preparedInput ?: try" in client and "prepared.also { preparedInput = it }" in client

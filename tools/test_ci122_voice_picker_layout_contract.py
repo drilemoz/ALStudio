@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Layout da Central compartilhada; testes visuais Android seguem necessários."""
 from pathlib import Path
-src=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/uaicortes'
+src=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/alstudio'
 ui=(src/'VoiceIaScreen.kt').read_text()
 center=(src/'GeminiVoiceCenterScreen.kt').read_text()
 start=ui.index('    if (voicePickerCueId != null || voicePickerForAll || voicePickerSpeakerId != null) {')

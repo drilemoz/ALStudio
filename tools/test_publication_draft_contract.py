@@ -2,7 +2,7 @@
 """Contrato da descrição recuperável. Não substitui build Android nem testes instrumentados."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-s = root / 'app/src/main/java/alsistemas/uaicortes'
+s = root / 'app/src/main/java/alsistemas/alstudio'
 model = (s/'ProjectStore.kt').read_text()
 main = (s/'MainActivity.kt').read_text()
 export = (s/'ExportScreen.kt').read_text()
@@ -31,5 +31,5 @@ assert 'VideoCaptionPolicy.isValid(description, hashtags)' in publication
 assert 'delay(650)' in publication
 assert 'if (persist()) back()' in publication
 assert 'MAX_CHARACTERS' in (s/'VideoCaptionPolicy.kt').read_text()
-assert (root/'app/src/test/java/alsistemas/uaicortes/ProjectPublicationDraftTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/ProjectPublicationDraftTest.kt').exists()
 print('OK: rascunho persistente por ID, editor reutilizável, backup/JSON legado e validação de 100 caracteres')

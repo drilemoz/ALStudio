@@ -1,4 +1,4 @@
-# Arquitetura de reaproveitamento: Uai Cortes 0.1.53
+# Arquitetura de reaproveitamento: ALStudio 0.1.53
 
 ## Alterações efetivamente implementadas
 

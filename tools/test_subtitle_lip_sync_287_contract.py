@@ -2,7 +2,7 @@
 """Verify entry, explicit confirmation, media scope, guard rails and commit/undo wiring."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-app = root / "app/src/main/java/alsistemas/uaicortes"
+app = root / "app/src/main/java/alsistemas/alstudio"
 screen = (app / "SubtitleScreen.kt").read_text()
 dialog = (app / "SubtitleLipSyncDialog.kt").read_text()
 policy = (app / "SubtitleLipSyncPolicy.kt").read_text()

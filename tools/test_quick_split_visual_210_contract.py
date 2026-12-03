@@ -4,7 +4,7 @@ Validação de contrato não substitui o compilador nem testes de UI Android.
 """
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-src = root / 'app/src/main/java/alsistemas/uaicortes'
+src = root / 'app/src/main/java/alsistemas/alstudio'
 ui = (src / 'QuickVideoToolsScreen.kt').read_text()
 policy = (src / 'QuickVideoSplitPolicy.kt').read_text()
 engine = (src / 'QuickVideoSplitEngine.kt').read_text()

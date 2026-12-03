@@ -4,15 +4,15 @@ A compilação Compose/Media3 e os gestos no aparelho precisam ser validados no 
 """
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-s=(r/'app/src/main/java/alsistemas/uaicortes/SubtitleScreen.kt').read_text()
-t=(r/'app/src/main/java/alsistemas/uaicortes/EditorTimelineUi.kt').read_text()
-layout=(r/'app/src/main/java/alsistemas/uaicortes/SubtitleCompactLayout.kt').read_text()
+s=(r/'app/src/main/java/alsistemas/alstudio/SubtitleScreen.kt').read_text()
+t=(r/'app/src/main/java/alsistemas/alstudio/EditorTimelineUi.kt').read_text()
+layout=(r/'app/src/main/java/alsistemas/alstudio/SubtitleCompactLayout.kt').read_text()
 assert 'Adicione uma legenda para visualizar o quadro' not in s
 assert 'SubtitlePositionPreview(p, selected,' in s
 assert 'initialPositionMs: Long = 0L' in s
-assert 'initialPositionMs = positionMs' in (r/'app/src/main/java/alsistemas/uaicortes/MainActivity.kt').read_text()
+assert 'initialPositionMs = positionMs' in (r/'app/src/main/java/alsistemas/alstudio/MainActivity.kt').read_text()
 assert 'LiveSubtitleLayers(p.subtitles, subtitleClock, cursorMs, captionPlaying' in s
-assert 'SubtitlePreviewPolicy.firstAt(cues, playbackMs)' in (r/'app/src/main/java/alsistemas/uaicortes/SubtitleLiveClock.kt').read_text()
+assert 'SubtitlePreviewPolicy.firstAt(cues, playbackMs)' in (r/'app/src/main/java/alsistemas/alstudio/SubtitleLiveClock.kt').read_text()
 assert 'player.setMediaItems(p.clips.map(ClipMediaItems::playback))' in s
 assert 'cursorMs = cursorMs, seekGeneration = seekGeneration' in s
 assert 'onCursorChange = { cursorMs =' in s
@@ -28,6 +28,6 @@ assert 'detectTapGestures' in t and 'latestSeek(' in t
 assert 'val currentWindow = SubtitleCompactLayout.windowFor(cursorMs, totalMs, segmentMs)' in t
 assert 'fun clipsInWindow(' in layout
 for name in ('SubtitleCompactLayoutTest.kt','SubtitleListNavigationTest.kt'):
-    assert (r/'app/src/test/java/alsistemas/uaicortes'/name).exists()
-assert 'mainVideoClipsAreVisibleWithoutAnySubtitle' in (r/'app/src/test/java/alsistemas/uaicortes/SubtitleCompactLayoutTest.kt').read_text()
+    assert (r/'app/src/test/java/alsistemas/alstudio'/name).exists()
+assert 'mainVideoClipsAreVisibleWithoutAnySubtitle' in (r/'app/src/test/java/alsistemas/alstudio/SubtitleCompactLayoutTest.kt').read_text()
 print('OK: legenda sem cue, vídeos/fotos na timeline, slider, seleção e nova legenda no cursor.')

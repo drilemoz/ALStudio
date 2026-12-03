@@ -8,7 +8,7 @@ from check_version_sync import check, ROOT
 
 FILES = [
     'app/build.gradle.kts', '.github/workflows/android-apk.yml',
-    'app/src/main/java/alsistemas/uaicortes/AppReleaseNotes.kt',
+    'app/src/main/java/alsistemas/alstudio/AppReleaseNotes.kt',
     'tools/package_apks.py', 'github-manager.json', 'app_identity.json', 'VERSION',
     'README.md', 'CHANGELOG.md', 'RELEASE_NOTES.md',
 ]
@@ -24,7 +24,7 @@ def test() -> None:
         ('github-manager.json', {'android': {'versionCode': stale_code}}),
         ('VERSION', f'{stale_name}\n'),
         ('.github/workflows/android-apk.yml', f"VERSION_CODE: '{stale_code}'"),
-        ('app/src/main/java/alsistemas/uaicortes/AppReleaseNotes.kt',
+        ('app/src/main/java/alsistemas/alstudio/AppReleaseNotes.kt',
             f'const val VERSION_NAME = "{stale_name}"'),
         ('tools/package_apks.py', f'VERSION_CODE = {stale_code}'),
     )

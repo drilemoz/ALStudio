@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.306 — Correção do build 262
+# ALStudio 0.1.306 — Correção do build 262
 
 Base 0.1.305. versionCode 307.
 

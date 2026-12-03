@@ -2,7 +2,7 @@
 """A seleção em áudio/vídeo deve mostrar cursor e exportar somente faixa sonora."""
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-src=r/'app/src/main/java/alsistemas/uaicortes'
+src=r/'app/src/main/java/alsistemas/alstudio'
 ui=(src/'AudioClipEditorScreen.kt').read_text()
 export=(src/'AudioClipExportEngine.kt').read_text()
 wave=(src/'AudioClipWaveform.kt').read_text()
@@ -28,5 +28,5 @@ assert 'setRemoveVideo(true)' in export
 assert 'setOf(C.TRACK_TYPE_AUDIO)' in export
 assert 'MimeTypes.AUDIO_AAC' in export
 assert 'playheadFraction' in policy and 'seekFromFraction' in policy
-assert 'AudioClipSelectionPolicy.seekFromFraction' in (r/'app/src/test/java/alsistemas/uaicortes/AudioClipSelectionPolicyTest.kt').read_text()
+assert 'AudioClipSelectionPolicy.seekFromFraction' in (r/'app/src/test/java/alsistemas/alstudio/AudioClipSelectionPolicyTest.kt').read_text()
 print('OK: editor seleciona audio ou video, exibe cursor real e exporta só AAC/M4A')

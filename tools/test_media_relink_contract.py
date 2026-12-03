@@ -1,7 +1,7 @@
 """Contrato de recuperação segura de fontes sem alterar o schemaVersion 4."""
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-base=root/'app/src/main/java/alsistemas/uaicortes'
+base=root/'app/src/main/java/alsistemas/alstudio'
 policy=(base/'ProjectMediaRelink.kt').read_text()
 verifier=(base/'MediaRelinkVerification.kt').read_text()
 screen=(base/'ProjectMediaRepairScreen.kt').read_text()

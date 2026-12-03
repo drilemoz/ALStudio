@@ -11,8 +11,8 @@ from check_version_sync import check
 from package_source import build_zip
 
 version, code = check(ROOT)
-with TemporaryDirectory(prefix='uaicortes-ci210-') as temp:
-    target = Path(temp) / f'UaiCortes-v{version}-fonte.zip'
+with TemporaryDirectory(prefix='alstudio-ci210-') as temp:
+    target = Path(temp) / f'ALStudio-v{version}-fonte.zip'
     build_zip(target, version)
     with ZipFile(target) as archive:
         names = set(archive.namelist())

@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.169 — Implementação de imagens como clipes
+# ALStudio 0.1.169 — Implementação de imagens como clipes
 
 **Data:** 05/11/2026 · **versionName:** 0.1.169 · **versionCode:** 170 · **VideoProject.schemaVersion:** 4 (sem migração obrigatória).
 
@@ -19,9 +19,9 @@ Permitir adicionar JPG/PNG/WebP/HEIC/HEIF/BMP da galeria ao editor de vídeo com
 
 ## Arquivos adicionados
 
-- `app/src/main/java/alsistemas/uaicortes/StaticImageClip.kt` — regras de foto, importação, tempo e MediaItem.
-- `app/src/main/java/alsistemas/uaicortes/MainImageInsertionUi.kt` — seletor, duração, posição, confirmação, persistência.
-- `app/src/test/java/alsistemas/uaicortes/ImageClipPolicyTest.kt` — JUnit de inserção, duração, JSON, sincronismo.
+- `app/src/main/java/alsistemas/alstudio/StaticImageClip.kt` — regras de foto, importação, tempo e MediaItem.
+- `app/src/main/java/alsistemas/alstudio/MainImageInsertionUi.kt` — seletor, duração, posição, confirmação, persistência.
+- `app/src/test/java/alsistemas/alstudio/ImageClipPolicyTest.kt` — JUnit de inserção, duração, JSON, sincronismo.
 - `tools/test_main_image_clip_169_contract.py` — testes de contrato do novo fluxo.
 
 ## Arquivos de código alterados

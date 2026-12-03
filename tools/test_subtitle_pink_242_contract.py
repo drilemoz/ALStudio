@@ -2,7 +2,7 @@
 """Regressões de integração; não substitui compilação Android ou renderização real."""
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-s=r/'app/src/main/java/alsistemas/uaicortes'
+s=r/'app/src/main/java/alsistemas/alstudio'
 def read(name):return (s/name).read_text(encoding='utf-8')
 a=read('SubtitleAnimations.kt')
 p=read('SubtitleStudioPresets.kt')
@@ -25,5 +25,5 @@ assert 'outline.getSelectionPath(' in read('SubtitleSingleLineRenderer.kt')
 assert 'SubtitleAppearanceMode.KARAOKE_ROSA' in ui
 assert 'SubtitleAppearanceMode.KARAOKE_ROSA' in preview
 assert 'subtitleKaraokeBadge' not in read('SubtitleStyles.kt') # salvo somente efeito, dados legados intactos
-assert (r/'app/src/test/java/alsistemas/uaicortes/SubtitleKaraokeBadge242Test.kt').exists()
+assert (r/'app/src/test/java/alsistemas/alstudio/SubtitleKaraokeBadge242Test.kt').exists()
 print('OK: tarja rosa renderizada na prévia, galeria e exportação; modo automático e teste JVM presentes')

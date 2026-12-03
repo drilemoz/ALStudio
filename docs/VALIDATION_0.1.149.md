@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.149 — validação da correção CI125
+# ALStudio 0.1.149 — validação da correção CI125
 
 - **Falha observada:** workflow 125 na v0.1.148, `GeminiSettingsUi.kt:130:40 Unresolved reference 'LockOutline'`, Debug/Release Kotlin.
 - **Correção aplicada:** `Icons.Default.LockOutline` → `Icons.Default.Lock` com a dependência `material-icons-extended` já presente.

@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.52: matriz de verificação
+# ALStudio 0.1.52: matriz de verificação
 
 ## Inspeção estática
 - Gradle, workflow, empacotador e validador em versionName 0.1.52 / versionCode 53.

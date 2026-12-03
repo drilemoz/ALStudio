@@ -5,7 +5,7 @@ Inspeção estrutural: a compilação e a navegação Android continuam necessá
 """
 from pathlib import Path
 r = Path(__file__).resolve().parents[1]
-s = r/'app/src/main/java/alsistemas/uaicortes'
+s = r/'app/src/main/java/alsistemas/alstudio'
 panel = (s/'VoiceTonePanel.kt').read_text()
 for label in ('Melhorar voz', 'Estilo', 'Ajustes', 'Equalizador', 'Limpeza',
               'Meus ajustes', 'Original', 'Tratada', 'Compressão', 'Compensar volume',
@@ -15,9 +15,9 @@ for label in ('Melhorar voz', 'Estilo', 'Ajustes', 'Equalizador', 'Limpeza',
     assert label in panel, label
 assert panel.count('VoiceSettingsPage.') >= 15
 assert 'ModalBottomSheet(' in panel
-assert 'shape = UaiShapes.sheet' in panel
-assert 'shape = UaiShapes.button' in panel
-assert 'shape = UaiShapes.dialog' in panel
+assert 'shape = ALStudioShapes.sheet' in panel
+assert 'shape = ALStudioShapes.button' in panel
+assert 'shape = ALStudioShapes.dialog' in panel
 assert '.verticalScroll(rememberScrollState())' in panel
 assert '.horizontalScroll(' not in panel
 assert 'overflow = TextOverflow.Ellipsis' in panel

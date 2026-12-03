@@ -1,4 +1,4 @@
-# Uai Cortes — validação v0.1.158 (05/11/2026)
+# ALStudio — validação v0.1.158 (05/11/2026)
 
 ## Escopo
 - `GeminiBatchPolicy`: valida 2–8 prompts de TEXTO, modelo `gemini-*` compatível com gerador textual, tamanho limitado, nome remoto `batches/...` sanitizado e estados sem inferência de sucesso.

@@ -2,7 +2,7 @@
 """Contrato offline da tela de marca e do gerador Flow. Não simula Android real."""
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-p=r/'app/src/main/java/alsistemas/uaicortes'
+p=r/'app/src/main/java/alsistemas/alstudio'
 get=lambda name:(p/name).read_text()
 ui=get('TextWatermarkScreen.kt')
 style=get('WatermarkStylePanel.kt')
@@ -17,5 +17,5 @@ assert 'opacity.coerceIn(0f, 1f)' in mark
 assert 'fontFamily = w.fontFamily' in mark and 'shadowOffsetDp = w.shadowOffsetDp' in mark
 assert '.put("schemaVersion", 4)' in get('ProjectStore.kt')
 assert 'legacySceneDraftJson' in get('ProjectStore.kt')
-assert (r/'app/src/test/java/alsistemas/uaicortes/LegacySceneProjectWatermarkTest.kt').exists()
+assert (r/'app/src/test/java/alsistemas/alstudio/LegacySceneProjectWatermarkTest.kt').exists()
 print('OK: marca de texto preservada e compatibilidade com projetos anteriores')

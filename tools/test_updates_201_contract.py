@@ -2,7 +2,7 @@
 """Regras legadas de atualização preservadas; Novidades sem histórico visual desde 0.1.248."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-sources = root/'app/src/main/java/alsistemas/uaicortes'
+sources = root/'app/src/main/java/alsistemas/alstudio'
 notes = (sources/'AppReleaseNotes.kt').read_text()
 whats = (sources/'WhatsNewScreen.kt').read_text()
 about = (sources/'HomeScreens.kt').read_text()
@@ -18,7 +18,7 @@ assert 'Button(onClick = onContinue' in whats
 assert 'ReleaseHighlights(AppReleaseNotes.forAbout())' in about
 assert 'showOlderReleases' not in about
 assert 'fun forAbout(): List<ReleaseSummary> = listOf(current.copy(features = current.features.take(1)))' in notes
-assert 'UaiShapes.button' in ui and 'UaiShapes.dialog' in ui and 'UaiShapes.card' in ui
+assert 'ALStudioShapes.button' in ui and 'ALStudioShapes.dialog' in ui and 'ALStudioShapes.card' in ui
 assert 'downloadSpeedBytesPerSecond' in ui and 'readableRate' in ui and 'readableBytes' in ui
 assert 'manager.download(release)' in ui and 'manager.installDownloaded()' in ui
 assert 'sha256' in ui and 'getPackageArchiveInfo' in manager

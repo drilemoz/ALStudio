@@ -5,7 +5,7 @@ import re
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
-SRC=ROOT/'app/src/main/java/alsistemas/uaicortes'
+SRC=ROOT/'app/src/main/java/alsistemas/alstudio'
 
 class VoiceCenterRange215(unittest.TestCase):
     def test_helper_returns_pair_and_ui_uses_second(self):

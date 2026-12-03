@@ -14,7 +14,7 @@
 1. `python3 tools/validate_source.py`
 2. `for f in tools/test_*.py; do python3 "$f"; done`
 3. `python3 tools/ci70_kotlin_visibility_test.py` e `python3 tools/ci72_media3_optin_test.py`
-4. `python3 tools/package_source.py --output /mnt/data/UaiCortes-v0.1.140-CI117-Workflow.zip`
+4. `python3 tools/package_source.py --output /mnt/data/ALStudio-v0.1.140-CI117-Workflow.zip`
 5. Compilar, executar testes JUnit/Lint e gerar cinco APKs no GitHub Actions; validar interface e exportação em aparelho real.
 
 ## Atenção ao envio

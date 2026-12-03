@@ -2,7 +2,7 @@
 """Sobre compacto sem desabilitar novidades automáticas após atualização."""
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-sources=r/'app/src/main/java/alsistemas/uaicortes'
+sources=r/'app/src/main/java/alsistemas/alstudio'
 home=(sources/'HomeScreens.kt').read_text()
 notes=(sources/'AppReleaseNotes.kt').read_text()
 main=(sources/'MainActivity.kt').read_text()

@@ -1,4 +1,4 @@
-# Uai Cortes v0.1.106 — Seletor compacto de vozes
+# ALStudio v0.1.106 — Seletor compacto de vozes
 
 ## Escopo
 - A janela de seleção substitui temporariamente a janela de narração, sem sobreposição dupla de diálogos.
@@ -14,7 +14,7 @@
 - `python3 tools/test_version_sync.py`
 - Testes unitários `GeminiVoiceCompactPickerTest.kt` via Gradle no CI.
 - Revisão sintática dos arquivos Kotlin modificados; teste isolado do núcleo de busca e metadados.
-- Empacotador com validação do ZIP extraído: `python3 tools/package_source.py --output /.../UaiCortes-v0.1.106.zip`.
+- Empacotador com validação do ZIP extraído: `python3 tools/package_source.py --output /.../ALStudio-v0.1.106.zip`.
 
 ## Pendências
 - Executar build, lint e testes do Android no GitHub Actions; testar visual e teclado no aparelho.

@@ -1,6 +1,6 @@
 # Validação v0.1.336 (versionCode 337)
 
-Bases: Uai Cortes v0.1.335 e Uai Music v0.1.0-alpha.39. A integração conserva o editor e adiciona a biblioteca em uma Activity privada do mesmo pacote. O seletor do editor retorna uma URI e usa a importação protegida existente. O atualizador e a preferência de aparência são os do Uai Cortes; não há migração automática dos dados privados da instalação anterior do Uai Music. Selecione novamente a pasta de áudio. O formato de backup de tags anterior permanece reconhecível.
+Bases: ALStudio v0.1.335 e ALStudio Música v0.1.0-alpha.39. A integração conserva o editor e adiciona a biblioteca em uma Activity privada do mesmo pacote. O seletor do editor retorna uma URI e usa a importação protegida existente. O atualizador e a preferência de aparência são os do ALStudio; não há migração automática dos dados privados da instalação anterior do ALStudio Música. Selecione novamente a pasta de áudio. O formato de backup de tags anterior permanece reconhecível.
 
 Verificações locais aprovadas: sincronismo de versão; validate_source.py; contratos da Home, seletor de áudio, notas de publicação e novo contrato da integração musical (inclui simulação de APK completo/incompleto); XML. Os testes Kotlin do módulo musical foram incorporados, exceto os dois referentes ao atualizador e tema removidos. A execução de toda a suíte Python não foi concluída no ambiente.
 

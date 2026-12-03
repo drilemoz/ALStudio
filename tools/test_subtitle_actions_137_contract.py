@@ -2,7 +2,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-FILE = ROOT / 'app' / 'src' / 'main' / 'java' / 'alsistemas' / 'uaicortes' / 'SubtitleScreen.kt'
+FILE = ROOT / 'app' / 'src' / 'main' / 'java' / 'alsistemas' / 'alstudio' / 'SubtitleScreen.kt'
 text = FILE.read_text(encoding='utf-8')
 
 assert 'Icons.Default.Undo' in text, 'Ação de desfazer deve existir na barra principal das legendas.'

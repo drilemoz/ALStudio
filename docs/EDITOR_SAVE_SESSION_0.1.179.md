@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.179 — Sessões de edição, confirmação e backups
+# ALStudio 0.1.179 — Sessões de edição, confirmação e backups
 
 ## Modelo de dados
 

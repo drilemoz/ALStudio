@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.54: validação de código-fonte
+# ALStudio 0.1.54: validação de código-fonte
 
 ## Planejamento de testes de regressão
 

@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.302 — Polly
+# ALStudio 0.1.302 — Polly
 
 Base 0.1.301, versionCode 303.
 

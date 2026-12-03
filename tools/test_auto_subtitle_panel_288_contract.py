@@ -2,7 +2,7 @@
 """Verify wiring and cloud consent. JVM cases cover timing coordinates and draft edits."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-base = root / 'app/src/main/java/alsistemas/uaicortes'
+base = root / 'app/src/main/java/alsistemas/alstudio'
 read = lambda name: (base / f'{name}.kt').read_text()
 ui, panel, speech, words = map(read, ['AutoSubtitleScreen', 'AutoSubtitlePanel',
     'SubtitleSpeechSource', 'SubtitleTextRetiming'])

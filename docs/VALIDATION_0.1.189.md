@@ -1,4 +1,4 @@
-# Validação Uai Cortes 0.1.189 (versionCode 190)
+# Validação ALStudio 0.1.189 (versionCode 190)
 
 ## Escopo
 - Preferência de interpretação Gemini por personagem e por legenda no mesmo JSON `voiceIaVoices`, sem mudar schemaVersion 4.

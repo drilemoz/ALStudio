@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Backend TTS opcional do Uai Cortes. Python no PC/VPS, NÃO dentro do APK.
+"""Backend TTS opcional do ALStudio. Python no PC/VPS, NÃO dentro do APK.
 
 Instale em ambiente de confiança com Python 3.10/3.11, pytorch/torchaudio
 compatíveis e os pacotes coqui-tts + chatterbox-tts conforme instruções oficiais.
@@ -65,7 +65,7 @@ def get_model(engine: str):
 
 def generate(engine: str, text: str, reference: bytes) -> bytes:
     """Processa uma solicitação por vez para proteger RAM/VRAM e preservar a voz."""
-    with tempfile.TemporaryDirectory(prefix="uai_voice_") as temp:
+    with tempfile.TemporaryDirectory(prefix="alstudio_voice_") as temp:
         ref_path = Path(temp) / "reference.wav"
         out_path = Path(temp) / "result.wav"
         ref_path.write_bytes(reference)

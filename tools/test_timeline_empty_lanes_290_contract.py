@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
-src = Path(__file__).resolve().parents[1] / "app/src/main/java/alsistemas/uaicortes"
+src = Path(__file__).resolve().parents[1] / "app/src/main/java/alsistemas/alstudio"
 timeline = (src / "UnifiedEditorTimeline.kt").read_text()
 editor = (src / "EditorScreen.kt").read_text()
 ui = (src / "EditorTimelineUi.kt").read_text()

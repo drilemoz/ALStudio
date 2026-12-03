@@ -7,14 +7,14 @@ static ChromaprintContext* context(jlong p) {
     return reinterpret_cast<ChromaprintContext*>(static_cast<intptr_t>(p));
 }
 extern "C" JNIEXPORT jlong JNICALL
-Java_alsistemas_uaicortes_music_NativeFingerprint_start(JNIEnv*, jobject, jint rate, jint channels) {
+Java_alsistemas_alstudio_music_NativeFingerprint_start(JNIEnv*, jobject, jint rate, jint channels) {
     auto* p = chromaprint_new(CHROMAPRINT_ALGORITHM_DEFAULT);
     if (!p) return 0;
     if (!chromaprint_start(p, rate, channels)) { chromaprint_free(p); return 0; }
     return static_cast<jlong>(reinterpret_cast<intptr_t>(p));
 }
 extern "C" JNIEXPORT jboolean JNICALL
-Java_alsistemas_uaicortes_music_NativeFingerprint_feed(JNIEnv* env, jobject, jlong p, jshortArray samples, jint count) {
+Java_alsistemas_alstudio_music_NativeFingerprint_feed(JNIEnv* env, jobject, jlong p, jshortArray samples, jint count) {
     if (!p || !samples || count <= 0 || count > env->GetArrayLength(samples)) return JNI_FALSE;
     auto* data = env->GetShortArrayElements(samples, nullptr);
     if (!data) return JNI_FALSE;
@@ -23,7 +23,7 @@ Java_alsistemas_uaicortes_music_NativeFingerprint_feed(JNIEnv* env, jobject, jlo
     return ok ? JNI_TRUE : JNI_FALSE;
 }
 extern "C" JNIEXPORT jstring JNICALL
-Java_alsistemas_uaicortes_music_NativeFingerprint_finish(JNIEnv* env, jobject, jlong p) {
+Java_alsistemas_alstudio_music_NativeFingerprint_finish(JNIEnv* env, jobject, jlong p) {
     if (!p || !chromaprint_finish(context(p))) return nullptr;
     char* value = nullptr;
     if (!chromaprint_get_fingerprint(context(p), &value) || !value) return nullptr;
@@ -32,6 +32,6 @@ Java_alsistemas_uaicortes_music_NativeFingerprint_finish(JNIEnv* env, jobject, j
     return result;
 }
 extern "C" JNIEXPORT void JNICALL
-Java_alsistemas_uaicortes_music_NativeFingerprint_close(JNIEnv*, jobject, jlong p) {
+Java_alsistemas_alstudio_music_NativeFingerprint_close(JNIEnv*, jobject, jlong p) {
     if (p) chromaprint_free(context(p));
 }

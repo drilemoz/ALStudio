@@ -2,7 +2,7 @@
 """Verificações estruturais da saída vertical, não substituem Media3 em Android."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-s = root / 'app/src/main/java/alsistemas/uaicortes'
+s = root / 'app/src/main/java/alsistemas/alstudio'
 policy = (s/'VideoExportFormatPolicy.kt').read_text()
 engine = (s/'ExportEngine.kt').read_text()
 vm = (s/'ExportTaskViewModel.kt').read_text()
@@ -26,6 +26,6 @@ assert 'showFrameGuides' in ui
 assert 'requestFrameWidth' not in engine
 assert 'requestedFrameWidth' in report and 'requestedFrameHeight' in report
 assert 'destinationLabel' in report
-assert (root/'app/src/test/java/alsistemas/uaicortes/VideoExportFormatPolicyTest.kt').exists()
-assert 'exportVerticalPortrait' in (root/'app/src/androidTest/java/alsistemas/uaicortes/ExportPipelineSmokeAndroidTest.kt').read_text()
+assert (root/'app/src/test/java/alsistemas/alstudio/VideoExportFormatPolicyTest.kt').exists()
+assert 'exportVerticalPortrait' in (root/'app/src/androidTest/java/alsistemas/alstudio/ExportPipelineSmokeAndroidTest.kt').read_text()
 print('OK: formatos original e 9:16, fit/crop explícitos, prévia, bitrate e diagnóstico')

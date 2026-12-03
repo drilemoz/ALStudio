@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.150 — Correção CI126
+# ALStudio 0.1.150 — Correção CI126
 
 - **Fonte:** workflow GitHub Actions 126, 05/11/2026; compilação Kotlin Debug/Release aprovada, `compileDebugAndroidTestKotlin` aprovada; `:app:testDebugUnitTest`: 466 testes, um falhou em `ExportTaskCoordinatorTest.invalidResolutionOrFileNameAreRejected` (linha 93).
 - **Causa:** o teste anterior incluía 480p entre as resoluções proibidas, embora `ExportTaskCoordinator.start()` aceite 360p, 480p, 720p e 1080p desde a v0.1.147.

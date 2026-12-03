@@ -2,7 +2,7 @@
 """Impedir retorno de ferramentas independentes à barra de edição."""
 from pathlib import Path
 r = Path(__file__).resolve().parents[1]
-p = r / 'app/src/main/java/alsistemas/uaicortes'
+p = r / 'app/src/main/java/alsistemas/alstudio'
 editor = (p / 'EditorScreen.kt').read_text()
 main = (p / 'MainActivity.kt').read_text()
 home = (p / 'HomeScreens.kt').read_text()

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
-base=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/uaicortes'
+base=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/alstudio'
 read=lambda name: (base/(name+'.kt')).read_text()
 client=read('GeminiSubtitleClient')
 request=read('GeminiTranscriptionRequest')

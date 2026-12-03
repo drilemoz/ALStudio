@@ -1,4 +1,4 @@
-# Validação Uai Cortes 0.1.271 / versionCode 272
+# Validação ALStudio 0.1.271 / versionCode 272
 
 - Revisão dos riscos introduzidos na 0.1.270: contagem de PiP com volume ativo não significa faixa de áudio; legendas com início negativo podem estar visíveis no tempo 0.
 - `ExportMp4Inspector.sourceHasAudio`: detecta áudio por MediaExtractor antes da composição PiP; sem áudio, não adiciona trilha nem exige áudio no MP4 por causa do PiP.

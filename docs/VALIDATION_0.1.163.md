@@ -1,6 +1,6 @@
-# Uai Cortes 0.1.163 — Estúdio por clipes e Gemini global
+# ALStudio 0.1.163 — Estúdio por clipes e Gemini global
 
-Data da intervenção: 05/11/2026. Base analisada: `UaiCortes-v0.1.162-Estudio-de-Cenas-Inteligente-Fonte.zip`. Nova versão: `versionName=0.1.163`, `versionCode=164`.
+Data da intervenção: 05/11/2026. Base analisada: `ALStudio-v0.1.162-Estudio-de-Cenas-Inteligente-Fonte.zip`. Nova versão: `versionName=0.1.163`, `versionCode=164`.
 
 ## Diagnóstico real
 
@@ -28,7 +28,7 @@ O aviso genérico apresentado na captura pode corresponder a HTTP 408 ou 5xx. **
 - `FlowStudioScreen.kt`, `FlowStudioModel.kt`, `FlowStudioAi.kt`, `FlowWorkspaceScreen.kt`
 - `GeminiVideoCaptionClient.kt`, `GeminiSceneImageClient.kt`, `GeminiKeyFailover.kt`, `GeminiKeyPoolSettings.kt`
 - **Novo:** `FlowStudioClipPolicy.kt`
-- `app/src/test/java/alsistemas/uaicortes/FlowStudioModelTest.kt`
+- `app/src/test/java/alsistemas/alstudio/FlowStudioModelTest.kt`
 - `tools/test_flow_studio_161_contract.py`, `tools/test_flow_studio_162_contract.py` e **novo** `tools/test_flow_studio_163_contract.py`
 
 **Release e metadados:**

@@ -2,7 +2,7 @@
 """Contrato estrutural do diagnóstico de quadros. O decodificador exige Android."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-src = root / "app/src/main/java/alsistemas/uaicortes"
+src = root / "app/src/main/java/alsistemas/alstudio"
 
 def read(name):
     return (src / name).read_text(encoding="utf-8")

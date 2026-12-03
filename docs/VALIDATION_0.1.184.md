@@ -1,4 +1,4 @@
-# Validação — Uai Cortes 0.1.184
+# Validação — ALStudio 0.1.184
 
 ## Alterações
 - SubtitleScreen: compactação de controles, menus, seguimento da lista, posição do zoom, filtro e ações avançadas.

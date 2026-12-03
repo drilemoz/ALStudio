@@ -2,7 +2,7 @@
 """CI199: cópias privadas sem indexar a mídia do projeto na galeria."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-app = root/'app/src/main/java/alsistemas/uaicortes'
+app = root/'app/src/main/java/alsistemas/alstudio'
 media = (app/'ProjectMediaCopies.kt').read_text()
 assert 'val dir = File(context.filesDir, "project_media_v1/$projectId/${kind.name.lowercase()}")' in media
 assert 'FileProvider.getUriForFile' in media

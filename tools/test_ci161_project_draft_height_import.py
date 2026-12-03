@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Shared compact actions must preserve both Compose dimensions and exit affordances."""
 from pathlib import Path
-src = Path(__file__).resolve().parents[1] / "app/src/main/java/alsistemas/uaicortes"
+src = Path(__file__).resolve().parents[1] / "app/src/main/java/alsistemas/alstudio"
 dialog = (src / "ProjectDraftUi.kt").read_text()
 tile = (src / "CompactActionTile.kt").read_text()
 assert "import androidx.compose.foundation.layout.*" in tile

@@ -1,6 +1,6 @@
-# Uai Cortes 0.1.165 — Redes Sociais (fase 1)
+# ALStudio 0.1.165 — Redes Sociais (fase 1)
 
-**Base:** Uai Cortes 0.1.164. **Destino:** 0.1.165 / versionCode 166. **Data:** 05/11/2026.
+**Base:** ALStudio 0.1.164. **Destino:** 0.1.165 / versionCode 166. **Data:** 05/11/2026.
 
 ## Implementado nesta entrega
 

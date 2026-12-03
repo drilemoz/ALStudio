@@ -11,8 +11,8 @@ import sys
 def test() -> None:
     version = (ROOT/'VERSION').read_text().strip()
     raw = (ROOT/'RELEASE_NOTES.md').read_text(encoding='utf-8')
-    notes = render(raw, version, 'drilemoz/UAI-Cortes')
-    assert notes.startswith(f'# Uai Cortes · versão {version}')
+    notes = render(raw, version, 'drilemoz/ALStudio')
+    assert notes.startswith(f'# ALStudio · versão {version}')
     assert len(notes.encode('utf-8')) <= MAX_PUBLICATION_BYTES < 125000
     # Histórico CI128 continua no arquivo integral; a publicação usa só a versão atual.
     assert 'CI128' in raw
@@ -26,12 +26,12 @@ def test() -> None:
     assert 'gh release edit "$TAG" --notes-file dist/RELEASE_NOTES_GITHUB.md' in workflow
     assert script.is_file()
     try:
-        render('# Uai Cortes · versão 0.1.151\n\nAntiga.\n', version)
+        render('# ALStudio · versão 0.1.151\n\nAntiga.\n', version)
     except ValueError:
         pass
     else:
         raise AssertionError('Versão incorreta não rejeitada')
-    huge = f'# Uai Cortes · versão {version}\n\n' + 'Café ☕ — teste de UTF-8.\n'*10000 + '# Uai Cortes · versão 0.1.151\n\nHistórico antigo'
+    huge = f'# ALStudio · versão {version}\n\n' + 'Café ☕ — teste de UTF-8.\n'*10000 + '# ALStudio · versão 0.1.151\n\nHistórico antigo'
     small = render(huge, version)
     assert len(small.encode('utf-8')) <= MAX_PUBLICATION_BYTES
     assert 'Histórico antigo' not in small

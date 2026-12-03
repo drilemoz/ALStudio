@@ -1,4 +1,4 @@
-# Uai Cortes v0.1.196 — Validação da ferramenta Dividir vídeo
+# ALStudio v0.1.196 — Validação da ferramenta Dividir vídeo
 
 ## Mudanças
 - Acesso direto na Home: Dividir vídeo e Extrair áudio.

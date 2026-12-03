@@ -3,7 +3,7 @@
 from pathlib import Path
 import re
 root = Path(__file__).resolve().parents[1]
-editor = (root/'app/src/main/java/alsistemas/uaicortes/EditorScreen.kt').read_text()
+editor = (root/'app/src/main/java/alsistemas/alstudio/EditorScreen.kt').read_text()
 assert 'repeatMode = Player.REPEAT_MODE_OFF' in editor
 assert 'Player.REPEAT_MODE_ALL' not in editor
 for expected in [

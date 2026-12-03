@@ -12,9 +12,9 @@ import re
 import shutil
 import subprocess
 
-VERSION = '0.1.336'
-VERSION_CODE = 337
-APP_ID = 'alsistemas.uaicortes'
+VERSION = '0.1.337'
+VERSION_CODE = 338
+APP_ID = 'alsistemas.alstudio'
 TARGET_SDK = '36'
 ABI_NAMES = {
     'armeabi-v7a': 'arm32',
@@ -63,7 +63,7 @@ def main():
         source = SRC / source_name
         if not source.is_file() or not source.stat().st_size:
             raise RuntimeError(f'Arquivo APK não encontrado: {source}')
-        dest = DEST / f'UaiCortes-v{VERSION}-{ABI_NAMES[abi]}.apk'
+        dest = DEST / f'ALStudio-v{VERSION}-{ABI_NAMES[abi]}.apk'
         shutil.copyfile(source, dest)
         run([str(apksigner), 'verify', '--verbose', str(dest)])
         badging = run([str(aapt), 'dump', 'badging', str(dest)])

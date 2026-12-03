@@ -1,96 +1,100 @@
-# Uai Cortes v0.1.336 — Música integrada
+# ALStudio · versão 0.1.337 — Nova identidade
+
+Aplicativo unificado de edição de vídeo, áudio e biblioteca musical. Identificador e namespace: `alsistemas.alstudio`. Repositório e canal oficial: `drilemoz/ALStudio` (https://github.com/drilemoz/ALStudio/releases). APKs: `ALStudio-v0.1.337-{arm32,arm64,x86,x86_64,universal}.apk`. SDK 36 e versionCode 338. Instalação independente; dados privados e formatos de backup antigos não são migrados automaticamente. O histórico abaixo conserva as versões anteriores com os títulos normalizados à marca atual; capturas históricas não representam a interface atual.
+
+# ALStudio v0.1.336 — Música integrada
 
 Biblioteca musical integrada: player local e em segundo plano, playlists, metadados, capas, organização, duplicatas, backups e identificação acústica. A Home abre o módulo Música; o seletor de áudio do editor aceita faixas da biblioteca. Um pacote, um atualizador e um workflow; preservadas cinco variantes.
 
-# Uai Cortes · versão 0.1.335 — Textura da legenda no MP4
+# ALStudio · versão 0.1.335 — Textura da legenda no MP4
 
 A exportação alinha a textura com margem transparente, preservando as dimensões visíveis e a posição da legenda.
 
-# Uai Cortes · versão 0.1.334 — Identidade AL Sistemas
+# ALStudio · versão 0.1.334 — Identidade AL Sistemas
 
-O identificador Android e o namespace são `alsistemas.uaicortes`. A instalação começa com projetos e preferências próprios. Os dados privados de versões anteriores permanecem na instalação de origem.
+O identificador Android e o namespace foram alterados naquela versão. A instalação começa com projetos e preferências próprios. Os dados privados de versões anteriores permanecem na instalação de origem.
 
-# Uai Cortes · versão 0.1.333 — Exportação com karaokê
+# ALStudio · versão 0.1.333 — Exportação com karaokê
 
 Projetos com karaokê solicitam ao codificador um quadro-chave a cada meio segundo para limitar a persistência de artefatos entre quadros.
 
-# Uai Cortes · versão 0.1.332 — Correção do build 279
+# ALStudio · versão 0.1.332 — Correção do build 279
 
 A legenda usa quebra balanceada a partir da API 29 e a quebra padrão do Android nas APIs 26 a 28.
 
-# Uai Cortes · versão 0.1.331 — Quebra automática das legendas
+# ALStudio · versão 0.1.331 — Quebra automática das legendas
 
 A fonte mantém o tamanho escolhido. O desenho compartilhado da prévia e do MP4 distribui frases longas em linhas.
 
-# Uai Cortes · versão 0.1.330 — Reprodução após voltar na régua
+# ALStudio · versão 0.1.330 — Reprodução após voltar na régua
 
 A engrenagem de Legendas automáticas reúne modelo e teste ao lado da ajuda. O arraste busca ao soltar o cursor. A reprodução tenta recuperar o carregamento travado no ponto escolhido.
 
-# Uai Cortes · versão 0.1.329 — Tom pelo áudio original
+# ALStudio · versão 0.1.329 — Tom pelo áudio original
 
 Em Vozes IA, a geração pode analisar a interpretação de cada fala com o Gemini. Tons já definidos têm prioridade.
 
-# Uai Cortes · versão 0.1.328 — Voz original por fala
+# ALStudio · versão 0.1.328 — Voz original por fala
 
 Abra a fala em Vozes IA e toque em Usar voz original. A faixa gerada continua disponível como rascunho.
 
-# Uai Cortes · versão 0.1.327 — Arquivos de legenda com o título do projeto
+# ALStudio · versão 0.1.327 — Arquivos de legenda com o título do projeto
 
 O título é usado no seletor de arquivos e no SRT salvo em Downloads. A importação informa quando acrescentará falas a legendas existentes.
 
-# Uai Cortes · versão 0.1.326 — Divisão em 5 segundos
+# ALStudio · versão 0.1.326 — Divisão em 5 segundos
 
 O preset de 5 s substitui o de 9,5 s. Uma sobra final confirmada sem quadro de vídeo é incorporada à parte anterior. A última parte segue até o fim da mídia.
 
-# Uai Cortes · versão 0.1.325 — Palavras e vozes
+# ALStudio · versão 0.1.325 — Palavras e vozes
 
 Uma palavra por vez mantém a palavra anterior nas pausas de até 120 ms dentro da legenda. Vozes IA mostra a voz da faixa inserida ou, antes da inserção, a voz do áudio preparado.
 
-# Uai Cortes · versão 0.1.324 — Salvar e voltar em Vozes IA
+# ALStudio · versão 0.1.324 — Salvar e voltar em Vozes IA
 
 Após inserir as faixas, Salvar e voltar confirma a gravação do projeto. A Central ordena nomes numerados em sequência e mantém as favoritas no topo.
 
-# Uai Cortes · versão 0.1.323 — Frases e sincronização do karaokê
+# ALStudio · versão 0.1.323 — Frases e sincronização do karaokê
 
 A transcrição Gemini com horários por palavra considera pontuação e pausas para separar frases. O ajuste local de entrada e saída mantém as palavras dentro do intervalo em seus horários originais.
 
-# Uai Cortes · versão 0.1.322 — Voz guiada pela legenda
+# ALStudio · versão 0.1.322 — Voz guiada pela legenda
 
 Na narração sincronizada, o Gemini recebe orientações por fala. O editor considera o início marcado, o fim da legenda e a próxima fala para indicar janelas curtas antes da síntese.
 
-# Uai Cortes · versão 0.1.321 — Legenda rosa mais compacta
+# ALStudio · versão 0.1.321 — Legenda rosa mais compacta
 
 Karaokê rosa e Uma palavra por vez começam em 16 sp com contorno 3. A tarja tem menos espaço vertical na prévia e no MP4.
 
-# Uai Cortes · versão 0.1.320 — Posição e leitura das legendas
+# ALStudio · versão 0.1.320 — Posição e leitura das legendas
 
 O karaokê rosa gerado usa a base em 83% da altura do vídeo. O editor oferece ajuste de altura, palavra isolada em maiúsculas e reprodução do trecho original.
 
-# Uai Cortes · versão 0.1.319 — Teste de legendas em português
+# ALStudio · versão 0.1.319 — Teste de legendas em português
 
 A amostra sintética diz “O gato pulou.”. O teste exibe a frase transcrita, o modelo que respondeu e o tipo de horário retornado.
 
-# Uai Cortes · versão 0.1.318 — Lotes e teste de voz do Gemini
+# ALStudio · versão 0.1.318 — Lotes e teste de voz do Gemini
 
 A consulta lê as páginas de operações e reconhece os estados de lote e de job. O teste de voz usa exclusivamente o perfil indicado e permite escolher Flash-Lite ou Flash.
 
-# Uai Cortes · versão 0.1.317 — Correção do build 271
+# ALStudio · versão 0.1.317 — Correção do build 271
 
 A validação acompanha o ajuste automático de escala pelos controles de tamanho do PiP.
 
-# Uai Cortes · versão 0.1.316 — Ajuste automático do PiP
+# ALStudio · versão 0.1.316 — Ajuste automático do PiP
 
 Ao redimensionar em Ajustar, a camada cabe inteira no quadro. Preencher permite ampliar até 150%. O arraste permite escolher a posição após o encaixe.
 
-# Uai Cortes · versão 0.1.315 — Testar trecho
+# ALStudio · versão 0.1.315 — Testar trecho
 
 Na exportação, escolha o início e a duração de 3, 4 ou 5 segundos. O teste usa o perfil selecionado e reproduz o MP4 temporário com o áudio e as camadas do intervalo.
 
-# Uai Cortes 0.1.314 — Nitidez da logo no PiP
+# ALStudio 0.1.314 — Nitidez da logo no PiP
 
 A exportação reduz em etapas as imagens PiP no topo da composição conforme seu tamanho no quadro final. O aviso de ampliação diferencia a resolução dos clipes e das camadas adicionadas.
 
-# Uai Cortes · v0.1.313 — Flash-Lite nas legendas
+# ALStudio · v0.1.313 — Flash-Lite nas legendas
 
 - Ao receber HTTP 404, 429 ou 503 na geração do Transcribe, tente uma vez o Gemini 3.5 Flash-Lite com a chave ativa. Não peça um modelo mais pesado, não troque o perfil e não repita uploads.
 - O modo alternativo transcreve áudio e estima horários por frase. O app rejeita respostas inválidas, sinaliza a aproximação e mantém revisão antes de aplicar.
@@ -98,7 +102,7 @@ A exportação reduz em etapas as imagens PiP no topo da composição conforme s
 
 Validação em [docs/VALIDATION_0.1.313.md](docs/VALIDATION_0.1.313.md).
 
-## Uai Cortes · v0.1.312 — Gemini nas legendas automáticas
+## ALStudio · v0.1.312 — Gemini nas legendas automáticas
  
 - Defina o Gemini 3.5 Transcribe como padrão nas legendas automáticas em **Serviços e APIs → Gemini**. O Vosk continua disponível e o envio ao Gemini ainda exige confirmação.
 - Teste a chave com uma amostra de voz incluída no app e exporte o relatório se houver falha. O modo de teste não usa seu vídeo nem seu microfone.
@@ -106,28 +110,28 @@ Validação em [docs/VALIDATION_0.1.313.md](docs/VALIDATION_0.1.313.md).
 
 Validação em [docs/VALIDATION_0.1.312.md](docs/VALIDATION_0.1.312.md).
 
-## Uai Cortes · v0.1.311 — Recuperação Gemini
+## ALStudio · v0.1.311 — Recuperação Gemini
 
 - **Gemini:** troca limitada para modelo compatível em revisão, descrição, roteiro, análise visual, voz avulsa e casos confirmados de modelo ausente antes de criar um lote. Não reenvia automaticamente pedidos de resultado incerto.
 - **Diagnóstico:** mostra quando outro modelo é tentado e exporta relatório local sem chave, texto nem mídia. Transcrição com horários não troca de modalidade.
 
 Validação em [docs/VALIDATION_0.1.311.md](docs/VALIDATION_0.1.311.md).
 
-## Uai Cortes · v0.1.310 — Legendas em uma linha
+## ALStudio · v0.1.310 — Legendas em uma linha
 
 - **Uma linha:** a prévia, a galeria e o MP4 usam o mesmo desenho para cada legenda. Frases longas encolhem sem virar duas linhas. Em horários sobrepostos, só uma legenda aparece.
 - **Diálogos:** SRT e TXT lado a lado. Revisão de português mostra as ações principais e os erros com mais clareza, sem alterar as opções do Gemini.
 
 Validação em [docs/VALIDATION_0.1.310.md](docs/VALIDATION_0.1.310.md).
 
-## Uai Cortes · v0.1.309 — Sincronia no MP4
+## ALStudio · v0.1.309 — Sincronia no MP4
 
 - **Sincronia do MP4:** legendas, palavras animadas e marca de texto usam o horário do quadro já convertido pelo Media3. Não somar de novo a duração da abertura ou dos clipes anteriores.
 - Projetos, áudio, visual das legendas e arquivos SRT/TXT não são modificados.
 
 Validação em [docs/VALIDATION_0.1.309.md](docs/VALIDATION_0.1.309.md).
 
-## Uai Cortes · v0.1.308 — Exportação de legendas
+## ALStudio · v0.1.308 — Exportação de legendas
 
 - **Legendas:** SRT usa o tipo SubRip no seletor Android e tem opção de salvamento direto em Downloads. TXT passa a incluir os mesmos horários.
 - **Revisar português:** após HTTP 503, oferece nova tentativa ou outro modelo mediante toque. Copiar as legendas com horários não usa a API.
@@ -246,81 +250,81 @@ Dissolver e Empurrão lateral combinam as duas cenas em uma janela ao redor da j
 - **Prévia:** reproduz uma vez só a seleção. Navegação aproximada por quadro substitui os pulos grandes. A prévia não altera a mídia.
 - **Edição:** Dividir aqui permanece como ação secundária. Remover trecho só aparece depois de selecionar o intervalo a retirar. Pronto aplica as marcações sem regravar os originais.
 
-# Uai Cortes · v0.1.291 — Editor sem módulo social
+# ALStudio · v0.1.291 — Editor sem módulo social
 
 - **Editor sem módulo social:** retirados aba Redes, contas, métricas, histórico integrado, botão Publicar vídeo e integrações de envio e autenticação.
 - **IA e voz:** Google Gemini, Amazon Polly e ElevenLabs continuam acessíveis. Legendas, sincronia labial, dublagem e Estúdio de Voz não foram removidos.
 - **Exportação local:** Original e Vertical 9:16 continuam. Abrir ou compartilhar pelo Android não usa integração de rede social do app. Descrições e hashtags continuam como dados locais do projeto.
 
-# Uai Cortes · v0.1.290 — Pistas vazias compactas
+# ALStudio · v0.1.290 — Pistas vazias compactas
 
 - **Linha do tempo:** pistas preenchidas no topo e pistas vazias compactas com atalhos abaixo. Música vazia vai para a última posição. A ordem usa somente as alterações aplicadas, sem mudar durante a edição de um clipe.
 - **Espaçamento:** régua e margens mais compactas. Em telas baixas a área de pistas permite rolar, sem alterar o enquadramento da prévia.
 - **Velocidade:** um único botão reúne as opções da prévia, sem mudar a exportação.
 
-# Uai Cortes · v0.1.289 — Barra compacta do editor
+# ALStudio · v0.1.289 — Barra compacta do editor
 
 - **Linha do tempo:** horário atual/total, zoom, encaixe e histórico reunidos acima da régua. O horário abre um painel inferior com campo Ir para e atalhos Início e Fim. Ir para não muda a duração nem o histórico do projeto.
 - **Ferramentas:** Vídeo e Foto abrem a galeria pela barra inferior rolável. O menu Adicionar saiu do cabeçalho. PiP continua em Camadas e os atalhos nas próprias faixas permanecem.
 - **Tela estreita:** encaixe e, se necessário, zoom passam a Mais opções. Desfazer e Refazer ficam acessíveis diretamente.
 
-# Uai Cortes · v0.1.288 — Legendas automáticas em painel
+# ALStudio · v0.1.288 — Legendas automáticas em painel
 
 - **Legendas automáticas:** escolha Offline · Vosk ou Online · Gemini nos cards. Um painel reúne fonte, intervalo, progresso e revisão. A explicação longa pode ser lembrada, mas o botão de envio do áudio continua explícito.
 - **Fonte e sincronia:** use o áudio dos clipes ou uma faixa de narração no tempo original do projeto. Preserve os tempos do karaokê ao revisar pontuação e maiúsculas. Palavras alteradas ficam marcadas para revisão.
 - **Revisão por trecho:** ouça a fonte, veja o clipe e a legenda, confira os tempos pelo áudio ou revise os quadros da boca. Refaça um intervalo sem descartar as demais legendas. A recuperação Gemini não exige nova transcrição.
 
-# Uai Cortes · v0.1.287 — Sincronia labial das legendas
+# ALStudio · v0.1.287 — Sincronia labial das legendas
 
 - **Sincronia labial** em Legendas → Automáticas. A consulta opcional ao Gemini envia apenas quadros amostrados da faixa principal, mediante ação explícita. Revise até quatro legendas por análise, compare quadros e aceite somente as sugestões que quiser.
 - **Proteção de sincronia:** pequenos ajustes no início e fim da legenda não mexem no áudio, no texto, nos estilos nem no tempo de cada palavra do karaokê. Incerteza, fotos, transições e sobreposições não viram ajustes automáticos. Desfazer restaura a edição em lote.
 
-# Uai Cortes · v0.1.286 — Estúdio de Voz
+# ALStudio · v0.1.286 — Estúdio de Voz
 
 - **Estúdio de Voz:** interpretação Automática por padrão, com sugestão local de tom e amostra curta opcional. IA do roteiro usa um modelo Gemini de texto separado do modelo/voz TTS, mediante confirmação. O roteiro só é trocado ao aceitar a proposta.
 - **Tempo:** previsão conservadora arredondada para cima, em segundos ou minutos. Mostra o tempo medido no WAV ao concluir.
 - **Narração por cenas:** janelas de 7 s, 10 s ou dos clipes. Cada trecho fica salvo antes da próxima chamada. Retomar processa só pendências. Trechos maiores que a janela podem ser refeitos, e a montagem local preserva os inícios sem cortar a fala.
 - **Cota:** indica progresso parcial, distingue limite diário configurado no app de 429 genérico e só anuncia cota diária Gemini mediante identificação na resposta.
 
-# Uai Cortes · v0.1.285 — Linha do tempo compacta
+# ALStudio · v0.1.285 — Linha do tempo compacta
 
 - **Linha do tempo:** vídeo, imagem e PiP em 34 dp, áudio/música/vozes em 28 dp e legendas em 24 dp. Ícones menores com nomes, transições marcadas no corte e texto da legenda quando selecionada.
 - **Música:** faixa visível mesmo vazia. Toque no áudio avulso e em **Mover para Música** para preservar início, recorte e volume sem criar outra cópia. Requer confirmação se já houver música e suporta Desfazer.
 - **Régua:** termina no fim do projeto. Se o último clipe selecionado tiver material para alongar, **Estender final** revela temporariamente o espaço para puxar a borda direita.
 
-# Uai Cortes · v0.1.284 — Correção do build 241
+# ALStudio · v0.1.284 — Correção do build 241
 
 - **CI 241:** ajusta o teste de equivalência entre SRT e legenda clássica para usar a importação real e o padrão 14, removendo o valor 12 usado equivocadamente no cenário de padrão.
 - **Regressão:** confirma que o tamanho 12 continua funcionando quando escolhido de forma explícita. Não muda o comportamento do editor, os dados dos projetos ou a assinatura dos APKs.
 
-# Uai Cortes · v0.1.283 — Legendas e sincronia
+# ALStudio · v0.1.283 — Legendas e sincronia
 
 - **Tamanho:** 14 como padrão de novas legendas manuais, SRT, Vosk e Gemini. Ajustes manuais e tamanho de legendas salvas são preservados.
 - **Prévia:** Compacta, Ampliada e Como vai exportar. O modo em tela cheia usa o exportador real, com MP4 temporário privado, escolha Original/Vertical, Play/Pausa e barra de posição.
 - **SRT:** importar com horários originais ou conferir a fala do vídeo/uma faixa de áudio com Vosk ou Gemini. A importação preserva o texto e os trechos sem correspondência confiável. O uso online é explícito.
 - **Karaokê:** estilos novos com contorno 2 e sombra 0. Espessura e deslocamento de sombra do karaokê passam a ser relativos ao tamanho das letras na prévia e no MP4.
 
-# Uai Cortes · v0.1.282 — Música e linha do tempo
+# ALStudio · v0.1.282 — Música e linha do tempo
 
 - **Música:** opção própria na barra do editor e em Linha do tempo → Adicionar. O pop-up usa o mesmo fluxo do Áudio, com escolha, início, alcance, volume e confirmação. A faixa musical é única e separada de Áudio e Vozes IA.
 - **Posição e mixagem:** a nova música toca uma vez, até onde couber no projeto. Músicas antigas configuradas para repetir desde o início continuam assim se o arquivo e a posição forem mantidos. A prévia e a exportação respeitam a posição.
 - **Linha do tempo:** faixas de 44 dp (antes 52 dp) e régua de 26 dp. Os gestos das demais faixas e o zoom continuam disponíveis. Para reposicionar a música, toque nela e edite o início.
 
-# Uai Cortes · v0.1.281 — Camadas compactas
+# ALStudio · v0.1.281 — Camadas compactas
 
 - **PiP:** seletores em uma linha com o botão de adicionar. Painel em lista para posição, tamanho, duração e opacidade, com uma seção por vez. Mídia e som do PiP de vídeo no menu de opções.
 - **Prévia de Camadas:** ocupa a altura livre sem cortar o quadro. Ampliação mantém os controles de reprodução e dá mais espaço ao vídeo.
 - **Marca d’água:** paleta de cores, entrada hexadecimal opcional e seis fontes com amostra do próprio texto. Estilo recolhe tamanho, opacidade, contorno, sombra e padrões.
 - **Duração da marca:** projeto inteiro ou clipe específico. O vínculo acompanha o clipe ao ser reordenado. Projetos antigos continuam com a marca no projeto inteiro.
 
-# Uai Cortes · v0.1.280 — Áudio e Camadas
+# ALStudio · v0.1.280 — Áudio e Camadas
 
 - **Áudio no editor:** escolha um arquivo, confira duração e alcance, informe o início e ajuste o volume. A faixa toca sem reiniciar entre clipes. Se o projeto acabar antes do áudio, o pop-up avisa quanto cabe. O arquivo original é preservado.
 - **Vozes IA:** permanece separada, com geração por legenda. A revisão em lote identifica legendas cujas falas não couberam.
 - **Camadas:** marca d’água com prévia e painéis de Texto, Posição, Tamanho e Aparência. Os atalhos do PiP deixam margem de 4% do lado menor do quadro quando houver espaço. Arraste e projetos existentes mantêm suas regras.
 - **Rascunho interrompido:** Descartar rascunho à esquerda e Recuperar edição à direita, na mesma linha.
 
-# Uai Cortes · v0.1.279 — Camadas (PiP e Marca d'água)
+# ALStudio · v0.1.279 — Camadas (PiP e Marca d'água)
 
 - Publicar vídeo agora usa seleção -> confirmação única -> fila de envios YouTube -> relatório por destino, sem solicitar repetidamente os mesmos botões.
 - A tela informa estado de autorização, identidade do canal, percentual confirmado, velocidade e tempo restante estimado; relatório resumido é salvo de forma privada.
@@ -328,66 +332,66 @@ Dissolver e Empurrão lateral combinam as duas cenas em uma janela ao redor da j
 - Corrigido teste de regressão da v0.1.271 que abortava o workflow 229 ao exigir versionName fixo, apesar da atualização 0.1.272.
 - Ainda pendem CI Android real e validação OAuth/upload em dois canais físicos, inclusive em caso de interrupção.
 
-# Uai Cortes v0.1.272 — Integração ElevenLabs
+# ALStudio v0.1.272 — Integração ElevenLabs
 
 A Central Integrações e APIs agora inclui ElevenLabs, ao lado de Gemini e Amazon Polly. Permite configurar chave privada no Android, testar acesso e carregar vozes disponíveis, além de gerar prévia MP3 mediante confirmação explícita de consumo potencial de créditos. A configuração não muda automaticamente a narração de projetos existentes. O app exige conexão e chave com permissões compatíveis; nunca compartilhe a chave.
 
-# Uai Cortes · v0.1.271 — revisão da exportação de PiP e legendas
+# ALStudio · v0.1.271 — revisão da exportação de PiP e legendas
 
 - A detecção de trilha de áudio do PiP agora consulta a mídia real: o app só adiciona áudio extra para PiPs que efetivamente contêm uma trilha sonora e não estão silenciados.
 - Legendas com início anterior a zero e fim posterior a zero são reconhecidas como visíveis; alertas de sobreposição refletem o instante de exibição.
 - Mantidas as correções anteriores de exportação. Testes locais não substituem build Android nem reprodução de MP4 com voz e legendas no aparelho.
 
-# Uai Cortes · v0.1.270 — exportação auditada de áudio e legendas
+# ALStudio · v0.1.270 — exportação auditada de áudio e legendas
 
 - Faixas extras e música com volume zero não são processadas; áudio vinculado preserva recorte da fonte e posição na timeline. Durações de áudio não verificáveis produzem aviso explícito, sem usar o fallback histórico de 1 segundo.
 - MP4 temporário e MP4 salvo passam por inspeção de contêiner: vídeo, duração positiva e áudio quando explicitamente necessário. Cópia inconsistente é descartada; presença de faixa não comprova áudio audível nem sincronização.
 - Tela de exportação mostra quantidade de áudios ativos e alertas de legendas sobrepostas/fora do intervalo. A prévia continua aproximada e não simula a mixagem completa.
 - Preservados os arquivos originais, schema 4, captura de quadros, PiP, cinco APKs e assinatura. Testes Android/visual são necessários antes de garantir funcionamento no aparelho.
 
-# Uai Cortes · v0.1.269 — galeria integrada ao Editor de Áudio e áudio por clipe restaurado
+# ALStudio · v0.1.269 — galeria integrada ao Editor de Áudio e áudio por clipe restaurado
 
-- Editor de Áudio: botão **Importar vídeo** em destaque no topo abre a galeria interna do UaiCortes, com apenas vídeos, miniaturas, pastas, busca e seleção única. Seletor de documentos Android permanece como alternativa, e importação de áudio puro é mantida.
+- Editor de Áudio: botão **Importar vídeo** em destaque no topo abre a galeria interna do ALStudio, com apenas vídeos, miniaturas, pastas, busca e seleção única. Seletor de documentos Android permanece como alternativa, e importação de áudio puro é mantida.
 - Editor de vídeo: ao tocar no clipe, o menu Cortar/Editar/Excluir mostra diretamente **Adicionar/Editar áudio somente deste clipe**. O botão não fica mais escondido dentro de Editar.
 - O submenu Editar conserva Duplicar, Mover antes, Mover depois e Volume do clipe. Segurar e arrastar na linha do tempo continua independente do toque curto.
 - A importação e os controles não modificam arquivos originais. Compilação Android e testes físicos ainda são necessários.
 
-# Uai Cortes · v0.1.268 — CI 225: regressão de captura no fim de clipe
+# ALStudio · v0.1.268 — CI 225: regressão de captura no fim de clipe
 
 - Workflow 225 concluiu a validação Python e compilou Kotlin, mas um dos 714 testes unitários falhou por expectativa obsoleta do instante relativo da captura próxima ao fim.
 - Corrigido `FrameSnapshotTimingTest.nearEndNeverExceedsOriginal` para respeitar o deslocamento da janela de até 1,6 s; adicionados testes de limites temporais, preservando a lógica de produção e a prevenção do timeout Media3.
 - Motor de vídeo, screenshots, PiP, clipes, exportação, áudio, credenciais, assinatura e projetos permanecem inalterados.
 - Ainda é necessário executar o CI completo para garantir os cinco APKs e testar a captura no aparelho.
 
-# Uai Cortes · v0.1.267 — CI 224 e teste de exportação de imagens
+# ALStudio · v0.1.267 — CI 224 e teste de exportação de imagens
 
 - A configuração de `setFrameRate(30)` para clipes de imagem permanece no `EditedMediaItem.Builder(item)` do Media3. O contrato de regressão foi atualizado para aceitar a formatação em múltiplas linhas adotada quando o snapshot passou a remover áudio.
 - O teste também garante que a remoção de áudio `onRenderedFrame` não elimine os 30 FPS de imagens. Nenhuma função de exportação foi desativada.
 - Preservados a captura de PNG, o menu Cortar/Editar/Excluir, a reordenação por arrasto, a edição de áudio, o esquema de projetos e as cinco variantes de APK.
 - Código validado localmente; a compilação Android real depende da execução do workflow atualizado.
 
-# Uai Cortes · v0.1.266 — quadro sem timeout e menu do clipe por toque
+# ALStudio · v0.1.266 — quadro sem timeout e menu do clipe por toque
 
 - Captura de quadro: vídeo sem PiP, legenda ou marca d'água ativa é extraído diretamente do arquivo original, preservando a resolução e evitando o timeout `ERROR_CODE_MUXING_TIMEOUT` observado com a exportação temporária de 260 ms no aparelho.
 - Quadros com camadas continuam usando renderização Media3, com trecho mais longo e sem áudio; caso falhe, o usuário pode optar por salvar apenas o original, com aviso explícito sobre a ausência das camadas.
 - Toque no clipe da linha do tempo abre menu com Cortar, Editar e Excluir, sem precisar do botão Editar separado. Pressionar/arrastar mantém a reordenação; alças continuam ajustando início/fim.
 - Correção de código e testes locais não substituem compilação e teste real no Android, especialmente na composição com PiP/legendas.
 
-# Uai Cortes · v0.1.265 — quadro renderizado sem bordas da prévia
+# ALStudio · v0.1.265 — quadro renderizado sem bordas da prévia
 
 - O botão de câmera deixa de copiar os pixels da janela com PixelCopy; cria um trecho temporário de vídeo pelo compositor Media3 e extrai o quadro já composto em resolução de origem até 1080p (lado menor).
 - Captura camadas de PiP, legendas e marca d’água com seus tempos relativos, sem incluir margens pretas ou barras da interface; não é um simples upscale da prévia.
 - Para transições que exigem dois clipes simultâneos, mostra aviso e pede avançar alguns quadros em vez de criar imagem incoerente. Saída PNG local na galeria; o MP4 temporário é removido.
 - Projetos, originais, editor de áudio, TTS e integrações preservados. Compilação Android e comparação visual no aparelho ainda são necessárias.
 
-# Uai Cortes · v0.1.264 — CI 221: correção de compilação dos pop-ups
+# ALStudio · v0.1.264 — CI 221: correção de compilação dos pop-ups
 
 - Corrigida a ausência de `import androidx.compose.material3.Surface` em `ProjectDraftUi.kt`, que fazia o workflow 221 falhar em `:app:compileDebugKotlin`.
 - Adicionado teste de regressão para impedir que os diálogos usem `Surface` sem o import do Compose Material 3.
 - Preservados Editor de Áudio, importação de som de vídeos, cursor na onda sonora, recuperação de rascunhos, dados, assinatura e workflow de cinco APKs.
 - Testes estáticos e código-fonte precisam de confirmação pela compilação Android do próximo GitHub Actions.
 
-# Uai Cortes · v0.1.263 — cursor na onda sonora e edição direta do áudio de vídeo
+# ALStudio · v0.1.263 — cursor na onda sonora e edição direta do áudio de vídeo
 
 - Teste legado do atualizador sincronizado com “Reiniciar download”, preservando o controle de pausa e a validação SHA-256.
 - Editor de Áudio: cursor de reprodução se desloca visualmente na onda sonora usando posição real do player, com busca por toque respeitando o intervalo escolhido e alças independentes.
@@ -395,27 +399,27 @@ A Central Integrações e APIs agora inclui ElevenLabs, ao lado de Gemini e Amaz
 - Vídeos sem áudio compatível apresentam mensagem própria. MP3, WAV e M4A já aceitos continuam funcionando; fontes originais são preservadas.
 - Compatibilidade dos codecs e fidelidade de cursores/corte dependem de validação com APK e testes reais no Android; sintaxe e testes locais não substituem a compilação completa.
 
-# Uai Cortes · v0.1.262 — diálogos mais claros e atualização sem botão quebrado
+# ALStudio · v0.1.262 — diálogos mais claros e atualização sem botão quebrado
 
 - Pop-ups principais da Home e de Atualizações receberam hierarquia visual melhor, com ícones, mensagens de apoio e destaque para informações temporárias ou seguras.
 - O diálogo de Novo projeto ficou mais direto, com explicação curta e campo com orientação; Recuperar edição e Atualização disponível também foram reorganizados.
 - Na tela Atualizações, os controles de Pausar, Parar e Reiniciar download se adaptam a telas estreitas para impedir que o texto invada o retângulo do botão.
 - Alteração visual e de layout validada localmente; compilação Android completa e teste físico ainda precisam ser confirmados no CI/aparelho.
 
-# Uai Cortes · v0.1.261 — CI 218, quadro visível e reprodução única
+# ALStudio · v0.1.261 — CI 218, quadro visível e reprodução única
 
 - Atualizado o contrato de navegação para reconhecer o novo Editar áudio sem perder Dividir vídeo/Extrair áudio.
 - Botão de câmera salva a composição visível no editor via PixelCopy: vídeo, legendas, PiP e efeitos da prévia. A imagem reflete a resolução exibida na tela, não necessariamente a origem.
 - Em Cortar vídeo, a reprodução para ao fim do trecho selecionado e só recomeça após novo toque. Fonte original, recortes e exportação permanecem intactos.
 - CI e workflow ainda devem comprovar build Android; PixelCopy e saída PNG precisam de teste no aparelho.
 
-# Uai Cortes · v0.1.260 — Editor de Áudio independente
+# ALStudio · v0.1.260 — Editor de Áudio independente
 
 - Novo cartão Editar áudio na faixa de atalhos da Home, com seleção de arquivo via Android, forma de onda real em segundo plano quando suportada e recorte com duas alças.
 - Prévia somente do trecho selecionado com repetição opcional, ajuste fino de 0,1 s e exportação AAC em M4A no local escolhido via SAF. Arquivo original preservado.
 - Sem servidores ou chamadas à internet; duração de áudio e codecs dependem do aparelho. Build Android e validação física pendentes.
 
-# Uai Cortes · v0.1.259 — Estúdio de Voz reformulado
+# ALStudio · v0.1.259 — Estúdio de Voz reformulado
 
 - Tela Texto para Voz reorganizada como Estúdio de Voz: editor compacto, estimativa de duração, botão de colar, voz e apelido visíveis, estilos rápidos, idioma pt-BR/automático, opções técnicas recolhidas e botão de geração fixo acima da área de navegação/teclado.
 - Biblioteca de WAVs agora aceita renomeação, favoritos e metadados opcionais de voz/duração/trecho para novos áudios, preservando gravações antigas. Reprodução, exportação SAF e exclusão com confirmação mantidas.
@@ -423,14 +427,14 @@ A Central Integrações e APIs agora inclui ElevenLabs, ao lado de Gemini e Amaz
 - Continua sendo necessária a API Gemini para novas sínteses; nenhuma geração automática nem servidor adicional. A integração Android completa depende de GitHub Actions e testes físicos, não comprovados só pelos testes locais.
 - ZIP oficial inclui workflow `.github/workflows/android-apk.yml` na versão 0.1.259/versionCode 260.
 
-# Uai Cortes · v0.1.258 — Correção de compilação da Central de Vozes
+# ALStudio · v0.1.258 — Correção de compilação da Central de Vozes
 
 - Corrige o CI 215: `GeminiVoicePaging.range()` retorna `Pair<Int, Int>`; a Central agora mostra o último índice usando `second`, não `last`.
 - Mantidas as 500 vozes salvas, paginação por 50, filtros, favoritos, históricos WAV, autorizações e todo o sistema de edição e redes sociais.
 - Teste Kotlin isolado e contrato da tela acrescentados; build completo e geração dos cinco APKs ainda precisam de confirmação pelo GitHub Actions.
 - ZIP de fonte oficial contém `.github/workflows/android-apk.yml` sincronizado.
 
-# Uai Cortes · v0.1.257 — Central de Vozes paginada
+# ALStudio · v0.1.257 — Central de Vozes paginada
 
 - O catálogo Gemini pode salvar até 500 vozes. Exibição: 50 por página, mantendo busca e filtros globais sem rede por página.
 - Filtros rápidos visíveis; ações de renomeação, favoritos, prévia e detalhes alinhadas; comparação A/B mantida.
@@ -438,40 +442,40 @@ A Central Integrações e APIs agora inclui ElevenLabs, ao lado de Gemini e Amaz
 - O cache WAV e as vozes salvas não são removidos. Síntese de novas prévias continua sujeita à confirmação e cotas da API.
 - A compilação Android completa ainda precisa ser validada pelo CI; o ZIP traz `.github/workflows/android-apk.yml`.
 
-# Uai Cortes · v0.1.256 — Conexão YouTube simplificada
+# ALStudio · v0.1.256 — Conexão YouTube simplificada
 
 - Ao atualizar vídeos do YouTube de um canal antigo, o aplicativo identifica a conta Google escolhida e a associa ao canal apenas após verificar o ID pela API. Na atualização seguinte, tenta recuperar a autorização sem repetir a escolha.
 - Novos canais vinculados guardam automaticamente o e-mail verificado, mas nunca tokens OAuth. Você não precisa digitar seu e-mail para cada canal.
 - Se o Google revogar ou não conceder uma permissão, será necessário autorizar novamente. Consultas são explícitas; publicação ainda exige confirmação e escopo adicional.
 - Corrigido `horizontalScroll` em Texto para Voz, responsável pelo erro de compilação do workflow 213.
 
-# Uai Cortes · v0.1.255 — Vozes Google com renomeação e português BR
+# ALStudio · v0.1.255 — Vozes Google com renomeação e português BR
 
 - Central de Vozes: toque no lápis ao lado de uma voz para renomeá-la localmente; o identificador da voz Google não muda.
 - A geração Gemini TTS recebe orientação de fala pt-BR por padrão. Prévia e Texto para Voz permitem selecionar detecção automática. Testar pronúncia e sotaque em cada voz; não há garantia de sotaque brasileiro perfeito.
 - As prévias históricas sem orientação explícita permanecem acessíveis offline; novas amostras usam versão nova de cache.
 
-# Uai Cortes · v0.1.254 — Canais Google com conta associada
+# ALStudio · v0.1.254 — Canais Google com conta associada
 
 A atualização dos vídeos do YouTube usa a conta Google vinculada ao ID do canal, sem escolher novamente cada conta toda vez. Em Ajustes → Minhas contas e canais → Conta Google, informe uma vez o e-mail, confirme a autorização e o app valida o canal pela API antes de gravar a associação. Não persiste tokens OAuth. A leitura usa youtube.readonly, e o upload pede youtube.upload apenas durante publicação confirmada. Sem vínculo, não consulta a conta errada. Consentimento Google pode aparecer se necessário.
 
-# Uai Cortes · v0.1.253 — Correção do pacote de código-fonte do CI 210
+# ALStudio · v0.1.253 — Correção do pacote de código-fonte do CI 210
 
 O workflow 210 falhou antes da compilação porque a versão do workflow no GitHub ficou em 0.1.251 enquanto o código Android estava em 0.1.252. O ZIP de fonte anterior omitiu o diretório oculto `.github/`. Este pacote inclui o workflow atualizado e um teste que valida **o ZIP real extraído**, não só a pasta de desenvolvimento.
 
 **Para importar:** manter todos os arquivos e diretórios do ZIP, **inclusive `.github/workflows/android-apk.yml`**, ao enviar ao repositório. Gerar o pacote apenas com `python3 tools/package_source.py --output /caminho/arquivo.zip`. Verificar a alteração do workflow antes de executar novamente o GitHub Actions.
 
-# Uai Cortes · v0.1.252 — Correção da compilação CI 209
+# ALStudio · v0.1.252 — Correção da compilação CI 209
 
 O workflow **209** passou pelos testes Python e chegou ao Gradle, mas `:app:compileDebugKotlin` falhou em `ExportScreen.kt:501:36` por `Unresolved reference 'InfoOutline'`. A referência foi trocada por `Icons.Default.Info`, já utilizada em outras telas do aplicativo, sem alterar o texto, posicionamento ou comportamento da confirmação de exportação.
 
 Adicionado teste `tools/test_ci209_export_info_icon_contract.py` para rejeitar o símbolo inválido e manter o aviso de confirmação. O projeto preserva todos os recursos anteriores, incluindo YouTube/Facebook Páginas, Coqui/Chatterbox, Gemini, legendas, cinco APKs previstos e assinatura. O build Android ainda deve ser confirmado no GitHub Actions.
 
-# Uai Cortes · v0.1.251 — Correção do CI 208
+# ALStudio · v0.1.251 — Correção do CI 208
 
 O workflow 208 parou na validação Python porque um teste antigo ainda esperava o botão **Novidades** dentro das Configurações e histórico na tela pós-atualização. Esses itens foram intencionalmente removidos na v0.1.248. A versão 0.1.251 ajusta os testes ao comportamento atual sem regredir a interface, conservando o catálogo interno de histórico e a abertura automática de Novidades após atualizações. Mantém as funcionalidades anteriores de publicação, redes, vozes e exportação. Build Android e testes no aparelho seguem pendentes.
 
-# Uai Cortes · v0.1.250 — Redes com consulta de publicações Facebook
+# ALStudio · v0.1.250 — Redes com consulta de publicações Facebook
 
 - Redes Sociais passa a alternar entre vídeos do YouTube e publicações Facebook de Páginas autorizadas. A leitura Facebook acontece apenas quando o usuário solicita; filtros por Página e pesquisa local sobre o que foi carregado.
 - A Meta pode não devolver todos os Reels e pode omitir miniaturas/visualizações: o aplicativo informa a limitação, sem fabricar estatísticas ou realizar publicações.
@@ -481,7 +485,7 @@ O workflow 208 parou na validação Python porque um teste antigo ainda esperava
 
 A aba Redes Sociais agora destaca **Publicar vídeo** num cartão principal, seguido de Visão geral com filtros por canal e estatísticas realmente recebidas do YouTube. Os vídeos continuam em duas colunas com miniatura 16:9, título, origem e visualizações. As mensagens de ausência de canais/vídeos e a busca em janela central foram reorganizadas. Tudo respeita temas claro, escuro e AMOLED, sem criar solicitações de rede ao digitar. Não alteramos OAuth, armazenamento de projetos, esquema social, atualização dos canais ou envio de vídeos. Facebook/Reels não são listados ainda, pois faltam integração e autorização específicas de consulta. A validação visual e o build Android completos seguem pendentes.
 
-# Uai Cortes · v0.1.248 — Biblioteca de vídeos e publicação renovadas
+# ALStudio · v0.1.248 — Biblioteca de vídeos e publicação renovadas
 
 Na aba Redes Sociais, os **Vídeos publicados** de canais YouTube consultados aparecem em dois cartões por linha com imagem de capa real, contador de visualizações e indicação de canal. A lupa abre a busca local centralizada por título/canal; atualizar é uma ação manual única. Imagens de URL restrita (YouTube) são buscadas sem token OAuth e guardadas somente em cache de memória limitado. Miniaturas ainda podem faltar por falta de rede, remoção do vídeo ou CDN indisponível.
 
@@ -489,7 +493,7 @@ Na aba Redes Sociais, os **Vídeos publicados** de canais YouTube consultados ap
 
 O diálogo de exportação e o de autorização do YouTube usam o novo componente visual reutilizável com ações claras. A tela Novidades após atualização mostra apenas as alterações atuais; histórico técnico permanece na documentação e catálogo interno, mas não abre na interface pós-atualização. Não modificar apps/credenciais nem enviar vídeos sem toque explícito. Compilar CI e conferir UI no aparelho antes de usar como APK estável.
 
-# Uai Cortes · v0.1.247 — Vozes Google com histórico de prévias offline
+# ALStudio · v0.1.247 — Vozes Google com histórico de prévias offline
 
 A Central de Vozes Gemini ganhou acesso a amostras WAV anteriores, mesmo depois de trocar a frase de comparação, o modelo ou o estilo. Na ficha de uma voz, use **Prévias offline** para listar o histórico local conhecido, reproduzir, parar, salvar WAV via seletor de arquivos do Android ou excluir só a amostra escolhida. O catálogo, os favoritos, as narrações e os projetos não são alterados.
 
@@ -497,7 +501,7 @@ O filtro **Somente prévias da frase/modelo atuais** continua existindo, separad
 
 A síntese Gemini mantém confirmação explícita de envio e possível custo; ações offline não geram requisições. Para impedir confusão no cache, a geração congela modelo, texto e instrução de estilo no início da chamada. Arquivos WAV exportados são salvos somente no destino escolhido, podendo ser usados em editores externos conforme termos dos serviços. Testes Android reais e CI ainda devem confirmar funcionamento.
 
-# Uai Cortes · v0.1.246 — Fotos e projetos com mídia ausente
+# ALStudio · v0.1.246 — Fotos e projetos com mídia ausente
 
 A importação de fotos agora tenta reconhecer o formato pelos dados decodificados quando a galeria retorna MIME genérico ou não fornece metadados. A validação ainda limita imagens a 24 MiB e 24 megapixels, rejeita formatos não suportados e cancela cópias de forma segura ao sair da tela. Nenhum original é apagado.
 
@@ -505,7 +509,7 @@ Quando um projeto encontra fontes inacessíveis, é apresentado um aviso com a o
 
 O relatório diagnóstico opcional inclui a contagem (não a identidade) das mídias inacessíveis. Mensagens de importação evitam detalhes privados de provedores externos. Esta é uma versão de código-fonte; validar no APK real os provedores de galeria, o acesso após reiniciar e a reprodução da timeline. As diferenças visuais de legendas na exportação ainda precisam de comparação física de quadros.
 
-# Uai Cortes · v0.1.245 — Atualizações, legendas e exportação
+# ALStudio · v0.1.245 — Atualizações, legendas e exportação
 
 A tela Atualizações agora oferece **Pausar / Retomar / Parar** o download do APK. Retomar usa Range somente quando o servidor retorna intervalo correto; em outro caso reinicia sem reaproveitar um arquivo incompatível. A instalação continua dependendo de verificação SHA-256 e consentimento do Android.
 
@@ -515,7 +519,7 @@ A exportação pede confirmação, mostra o nome sem `.mp4` no campo, adiciona a
 
 O diagnóstico opcional registra estados de download e exportação, classifica motivos de encerramento quando o Android fornece essa informação e limita taps redundantes. Os logs não capturam conteúdo privado. Esta é uma versão-fonte 0.1.245/versionCode 246; não é garantia de compilação nem de paridade visual sem CI/testes físicos.
 
-# Uai Cortes · v0.1.244 — Correção Kotlin do karaokê rosa (CI 203)
+# ALStudio · v0.1.244 — Correção Kotlin do karaokê rosa (CI 203)
 
 O teste antigo de Texto para Voz foi ajustado ao atalho `HomeActionTile` da faixa horizontal, sem recolocar cartões duplicados na tela inicial.
 
@@ -524,7 +528,7 @@ O workflow 203 parou na compilação Kotlin (Debug e Release) porque `SubtitleKa
 
 Esta correção foi aplicada sobre **0.1.243**, preservando os sete atalhos azuis com rolagem horizontal, o renomear de projetos, o karaokê rosa e as vozes Coqui/Chatterbox. É uma atualização de código-fonte para **0.1.244/versionCode 245**; os cinco APKs Release e o comportamento visual no aparelho exigem verificação pelo GitHub Actions e dispositivo Android.
 
-# Uai Cortes · v0.1.243 — Sete atalhos roláveis e renomeação de projetos
+# ALStudio · v0.1.243 — Sete atalhos roláveis e renomeação de projetos
 
 A página inicial reúne **Novo projeto**, **Animar fotos**, **Estúdio de Cenas**, **Vozes Google**, **Texto para Voz**, **Extrair áudio** e **Dividir vídeo** em uma única faixa de cartões azuis com rolagem horizontal. Os cartões grandes e botões independentes que ocupavam espaço abaixo foram removidos. Cada atalho mantém seu destino original.
 
@@ -532,7 +536,7 @@ Em **Edições recentes** e na aba **Projetos**, toque no **lápis** ao lado da 
 
 A novidade mantém as legendas karaokê rosa, a biblioteca Coqui/Chatterbox, a exportação e o schema de projetos anterior. Regresso e sintaxe podem ser verificados localmente; compile no GitHub Actions e teste a interface em Android antes de publicar como validada.
 
-# Uai Cortes · v0.1.242 — Karaokê rosa igual ao estilo do vídeo
+# ALStudio · v0.1.242 — Karaokê rosa igual ao estilo do vídeo
 
 A galeria **Legendas > Estilo** agora destaca **Karaokê rosa do vídeo** como primeira opção. As letras são brancas e maiúsculas, com contorno preto e a palavra falada destacada por um retângulo rosa arredondado. O fundo do restante da frase permanece transparente. A prévia, a miniatura do estilo e a exportação Media3 usam o mesmo efeito `karaoke_badge`.
 
@@ -540,37 +544,37 @@ Nas **Legendas automáticas**, a aparência inicial sugerida é **Rosa do vídeo
 
 A fonte é a sans-serif em negrito do Android, similar, não necessariamente idêntica à usada na referência. Não muda modelos de voz nem serviços externos. A compilação e o vídeo exportado precisam ser validados em aparelho/CI.
 
-# Uai Cortes · v0.1.241 — Biblioteca de vozes clonadas Coqui + Chatterbox
+# ALStudio · v0.1.241 — Biblioteca de vozes clonadas Coqui + Chatterbox
 
 Em **Vozes IA > Clonar voz**, importe uma referência WAV de 3–30 segundos, escolha Coqui XTTS-v2 ou Chatterbox Multilingual V3, fixe-a no personagem e gere novas falas. Os modelos são processados por serviço Python HTTPS externo, com token informado em cada sessão. O app mantém a referência privada e insere WAVs após ação explícita, sem regenerar por Gemini. O backend e as instruções estão em `tools/voice_bridge/README.md`.
 
 > É necessário configurar e executar o serviço Python: o APK não inclui modelos ou clonagem local Android. Coqui XTTS-v2 pode restringir o uso comercial dos áudios. Não clonar vozes sem autorização. O workflow 201 interrompeu na regressão legada da interface (4 ramos de botões / contador de áudios); os contratos foram corrigidos.
 
-# Uai Cortes · v0.1.240 — Vozes IA: personagens, humor e importação externa
+# ALStudio · v0.1.240 — Vozes IA: personagens, humor e importação externa
 
 A tela **Vozes IA** respeita agora a voz fixa de cada personagem nas gerações em lote; os humores individuais continuam independentes. Com personagens definidos, a barra principal mostra Personagens e a lista de falas não permite trocar a voz individualmente. Toque numa fala para abrir ações, incluindo escolher humor ou importar áudio externo (WAV, MP3, M4A, AAC e OGG até 64 MiB). O áudio importado é guardado privadamente, validado e associado apenas à fala escolhida, sem gastar cota Gemini; o WAV anterior não é apagado automaticamente. Lembretes de pendência têm X e progresso separado. Dados de projeto schemaVersion 4, integração Gemini, Polly, Redes e cinco APKs preservados. Compilação Gradle Android e testes físicos continuam pendentes.
 
-# Uai Cortes · v0.1.239 — Backups privados na importação e correção CI199
+# ALStudio · v0.1.239 — Backups privados na importação e correção CI199
 
 As cópias de segurança de vídeos, áudios e imagens importados para projetos agora ficam em `filesDir/project_media_v1/<ID>/` e são acessadas por FileProvider, sem registrar novos itens no MediaStore e sem duplicar vídeos na Galeria. A cópia permanece integral, verificada e atômica. Os vídeos finais exportados continuam sendo salvos normalmente na galeria.
 
-Projetos antigos continuam usando as URIs previamente salvas, inclusive os arquivos públicos de `Filmes/UaiCortes/Projetos/`. Nenhuma mídia legada é excluída nem migrada automaticamente. **A mudança evita novas duplicações na galeria, mas não recupera espaço ocupado por cópias já criadas.** Limpar dados ou desinstalar o aplicativo remove arquivos privados e pode deixar projetos sem suas mídias; preservar backup/exportações antes dessas ações.
+Projetos antigos continuam usando as URIs previamente salvas, inclusive os arquivos públicos de `Filmes/ALStudio/Projetos/`. Nenhuma mídia legada é excluída nem migrada automaticamente. **A mudança evita novas duplicações na galeria, mas não recupera espaço ocupado por cópias já criadas.** Limpar dados ou desinstalar o aplicativo remove arquivos privados e pode deixar projetos sem suas mídias; preservar backup/exportações antes dessas ações.
 
 Corrigida a falha do workflow 199 (`SocialYouTubeLibraryAggregateTest.loadedChannelCountConsidersOnlyNonEmptyLists`): a contagem local de canais com vídeos não inclui listas vazias, enquanto as métricas oficiais dos canais permanecem independentes. Versão 0.1.239, versionCode 240. A compilação Android e testes reais de recuperação/reprodução precisam passar no CI/aparelho.
 
-# Uai Cortes · v0.1.238 — painel Redes unificado
+# ALStudio · v0.1.238 — painel Redes unificado
 
-A tela Redes agora reúne canais em uma faixa rolável (Todos/individual), estatísticas de canais consultadas do YouTube e vídeos anteriores junto dos uploads confirmados pelo Uai Cortes. O cartão Desempenho vazio foi removido; a ajuda fica no cabeçalho e o histórico técnico continua disponível recolhido. Consultas exigem ação explícita; a última resposta fica em cache privado local, sem tokens Google nem sincronização em segundo plano. Versão 0.1.238/versionCode 239; build Android e teste real OAuth pendentes.
+A tela Redes agora reúne canais em uma faixa rolável (Todos/individual), estatísticas de canais consultadas do YouTube e vídeos anteriores junto dos uploads confirmados pelo ALStudio. O cartão Desempenho vazio foi removido; a ajuda fica no cabeçalho e o histórico técnico continua disponível recolhido. Consultas exigem ação explícita; a última resposta fica em cache privado local, sem tokens Google nem sincronização em segundo plano. Versão 0.1.238/versionCode 239; build Android e teste real OAuth pendentes.
 
-# Uai Cortes · v0.1.237 — Correção da reprodução no editor
+# ALStudio · v0.1.237 — Correção da reprodução no editor
 
 A prévia do editor agora **para ao concluir o último clipe**, em vez de repetir o projeto sem fim. Ao minimizar o aplicativo, bloquear a tela ou abrir outro app, a prévia é **pausada pelo ciclo de vida Android** e não retoma automaticamente quando o usuário volta. Se tocar em Play após o fim, a reprodução começa do início do projeto. Essas mudanças não alteram o vídeo exportado, os áudios originais, nem o posicionamento do projeto. Versão 0.1.237/versionCode 238. APK e teste em aparelho pendentes.
 
-# Uai Cortes · v0.1.236 — Correção CI196 do teste da biblioteca YouTube
+# ALStudio · v0.1.236 — Correção CI196 do teste da biblioteca YouTube
 
 A versão 0.1.236 (versionCode 237) atualiza o contrato de regressão `test_social_youtube_history_228_contract.py` para a UI da biblioteca YouTube existente desde 0.1.235: visualizações nos vídeos e agregação dos canais consultados, com paginação individual. O workflow 196 parava na etapa Python antes do build. O comportamento de publicação e as credenciais permanecem preservados. É necessário confirmar a compilação completa pelo GitHub Actions.
 
-# Uai Cortes · v0.1.235 — Redes mais compacta e biblioteca YouTube agregada
+# ALStudio · v0.1.235 — Redes mais compacta e biblioteca YouTube agregada
 
 A versão 0.1.235 (versionCode 236) reorganiza a aba **Redes Sociais** para economizar espaço, exibindo as contas em grade com dois quadrinhos por linha quando possível. A área **Vídeos do YouTube** agora mostra as visualizações de cada vídeo e junta, em uma única lista e resumo, os dados já carregados de todos os canais consultados na sessão. A consulta continua manual, sem importar vídeos ao histórico do app e sem persistir tokens OAuth. Build Android e teste real no aparelho seguem pendentes.
 
@@ -579,39 +583,39 @@ Na Central de Vozes, abra **A/B** e toque em **Teste cego**. Com pelo menos duas
 
 As avaliações continuam apenas no dispositivo e são subjetivas. O filtro de ocultar vozes parecidas foi corrigido para respeitar pares marcados explicitamente como diferentes, mesmo em cadeias de similaridade. Vozes de outros idiomas mantêm aviso de pronúncia não garantida em português. Amazon Polly, Gemini, cinco APKs e projetos anteriores permanecem preservados.
 
-# Uai Cortes · v0.1.233 — Comparação A/B e descoberta de vozes Gemini
+# ALStudio · v0.1.233 — Comparação A/B e descoberta de vozes Gemini
 
 Na Central de Vozes, selecione A/B diretamente em cada cartão, reproduza o mesmo texto e registre localmente sua impressão de vozes parecidas ou diferentes. Em Filtros, a opção **Ocultar vozes que marquei como parecidas** mantém ao menos uma voz de cada grupo, priorizando favoritas. Isso não é prova de identidade acústica nem aplica classificação automática.
 
 Em Configurações da Central, **Consultar todos os idiomas** busca o catálogo geral Gemini mediante toque, combina novas entradas com o catálogo atual até o limite local de 500 e preserva favoritos, apelidos e prévias; vozes catalogadas em outro idioma podem pronunciar português incorretamente. Só a geração de nova prévia envia texto e requer confirmação. A integração Amazon Polly, seu controle de caracteres e o editor permanecem independentes.
 
-# Uai Cortes · v0.1.232 — Amazon Polly e controle de consumo
+# ALStudio · v0.1.232 — Amazon Polly e controle de consumo
 
 Em **Central de APIs e Contas > Amazon Polly**, cadastrar credenciais próprias AWS IAM com permissões `polly:DescribeVoices` e `polly:SynthesizeSpeech`, região da chave e token temporário opcional. O segredo é criptografado no Android Keystore, sem chaves no repositório, e pode ser importado/exportado somente por solicitação, com alerta de risco. Consultar vozes brasileiras não gera áudio; síntese MP3 exige confirmação e não tem retry automático. Limites locais diários e mensais opcionais, histórico CSV somente dos caracteres informados pela AWS e preços públicos estimados, não faturamento real nem saldo AWS. Gemini, Redes e editor permanecem independentes.
 
-# Uai Cortes · v0.1.231 — Central de Vozes organizada e comparação A/B
+# ALStudio · v0.1.231 — Central de Vozes organizada e comparação A/B
 
 A Central de Vozes foi compactada para corrigir a área superior em Android edge-to-edge, esconder ajustes infrequentes e expor filtros reais do catálogo Gemini (idioma, sotaque, contexto e persona), sem inferir identidade ou timbre a partir do nome. Apelidos são locais e preservam os IDs. A/B compara duas vozes usando a mesma frase, estilo e modelo, com prévias curtas, padrão ou personalizadas. Só gera uma amostra após confirmação explícita e mantém as anteriores. A seleção segue compartilhada pela Home, Texto para Voz e editor, sem gerar áudio ao selecionar. Compilação Android e teste real com vozes ainda pendentes.
 
-# Uai Cortes · v0.1.230 — Correção de compilação do Texto para Voz
+# ALStudio · v0.1.230 — Correção de compilação do Texto para Voz
 
 A versão 0.1.230 (versionCode 231) corrige o import `BackHandler` do novo módulo independente Texto para Voz, que ocasionava falha Kotlin no workflow 191. Não altera as chamadas Gemini, a integração do editor, a assinatura Android, a navegação ou o armazenamento de WAV. A compilação Android e o teste real no celular devem ser validados no GitHub Actions e no aparelho.
 
-# Uai Cortes · v0.1.229 — Texto para Voz Gemini independente
+# ALStudio · v0.1.229 — Texto para Voz Gemini independente
 
 A Home agora tem **Texto para Voz**: uma tela separada do editor para digitar/colar texto, selecionar voz na Central de Vozes Gemini, escolher modelo e interpretação, confirmar geração, ouvir, guardar e exportar WAV via Storage Access Framework. Os áudios persistem em armazenamento interno até serem excluídos; cópias exportadas ficam no destino escolhido.
 
 Exibe caracteres, **estimativa aproximada** de tokens do texto (não representa cota/cobrança) e o total efetivamente informado pela API quando disponível. Nenhuma chamada é iniciada pela digitação ou abertura da tela. A chave Gemini configurada no app é reutilizada. Rascunho em memória, sem salvar automaticamente conteúdo de texto. Não integra narrações ao projeto ou ao editor.
 
-# Uai Cortes · v0.1.228 — Consulta de vídeos antigos e Redes compactas
+# ALStudio · v0.1.228 — Consulta de vídeos antigos e Redes compactas
 
-- A aba **Redes** separa **Vídeos do YouTube** (biblioteca remota consultada manualmente) de **Envios pelo Uai Cortes** (histórico local existente). A consulta usa somente o canal selecionado e exige OAuth Google com `youtube.readonly` e confirmação do ID.
+- A aba **Redes** separa **Vídeos do YouTube** (biblioteca remota consultada manualmente) de **Envios pelo ALStudio** (histórico local existente). A consulta usa somente o canal selecionado e exige OAuth Google com `youtube.readonly` e confirmação do ID.
 - Botão **Buscar vídeos anteriores** carrega 20 itens por página da playlist de uploads do canal; **Carregar mais vídeos antigos** traz páginas adicionais, até 300 itens por consulta de sessão, e o campo Filtrar pesquisa apenas títulos das páginas já carregadas.
 - Nada é sincronizado em segundo plano. Resultados remotos são mantidos somente em memória, sem gravar tokens, dados de vídeos de terceiros ou alterar publicações e projetos existentes.
 - Filtros do histórico local passaram a caber numa linha rolável. Erros de rede ou acesso não são apresentados como ausência de vídeos.
 - A verificação real com dois canais e o build Android completo dependem dos testes GitHub Actions/em aparelho.
 
-# Uai Cortes · v0.1.227 — Redes e publicação compactas
+# ALStudio · v0.1.227 — Redes e publicação compactas
 
 - Redes agora apresenta cada conta em uma linha compacta com nome e tipo; verificar, vincular ou remover aparecem ao expandir. O status de cadastro não afirma login permanente.
 - Histórico mantém filtros e avisos importantes, mas recolhe consultas, métricas, Studio, compartilhamento e detalhes, reduzindo o excesso de botões visíveis.
@@ -619,7 +623,7 @@ Exibe caracteres, **estimativa aproximada** de tokens do texto (não representa 
 - A autorização e o envio continuam exigindo confirmação e canal certo. Nenhum token persistido, sem migração do catálogo social schema 1 ou projetos schema 4, sem reenvio automático.
 - Compilação Gradle/Android e testes físicos de acessibilidade, upload e layout continuam pendentes.
 
-# Uai Cortes · v0.1.226 — Histórico de publicação e status do YouTube
+# ALStudio · v0.1.226 — Histórico de publicação e status do YouTube
 
 ## Novidades v0.1.226
 
@@ -629,7 +633,7 @@ Exibe caracteres, **estimativa aproximada** de tokens do texto (não representa 
 - Cache local de status público sem tokens, campos opcionais compatíveis com `social_v1` e `schemaVersion=4`; nenhuma chamada automática nem reenvio após upload incerto.
 - Build Android, API real, processamento remoto e visual no aparelho ainda pendentes de validação.
 
-# Uai Cortes · v0.1.225 — Publicação após exportação mais direta
+# ALStudio · v0.1.225 — Publicação após exportação mais direta
 
 - Ao salvar um vídeo, **Publicar vídeo** é a ação principal. Descrição, Gemini e compartilhamento manual continuam disponíveis em opções secundárias.
 - A tela **Publicar vídeo** reúne canal, título editável, descrição/hashtags e privacidade. Com um único canal YouTube selecionado, Continuar abre diretamente a confirmação de autorização/envio; vários destinos seguem com confirmação individual.
@@ -637,145 +641,145 @@ Exibe caracteres, **estimativa aproximada** de tokens do texto (não representa 
 - O diagnóstico de resolução tenta ler a orientação do arquivo MP4 salvo; sem metadados, mantém a informação do exportador, sinalizando a limitação. Catálogo social schema 1 e projetos schema 4 preservados, inclusive títulos antigos.
 - Build Gradle, teste real YouTube e verificação visual em Android permanecem necessários.
 
-# Uai Cortes · v0.1.224 — Confirmação de contas sociais mais simples
+# ALStudio · v0.1.224 — Confirmação de contas sociais mais simples
 
 - v0.1.224: confirmação de canais YouTube e Páginas Facebook compacta, com dados públicos, botões visíveis e diálogo reutilizado em Redes e Integrações. OAuth, catálogo social, assinatura e exportação preservados.
 A aba **Redes > Adicionar** agora apresenta conexão automática de YouTube e Facebook Página. O app consulta o canal ou Página pela API e pede confirmação antes de salvar nome e ID públicos; permite vários canais Google por seleção de conta e evita duplicatas. Destinos sem OAuth validado continuam manuais. Na hora de publicar, o ID do canal é novamente comparado ao ID autorizado. HTTP 403 YouTube informa categoria conhecida de erro sem exibir resposta privada. A API YouTube Data v3 precisa estar ativa no Google Cloud; mudanças no código não resolvem quotas ou permissões bloqueadas. Teste real Android/Meta/OAuth e Gradle pendentes.
 
-# Uai Cortes · v0.1.222 — Correção do build do painel de voz
+# ALStudio · v0.1.222 — Correção do build do painel de voz
 O workflow 184 identificou que o novo painel inferior em **Editor > Áudio > Melhorar voz** utiliza APIs experimentais do Compose Material 3 sem `@OptIn`. A correção declara `@OptIn(ExperimentalMaterial3Api::class)` no componente afetado, sem modificar efeitos, projetos nem exportação. Incluído teste de regressão CI184; compilação Android final depende de reexecutar o GitHub Actions.
 
-# Uai Cortes · v0.1.221 — Ajustes de voz em pop-ups
-Em **Editor > Áudio > Melhorar voz**, o painel mostra só a faixa, o estilo atual, quatro atalhos (Estilo, Ajustes, Equalizador, Limpeza), perfis e comparação Original/Tratada. Os detalhes são editados em painéis inferiores Material 3 com o mesmo tema e formas do Uai Cortes, sem opções cortadas por rolagem horizontal. O processamento PCM, presets, perfis e exportação permanecem inalterados.
+# ALStudio · v0.1.221 — Ajustes de voz em pop-ups
+Em **Editor > Áudio > Melhorar voz**, o painel mostra só a faixa, o estilo atual, quatro atalhos (Estilo, Ajustes, Equalizador, Limpeza), perfis e comparação Original/Tratada. Os detalhes são editados em painéis inferiores Material 3 com o mesmo tema e formas do ALStudio, sem opções cortadas por rolagem horizontal. O processamento PCM, presets, perfis e exportação permanecem inalterados.
 
-# Uai Cortes · v0.1.220 — Tratamento de voz aperfeiçoado
+# ALStudio · v0.1.220 — Tratamento de voz aperfeiçoado
 
 Em **Editor > Áudio > Melhorar voz**, o painel oferece Natural/Encorpada/Clara/Estúdio, intensidade, compressão, compensação de volume, EQ de quatro bandas (±6 dB), de-esser e redução de ruído leve por expander. A/B retoma o mesmo ponto da faixa ao alternar. Três perfis de ajuste podem ser salvos localmente; é possível copiar o ajuste para outros vídeos mediante confirmação. Os efeitos offline são aplicados na exportação Media3 à fonte escolhida, sem alterar os arquivos originais nem automaticamente a música de fundo. Não há RNNoise, separação de fontes, cálculo LUFS ou limitador true peak nesta versão. A qualidade auditiva, a compilação Android e o uso de memória devem ser verificados no aparelho.
 
-# Uai Cortes · v0.1.219 — Melhorar voz offline no editor
+# ALStudio · v0.1.219 — Melhorar voz offline no editor
 
 Em **Editor > Áudio > Melhorar voz**, selecione o áudio de um vídeo ou uma faixa adicionada. Ative Natural, Encorpada ou Clara e ajuste a intensidade; o **Equalizador (EQ) avançado** permite alterar graves, corpo/médios e clareza (±4 dB). Use **Original** e **Tratada** para comparar a fonte isolada. Os mesmos filtros PCM são usados na exportação Media3, sem modificar a mídia de origem. Projetos anteriores mantêm o efeito desligado. O efeito não isola voz de música nem remove ruído por IA; processamento e testes de nível de saída dependem de avaliação em aparelho. Release 0.1.219, versionCode 220.
 
-# Uai Cortes · v0.1.218 — Correção CI180 (YouTube)
+# ALStudio · v0.1.218 — Correção CI180 (YouTube)
 **Atualização v0.1.218 (versionCode 219):** correção do teste estrutural legado do YouTube, que ainda exigia `testBusy` na tela antiga; agora valida o estado real (`youtubeBusy`) do upload e o teste Google OAuth na nova Central de Integrações. Sem alterar o fluxo de publicação, credenciais, interface ou schema 4. Build Gradle e OAuth real pendentes.
 
-# Uai Cortes · v0.1.217 — Integrações e redes sociais
+# ALStudio · v0.1.217 — Integrações e redes sociais
 
 **Atualização v0.1.217 (versionCode 218):** Central de Integrações reorganizada com cartões compactos, telas específicas para cada serviço e guias de configuração em português; a aba Redes coloca publicar e contas em primeiro plano, mantendo autorizações reais, testes opcionais e compartilhamento manual. Versão de código-fonte; ainda requer build Gradle e testes Android reais.
 
-# Uai Cortes · versão 0.1.216 — divisão de vídeo revisada (versionCode 217)
+# ALStudio · versão 0.1.216 — divisão de vídeo revisada (versionCode 217)
 - Revisão de Dividir vídeo: cópia MP4 cooperativamente cancelável, limpeza de itens não publicados, isolamento de callbacks antigos após nova tentativa, grupos de duração com memória de seleção e campos HH:MM:SS responsivos.
 - Preserva 9,5/10/30/60s, presets em minutos e duração personalizada, limite 180 partes, Media3 e módulos existentes.
 - Validação: contratos Python/Kotlin; build Android e teste real ainda pendentes.
 
-# Uai Cortes · versão 0.1.215 — opções de divisão para redes sociais (versionCode 216)
+# ALStudio · versão 0.1.215 — opções de divisão para redes sociais (versionCode 216)
 - **Dividir vídeo**: cortes rápidos (9,5, 10, 30 e 60 s), em minutos (1, 1min05s, 2, 2min59s, 3, 4 e 8 min) e duração personalizada (HH:MM:SS entre 1 s e 23h59min59s).
 - Cálculo de até 180 partes com última parte menor quando necessário, prévia precisa e avisos para trabalhos grandes. O app não garante requisitos de monetização; cada plataforma aplica condições próprias.
 - Media3, salvamento de MP4/M4A, vídeo original e fluxo de resultado mantidos. Requer build Gradle e testes físicos no Android.
 
-# Uai Cortes · versão 0.1.214 — Revisão de extração e arquivos incompletos (versionCode 215)
+# ALStudio · versão 0.1.214 — Revisão de extração e arquivos incompletos (versionCode 215)
 - **Extrair áudio**: continua com escolha SAF, progresso em tela cheia e resultado real. Agora há opção explícita de apagar somente o arquivo M4A parcial criado na tentativa cancelada/com erro, com diálogo de confirmação.
 - A limpeza espera o fechamento da cópia; se o provedor de documentos rejeitar a exclusão, o usuário recebe mensagem para usar Arquivos. Não apaga automaticamente documentos nem a mídia original.
 - Mantidos Dividir vídeo, edição, projetos, cinco variantes previstas e assinatura. Ainda requer compilação Android no CI e testes SAF com provedores reais.
 
-# Uai Cortes · versão 0.1.213 — Extrair áudio em tela cheia (versionCode 214)
+# ALStudio · versão 0.1.213 — Extrair áudio em tela cheia (versionCode 214)
 - **Extrair áudio**: após escolher o local de destino do M4A no seletor Android, acompanhar a operação em tela cheia. As fases informam quando o Media3 extrai e quando o aplicativo grava o arquivo final.
 - Resultado mostra o arquivo M4A somente depois de uma gravação concluída, com opção de ouvi-lo, finalizar ou começar outra extração. Erro e cancelamento apresentam feedback específico; arquivo parcial no destino SAF pode precisar ser excluído manualmente.
 - Mantidos os controles e as telas da divisão da 0.1.212, áudio AAC em M4A, vídeos originais, cinco APKs previstos e dados dos projetos.
 - Compilação Android no GitHub Actions e teste físico permanecem pendentes.
 
-# Uai Cortes · versão 0.1.212 — Dividir vídeo em tela inteira (versionCode 213)
+# ALStudio · versão 0.1.212 — Dividir vídeo em tela inteira (versionCode 213)
 - **Dividir vídeo**: o processamento agora ocupa uma tela própria, indicando exatamente qual parte está sendo cortada ou salva. Ao finalizar, a tela Resultado lista os MP4 e M4A realmente publicados e permite abrir cada arquivo, além de iniciar nova divisão.
 - Cancelar pede confirmação, não apaga originais nem partes já gravadas. A barra avança apenas com partes completas; não é uma estimativa de FPS nem de bytes do Media3.
 - Requer CI Gradle, Lint e validação visual/funcional em Android físico. Nenhum APK validado foi produzido nesta edição.
 
-# Uai Cortes · versão 0.1.211 — Dividir vídeo responsivo (versionCode 212)
+# ALStudio · versão 0.1.211 — Dividir vídeo responsivo (versionCode 212)
 - **Dividir vídeo**: a seleção de 9,5/10 s se adapta a larguras menores e fonte ampliada; cartões de áudio e duração sinalizam estado para acessibilidade. Progresso informa a parte real, sem percentual fictício.
 - Testar em dispositivos Android e tema escuro/AMOLED, inclusive fontes de 130% ou mais. O ambiente de edição não possui Android SDK e não conseguiu verificar compilação Gradle/CI no GitHub.
 
-# Uai Cortes · versão 0.1.210 — interface Dividir vídeo renovada (versionCode 211)
+# ALStudio · versão 0.1.210 — interface Dividir vídeo renovada (versionCode 211)
 - **Dividir vídeo**: interface por etapas, seleção de mídia destacada, cartões para 9,5 s/10 s e modos de áudio, prévia recolhível das partes e ação fixa no rodapé. Mesmos formatos, cópias e destinos anteriores.
 - Essa evolução é visual. Requer validar compilação Gradle/Android Lint e testar em aparelho, principalmente telas pequenas, rolagem, acessibilidade e tema escuro.
 
-# Uai Cortes · versão 0.1.209 — ferramentas do editor simplificadas (versionCode 210)
+# ALStudio · versão 0.1.209 — ferramentas do editor simplificadas (versionCode 210)
 
 - A barra horizontal de edição não inclui mais Animar imagens nem Prompt Flow. Use **Animar fotos** e **Estúdio de Cenas** pela Home.
 - Mantidos Corte, Transição, Legendas, Áudio, Marca d'água, Vozes IA e Descrição no editor, com Salvar no cabeçalho e inclusão de mídias na linha do tempo.
 - A atualização mantém a proteção de mídias, rascunhos, schema 4 e exportação; conferir CI e testes no Android antes da distribuição.
 
-# Uai Cortes · versão 0.1.208 — correção de regressão CI172 (versionCode 209)
+# ALStudio · versão 0.1.208 — correção de regressão CI172 (versionCode 209)
 
 - O workflow 172 parou antes do Gradle porque `tools/test_main_image_clip_169_contract.py` ainda procurava o antigo atalho **Imagem** na barra inferior do editor.
 - O teste agora verifica a integração real da inserção de imagens pelo menu **Linha do tempo > Adicionar**, incluindo o encaminhamento a `onAddImage`. Não foram restaurados botões duplicados nem alterada a lógica de inserção/exportação.
 - Mantidas as melhorias de 0.1.205–0.1.207: cópias de mídias, Salvar no cabeçalho, Animar imagens em posição visível e Sobre sem duplicar o histórico. `schemaVersion=4` permanece intacto.
 - Testes de contrato e verificação do pacote-fonte podem passar localmente; Gradle Android, Android Lint e os cinco APKs Release ainda dependem de novo CI. Não há APK validado nesta entrega.
 
-# Uai Cortes · versão 0.1.207 — proteção de mídias, editor e informações (versionCode 208)
+# ALStudio · versão 0.1.207 — proteção de mídias, editor e informações (versionCode 208)
 
 - **Parte 1 · 0.1.205 (versionCode 206):** cópia automática de vídeos, áudios e PiPs, com MediaStore e confirmação antes do uso, reuso por projeto, limpeza de cópias parciais e proteção conservadora de projetos antigos ao reabrir. Imagens da faixa principal mantêm a cópia privada anterior.
 - **Parte 2 · 0.1.206 (versionCode 207):** Salvar fixo no cabeçalho; Reparar mídias no menu; Animar imagens em destaque e retorno ao editor; Vídeo/Imagem/PiP inseridos pela linha do tempo.
 - **Parte 3 · 0.1.207 (versionCode 208):** Sobre exibe um único destaque, desenvolvedor Adriedson Lemos, cópia da chave Pix e GitHub obtido do repositório embutido no build; Novidades no topo das Configurações e fluxo pós-atualização preservado.
 
-**Armazenamento:** Android 10+ usa Filmes/Música/Imagens conforme o tipo, sob `UaiCortes/Projetos/<ID>`; Android 8/9 usa cópia privada. Os originais não são movidos ou apagados. Cópias de mídia não substituem backup externo; projetos antigos devem ser salvos após a proteção.
+**Armazenamento:** Android 10+ usa Filmes/Música/Imagens conforme o tipo, sob `ALStudio/Projetos/<ID>`; Android 8/9 usa cópia privada. Os originais não são movidos ou apagados. Cópias de mídia não substituem backup externo; projetos antigos devem ser salvos após a proteção.
 
 **Validação:** testes estruturais e scripts locais; `:subtitle-core:test`, `:app:testDebugUnitTest`, `:app:lintDebug` e `:app:assembleRelease` ainda precisam ser executados no CI. Testar em aparelho cópias MediaStore, exportação e interface; não há APK validado localmente.
 
-# Uai Cortes · versão 0.1.204 — Subtitle Studio: animações suaves (versionCode 205)
+# ALStudio · versão 0.1.204 — Subtitle Studio: animações suaves (versionCode 205)
 
 **Subtitle Studio, segunda etapa:** Pop suave, Cinema suave, Fade delicado, Impacto limpo e Deslizar suave; curvas temporais determinísticas implementadas no módulo `:subtitle-core` e usadas na prévia Compose e na exportação Media3. Os oito estilos recomendados passam a usar novas curvas quando apropriado, mantendo todos os 25 modelos legados e animações anteriores. As animações usam tempo absoluto, sem rede e sem Lottie/libass; velocidade existente (0,5×–2×) continua válida.
 
 **Compatibilidade:** esquema de projeto 4, textos originais, SRT, horários por palavra, personagens, vozes Gemini, mídia e cinco variantes APK preservados. Build Gradle, Lint e renderização MP4 real ainda precisam ser verificados no GitHub Actions e em aparelho.
 
-# Uai Cortes · versão 0.1.203 — Correção CI169: fontes do Subtitle Studio (versionCode 204)
+# ALStudio · versão 0.1.203 — Correção CI169: fontes do Subtitle Studio (versionCode 204)
 
 O workflow 169 compilou Kotlin, mas `:app:testDebugUnitTest` reprovou 1 de 636 testes: `SubtitleTypographyTest.fontsAreLocalAndUnknownFallsBack`. O teste ainda exigia três famílias, embora o Subtitle Studio 0.1.202 tenha acrescentado a fonte local Cursiva. Atualizado o contrato para quatro famílias e acrescentado round-trip da fonte Cursiva e fallback para fonte remota desconhecida. Nenhuma alteração de UI, renderer, fonte ou modelo de projeto foi necessária. Reexecutar o Gradle/JUnit/Lint completo no GitHub Actions.
 
-# Uai Cortes · versão 0.1.202 — Subtitle Studio (versionCode 203)
+# ALStudio · versão 0.1.202 — Subtitle Studio (versionCode 203)
 
 O Subtitle Studio apresenta 8 presets modernos com os 25 antigos acessíveis, conversão visual para MAIÚSCULAS/minúsculas, uma família de fonte cursiva do Android e módulo puro `:subtitle-core` de transformação. O texto original, marcações por palavra, SRT, vozes Gemini e exportação de mídias são preservados. Gradle/Media3 ainda precisam ser validados no CI e no aparelho.
 
-# Uai Cortes · versão 0.1.201 — Atualizações e Novidades
+# ALStudio · versão 0.1.201 — Atualizações e Novidades
 
 A tela Novidades exibe apenas os destaques da versão instalada na primeira abertura, com histórico opcional. A tela Sobre resume as três versões recentes. O atualizador integrado informa taxa de download, bytes recebidos e progresso, mantendo verificação SHA-256 e confirmação explícita antes de instalar.
 
 ## Novidades v0.1.200
-- **Visual mais uniforme:** diálogos e cartões de Flow, Vozes IA, Legendas, Corte, Exportação e configurações Gemini passaram a reutilizar a escala `UaiShapes`.
+- **Visual mais uniforme:** diálogos e cartões de Flow, Vozes IA, Legendas, Corte, Exportação e configurações Gemini passaram a reutilizar a escala `ALStudioShapes`.
 - **Botões discretos:** ações principais usam cantos de 8 dp, sem mudar o processamento, áudio, vídeo ou projetos.
 - **Compatibilidade preservada:** timeline, geração Gemini, galerias, backups e as cinco variantes de APK continuam presentes; Gradle/Lint e teste visual no aparelho ainda precisam de confirmação.
 
 ## Novidades v0.1.199
-- Padrão visual unificado (`UaiShapes`) com cantos discretos e botões compactos; diálogo de saída preserva Salvar, Descartar e Continuar.
+- Padrão visual unificado (`ALStudioShapes`) com cantos discretos e botões compactos; diálogo de saída preserva Salvar, Descartar e Continuar.
 - PiP reduz o uso vertical da tela e permite expandir a prévia; Áudio permite Play/Pausa de cada faixa importada e música em separado.
 - Extração avançada mantém fontes do projeto e vídeo externo, recolhida por padrão. O leitor de mídias e as ferramentas rápidas continuam disponíveis.
 - Validação estrutural/local não substitui compilação no GitHub Actions nem teste Android do player e da exportação.
 
-# Uai Cortes · versão 0.1.199 — Galeria de vídeos integrada
+# ALStudio · versão 0.1.199 — Galeria de vídeos integrada
 
 **Ferramentas rápidas:** os atalhos Dividir vídeo e Extrair áudio agora abrem a mesma galeria interna de Criar projeto e Inserir imagem, com miniaturas, busca e pastas. Toque em um vídeo para escolhê-lo. A opção **Procurar nos arquivos** permanece disponível na própria galeria como alternativa Android SAF.
 
 **Preservação:** seleção única para ferramenta rápida, nenhuma alteração nos projetos existentes, mídias originais ou áudios anteriores. Divisão em 9,5/10 s e extração M4A continuam disponíveis. v0.1.198/versionCode 199, cinco APKs Release previstos. A compilação e o funcionamento em aparelho ainda exigem testes.
 
-# Uai Cortes · versão 0.1.197 — Correção CI163 para Media3 Lint
+# ALStudio · versão 0.1.197 — Correção CI163 para Media3 Lint
 
 **Correção:** A extração de áudio via Media3 agora utiliza `@androidx.annotation.OptIn(UnstableApi::class)` no próprio `AudioExtractionEngine`. O workflow 163 compilou Release, mas `:app:lintDebug` bloqueou a publicação; a alteração remove o requisito indevido sobre a tela de ferramentas rápidas, sem desabilitar as verificações.
 
 **0.1.197/versionCode 198**. Funcionalidades da 0.1.196, cinco APKs Release, projetos schemaVersion 4 e assinatura preservados. Validação real Android/Lint depende de novo workflow.
 
-# Uai Cortes · versão 0.1.196 — Divisor de vídeo e extração rápida de áudio
+# ALStudio · versão 0.1.196 — Divisor de vídeo e extração rápida de áudio
 
 **Novo na Home:** atalhos Dividir vídeo e Extrair áudio. Vídeos de origem podem ser divididos em trechos de 9,5 s ou 10 s, gerando MP4s independentes sem precisar criar projeto. A opção M4A por parte é exclusiva de Android 10+; no modo Extrair áudio separado, o destino é escolhido via SAF.
 
-**Funcionamento:** Media3 Transformer processa um trecho por vez; publicação na galeria por `IS_PENDING` com rollback; vídeo original não é alterado. Salva em Filmes/UaiCortes/Divididos; M4A por parte em Música/UaiCortes/Divididos. Limite de 180 partes por lote, com interrupção pelo usuário e preservação do que terminou. Cortes dependem de precisão de quadros/codec e devem ser testados em APK real.
+**Funcionamento:** Media3 Transformer processa um trecho por vez; publicação na galeria por `IS_PENDING` com rollback; vídeo original não é alterado. Salva em Filmes/ALStudio/Divididos; M4A por parte em Música/ALStudio/Divididos. Limite de 180 partes por lote, com interrupção pelo usuário e preservação do que terminou. Cortes dependem de precisão de quadros/codec e devem ser testados em APK real.
 
 **0.1.196/versionCode 197**, schema do projeto 4 mantido, 5 APKs Release previstos e demais recursos preservados.
 
-# Uai Cortes · versão 0.1.195 — Correção de compilação CI161
+# ALStudio · versão 0.1.195 — Correção de compilação CI161
 
 A versão 0.1.195 corrige o build Debug/Release bloqueado no workflow **Gerar APK 161**: faltava importar `androidx.compose.foundation.layout.height` em `ProjectDraftUi.kt`. O diálogo de saída preserva as três ações horizontais **Salvar**, **Descartar** e **Continuar** com ícones, sem alterar sua lógica.
 
 **v0.1.195/versionCode 196**: mantidos os cinco APKs previstos, assinatura, projetos schemaVersion 4, backups, Central de Vozes e recursos da 0.1.194. O novo teste de regressão é estático; build Gradle, JUnit, lint e testes Android precisam passar no GitHub Actions.
 
-# Uai Cortes · versão 0.1.194 — Exportação e inserção de mídias
+# ALStudio · versão 0.1.194 — Exportação e inserção de mídias
 
 Após exportar um MP4, **Concluir** confirma o salvamento do projeto no catálogo e retorna à página inicial; caso a gravação do projeto falhe, o editor não é descartado e o vídeo exportado permanece disponível. **Voltar ao editor** continua independente. Projetos continuam em formato schemaVersion 4, com snapshots gerados somente após o commit confirmado.
 
@@ -783,7 +787,7 @@ Após exportar um MP4, **Concluir** confirma o salvamento do projeto no catálog
 
 **v0.1.194/versionCode 195**: preservar cinco APKs Release, assinatura, Central de Vozes, histórico e backups. Build Android real, testes de layout em tela pequena e verificação física de sincronização após múltiplas inserções ainda são necessários.
 
-# Uai Cortes · versão 0.1.193 — Vozes IA mais simples
+# ALStudio · versão 0.1.193 — Vozes IA mais simples
 
 Na tela **Vozes IA**, cada legenda agora aparece em uma linha com três controles: **ouvir/gerar**, **tom** e **voz**. A voz configurada no personagem continua sendo herdada; alterações por fala são exceções. Toque em uma fala para mostrá-la no vídeo; **mantenha pressionada** para encontrar Inserir/Trocar na timeline, Refazer, Sincronizar, Restaurar WAV original ou Remover faixa, conforme o estado da fala. Nada é gerado ao selecionar uma voz ou interpretação.
 
@@ -791,7 +795,7 @@ A barra mostra WAVs prontos em relação ao total e o número faltante, com **Vo
 
 **v0.1.193 (versionCode 194)**: formato de projeto 4, cinco APKs Release e cache de vozes existentes preservados. Compilação Gradle/Android e testes visuais no aparelho continuam obrigatórios.
 
-# Uai Cortes · versão 0.1.192 — Legendas por Personagem
+# ALStudio · versão 0.1.192 — Legendas por Personagem
 
 Na tela Legendas, abra **Mais > Estilos por personagem**, escolha Cliente, Agiota ou outro personagem e ajuste cor, fundo, fonte, tamanho, sombra, contorno, animação e posição. Confirme para aplicar a todas as falas daquele personagem que não possuem exceção individual. Nas falas isoladas, edite normalmente e use **Restaurar estilo do personagem** para voltar à herança. A associação de personagem já existente é reutilizada. Texto, horários, IDs e marcações de palavras não mudam na aplicação visual. As alterações fazem parte do rascunho; confirme **Salvar projeto**.
 
@@ -799,25 +803,25 @@ A edição não desloca a lista de legendas ao topo. É possível reativar o aco
 
 Versão **0.1.192 / versionCode 193**, schemaVersion 4 preservado, cinco APKs no GitHub Actions e backups antigos compatíveis. Validações estáticas não são substituto do build Android e testes reais.
 
-# Uai Cortes · versão 0.1.191 — Correção CI157
+# ALStudio · versão 0.1.191 — Correção CI157
 
-A versão 0.1.191 atualiza o teste JUnit da identidade de prévia de voz, que bloqueou o workflow **Gerar APK Uai Cortes 157**. O teste antigo exigia IDs diferentes para chaves Gemini distintas. A Central de Vozes 0.1.190 passou a reutilizar amostras WAV entre chaves, desde que modelo, voz, interpretação e texto fixo coincidam. Esse comportamento está preservado; o teste agora reflete o contrato real. Nenhuma geração é disparada pela troca de chave.
+A versão 0.1.191 atualiza o teste JUnit da identidade de prévia de voz, que bloqueou o workflow **Gerar APK ALStudio 157**. O teste antigo exigia IDs diferentes para chaves Gemini distintas. A Central de Vozes 0.1.190 passou a reutilizar amostras WAV entre chaves, desde que modelo, voz, interpretação e texto fixo coincidam. Esse comportamento está preservado; o teste agora reflete o contrato real. Nenhuma geração é disparada pela troca de chave.
 
 O projeto continua com catálogo persistente, cache durável de prévias, vozes e interpretações por personagem, cinco APKs Release, assinaturas e projetos existentes. Sem implementação de voz de narrador padrão/global ou específica por projeto nesta correção; isso fica para a próxima evolução.
 
 **Validação:** código-fonte e testes locais não substituem o próximo workflow Android nem os testes reais em aparelho.
 
-# Uai Cortes · versão 0.1.190 — Central de Vozes
+# ALStudio · versão 0.1.190 — Central de Vozes
 
 Use **Vozes Google** na Home para acessar o catálogo sem abrir um projeto. O mesmo componente central aparece nos seletores de **Vozes IA** e **Narração**. A lista é persistida dentro do armazenamento interno do app; por padrão, não há consulta à API ao abrir. Toque em Atualizar para renovar a lista, ou habilite atualização automática. Falhas mantêm o último catálogo válido.
 
-**Prévias:** "Olá! Este é o Uai Cortes. Aqui você corta vídeos, edita cenas e cria novas histórias. Fácil, não é? Agora... vamos ouvir esta voz!". Os WAVs de teste são gerados somente após confirmação de cota e ficam salvos por voz, modelo e estilo; ouvir novamente usa o arquivo local. Capacidade selecionável 50/100/250 MB, 100 MB padrão, limpeza manual sem alterar narrações inseridas. A biblioteca armazenada pode ficar antiga; um erro de geração pode exigir atualização manual. A desinstalação ou limpeza de dados apaga a biblioteca.
+**Prévias:** "Olá! Este é o ALStudio. Aqui você corta vídeos, edita cenas e cria novas histórias. Fácil, não é? Agora... vamos ouvir esta voz!". Os WAVs de teste são gerados somente após confirmação de cota e ficam salvos por voz, modelo e estilo; ouvir novamente usa o arquivo local. Capacidade selecionável 50/100/250 MB, 100 MB padrão, limpeza manual sem alterar narrações inseridas. A biblioteca armazenada pode ficar antiga; um erro de geração pode exigir atualização manual. A desinstalação ou limpeza de dados apaga a biblioteca.
 
 Em Vozes IA, escolha a voz principal nos cartões dos personagens e personalize o **Tom** de cada legenda. A barra compacta expõe Central/Tom/Gerar/Inserir. Ainda é necessário salvar o projeto pelo editor para guardar as preferências das falas. Arquivos e backups existentes, formato do projeto 4, compilação CI dos cinco APKs e assinatura foram preservados.
 
 **Validação:** análise sintática, contratos estáticos, parser de identidade e integridade ZIP. Android completo e Gemini real pendentes.
 
-# Uai Cortes · versão 0.1.189 — Voz e interpretação por personagem
+# ALStudio · versão 0.1.189 — Voz e interpretação por personagem
 
 Em **Vozes IA**, agora é possível configurar interpretação por personagem (por exemplo Assustada ou Sarcástica), além da voz Gemini. Cada fala herda os valores do seu personagem, exceto se houver configuração individual. O rascunho do projeto guarda as preferências; finalize com **Salvar projeto** no editor.
 
@@ -825,7 +829,7 @@ Na faixa dos personagens, os ícones permitem escolher voz, interpretação, ouv
 
 O aplicativo preserva a importação SRT e o estilo Karaokê IA, timeline, assinaturas, backups e JSON schemaVersion 4. v0.1.189/versionCode 190. Build Android e testes físicos pendentes após verificação de código e testes locais.
 
-# Uai Cortes · versão 0.1.188 — Vozes por personagem e legendas unificadas
+# ALStudio · versão 0.1.188 — Vozes por personagem e legendas unificadas
 
 Em **Vozes IA**, use os personagens cadastrados em **Legendas** para atribuir uma voz Gemini a todas as suas falas. O projeto conserva a preferência por personagem e permite uma voz diferente numa legenda isolada. Filtro por personagem e pesquisa atuam apenas na lista; a timeline e a geração em lote continuam completas. A prévia agora inicia compacta e pode ser ampliada.
 
@@ -833,16 +837,16 @@ Ao gerar legendas automáticas, escolha **Clássica (SRT)** ou **Karaokê IA** e
 
 **Validação:** testes de regressão e integridade local não substituem compilação Gradle, CI ou teste em aparelho. Versão de código-fonte 0.1.188, versionCode 189, mantendo schemaVersion 4 e cinco APKs Release previstos.
 
-# Uai Cortes · versão 0.1.187 — Correção de compilação dos testes
+# ALStudio · versão 0.1.187 — Correção de compilação dos testes
 
 A versão 0.1.187 corrige o erro de compilação do teste instrumentado `HomeAboutPreviewAndroidTest.kt` observado no workflow 154, removendo o import inválido de `assertDoesNotExist`. As funções de edição e atualização da 0.1.186 permanecem inalteradas.
 
 O GitHub Actions continua configurado para testar, executar Lint e compilar cinco APKs Release. É necessário validar esta versão no CI antes de declarar os APKs compilados.
 
-# Uai Cortes · versão 0.1.186 — Sobre e atualizações simplificados
+# ALStudio · versão 0.1.186 — Sobre e atualizações simplificados
 
 - Atualizações disponíveis em **Sobre → Verificar atualizações**, sem editar o repositório. A origem é incorporada à compilação do GitHub Actions; builds locais sem origem apresentam aviso.
-- Quando houver versão mais recente com APK universal e SHA-256, o próprio Uai Cortes baixa e verifica o arquivo, mediante confirmação. A instalação depende da aprovação do Android e do mesmo certificado de assinatura.
+- Quando houver versão mais recente com APK universal e SHA-256, o próprio ALStudio baixa e verifica o arquivo, mediante confirmação. A instalação depende da aprovação do Android e do mesmo certificado de assinatura.
 - Consulta de Releases usa um lote menor e limite maior de resposta, com erros de resposta excessiva diferenciados.
 - Diálogo de saída do editor mais conciso, com Salvar, Descartar, Continuar e Salvar cópia para projetos já existentes. Projetos, rascunhos e backups foram preservados.
 
@@ -852,19 +856,19 @@ O GitHub Actions continua configurado para testar, executar Lint e compilar cinc
 - Atribuir personagem usa diálogo proporcional à quantidade de pessoas, com seleção manual e cores.
 - Compatibilidade de projeto, Gemini, Vosk, salvamento e exportação preservada; compilação/testes Android pendentes.
 
-# Uai Cortes · versão 0.1.184 — Linha do tempo de legendas compacta
+# ALStudio · versão 0.1.184 — Linha do tempo de legendas compacta
 
 A tela de legendas aproveita melhor o espaço do celular: título, player, seguir e fullscreen na mesma barra, Zoom 1×/2×/4× em menu do progresso, filtro de personagem em menu junto a Legendas, ações avançadas em Mais e geração automática reunida em Automáticas. A timeline sempre desenha todas as legendas, atenuando as que não correspondem ao filtro; a lista continua filtrada e tocar um bloco fora do filtro restaura Todas. O toque manual na lista pausa Seguir; o ícone permite retomar. O botão Apagar todas ainda confirma antes de excluir. Projetos, schemaVersion 4, transcrição e exportação preservados. Compilação e testes de toque no Android pendentes.
 
-# Uai Cortes · versão 0.1.183 — Vozes sugeridas e revisão de personagens
+# ALStudio · versão 0.1.183 — Vozes sugeridas e revisão de personagens
 
 A transcrição Gemini 3.5 Transcribe ganhou opção para pedir diarização e horários de palavras na mesma chamada após consentimento. Voz 1 e Voz 2 são apenas rótulos de voz, não nomes; no painel de revisão, o usuário pode criar personagens, vincular a personagens existentes ou deixar falas sem personagem. Texto, cortes, horários, cores e arquivos originais permanecem preservados; a aplicação só ocorre quando confirmada. Modelos Vosk locais não sugerem locutores. O API pode errar, cobrar ou não retornar rótulos. `schemaVersion=4`, cinco APKs Release no CI, testes Android em aparelho pendentes.
 
-# Uai Cortes · versão 0.1.182 — Legendas por personagem
+# ALStudio · versão 0.1.182 — Legendas por personagem
 
 Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoom 1×–4×, indicação da legenda em reprodução distinta da selecionada e personagens manuais por projeto. É possível cadastrar, renomear, atribuir, filtrar e remover personagens sem apagar legendas; a aplicação da cor do personagem ao texto exportado exige confirmação. O reconhecimento automático de quem fala não foi implementado. Compatibilidade `schemaVersion=4`, cinco APKs previstos no CI; sem build Android físico local.
 
-# Uai Cortes · versão 0.1.181 — Prévia de vídeo na tela de legendas
+# ALStudio · versão 0.1.181 — Prévia de vídeo na tela de legendas
 
 - A tela de Legendas reproduz o vídeo mesmo quando o projeto ainda tem zero legendas.
 - Faixa de referência mostra os vídeos e imagens por tempo absoluto, com miniaturas sob demanda e cursor sincronizado.
@@ -872,34 +876,34 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - Preserva cortes, imagens estáticas, rascunhos, backups e `schemaVersion=4`; exportação MP4 não alterada.
 - Testes estruturais e Kotlin isolado não substituem a compilação Android nem teste visual.
 
-# Uai Cortes · versão 0.1.180 — Vosk: ZIP seguro, recuperação e diagnóstico
+# ALStudio · versão 0.1.180 — Vosk: ZIP seguro, recuperação e diagnóstico
 
 - Instalação voluntária de modelo de fala português: ZIP oficial, pasta externa adicional ou arquivos do modelo na raiz são aceitos após validação do formato correto.
 - Extração verifica tamanho global, número de entradas, caminhos seguros, CRC e entradas duplicadas antes de instalar. Um modelo já válido não é substituído; instalação incompleta anterior tem proteção de recuperação.
 - Erros exibem orientações claras para ZIP inválido, modelo errado, conexão, permissão e armazenamento; diagnóstico registra apenas códigos controlados, não nomes/caminhos de arquivos.
 - Projeto, timeline, salvos/rascunhos e backups da 0.1.179 não são alterados; `schemaVersion=4` preservado. Testar instalação Vosk e reconhecimento real em Android após CI.
 
-# Uai Cortes · versão 0.1.179 — Salvar, descartar e recuperar sessões
+# ALStudio · versão 0.1.179 — Salvar, descartar e recuperar sessões
 
 - A edição agora utiliza um rascunho separado da lista de projetos. Projeto novo só passa a existir na Home após Salvar. Ao sair com mudanças, o usuário escolhe Salvar, Salvar cópia (projeto existente), Descartar ou Continuar editando.
 - Recuperação emergencial em arquivo privado `editor_draft_recovery.json`, com integridade SHA-256, validação da versão original e confirmação para restaurar. Backups históricos são feitos apenas de projetos confirmados.
 - Configurações → Salvamento e segurança mostra pasta e tamanho dos backups locais e permite limpeza confirmada de cópias de projetos excluídos; arquivos originais e backups externos preservados.
 - **Pendente:** testes Gradle Android, rotação/process death, comportamento de teclado e validação da prévia/exportação no aparelho. Ver `docs/EDITOR_SAVE_SESSION_0.1.179.md`.
 
-# Uai Cortes · versão 0.1.178 — Reparar arquivos de projetos antigos
+# ALStudio · versão 0.1.178 — Reparar arquivos de projetos antigos
 
 - O editor agora possui **Reparar mídias** (ícone de pasta). Ele lista mídias locais cujo arquivo ou permissão deixou de estar acessível e permite selecioná-las novamente pelo Storage Access Framework do Android.
 - A recuperação valida tipo, duração suficiente para os cortes existentes e concessão persistente para vídeos/áudios; fotos são copiadas para armazenamento privado, usando a validação de importação existente.
 - Nenhum corte, legenda, posição de PiP, trilha, ID ou arquivo original é modificado. Projetos não passam por migração (`schemaVersion=4`).
 - **Pendente:** compilação Gradle Android, testes SAF e reprodução/exportação real após reconectar arquivos. A identidade do conteúdo não pode ser comprovada apenas por metadados; escolha o arquivo original.
 
-# Uai Cortes · versão 0.1.177 — Teste de limite do PiP corrigido
+# ALStudio · versão 0.1.177 — Teste de limite do PiP corrigido
 
 - O workflow 147 falhou em `:app:testDebugUnitTest`: a implementação já aceitava tamanho de PiP até 150%, mas um teste antigo ainda rejeitava 91%.
 - Atualizada a verificação JUnit para aceitar 91%, 100% e 150%; rejeitar valores fora de 5%–150%. A funcionalidade do PiP e o formato dos projetos foram preservados.
 - **Pendente:** executar novamente testes completos, Android Lint e publicação de APKs no GitHub Actions. Não confundir validação de fonte com build Android aprovado.
 
-# Uai Cortes · versão 0.1.176 — Novo enquadramento de imagens da faixa principal
+# ALStudio · versão 0.1.176 — Novo enquadramento de imagens da faixa principal
 
 - O editor oferece **Enquadrar imagem** no cartão da foto principal: dois modos, **Ajustar** (mostra tudo) e **Preencher** (amplia para cobrir o quadro), zoom de 100–300% e arrasto com um ou dois dedos. O arquivo original permanece intacto; Salvar aplica apenas à foto selecionada e Cancelar descarta o rascunho.
 - `Clip.imageFrameMode`, `imageZoom`, `imagePanX` e `imagePanY` são campos JSON **opcionais**, com defaults `fit`, `1`, `0` e `0`; schemaVersion 4 não muda. PiP mantém `Overlay.fitMode` e campos próprios.
@@ -907,7 +911,7 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - **Limitação:** a prévia adota quadro de referência do primeiro vídeo do projeto, ou 9:16 para projeto composto só por fotos. Se o destino de exportação tiver outra proporção, o enquadramento precisa ser revisado. Igualdade pixel a pixel exige build e MP4 real.
 - **Pendente:** transições reais de duas faixas de vídeo sobrepostas (crossfade/virada 3D) requerem renderizador especializado; a própria documentação atual do Media3 Transformer não suporta crossfade nativo em Composition. As transições anteriores continuam funcionando.
 
-# Uai Cortes · versão 0.1.175 — Edição mais direta, PiP sem margem e timeline compacta
+# ALStudio · versão 0.1.175 — Edição mais direta, PiP sem margem e timeline compacta
 
 - Campos numéricos de tempo não são apagados ao receber foco. A seleção inicial permite substituir os dígitos existentes; o cursor permanece ajustável e entradas inválidas não se tornam horários salvos.
 - PiP pode chegar a **100% da largura** e até 150% do controle de escala, alinhando com as bordas. O modo padrão **Ajustar** preserva a proporção; **Preencher** usa zoom e recorte intencional. O novo `Overlay.fitMode` é opcional e assume `fit` nos projetos anteriores, sem mudar schemaVersion 4.
@@ -916,7 +920,7 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - **Ainda não implementados:** livre transformação das fotos de fundo/quadros principais e uma verdadeira dissolvência por sobreposição de quadros. Os ajustes de enquadramento desta versão se aplicam ao PiP de imagem/vídeo.
 - Testes JUnit e Android do compositor Media3 continuam necessários antes de declarar fidelidade exata da prévia/exportação e touch no aparelho.
 
-# Uai Cortes · versão 0.1.174 — Edição direta nas faixas da timeline
+# ALStudio · versão 0.1.174 — Edição direta nas faixas da timeline
 
 - **Ajuste fino:** zoom com botões 1×/2×/4×/8× e encaixe magnético opcional, que pode ser desativado para movimentação livre.
 - **Editor:** seleção por toque sem trocar de tela; arraste o centro dos blocos para reposicionar, use alças de início/fim para aparar e zoom de 1× a 8× para precisão.
@@ -926,34 +930,34 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - **Proteções:** PiPs novos que colidirem sem autorização são recusados com orientação; elementos globais contidos em clipes reordenados acompanham sua posição, os atravessados exigem revisão.
 - **Limites:** é necessário validar a prévia e o MP4 exportado num Android real; não afirmar compilação sem CI.
 
-# Uai Cortes · versão 0.1.173 — Correção da importação de fotos
+# ALStudio · versão 0.1.173 — Correção da importação de fotos
 
 - Corrigido o fluxo do botão Imagem: o leitor de dimensões BitmapFactory em modo `inJustDecodeBounds` não rejeita mais `null` de `decodeStream` para uma imagem válida.
 - Preservadas a galeria integrada, a cópia privada da imagem, as durações, o posicionamento e a linha do tempo.
 - Testes instrumentados adicionados para JPG/PNG válidos, persistência e JPEG inválido. Execução em dispositivo Android ainda pendente.
 
-# Uai Cortes · versão 0.1.172 — Editor sincronizado e mídia durável
+# ALStudio · versão 0.1.172 — Editor sincronizado e mídia durável
 
 - **Editor:** linha do tempo sincronizada com faixas de vídeos, imagens, PiP, áudio, vozes e legendas; cursor único e rótulos em ícones, sem mudar JSON do projeto.
 - **Imagens:** usar a galeria integrada já existente para selecionar fotos; SAF alternativo e cópia privada por projeto para evitar a perda de acesso por URI temporária.
 - **Diagnóstico:** erros de Gemini/Meta/TikTok/YouTube com código HTTP categorizado; nenhuma chave, token ou prompt é registrado.
 - **Limites:** edição da mídia original continua não destrutiva. Reprodução/exportação precisam ser testadas no Android CI e físico.
 
-# Uai Cortes · versão 0.1.171 (05/11/2026)
+# ALStudio · versão 0.1.171 (05/11/2026)
 
 - **Editor de cortes simplificado:** prévia ocupando o espaço superior, uma régua visual com 12 miniaturas, cursor arrastável e ações grandes Dividir, Aparar, Remover. Ação Pronto retorna ao editor principal; ajuste preciso, mover, excluir clipe e refazer ficam no menu secundário.
 - **Recorte visual:** alças roxas escolhem o que manter; alças amarelas escolhem o que remover. A remoção do intervalo pede confirmação, divide a mídia sem regravar o original, remonta a sequência, mantém a transição na borda final e ajusta horários globais de legendas e PiP.
 - **Segurança e compatibilidade:** undo/redo de até 15 passos em memória, mínimo de 250 ms por trecho, proibição de apagar o único clipe inteiro e persistência em schemaVersion 4. Áudio vinculado a clipe mantém referências; MP4 final ainda depende de validação real.
 - **Regressão:** testes do núcleo e controle visual adicionados. Sintaxe e estrutura verificáveis localmente; CI Gradle e teste no Android são obrigatórios antes de declarar funcionamento aprovado.
 
-# Uai Cortes · versão 0.1.170 (05/11/2026)
+# ALStudio · versão 0.1.170 (05/11/2026)
 
 - **Correção CI143:** `StaticImageClip.kt` declara `@androidx.annotation.OptIn(UnstableApi::class)` na função `ClipMediaItems.playback`, que chama `MediaItem.Builder.setImageDurationMs`. Corrige especificamente `UnsafeOptInUsageError` encontrado em `:app:lintDebug` do workflow **Gerar APK 143** (0.1.169).
 - **Sem mascarar diagnósticos:** lint permanece ativo, sem baseline, supressões globais ou `abortOnError=false`.
 - **Compatibilidade:** a função Imagem/Capa 0.1.169, editor, projeto JSON schemaVersion 4, Estúdio, Gemini, Redes Sociais e cinco APKs Release são preservados. Versão 0.1.170, versionCode 171.
 - **Validação:** execução local do contrato para opt-in, testes estruturais e sincronização; compilação Gradle/Lint e teste do MP4 no aparelho ainda precisam ser executados na nova versão.
 
-# Uai Cortes · versão 0.1.169 (05/11/2026)
+# ALStudio · versão 0.1.169 (05/11/2026)
 
 - **Fotos como clipes principais:** no editor, a opção **Imagem** abre o seletor do Android (SAF), valida JPG/PNG/WebP/HEIC/HEIF/BMP, limita arquivo a 24 MiB e imagem a 24 megapixels, permite definir de 1 a 30 segundos e inserir como capa no início, antes/depois do trecho selecionado ou no fim, sem alterar arquivo original.
 - **Prévia/edição:** foto na mesma faixa Vídeo dos demais clipes, com rótulo próprio e miniatura; tocar nela abre opções para alterar duração, duplicar, mover ou excluir. Prévia Media3 usa `MediaItem.Builder.setImageDurationMs`; captura de quadro de origem fica desabilitada em foto. Tela Duração usa amostragem de bitmap em IO.
@@ -961,15 +965,15 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - **Sincronização:** ao inserir/resimensionar uma foto, os elementos com tempo absoluto posteriores (legendas com tempo por palavra, PiPs e áudio extra global) avançam junto com os clipes. Trilhas de áudio vinculadas a ID de clipe seguem o deslocamento automaticamente. Música global mantém início no zero. Elementos cujo intervalo cruza o ponto de inserção podem exigir revisão manual.
 - **Compatibilidade:** `Clip.isImage` e `imageMimeType` opcionais no JSON (defaults para vídeo), schemaVersion 4 mantido. Preservar projetos legados, recursos do Estúdio, Gemini, Redes Sociais, cinco APKs Release e versionCode 170. Fotos dependem da permissão de leitura SAF ainda válida; arquivo movido/excluído fora do app precisará ser relocalizado.
 
-# Uai Cortes · versão 0.1.168 (05/11/2026)
+# ALStudio · versão 0.1.168 (05/11/2026)
 
-- **Meta oficial, sem App Secret:** cliente Facebook Login SDK 19.0.0, autorização pelo Android sob toque, consulta `/me/accounts` e vinculação visual da Página cadastrada. Os IDs são públicos e persistidos; tokens de Página ficam apenas em memória e a sessão do usuário é gerida pelo SDK. A ação "Desconectar Meta" revoga a sessão local do SDK, sem excluir as fichas do Uai Cortes.
+- **Meta oficial, sem App Secret:** cliente Facebook Login SDK 19.0.0, autorização pelo Android sob toque, consulta `/me/accounts` e vinculação visual da Página cadastrada. Os IDs são públicos e persistidos; tokens de Página ficam apenas em memória e a sessão do usuário é gerida pelo SDK. A ação "Desconectar Meta" revoga a sessão local do SDK, sem excluir as fichas do ALStudio.
 - **Publicação com sessão Meta:** autorização separada de `pages_manage_posts` para publicar; se a permissão existir e a Página estiver autorizada na sessão, dispensa colagem do token temporário no diálogo, ainda exigindo confirmação e estado UPLOAD_REVIEW antes do primeiro POST. Modo de token manual preservado como alternativa.
 - **Configuração da Meta:** `META_APP_ID` e `META_CLIENT_TOKEN` opcionais no workflow, validados como IDs públicos no Gradle. Sem valores, o botão de login fica desabilitado e a publicação assistida continua disponível. App Secret é proibido no APK. Registre os hashes reais da assinatura Android e solicite revisão de `pages_show_list`, `pages_read_engagement`, `pages_manage_posts` nos produtos Meta. Não declarar produção habilitada sem aprovação.
 - **TikTok:** central explica que Login Kit exige domínio verificado com HTTPS, certificado de assinatura e um backend próprio para troca de código por tokens, sem armazenar `client_secret` no cliente. A chave pública `TIKTOK_CLIENT_KEY` é opcional e não realiza login sozinha. Modo avançado de token temporário e status continuam disponíveis; OAuth TikTok integrado ainda pendente.
 - **Compatibilidade:** não muda schema social 1 nem VideoProject schema 4, Editor, Gemini, Wizard ou o OAuth YouTube. Mantém 5 APKs Release e versionCode 169. A presença do SDK adiciona dependência a validar no CI; build, login, publish e visual Android real não foram executados localmente.
 
-# Uai Cortes · versão 0.1.167 (05/11/2026)
+# ALStudio · versão 0.1.167 (05/11/2026)
 
 - **Facebook Página:** vínculo de ID público confirmado pela Graph API v26.0 usando um token OAuth de Página inserido apenas para aquela sessão; START → upload binário → FINISH de Reel, cada envio exige consentimento e a conta deve corresponder à Página vinculada. Recebimento da API não garante processamento/público.
 - **TikTok:** consulta oficial `creator_info` antes do envio para mostrar identidade, opções de privacidade e restrições de interação; seleção consciente, marcação opcional de conteúdo criado com IA, upload `FILE_UPLOAD` dividido em blocos, e consulta manual do status via `publish_id`.
@@ -978,16 +982,16 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - **Configuração externa:** Meta exige permissões aprovadas `pages_manage_posts`, `pages_read_engagement`/`pages_show_list`; TikTok exige `video.publish` e auditoria para visibilidade pública. No modo atual, tokens são fornecidos por ação, NÃO existe autenticação persistente nem OAuth integrado Meta/TikTok. Não publicar sem permissões reais.
 - **Limites e testes:** nenhum token real, publicação real ou build Android foi validado nesta sessão; o cliente inclui testes de contrato, parser Kotlin, testes instrumentados pendentes e checagens de integridade do pacote. Upload depende de disponibilidade do serviço, formatos aceitos e rede estável; nunca presumir vídeo publicado.
 
-# Uai Cortes · versão 0.1.166 (05/11/2026)
+# ALStudio · versão 0.1.166 (05/11/2026)
 
 - **YouTube OAuth:** integração opcional com o AuthorizationClient do Google Play services (escopos `youtube.upload` e `youtube.readonly`). Vincular ID público do canal depois de consulta real e confirmação; nenhum token salvo/exportado.
 - **Enviar ao YouTube:** botão por publicação preparada, confirmação individual, privacidade Privado/Não listado/Público (privado por padrão), inicialização de sessão recuperável e envio em blocos de 1 MiB. Sem envio automático de múltiplos destinos nem repetição cega após falha.
 - **Status e métricas:** registrar `UPLOAD_REVIEW` antes do POST e `CONFIRMED_BY_API` somente quando API confirmar ID de vídeo. Atualizar métricas sob demanda com origem `youtube_api`, sem misturar valores manuais.
 - **Compatibilidade:** campos novos opcionais em contas/publicações/métricas; JSON social ainda schema 1, projetos de vídeo `schemaVersion=4` e biblioteca do Estúdio preservados. Meta, TikTok e Kwai mantêm compartilhamento assistido; sem prometer upload automático.
-- **Configuração externa necessária:** habilitar a YouTube Data API v3 e cadastrar OAuth Android com package `alsistemas.uaicortes` + SHA-1 da assinatura realmente usada; Google Play services no aparelho. Requer consentimento da conta e cotas do projeto Google Cloud.
+- **Configuração externa necessária:** habilitar a YouTube Data API v3 e cadastrar OAuth Android com package `alsistemas.alstudio` + SHA-1 da assinatura realmente usada; Google Play services no aparelho. Requer consentimento da conta e cotas do projeto Google Cloud.
 - **Limites:** uploads acontecem com a tela de publicação ativa. Após interromper a sessão ou erro inconclusivo, o app exige verificação manual no YouTube Studio; nesta versão não persiste URI sensível de retomada. Build Android, OAuth real, compatibilidade de API e upload com conta autorizada ainda não foram executados localmente.
 
-# Uai Cortes · versão 0.1.165 (05/11/2026)
+# ALStudio · versão 0.1.165 (05/11/2026)
 
 - **Redes Sociais:** nova aba no rodapé da Home, de Projetos e de Ajustes com cadastro local independente de TikTok, YouTube, Kwai, Facebook Página e Facebook Perfil. O cadastro não significa que a conta está autenticada.
 - **Após exportação:** opção Publicar nas redes para o exportador tradicional e Animar Imagens. Escolha do MP4 pelo SAF, múltiplos destinos, descrição/hashtags comuns, compartilhamento manual individual e histórico persistente. Abrir o seletor não confirma postagem.
@@ -996,7 +1000,7 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - **Segurança:** catálogo JSON privado com AtomicFile, preservação de arquivo corrompido, verificação de URLs HTTPS, sem tocar em VideoProject schemaVersion 4 e sem criar serviços/contas falsas. Nenhum envio de vídeo ou chamada de rede automática.
 - **Validação:** verificações estruturais/PSI e instrumentados incluídos. Build Android/execução de OAuth e publicação real permanecem pendentes de ambiente e credenciais autorizadas. Detalhes em `docs/VALIDATION_0.1.165.md`.
 
-# Uai Cortes · versão 0.1.164 (05/11/2026)
+# ALStudio · versão 0.1.164 (05/11/2026)
 
 - **Wizard em cinco etapas:** novo projeto abre primeiro o estilo visual; depois personagens, cenários, montagem dos clipes e exportação para Flow. Cada tela foca uma tarefa, com navegação e autosave.
 - **Sugestões imediatas sem API:** alienígena, pessoa, animal, fruta, robô, objeto animado e cenários. Fichas com nome e aparência em destaque; roupa, voz e objetos opcionais.
@@ -1005,98 +1009,98 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - **Cena = clipe:** editor oferece personagens cadastrados e seleção de quem fala; imagem inicial opcional, prompt preparável sem IA. Compatibilidade dos rascunhos v1 e projetos de vídeo schemaVersion=4.
 - **Validação:** testes locais estáticos e de integridade não substituem build Android/uso real das APIs; ver `docs/VALIDATION_0.1.164.md`.
 
-# Uai Cortes · versão 0.1.163 (05/11/2026)
+# ALStudio · versão 0.1.163 (05/11/2026)
 
 - **Cada cena é um clipe:** o fluxo agora permite criar Cena 1, Cena 2 etc. manualmente, sem história obrigatória; cada uma tem ação, fala, câmera, sons, imagem inicial e prompt próprios.
 - **Gemini opcional:** pode sugerir história/cenas, aprimorar um único clipe, gerar imagem vertical ou deixar o usuário preparar localmente o prompt em inglês, sem cobrança.
 - **Chave compartilhada:** seleção da credencial em Configurações aplica-se às novas chamadas de IA; Estúdio de texto, imagem e listagem de imagens agora respeitam alternância 429 por projetos distintos quando habilitada.
 - **Limites:** não repetir 503, timeout, erros de autorização ou respostas incertas; modelo de outro projeto não é automaticamente trocado. Testes Android e chamadas reais seguem pendentes.
 
-# Uai Cortes · versão 0.1.162 (05/11/2026)
+# ALStudio · versão 0.1.162 (05/11/2026)
 - **Estúdio de Cenas mais simples:** apenas a ideia na entrada, com opções de duração/estilo/gênero recolhidas, resumo legível de título/sinopse/roteiro e campos detalhados sob demanda. "Surpreenda-me" fornece sugestão local imediata e explica que não usa Gemini.
 - **Cenas inteligentes:** Gemini solicita falas por personagem e duração estimada por cena; cartões mostram cena, personagens, falas, câmera, sons e ações sem longos formulários. Edição estruturada de falas, menu de ferramentas e um botão principal por vez.
 - **Progresso visível:** operação ativa aparece junto a indicador indeterminado e controle de cancelamento Gemini, com aviso sobre eventual consumo incerto. Exportação/importação mostram tarefa em curso.
 - **Compatibilidade:** preserva rascunhos anteriores, formatos de vídeo `schemaVersion=4`, editor manual, controle de Gemini, credenciais e SAF. Testes de compilação Android e chamadas reais com chave ainda necessários. Consulte `docs/VALIDATION_0.1.162.md`.
 
-# Uai Cortes · versão 0.1.161 (05/11/2026)
+# ALStudio · versão 0.1.161 (05/11/2026)
 - **Estúdio de Cenas:** etapas História → Cenas → Exportar para Flow, com geração de roteiros/cenas por Gemini somente após consentimento e revisão antes de aplicar. Duração, estilo, gênero, roteiro existente e rascunhos recuperáveis.
 - **Cenas e continuidade:** fichas persistentes de personagens e cenários, estado inicial/final, reordenação/duplicação/exclusão, edição por seção, geração de roteiro individual, importação de quadro final, visualização de imagens e associação manual de vídeos.
 - **Imagem Gemini:** seleção após consulta `models.list` com a chave ativa, solicitação `generateContent` só para IMAGEM, proporção 9:16, confirmação explícita com custo verificável parcial ou aviso de custo desconhecido; importação, salvamento, regeneração e compartilhamento Android/Flow.
 - **Exportação e compatibilidade:** ZIP SAF com imagens por cena, prompts UTF-8, roteiro, fichas e ordem; editor manual de Flow e refinamento em lote existentes permanecem em Avançado. `schemaVersion=4` e projetos legados preservados. Chamadas pagas e integração com Flow não testadas sem chave/autorização. Consultar `docs/VALIDATION_0.1.161.md`.
 
-# Uai Cortes · versão 0.1.160 (05/11/2026)
+# ALStudio · versão 0.1.160 (05/11/2026)
 - **Consumo mais compacto:** resumo de chamadas/tokens/429, custos e resultados por função; gráficos e detalhes técnicos recolhidos. Ajuda contextual `?` e uma linha por modelo utilizado, sem mostrar por padrão três modelos inativos.
 - **Configuração unificada:** limites RPM/TPM/RPD e preços USD/1M numa janela por projeto/modelo. Estado do plano pago/gratuito escolhido pelo usuário; `0 USD` exige confirmação explícita de gratuidade daquela operação.
 - **Referências oficiais datadas:** botão de preencher sugestão para Gemini 3.8 TTS, 3.5 Transcribe e TTS 2.5 compatíveis; dados consultados em 05/11/2026 na documentação de preços, com vigência e controle de frescor; nunca atualizar valores ou assumir plano via API. Modelos não cadastrados exigem valores manuais.
 - **Gráficos corrigidos:** a barra de sucesso representa sucessos/tentativas, não volume relativo. Não altera históricos, chaves AES-GCM, cotas, recuperação, lotes, vídeo nem schemaVersion=4. Validação: `docs/VALIDATION_0.1.160.md`.
 
-# Uai Cortes · versão 0.1.159 (05/11/2026)
+# ALStudio · versão 0.1.159 (05/11/2026)
 - **Prompts Flow + Gemini Batch:** integração opcional dentro da tela Flow (projetos de vídeo e conjuntos locais). Seleciona 2–8 cenas não vazias por envio, modelo de TEXTO compatível, chave/projeto existente, confirmação de possível cobrança e consentimento explícito por envio. Contexto e cena textual são enviados; estilo-base, vídeo, áudio, imagem e credenciais NÃO entram nos prompts.
 - **Acompanhamento e revisão:** job `batches/...` fica associado ao identificador local do Flow, números das cenas, modelo, projeto, perfil e SHA-256 do estado original; não persiste texto ou resultados do Gemini. Consulta estado manualmente e oferece revisão individual; só aplica se o resultado é válido e a cena/contexto não mudaram. Preserva original quando houve alteração.
 - **Evita duplicidade:** checkpoint REVIEW é salvo antes do POST; jamais reenvia automaticamente após erro ou desconexão. Permite listar jobs do perfil e vincular manualmente um identificador remoto a envio incerto com confirmação. Bloqueia o mesmo conjunto de cenas enquanto há job potencialmente ativo.
 - **Parsing REST Batch:** corrige leitura do envelope oficial `output.inlinedResponses.inlinedResponses` e reconhece falhas por item; mantém o uso anterior do Batch genérico. Sem geração TTS, upload de mídia, serviço em segundo plano, estimativa de saldo oficial ou aplicação automática.
 - **Validação:** ver `docs/VALIDATION_0.1.159.md`. Preservar schemaVersion=4, 5 APKs Release, histórico e dados anteriores.
 
-# Uai Cortes · versão 0.1.158 (05/11/2026)
+# ALStudio · versão 0.1.158 (05/11/2026)
 - **Gemini Batch TEXTO opcional:** ferramenta expansível na página de Google Gemini. Envia de 2 a 8 pedidos curtos independentes, com escolha explícita de modelo de texto e aceite de possível cobrança do plano pago; nenhum job é criado ao abrir a tela. Só usa uma chave/projeto selecionado, sem failover, retry ou processamento local em segundo plano.
 - **Gerenciamento seguro de jobs:** registra ANTES do POST um marcador de envio incerto para evitar duplicações em perda de conexão; após sucesso, guarda `batches/...`, projeto, perfil, modelo, estado e quantidade. Consultas são manuais; permite recuperar um job pelo identificador quando foi criado externamente, consultar estado e selecionar/copiar resultados inline. O registro local pode ser ocultado sem cancelar job remoto.
 - **Privacidade:** prompts e respostas não são persistidos, apenas metadados privados de jobs (`gemini_batch_local_v1` fora dos backups). Falta de ID remoto exige revisão; nunca reenvia automaticamente. Texto enviado ao Google somente após confirmação; não altera WAVs, timeline, legendas nem MP4.
-- **Limites reais:** API Batch tem cotas separadas, é assíncrona, pode levar até 24 h e a redução anunciada de preço depende do modelo/plano; o Uai Cortes não afirma saldo ou custo oficial. Não é Batch TTS e não sintetiza vozes desta tela.
+- **Limites reais:** API Batch tem cotas separadas, é assíncrona, pode levar até 24 h e a redução anunciada de preço depende do modelo/plano; o ALStudio não afirma saldo ou custo oficial. Não é Batch TTS e não sintetiza vozes desta tela.
 - **Validação:** ver `docs/VALIDATION_0.1.158.md` para testes executados e pendências. Manter schemaVersion 4, cinco APKs Release e ferramentas anteriores.
 
-# Uai Cortes · versão 0.1.157 (05/11/2026)
+# ALStudio · versão 0.1.157 (05/11/2026)
 - **Consumo Gemini:** painel com gráfico compacto por função e tendência diária (até sete dias visíveis), sucesso/erro e latência média REAL de chamadas registradas por TTS, legendas e descrição/Flow. Nenhum tempo é simulado para operações anteriores.
 - **Tarifas manuais opcionais:** campos separados de USD/1 milhão tokens de entrada e saída por projeto/modelo; só somar operações com ambos os valores de uso informados pela API. Não é saldo oficial, fatura nem cálculo garantido de custo para modalidade, cache ou nível diferente.
 - **Estimativa antes do lote:** após cinco gerações comparáveis com tokens completos e tarifa informada, exibe custo local aproximado e identifica amostras insuficientes. Nunca altera modelo, chave ou cota da API.
 - **Privacidade:** sem guardar prompts, WAVs ou chaves no histórico; preços ficam em preferências privadas, fora do backup do projeto; schemaVersion 4, fluxo de exportação e cinco APKs preservados.
 - **Validação:** testes Kotlin/JVM + contratos Python e análise sintática. Compilação Android, preços reais e aparência no dispositivo ainda precisam de CI/teste físico.
 
-# Uai Cortes · versão 0.1.156 (05/11/2026)
+# ALStudio · versão 0.1.156 (05/11/2026)
 **Gemini 0.1.156:** recuperação local e manual de legendas e descrição geradas, com checkpoint atômico temporário privado e validação por fingerprint; chamadas interrompidas não são repetidas automaticamente. Diagnóstico de erros categorizado e consumo agrupado por operação no painel Gemini. Sem alterar chaves, mídia de origem, projetos JSON (schema 4) ou exportação. Build Android e testes reais pendentes.
 
-# Uai Cortes · versão 0.1.155 (05/11/2026)
+# ALStudio · versão 0.1.155 (05/11/2026)
 - **Vozes IA:** fila local persistente para gerar lotes com confirmação de cota, retomada manual e sem serviço em segundo plano. O registro contém IDs, fingerprints e opções de voz, não a chave nem o texto das legendas.
 - Cada pedido registra **em andamento** antes da chamada Gemini e **concluído** somente depois do WAV salvo; ao reabrir, pedidos em andamento sem WAV verificado exigem revisão explícita para não repetir cobranças involuntariamente.
 - Ações compactas Retomar, Revisar e Descartar fila. Alterações de legenda invalidam as pendências correspondentes. WAVs e timeline permanecem intactos após descartar o planejamento.
 - Rascunhos e fila com limite de 500 falas e até 1 MiB por manifesto para suportar vídeos longos. Sem alteração do schemaVersion=4, credenciais, exportação ou limites da API.
 - Regressões Kotlin/JVM e Python incluídas. Android/Compose, reinício real de processo e geração Gemini precisam de validação no GitHub Actions/aparelho.
 
-# Uai Cortes · versão 0.1.154 (05/11/2026)
+# ALStudio · versão 0.1.154 (05/11/2026)
 - **Consumo Gemini:** agora e hoje (horário do Pacífico) aparecem separadamente; RPM, TPM de entrada e RPD mantêm significados próprios. Mostrar tempo aproximado até abrir a próxima janela RPM, quando há dados locais suficientes.
 - **Vozes IA:** planeja quantas chamadas novas são necessárias, contando WAVs existentes e válidos apenas quando a configuração da fala coincide. Arquivos concluídos permanecem disponíveis para retomar após interrupções.
 - **Ritmo RPM interativo:** respeita o limite manual por projeto e modelo ao gerar lotes, aguardando a janela seguinte com opção de cancelar; limite diário local informado é verificado antes da chamada. Sem limites configurados, mantém operação anterior.
 - Não consulta saldo oficial; não soma chaves do mesmo projeto nem repete chamadas ambíguas; não altera exportação, credenciais, legendas, mídias ou schemaVersion 4.
 - Testes Kotlin/JVM e contratos locais incluídos; compilação Android/fluxo Gemini real dependem de CI e testes físicos.
 
-# Uai Cortes · versão 0.1.153 (05/11/2026)
+# ALStudio · versão 0.1.153 (05/11/2026)
 **Vozes IA:** agora permite favoritagem local das vozes Gemini, filtro de favoritas, nome amigável no seletor geral e porcentagem real por WAV finalizado em lote. Durante cada chamada individual, o progresso permanece indeterminado porque a API não fornece avanço parcial; nenhuma cota é estimada por quantidade de chaves. As chaves, legendas e a timeline não foram alteradas.
 **CI128 — Publicação corrigida:** o workflow 128 passou em build/testes/Lint e verificou cinco APKs, mas a publicação foi rejeitada pela API GitHub porque as notas completas excedem 125.000 caracteres. O workflow gera notas curtas da versão atual sem apagar CHANGELOG/RELEASE_NOTES, testa o limite e atualiza notas de Releases existentes. Não altera o funcionamento Gemini ou a exportação de vídeo. Publicação v0.1.152 em CI ainda pendente.
 
-# Uai Cortes · versão 0.1.151 (05/11/2026)
+# ALStudio · versão 0.1.151 (05/11/2026)
 **Gemini 0.1.151:** novo painel de previsões locais por projeto/modelo/função, com médias de tokens de operações bem-sucedidas (mínimo 5 amostras) e limites RPM/TPM de entrada/RPD informados pelo usuário a partir do AI Studio. Não é uma consulta de saldo oficial; eventos antigos sem projeto não são atribuídos retroativamente. Dicas antes de gerar voz, legenda, descrição e Flow. Failover autorizado após HTTP 429 com pausa por projeto e modelo, sem mudar segurança das chaves. Compilação Android e testes de API reais pendentes.
 
-# Uai Cortes · versão 0.1.150 (05/11/2026)
+# ALStudio · versão 0.1.150 (05/11/2026)
 **CI126:** teste JUnit da exportação corrigido para reconhecer 480p como resolução válida desde a v0.1.147. O teste ainda rejeita resoluções não suportadas; nova regressão cruza a lista aceita pelo coordenador, pela UI e pelo JUnit. Não altera o comportamento da exportação. Código-fonte v0.1.150 / versionCode 151; confirmação Gradle completa depende do CI.
 
-# Uai Cortes · versão 0.1.149 (05/11/2026)
+# ALStudio · versão 0.1.149 (05/11/2026)
 **CI125:** correção de compilação Kotlin do painel Gemini: `Icons.Default.LockOutline` não é resolvido pela configuração atual de Material Icons; troca por `Icons.Default.Lock`. Nenhuma mudança no armazenamento de chaves, no layout funcional ou na geração de áudio. v0.1.149 / versionCode 150. APK depende do CI Android.
 
-# Uai Cortes · versão 0.1.148 (05/11/2026)
+# ALStudio · versão 0.1.148 (05/11/2026)
 **Gemini v0.1.148:** redesenho real da configuração de API: cabeçalho com status e campo protegido, atalhos de seis ações na barra compacta, cartões de chaves com selo de ativa, cadastro/edição em janela personalizada em vez de formulário comprido, alternância 429 com ajuda expansível e indicadores de consumo local com histórico estruturado. A troca de chave, a confirmação de cópia/exportação, os limites e a geração Gemini continuam inalterados. Validar composição/rolagem no APK Android.
 
-# Uai Cortes · versão 0.1.147 (04/11/2026)
+# ALStudio · versão 0.1.147 (04/11/2026)
 **Exportação v0.1.147:** novas resoluções econômicas 360p e 480p além de 720p e 1080p, opções maiores; progresso do Media3 explicado sem prometer velocidade linear. Tela final de vídeo salvo compacta, com ações Gerar descrição, Gerar com IA e Compartilhar; descrição, hashtags, consulta de modelos e consentimento Gemini somente em janela própria, sem envio do MP4 à IA. Build Android pendente.
 
-# Uai Cortes · versão 0.1.146 (04/11/2026)
+# ALStudio · versão 0.1.146 (04/11/2026)
 **Google Gemini v0.1.146:** página de API compacta, seis ações numa barra, botões de 8–9 dp de raio, chave com status protegido, cartões expansíveis para segurança e múltiplas chaves e indicadores locais de uso. Sem alterar segurança, tráfego TTS ou projetos.
 
-# Uai Cortes · versão 0.1.145 (04/11/2026)
+# ALStudio · versão 0.1.145 (04/11/2026)
 **Vozes IA v0.1.145:** seletor de voz Gemini com janela ampla e responsiva, filtros de gênero/timbre sem corte lateral, pesquisa sempre visível e lista mais densa com destaque da seleção atual.
 
 
 **Vozes IA v0.1.144:** sincronização assistida com análise de conflito, ajuste local moderado de WAV que preserva o original, regeneração por ritmo confirmada, catálogo filtrável por características reais e botões compactos.
 
-# Uai Cortes · versão 0.1.143 (04/11/2026)
+# ALStudio · versão 0.1.143 (04/11/2026)
 
 ## Vozes IA: barra única de seis ações e seletores organizados
 
@@ -1106,7 +1110,7 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - Rótulos curtos aparecem somente na interface. Nenhum texto, estilo Gemini, áudio, chave ou duração do projeto é alterado por essa revisão.
 - Testes locais e validação estrutural não substituem compilação Gradle nem teste no celular.
 
-# Uai Cortes · versão 0.1.142 (04/11/2026)
+# ALStudio · versão 0.1.142 (04/11/2026)
 
 ## Vozes IA: interface compacta e escolhas gerais
 
@@ -1117,7 +1121,7 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - Novo `VoiceIaDisplayPolicy` com testes JVM para ultrapassagens e arredondamento visual; nova regressão estática do layout e das decisões de confirmação. Áudio tradicional, timeline Vozes, Gemini TTS, schemaVersion 4, Media3 e cinco saídas Release preservados.
 - A compilação Android, o fluxo Gemini real e a reprodução/exportação precisam ser confirmados no GitHub Actions e em aparelho. Não há APK gerado nesta entrega de fonte.
 
-# Uai Cortes · versão 0.1.141 (04/11/2026)
+# ALStudio · versão 0.1.141 (04/11/2026)
 
 ## Correção CI118 — teste unitário de Vozes IA
 
@@ -1127,7 +1131,7 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - Sem alterações no contrato da Gemini, chave, legendas, motor de exportação ou esquema de projetos. Código-fonte v0.1.141 com `versionCode=142` e workflow sincronizado.
 - A execução integral de Gradle, lint, publicação dos cinco APKs e testes reais de reprodução/exportação continuam pendentes do GitHub Actions.
 
-# Uai Cortes · versão 0.1.140 (04/11/2026)
+# ALStudio · versão 0.1.140 (04/11/2026)
 
 ## Correção do workflow 117 — inclusão do GitHub Actions no ZIP
 
@@ -1136,7 +1140,7 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - O ZIP é criado por `python3 tools/package_source.py --output <arquivo.zip>`, que verifica arquivos indispensáveis, executa `validate_source.py` sobre conteúdo extraído e rejeita ZIPs incompletos. Novo contrato protege a presença do workflow nesse empacotamento.
 - Sem alterações no código funcional de Vozes IA, áudio, legendas ou exportação. A compilação Android, os cinco APKs Release e testes em aparelho ainda dependem do próximo GitHub Actions.
 
-# Uai Cortes · versão 0.1.139 (04/11/2026)
+# ALStudio · versão 0.1.139 (04/11/2026)
 
 ## Vozes IA por legenda e trilha de voz separada
 
@@ -1149,7 +1153,7 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - Tela Áudio tradicional continua disponível para música, efeitos, extração e narração contínua/avançada. Recurso de imagens na timeline não foi incluído nesta versão.
 - O CI/Gradle e a reprodução/exportação reais no Android ainda precisam ser validados. Sem APK produzido neste ambiente.
 
-# Uai Cortes · versão 0.1.138 (04/11/2026)
+# ALStudio · versão 0.1.138 (04/11/2026)
 **Versão atual: 0.1.138**
 
 - CI115: testes de karaokê não fixam mais versionCode/versionName de uma versão histórica; o código de vídeo e legendas permanece intacto.
@@ -1166,7 +1170,7 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - Sem horários individuais, o efeito distribui o tempo por palavra apenas como estimativa e **não altera** o projeto automaticamente. `schemaVersion=4`, IDs, textos, áudio, posição e horários já salvos permanecem intactos.
 - Novos testes JVM `SubtitleKaraokeAccentsTest` e contrato Python `test_subtitle_karaoke_136_contract.py`; testes locais não substituem build Android, comparação visual de prévia/MP4 e sincronização real com áudio.
 
-# Uai Cortes · versão 0.1.135 (04/11/2026)
+# ALStudio · versão 0.1.135 (04/11/2026)
 
 ## Correção do workflow 113 — testes de presets de legendas
 
@@ -1176,7 +1180,7 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - **Sem alteração no código de produção:** os 22 estilos, 19 animações, sincronização por palavra, formato JSON v4 e exportador Media3 permanecem intactos.
 - No workflow 113, `compileDebugKotlin`, `compileReleaseKotlin` e `compileDebugAndroidTestKotlin` passaram; `:app:testDebugUnitTest` falhou em 1 de 448 testes e interrompeu o build antes de gerar os cinco APKs. A compilação e execução completa da v0.1.135 requer novo GitHub Actions.
 
-# Uai Cortes · versão 0.1.134 (04/11/2026)
+# ALStudio · versão 0.1.134 (04/11/2026)
 
 ## Legendas · Karaokê com sincronização manual
 
@@ -1184,7 +1188,7 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - Na prévia de 3 s, horários absolutos são escalados para a demonstração mantendo pausas; no modo duração real, mantêm a proporção original. A confirmação ativa o karaokê sem alterar textos, cor, posição ou IDs.
 - Limite de edição manual: 40 palavras e duração mínima de 60 ms por palavra. Projetos JSON antigos (`schemaVersion=4`) permanecem compatíveis. O vídeo exportado e a sincronização efetiva com áudio exigem teste Android.
 
-# Uai Cortes · versão 0.1.133 (04/11/2026)
+# ALStudio · versão 0.1.133 (04/11/2026)
 
 ## Legendas: inconsistências corrigidas e efeitos novos
 
@@ -1195,7 +1199,7 @@ Nesta versão o editor de Legendas ganhou modo de prévia compacta/ampliada, zoo
 - As curvas de movimento são compartilhadas entre Compose e Media3, com deslocamento horizontal aplicado nas duas saídas. A equivalência visual exata depende de teste em aparelho Android.
 - Projetos antigos preservados (`schemaVersion=4`), com novos IDs de efeito opcionais e normalização compatível. Sem serviços externos, sem mudança no motor de mídia.
 
-# Uai Cortes · versão 0.1.132 (04/11/2026)
+# ALStudio · versão 0.1.132 (04/11/2026)
 
 
 ## Correção do workflow 110 · v0.1.132
@@ -1436,7 +1440,7 @@ A exportação agora usa controles compactos com ícones e ações rápidas para
 ## Versão 0.1.100 · versionCode 101 (02/11/2026)
 
 - **Atualizações GitHub Releases**: consulta online ao iniciar o aplicativo ou ao voltar para primeiro plano (com intervalo mínimo de um minuto para evitar excesso de chamadas), inclusive pré-releases, sem download automático. Se houver versão mais recente com APK universal, mostra diálogo; em Configurações → Atualizações pelo GitHub há consulta manual, dados da Release e confirmação para baixar e instalar.
-- **Origem confiável**: builds feitos no GitHub Actions recebem `GITHUB_REPOSITORY` automaticamente; builds locais podem configurar um repositório público manualmente. Nenhuma chave GitHub é exigida, não há consulta sem repositório configurado.
+- **Origem confiável**: desde v0.1.337, builds locais e do GitHub Actions consultam o canal fixo `drilemoz/ALStudio`. Nenhuma chave GitHub é exigida, não há consulta sem repositório configurado.
 - **Segurança**: HTTPS, apenas asset universal oficial, SHA-256 da API, versão superior/mesmo pacote e instalação via Android com confirmação. Certificado precisa ser o mesmo do APK anterior. **CI bloqueia Releases sem os quatro Secrets de assinatura persistente** (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`). Sem digest não faz download interno.
 
 ## Versão 0.1.99 · versionCode 100 (01/11/2026)
@@ -1447,7 +1451,7 @@ A exportação agora usa controles compactos com ícones e ações rápidas para
 
 ## v0.1.98 (versionCode 99) · 01/11/2026
 
-- **Correção do workflow Gerar APK Uai Cortes 83:** o ZIP da v0.1.97 estava incompleto e não incluía `app/build.gradle.kts`, `build.gradle.kts` e `settings.gradle.kts`. A etapa de validação parava com `FileNotFoundError` antes de compilar Kotlin/Android.
+- **Correção do workflow Gerar APK ALStudio 83:** o ZIP da v0.1.97 estava incompleto e não incluía `app/build.gradle.kts`, `build.gradle.kts` e `settings.gradle.kts`. A etapa de validação parava com `FileNotFoundError` antes de compilar Kotlin/Android.
 - **Empacotamento corrigido:** os três scripts Gradle retornaram ao pacote de código-fonte. Incluído `tools/package_source.py` para gerar futuros ZIPs, verificar todos os arquivos críticos e validar o conteúdo após extração temporária.
 - **Preservação funcional:** importação de legendas com confirmação, escolha de voz, cache, estilos e editor permanecem sem mudanças de funcionamento; `schemaVersion=4` mantido.
 - **Versionamento:** `versionName=0.1.98`, `versionCode=99`, workflows e nomenclatura dos cinco APKs sincronizados.
@@ -1533,7 +1537,7 @@ A exportação agora usa controles compactos com ícones e ações rápidas para
 - Salvamento de projetos: histórico de cópias locais automáticas com intervalos de 15 s, 30 s, 1, 2 ou 5 minutos, sem duplicar conteúdo e com retenção de 3/5/10 versões.
 - Configurações > Salvamento e segurança: escolher frequência, quantidade de cópias, pasta SAF externa, exportar/importar JSON íntegro SHA-256 e confirmar restauração.
 - O cadastro do projeto continua salvo a cada edição; cópias históricas são uma proteção adicional. Ao restaurar, o app tenta salvar o estado atual antes de substituí-lo.
-- Indicador de mídias não acessíveis ao abrir um projeto. Backup JSON não copia vídeos/fotos/músicas; o MP4 exportado permanece em Filmes/UaiCortes, não Downloads.
+- Indicador de mídias não acessíveis ao abrir um projeto. Backup JSON não copia vídeos/fotos/músicas; o MP4 exportado permanece em Filmes/ALStudio, não Downloads.
 - Não foi acrescentado backup em nuvem nem alteração ao esquema JSON 4. A recuperação após limpar dados/desinstalar requer arquivo exportado ou pasta externa acessível.
 
 ## v0.1.87 (versionCode 88) · 01/11/2026
@@ -1658,7 +1662,7 @@ A exportação agora usa controles compactos com ícones e ações rápidas para
 ## v0.1.72 (versionCode 73) · 31/10/2026
 
 - **Prévia com velocidades extras:** menu compacto em grade, agora de 0,25× até 5× (incluindo 2,5×, 3×, 4× e 5×). A velocidade altera apenas a reprodução, nunca o MP4.
-- **Capturar quadro do vídeo:** ícone de câmera ao lado da velocidade extrai o quadro original na posição da timeline, respeitando cortes e limites entre clipes. Salva PNG em `Pictures/UaiCortes` pela galeria do Android 10+.
+- **Capturar quadro do vídeo:** ícone de câmera ao lado da velocidade extrai o quadro original na posição da timeline, respeitando cortes e limites entre clipes. Salva PNG em `Pictures/ALStudio` pela galeria do Android 10+.
 - **Qualidade e privacidade:** extração local em IO, sem capturar botões da interface; o PNG representa o vídeo de origem, sem PiP, legenda ou transições sobrepostas. Salvar outro quadro não altera o projeto nem os arquivos de vídeo.
 - **Falhas seguras:** erro explícito quando a URI perdeu permissão ou o quadro não é extraível; MediaStore apaga entradas parciais; bloqueio de toques repetidos durante a gravação. Em Android 8/9, pasta externa específica do aplicativo é usada.
 - **Testes:** novos casos de instante original, cortes, fronteiras, nomes de arquivos e velocidades. Build Android/CI e captura real em aparelho ainda pendentes. `schemaVersion=4` preservado.
@@ -1823,7 +1827,7 @@ A exportação agora usa controles compactos com ícones e ações rápidas para
 - Animar Imagens: corrigido o NPE do `LinearProgressIndicator` removendo `progress!!` e usando percentual imutável limitado a 0–100%, barra indeterminada quando ausente.
 - Prévia com área compacta de 238 dp e proporção preservada, cartões menores, nomes curtos e controles **Ajustes/Animar** lado a lado.
 - Alça de arrastar reposiciona a foto durante o gesto e permite rolagem nas bordas, mantendo botões subir/descer/remover e ordem da galeria.
-- Identidade Uai Cortes no progresso, mantendo Media3 apenas no código e nos diagnósticos.
+- Identidade ALStudio no progresso, mantendo Media3 apenas no código e nos diagnósticos.
 - Novo teste unitário do progresso; compilação Android, exportação MP4 e testes de gesto no aparelho ainda pendentes.
 - **Animar Imagens offline** no menu inicial e nas ferramentas do editor: seleção múltipla na galeria, reordenação por arrasto e setas, movimentos de câmera automáticos, prévia e exportação MP4 H.264 com Media3.
 - Ajustes opcionais de intensidade, duração (3/5/8s), formato (9:16/16:9/1:1), 720p/1080p e transições (corte/preto/branco/auto). Padrões: 5s, 9:16, 720p, 30 FPS.
@@ -1863,7 +1867,7 @@ A exportação agora usa controles compactos com ícones e ações rápidas para
 - Confirmação de cancelamento antes de descartar o MP4 parcial; o projeto e as mídias originais são preservados. Ao copiar para a galeria, o cancelamento é bloqueado para não interromper a gravação.
 - Mantida a confirmação em tela cheia **Vídeo salvo!** somente após finalizar o MediaStore. Exportação não foi validada fisicamente neste ambiente.
 
-# Uai Cortes 0.1.53
+# ALStudio 0.1.53
 
 Editor offline Android nativo em Kotlin, Jetpack Compose e Media3.
 
@@ -1874,7 +1878,7 @@ Editor offline Android nativo em Kotlin, Jetpack Compose e Media3.
 - Projetos continuam em schemaVersion 4; testes unitários de busca/filtros e validação das rotas de importação.
 
 ## v0.1.43 (versionCode 44) · 27/10/2026
-- Corrigido erro de compilação do workflow **Gerar APK Uai Cortes 37**: `MainActivity.kt` referenciava `savedName` e `savedVideo` na confirmação de exportação sem declarar o estado no escopo de `ExportScreen`.
+- Corrigido erro de compilação do workflow **Gerar APK ALStudio 37**: `MainActivity.kt` referenciava `savedName` e `savedVideo` na confirmação de exportação sem declarar o estado no escopo de `ExportScreen`.
 - Estados `remember(p.id)` adicionados antes do callback `onSuccess`, com `savedVideo` explicitamente tipado como `Uri?`; a confirmação em tela cheia, Abrir, Compartilhar, Voltar ao editor e Fechar permanecem.
 - Validação estrutural ganhou regressão específica para essas declarações e sua ordem; sem mudanças nos projetos, legendas, motor Media3 ou formato do MP4. Compilação Android e teste físico continuam pendentes.
 
@@ -1971,7 +1975,7 @@ Editor offline Android nativo em Kotlin, Jetpack Compose e Media3.
 ## Telas
 - Início, Projetos, Editor, Cortar/Unir, PiP, Áudio, Transições (corte direto, fade preto e fade branco), Exportar MP4.
 - Configurações, Geral, Tela e Sobre são **telas**, não pop-ups.
-- Ícone azul integrado a `mipmap-*`; original também em `design/icone-uai-cortes.png`.
+- Ícone azul integrado a `mipmap-*`; original também em `design/icone-alstudio.png`.
 
 ## Ajustes herdados da versão 0.1.10
 - Quatro ferramentas na mesma linha, painel inferior sem alça, com margens compactas.
@@ -2049,14 +2053,14 @@ Editor offline Android nativo em Kotlin, Jetpack Compose e Media3.
 
 ## Compilação e APK
 1. Envie os arquivos da pasta extraída para a **raiz** do repositório GitHub.
-2. Abra **Actions > Gerar APK Uai Cortes > Run workflow** ou envie alterações para `main`.
+2. Abra **Actions > Gerar APK ALStudio > Run workflow** ou envie alterações para `main`.
 3. O workflow valida código, roda testes, Android Lint e `assembleRelease` com API 36.
 4. Ao concluir, o **GitHub Releases > v0.1.30 > Assets** oferece diretamente cinco arquivos `.apk` individuais, sem um Artifact adicional e sem ZIP de distribuição:
-   - `UaiCortes-v0.1.30-arm32.apk` (`armeabi-v7a`)
-   - `UaiCortes-v0.1.30-arm64.apk` (`arm64-v8a`)
-   - `UaiCortes-v0.1.30-x86.apk` (`x86`)
-   - `UaiCortes-v0.1.30-x86_64.apk` (`x86_64`)
-   - `UaiCortes-v0.1.30-universal.apk` (qualquer arquitetura suportada)
+   - `ALStudio-v0.1.30-arm32.apk` (`armeabi-v7a`)
+   - `ALStudio-v0.1.30-arm64.apk` (`arm64-v8a`)
+   - `ALStudio-v0.1.30-x86.apk` (`x86`)
+   - `ALStudio-v0.1.30-x86_64.apk` (`x86_64`)
+   - `ALStudio-v0.1.30-universal.apk` (qualquer arquitetura suportada)
 5. Somente o APK **Release** é publicado. O gatilho por tags `v*` foi removido para impedir segundo build disparado pela tag criada no Release. O GitHub Actions mostra links diretos no resumo.
 6. O mesmo `versionCode=31` é usado em todas as variantes; o APK universal não exige conhecer a arquitetura. Apenas um deve ser instalado por vez. O app atual usa majoritariamente código gerenciado e Media3, portanto tamanhos de APK por ABI podem ser muito próximos. **Não presumir que uma variante é menor antes de medir**.
 7. O script `tools/package_apks.py` valida os cinco resultados do Gradle por `output-metadata.json`, assinatura, pacote, `versionCode` e SDK; falha se faltar alguma ABI ou houver duplicata. Não escolhe o primeiro APK encontrado.

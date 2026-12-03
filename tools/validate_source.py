@@ -3,27 +3,27 @@
 from pathlib import Path
 import re
 root=Path(__file__).resolve().parents[1]
-source=(root/'app/src/main/java/alsistemas/uaicortes/ExportEngine.kt').read_text()
+source=(root/'app/src/main/java/alsistemas/alstudio/ExportEngine.kt').read_text()
 # O código de interface passou a morar em arquivos por funcionalidade.
 ui_files = [
     'MainActivity.kt', 'HomeScreens.kt', 'TextWatermarkScreen.kt', 'EditorScreen.kt', 'UnifiedEditorTimeline.kt',
     'EditorTimelineUi.kt', 'TrimScreen.kt', 'AudioScreen.kt', 'PipScreen.kt',
     'TransitionScreen.kt', 'SubtitleScreen.kt', 'SubtitleVisualEditor.kt', 'SubtitleStyleGallery.kt', 'ExportScreen.kt', 'PreviewMediaUtils.kt'
 ]
-ui='\n'.join((root/'app/src/main/java/alsistemas/uaicortes'/name).read_text() for name in ui_files)
-assert all((root/'app/src/main/java/alsistemas/uaicortes'/name).exists() for name in ui_files)
-assert (root/'app/src/main/java/alsistemas/uaicortes/MainActivity.kt').read_text().count('fun UaiApp()') == 1
+ui='\n'.join((root/'app/src/main/java/alsistemas/alstudio'/name).read_text() for name in ui_files)
+assert all((root/'app/src/main/java/alsistemas/alstudio'/name).exists() for name in ui_files)
+assert (root/'app/src/main/java/alsistemas/alstudio/MainActivity.kt').read_text().count('fun ALStudioApp()') == 1
 
-model=(root/'app/src/main/java/alsistemas/uaicortes/ProjectStore.kt').read_text()
-placement=(root/'app/src/main/java/alsistemas/uaicortes/OverlayPlacement.kt').read_text()
-browser=(root/'app/src/main/java/alsistemas/uaicortes/MediaBrowser.kt').read_text()
+model=(root/'app/src/main/java/alsistemas/alstudio/ProjectStore.kt').read_text()
+placement=(root/'app/src/main/java/alsistemas/alstudio/OverlayPlacement.kt').read_text()
+browser=(root/'app/src/main/java/alsistemas/alstudio/MediaBrowser.kt').read_text()
 workflow=(root/'.github/workflows/android-apk.yml').read_text()
 gradle=(root/'app/build.gradle.kts').read_text()
 from check_version_sync import check
 current_version, current_code = check(root)
 assert re.search(rf'versionCode\s*=\s*{current_code}\b',gradle)
 assert re.search(rf'versionName\s*=\s*"{re.escape(current_version)}"',gradle)
-assert 'AppReleaseNotes.VERSION_NAME' in (root/'app/src/main/java/alsistemas/uaicortes/HomeScreens.kt').read_text()
+assert 'AppReleaseNotes.VERSION_NAME' in (root/'app/src/main/java/alsistemas/alstudio/HomeScreens.kt').read_text()
 for label in [f"VERSION: '{current_version}'", f"VERSION_CODE: '{current_code}'", 'TAG="v$VERSION"',
               'gh release upload', 'tools/package_apks.py', 'arm32 arm64 x86 x86_64 universal']:
     assert label in workflow, label
@@ -49,9 +49,9 @@ assert 'ModalBottomSheet(' in ui and 'rememberModalBottomSheetState(skipPartiall
 assert 'dragHandle = null' in ui and 'onDismissRequest = ::closePanel' in ui
 assert 'scrimColor = Color.Black.copy(alpha = 0.12f)' in ui
 assert 'Modifier.weight(1f).height(58.dp)' in ui  # v0.1.199: controles PiP compactos
-assert 'options.chunked(2)' not in (root/'app/src/main/java/alsistemas/uaicortes/PipScreen.kt').read_text() and 'AnimatedVisibility(' not in ui
+assert 'options.chunked(2)' not in (root/'app/src/main/java/alsistemas/alstudio/PipScreen.kt').read_text() and 'AnimatedVisibility(' not in ui
 assert 'PipPopup(' not in ui and 'AlertDialog(' in ui
-pip_screen = (root/'app/src/main/java/alsistemas/uaicortes/PipScreen.kt').read_text()
+pip_screen = (root/'app/src/main/java/alsistemas/alstudio/PipScreen.kt').read_text()
 assert pip_screen.count('resize(it, pip.fitMode)') == 2, 'Slider e tamanho manual devem aplicar o ajuste de escala'
 assert 'OverlayEditorLogic.editedScale(request, mode)' in pip_screen
 assert 'onChange(layer.copy(scale = scale, fitMode = mode' in pip_screen
@@ -63,14 +63,14 @@ assert 'sequences += mainSequence' in source and 'pip.muted' in source
 assert 'import androidx.media3.common.VideoCompositorSettings' in source
 assert 'import androidx.media3.common.OverlaySettings' in source
 assert 'EditableSeekTime(' in ui and 'TimeDigitsField(' in ui
-assert 'OverlayTiming.nextStart(' in (root/'app/src/main/java/alsistemas/uaicortes/OverlayOperations.kt').read_text() and 'pendingSequential' in ui and 'pendingOverlap' in ui
-assert 'OverlayPlacement.collisions(' in (root/'app/src/main/java/alsistemas/uaicortes/OverlayOperations.kt').read_text() and 'overlapWith' in (root/'app/src/main/java/alsistemas/uaicortes/OverlayOperations.kt').read_text()
+assert 'OverlayTiming.nextStart(' in (root/'app/src/main/java/alsistemas/alstudio/OverlayOperations.kt').read_text() and 'pendingSequential' in ui and 'pendingOverlap' in ui
+assert 'OverlayPlacement.collisions(' in (root/'app/src/main/java/alsistemas/alstudio/OverlayOperations.kt').read_text() and 'overlapWith' in (root/'app/src/main/java/alsistemas/alstudio/OverlayOperations.kt').read_text()
 assert 'dragHandle = null' in ui
 print('OK: 0.1.24 / versionCode 25, PiP sequencial, confirmação de colisão, bottom sheet compacto e CI')
 
 # v0.1.171: a tela de cortes foi substituída por um editor visual com gestos.
-trim_screen = (root/'app/src/main/java/alsistemas/uaicortes/TrimScreen.kt').read_text()
-trim_visual = (root/'app/src/main/java/alsistemas/uaicortes/TrimVisualTimeline.kt').read_text()
+trim_screen = (root/'app/src/main/java/alsistemas/alstudio/TrimScreen.kt').read_text()
+trim_visual = (root/'app/src/main/java/alsistemas/alstudio/TrimVisualTimeline.kt').read_text()
 assert 'internal fun TrimScreen(' in trim_screen
 assert 'TrimVisualTimeline(' in trim_screen and 'detectDragGestures' in trim_visual
 assert all(label in trim_screen for label in ['Dividir aqui', 'Marcar início', 'Marcar fim', 'Remover trecho', 'Pronto', 'Ajuste preciso'])
@@ -78,16 +78,16 @@ assert 'TimeDigitsField(' in trim_screen and 'NumericTimeMask' in ui
 assert 'TrimRemoveRange.apply(it, clip.id, removal.startMs, removal.endMs)' in trim_screen
 assert 'TrimMarksPolicy.applyAll(p, marks)' in trim_screen
 assert 'undo = remember(p.id)' in trim_screen and 'redo = remember(p.id)' in trim_screen
-assert 'repeatMode = Player.REPEAT_MODE_OFF' in trim_screen and 'repeatMode = Player.REPEAT_MODE_OFF' in (root/'app/src/main/java/alsistemas/uaicortes/EditorScreen.kt').read_text()
+assert 'repeatMode = Player.REPEAT_MODE_OFF' in trim_screen and 'repeatMode = Player.REPEAT_MODE_OFF' in (root/'app/src/main/java/alsistemas/alstudio/EditorScreen.kt').read_text()
 assert 'setPlaybackParameters(PlaybackParameters(speed))' in trim_screen
 assert 'onDone = { saved -> if (write(saved)) screen = "editor" }' in ui
 assert 'schemaVersion", 4' in model
 print('OK: v0.1.171 editor visual de corte, régua com gestos, precisão opcional e histórico')
 
 # Recursos novos e compatibilidade de metadados, sem alegar build Android.
-fx=(root/'app/src/main/java/alsistemas/uaicortes/VideoEffects.kt').read_text()
-features=(root/'app/src/main/java/alsistemas/uaicortes/EditFeatures.kt').read_text()
-extract=(root/'app/src/main/java/alsistemas/uaicortes/AudioExtractionEngine.kt').read_text()
+fx=(root/'app/src/main/java/alsistemas/alstudio/VideoEffects.kt').read_text()
+features=(root/'app/src/main/java/alsistemas/alstudio/EditFeatures.kt').read_text()
+extract=(root/'app/src/main/java/alsistemas/alstudio/AudioExtractionEngine.kt').read_text()
 assert '.put("schemaVersion", 4)' in model
 for token in ['subtitles: List<SubtitleCue>','transitions: List<ClipTransition>','audioTracks: List<AudioTrack>']:
     assert token in model, token
@@ -115,14 +115,14 @@ assert ui.count('setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)') == 1
 assert 'previewPlayer(it, transparentShutter = true)' in ui
 print('OK: build 16 Lint Media3 isolado e 5 saídas ABI/universal Release sem APK duplicado')
 
-transition_player = (root/'app/src/main/java/alsistemas/uaicortes/TransitionVideoPreview.kt').read_text()
+transition_player = (root/'app/src/main/java/alsistemas/alstudio/TransitionVideoPreview.kt').read_text()
 assert 'internal fun TransitionVideoPreview(' in transition_player
 assert 'onPreviewReady = { file = it }' in transition_player
 assert 'TransitionVideoPreview(p, safeBoundary' in ui
 print('OK: prévia de vídeo renderizada para o corte entre clipes')
 
 # v0.1.23: recorte de faixas adicionais entre origem, posição e exportação.
-logic=(root/'app/src/main/java/alsistemas/uaicortes/AudioTrackTiming.kt').read_text()
+logic=(root/'app/src/main/java/alsistemas/alstudio/AudioTrackTiming.kt').read_text()
 assert 'sourceStartMs: Long = 0L' in model
 assert '.put("sourceStartMs", sourceStartMs)' in model
 assert 'j.optLong("sourceStartMs", 0L)' in model
@@ -135,7 +135,7 @@ assert 'MIN_TRIM_MS = 250L' in logic and 'fun initialRange(' in logic
 print('OK: v0.1.24 recorte de áudio, persistência legado, prévia e exportação com deslocamento de origem')
 
 # v0.1.24: arrasto da faixa na timeline principal e alças de recorte.
-gesture=(root/'app/src/main/java/alsistemas/uaicortes/AudioTimelineEdit.kt').read_text()
+gesture=(root/'app/src/main/java/alsistemas/alstudio/AudioTimelineEdit.kt').read_text()
 assert 'internal fun InteractiveAudioTimeline(' in ui
 assert 'internal fun AudioTrimGestureTimeline(' in ui
 assert 'onSelectAudio = { id ->' in ui
@@ -146,17 +146,17 @@ assert 'TimelineDirectEdit.audio(p,id,handle,delta,' in ui
 assert 'TimelineDirectEdit.main(p,id,handle,delta,target)' in ui
 assert 'TimelineDirectEdit.subtitle(p,id,handle,delta)' in ui
 assert 'TimelineDirectEdit.overlay(p,id,handle,delta,' in ui
-assert 'detectDragGestures' in (root/'app/src/main/java/alsistemas/uaicortes/UnifiedEditorTimeline.kt').read_text()
+assert 'detectDragGestures' in (root/'app/src/main/java/alsistemas/alstudio/UnifiedEditorTimeline.kt').read_text()
 assert 'AudioTimelineEdit.move(' in ui
 assert 'AudioTimelineEdit.left(' in ui
 assert 'AudioTimelineEdit.right(' in ui
 assert 'currentFinish()' in ui and 'AudioTimelineEdit.pixelsToMs(' in ui
 assert all(x in gesture for x in ['fun move(', 'fun left(', 'fun right(', 'fun pixelsToMs('])
-assert (root/'app/src/test/java/alsistemas/uaicortes/AudioTimelineEditTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/AudioTimelineEditTest.kt').exists()
 print('OK: v0.1.24 / versionCode 25, timeline de áudio arrastável, seleção e alças visuais com limites')
 
 # v0.1.25: coordenadas relativas da legenda na prévia, editor visual e busca fina.
-precision=(root/'app/src/main/java/alsistemas/uaicortes/TimelinePrecision.kt').read_text()
+precision=(root/'app/src/main/java/alsistemas/alstudio/TimelinePrecision.kt').read_text()
 assert 'LiveSubtitleLayers(p.subtitles, subtitleClock, currentMs, captionPlaying)' in ui
 assert 'SubtitlePositionPreview(p, selected,' in ui
 assert 'SubtitlePlacement.anchorPixels(' in ui
@@ -166,28 +166,28 @@ assert 'Modifier.offset(x=((cue.x-.5f)*240).dp' not in ui
 assert 'onDragEnd' in ui and 'latestCommit(draftX,draftY)' in ui
 assert 'setOverlayFrameAnchor(0f,-1f)' in fx
 assert 'fun sourceAt(' in precision and 'fun anchorPixels(' in precision
-assert (root/'app/src/test/java/alsistemas/uaicortes/TimelinePrecisionTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/TimelinePrecisionTest.kt').exists()
 print('OK: v0.1.25 / versionCode 26, precisão da timeline e prévia de legendas proporcional')
 
 # v0.1.26: seleção de legenda por ID e arrasto independente de início/centro/fim.
-subtitle=(root/'app/src/main/java/alsistemas/uaicortes/SubtitleTimelineEdit.kt').read_text()
+subtitle=(root/'app/src/main/java/alsistemas/alstudio/SubtitleTimelineEdit.kt').read_text()
 assert 'UnifiedEditorTimeline(p,currentMs' in ui and 'onSubtitle=onSelectSubtitle' in ui
 assert 'internal fun SubtitleEditDialog(' in ui
 assert 'selectedSubtitleId = id; navTo("subtitles")' in ui
 assert all(x in ui for x in ['SubtitleTimelineEdit.move(', 'SubtitleTimelineEdit.trimLeft(', 'SubtitleTimelineEdit.trimRight(', 'onFinish=::commitDraft'])
 assert all(x in subtitle for x in ['fun move(', 'fun trimLeft(', 'fun trimRight(', 'MIN_DURATION_MS = 100L'])
-assert (root/'app/src/test/java/alsistemas/uaicortes/SubtitleTimelineEditTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleTimelineEditTest.kt').exists()
 print('OK: v0.1.26 / versionCode 27, seleção e arrasto temporal de legendas')
 
 # v0.1.27: estilo visual persistente, prévia e exportação alinhadas.
-styles=(root/'app/src/main/java/alsistemas/uaicortes/SubtitleStyles.kt').read_text()
+styles=(root/'app/src/main/java/alsistemas/alstudio/SubtitleStyles.kt').read_text()
 assert 'val backgroundColor: Int = SubtitleStyles.DEFAULT_BACKGROUND' in model
 assert '.put("backgroundColor", backgroundColor).put("bold", bold)' in model
 assert 'j.optBoolean("bold", true)' in model
 assert 'Color(cue.backgroundColor)' in ui and 'if (cue.bold) FontWeight.Bold' in ui
 assert 'SubtitleStyleGallery(draft,onChange)' in ui and 'SubtitleStyles.applySelectedToAll(' in ui
 assert 'BackgroundColorSpan(active.backgroundColor)' in fx and 'StyleSpan(when' in fx
-assert (root/'app/src/test/java/alsistemas/uaicortes/SubtitleStylesTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleStylesTest.kt').exists()
 print('OK: v0.1.27 / versionCode 28, estilos das legendas com prévia/exportação e compatibilidade legado')
 
 # v0.1.28: fonte e contorno independentes de cada legenda, com migração opcional.
@@ -197,12 +197,12 @@ assert '.put("fontFamily", fontFamily)' in model and '.put("outlineColor", outli
 assert 'SubtitleStyles.normalizeFont(j.optString(' in model
 assert 'j.optInt("outlineWidth", 0).coerceIn(0, 4)' in model
 assert 'SubtitleStyles.fonts.map' in ui and 'SubtitleValueSlider("Contorno"' in ui
-single_line=(root/'app/src/main/java/alsistemas/uaicortes/SubtitleSingleLineRenderer.kt').read_text()
+single_line=(root/'app/src/main/java/alsistemas/alstudio/SubtitleSingleLineRenderer.kt').read_text()
 assert 'SubtitleStyles.androidFamily(cue.fontFamily)' in single_line and 'Paint.Style.STROKE' in single_line
 assert 'drawStyle=Stroke(' in ui
 assert 'TypefaceSpan(family)' in fx and 'SubtitleOutlineSpan(' in fx
 assert 'fontFamily = source.fontFamily' in styles and 'outlineWidth = source.outlineWidth' in styles
-assert (root/'app/src/test/java/alsistemas/uaicortes/SubtitleTypographyTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleTypographyTest.kt').exists()
 print('OK: v0.1.28 / versionCode 29, fontes e contornos, JSON legado e cinco variantes no CI')
 
 # v0.1.29: shadow, multiline leading, paragraph alignment and backward compatibility.
@@ -224,7 +224,7 @@ assert all(x in fx for x in ['class SubtitleShadowSpan(', 'class SubtitleLineSpa
 assert all(x in styles for x in ['shadowOffsetDp = source.shadowOffsetDp',
     'lineSpacingPercent = source.lineSpacingPercent', 'textAlignment = source.textAlignment',
     'fun normalizeShadowColor(', 'fun normalizeLineSpacing(', 'fun normalizeAlignment('])
-assert (root/'app/src/test/java/alsistemas/uaicortes/SubtitlePresentationTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/SubtitlePresentationTest.kt').exists()
 assert f"VERSION = '{current_version}'" in package_script and f'VERSION_CODE = {current_code}' in package_script
 assert f'versionCode = {current_code}' in gradle and 'isUniversalApk = true' in gradle
 print('OK: versão atual 0.1.64 / versionCode 74, compatibilidade das legendas, JSON legado, APKs')
@@ -240,16 +240,16 @@ assert 'LazyRow(state = toolsScroll' in ui and 'items(count = actions.size)' in 
 assert 'Icon(Icons.Default.Save, "Salvar projeto e sair")' in ui
 assert 'Salvar e voltar à Home' not in ui
 assert 'onDone = { saved -> if (write(saved)) screen = "editor" }' in ui
-assert (root/'app/src/test/java/alsistemas/uaicortes/TrimSaveLogicTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/TrimSaveLogicTest.kt').exists()
 assert 'TrimTimelineEdit.split(it, clip.id, point)' in ui
 assert 'TrimTimelineEdit.cursorFor(p, clip)' in ui
 assert 'lastTrimCutClipId' in model and 'lastTrimCutSourceMs' in model
-trim_edit=(root/'app/src/main/java/alsistemas/uaicortes/TrimTimelineEdit.kt').read_text()
+trim_edit=(root/'app/src/main/java/alsistemas/alstudio/TrimTimelineEdit.kt').read_text()
 assert 'lastTrimCutClipId = newId' in trim_edit and 'lastTrimCutSourceMs = sourceMs' in trim_edit
 assert 'EditFeatures.repositionAfterDelete(project, remaining)' in trim_edit
 assert 'internal object TrimRemoveRange' in trim_edit
-assert (root/'app/src/test/java/alsistemas/uaicortes/TrimTimelineEditTest.kt').exists()
-assert (root/'app/src/test/java/alsistemas/uaicortes/TrimVisualRedesignTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/TrimTimelineEditTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/TrimVisualRedesignTest.kt').exists()
 print('OK: corte visual v0.1.171, persistência, retorno ao editor, divisão e recuperação')
 
 # v0.1.34: uma timeline geral, lista virtualizada e vídeo fixo no topo.
@@ -261,12 +261,12 @@ assert 'SubtitleEditDialog(cue=selected,totalMs=p.durationMs' in ui
 assert 'internal fun SubtitleEditDialog(' in ui and 'TimeDigitsField("Início",draft.startMs,totalMs' in ui
 assert 'SubtitleTimelineEditor(p.subtitles,p.durationMs' not in ui
 assert 'p.subtitles.sortedBy { it.startMs }.forEachIndexed' not in ui
-assert (root/'app/src/main/java/alsistemas/uaicortes/SubtitleCompactLayout.kt').exists()
-assert (root/'app/src/test/java/alsistemas/uaicortes/SubtitleCompactLayoutTest.kt').exists()
+assert (root/'app/src/main/java/alsistemas/alstudio/SubtitleCompactLayout.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleCompactLayoutTest.kt').exists()
 print('OK: versão atual 0.1.64 / versionCode 74, timeline unica, video fixo e legendas compactas')
 
 # v0.1.34: busca, navegação e exclusão segura no editor de legendas.
-nav=(root/'app/src/main/java/alsistemas/uaicortes/SubtitleListNavigation.kt').read_text()
+nav=(root/'app/src/main/java/alsistemas/alstudio/SubtitleListNavigation.kt').read_text()
 assert 'fun matches(' in nav and 'Normalizer.Form.NFD' in nav
 assert 'fun adjacentIndex(' in nav and 'fun newInterval(' in nav
 assert 'itemsIndexed(filtered,key=' in ui and 'Buscar texto da legenda' in ui
@@ -275,11 +275,11 @@ assert 'hasNext = SubtitleListNavigation.adjacentIndex' in ui
 assert 'pendingDeleteId?.let' in ui and 'Excluir esta legenda?' in ui
 assert 'SubtitleListNavigation.readSrtBounded(reader)' in ui
 assert 'fun readSrtBounded(' in nav and 'maxCharacters + 1' in nav
-assert (root/'app/src/test/java/alsistemas/uaicortes/SubtitleListNavigationTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleListNavigationTest.kt').exists()
 print('OK: versão atual 0.1.64 / versionCode 74, busca e navegação, exclusão confirmada e limite SRT')
 
 # v0.1.35: prévia se adapta ao aspecto/rotação em todas as telas de vídeo.
-layout=(root/'app/src/main/java/alsistemas/uaicortes/AdaptiveVideoLayout.kt').read_text()
+layout=(root/'app/src/main/java/alsistemas/alstudio/AdaptiveVideoLayout.kt').read_text()
 assert 'fun inline(' in layout and 'fun fit(' in layout and 'fun activeClipIndex(' in layout
 assert 'InlineVideoPreview(aspect, maxHeightDp' in ui
 assert 'AndroidView(factory = { ctx -> previewPlayer(ctx)' in trim_screen # nova prévia de cortes preenche espaço útil
@@ -290,7 +290,7 @@ assert 'val fit=AdaptiveVideoLayout.fit(' in ui
 assert 'previewSubtitleScale(cue,textLimitPx,' in ui
 assert 'SubtitleFrameTypography.previewSizeSp(' in ui
 assert 'frameWidthDp * SubtitleFrameTypography.SIDE_PADDING' in ui
-assert (root/'app/src/test/java/alsistemas/uaicortes/AdaptiveVideoLayoutTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/AdaptiveVideoLayoutTest.kt').exists()
 assert 'mediaAspect(context' in ui and 'METADATA_KEY_VIDEO_ROTATION' in ui
 print('OK: v0.1.64 / versionCode 74, proporção da prévia e largura de legenda responsivas')
 
@@ -306,7 +306,7 @@ assert 'selectedId = cues.first().id' in subtitle_screen and 'pendingImport = nu
 print('OK: regressão workflow 31 — estado da pesquisa declarado antes do callback de importação SRT')
 
 # v0.1.37: pop-up compacto, rascunho isolado e efeitos alinhados com exportador.
-animations=(root/'app/src/main/java/alsistemas/uaicortes/SubtitleAnimations.kt').read_text()
+animations=(root/'app/src/main/java/alsistemas/alstudio/SubtitleAnimations.kt').read_text()
 assert 'val color: Int = -1, val sizeSp: Int = DEFAULT_SUBTITLE_SIZE_SP' in model
 assert 'j.optInt("sizeSp", 22)' in model
 assert 'val animation: String = SubtitleAnimations.NONE' in model
@@ -321,7 +321,7 @@ assert 'SubtitleAnimations.frame(it,' in fx
 assert 'setScale(frame?.scale' in fx and 'setAlphaScale(if (active == null' in fx
 assert 'internal fun SubtitleEditDialog(' in ui and 'onSave(draft,null)' in ui
 assert 'fun splitPhrases(' in animations and 'KARAOKE' in animations
-assert (root/'app/src/test/java/alsistemas/uaicortes/SubtitleAnimationsTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleAnimationsTest.kt').exists()
 print('OK: 0.1.52 / 50, editor modal, rascunho, cópia seletiva e animações no Compose/Media3')
 
 # v0.1.78: salvar Legendas retorna ao Editor; visual organizado e áudio existente preservado.
@@ -335,16 +335,16 @@ assert 'Remover faixa de áudio?' in ui and 'pendingAudioDeleteId=track.id' in u
 assert 'if(editingAudioId==id) editingAudioId=null' in ui
 print('OK: v0.1.78, salvar para editor, visual compacto, mixagem e exclusão confirmada')
 
-assert (root/'app/src/test/java/alsistemas/uaicortes/CircularCarouselTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/CircularCarouselTest.kt').exists()
 print('OK: helper de índice circular e teste de limites incluídos')
 
 # v0.1.39: origem Media3 mantém duração própria (não passar duração recortada).
-policy=(root/'app/src/main/java/alsistemas/uaicortes/ExportTimingPolicy.kt').read_text()
+policy=(root/'app/src/main/java/alsistemas/alstudio/ExportTimingPolicy.kt').read_text()
 assert 'EditedMediaItem.Builder(item).setDurationUs(clip.durationMs' not in source
 assert '.setDurationUs(playable * 1000L)' not in source
 assert '.setDurationUs(pip.durationMs * 1000L)' not in source
 assert 'validateSources(project)' in source and 'checkReadable(clip.uri' in source
-saver=(root/'app/src/main/java/alsistemas/uaicortes/GalleryVideoSaver.kt').read_text()
+saver=(root/'app/src/main/java/alsistemas/alstudio/GalleryVideoSaver.kt').read_text()
 assert 'GalleryVideoSaver.save(context, file, fileName)' in source
 assert 'VideoSavedDialog(uri=savedUri' in ui
 assert 'copied == source.length()' in saver and 'source.isFile && source.length() > 0L' in saver
@@ -355,25 +355,25 @@ export=ui[ui.index('internal fun ExportScreen('):ui.index('/** Calcula proporç�
 assert 'SubtitleOverlayOnFrame(cue,editable=false,playbackMs=exportPreviewMs)' in export
 assert 'PipLayer(pip,exportPreviewMs-pip.startAtMs,previewPlayer.isPlaying,' in export
 assert 'TransitionPreviewTint(previous, fadeIn, next, fadeOut,' in export
-assert (root/'app/src/test/java/alsistemas/uaicortes/ExportTimingPolicyTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/ExportTimingPolicyTest.kt').exists()
 print('OK: v0.1.39, origem real do clipe, mídias validadas, prévia com legendas/PiPs/fade')
 
 # v0.1.52: Media3 TextOverlay nunca recebe texto com largura zero.
 # A prova vem do TextOverlay.getBitmap do Media3 (StaticLayout.width -> Bitmap.createBitmap).
-safety=(root/'app/src/main/java/alsistemas/uaicortes/SubtitleOverlayTextSafety.kt').read_text()
+safety=(root/'app/src/main/java/alsistemas/alstudio/SubtitleOverlayTextSafety.kt').read_text()
 assert 'INVISIBLE_GLYPH = "\\u00A0"' in safety or 'INVISIBLE_GLYPH = "\u00A0"' in safety
 assert 'fun bitmapSafeText(' in safety and 'text.isNotBlank()' in safety
 assert 'SubtitleOverlayTextSafety.bitmapSafeText(rendered)' in fx
 assert 'text.setSpan(ForegroundColorSpan(Color.TRANSPARENT)' in fx
 assert 'SubtitleOverlayTextSafety.isVisible(frame?.text.orEmpty())' in fx
 assert 'return SpannableString("")' not in fx
-assert (root/'app/src/test/java/alsistemas/uaicortes/SubtitleOverlayTextSafetyTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleOverlayTextSafetyTest.kt').exists()
 print('OK: v0.1.52, regressão de texto vazio/bitmap 0px e transparência no Media3')
 
 # v0.1.52: observabilidade offline opt-in e sem conteúdo de usuário.
-diag=(root/'app/src/main/java/alsistemas/uaicortes/DiagnosticRecorder.kt').read_text()
-privacy=(root/'app/src/main/java/alsistemas/uaicortes/DiagnosticPrivacy.kt').read_text()
-dscreen=(root/'app/src/main/java/alsistemas/uaicortes/DiagnosticScreen.kt').read_text()
+diag=(root/'app/src/main/java/alsistemas/alstudio/DiagnosticRecorder.kt').read_text()
+privacy=(root/'app/src/main/java/alsistemas/alstudio/DiagnosticPrivacy.kt').read_text()
+dscreen=(root/'app/src/main/java/alsistemas/alstudio/DiagnosticScreen.kt').read_text()
 manifest=(root/'app/src/main/AndroidManifest.xml').read_text()
 assert 'private const val MAX_BYTES = 512 * 1024' in diag
 assert 'AtomicBoolean(false)' in diag and 'fun setEnabled(value: Boolean)' in diag
@@ -391,7 +391,7 @@ assert 'schemaVersion' in model and '.put("schemaVersion", 4)' in model
 print('OK: 0.1.52 (51), diagnóstico opt-in, toques, erros, compartilhamento local, sem mudar schema JSON')
 
 # v0.1.52: proteção da área das legendas e confirmação pós-salvamento real.
-export_sizing=(root/'app/src/main/java/alsistemas/uaicortes/SubtitleExportSizing.kt').read_text()
+export_sizing=(root/'app/src/main/java/alsistemas/alstudio/SubtitleExportSizing.kt').read_text()
 assert 'fun textBoxWidth(' in export_sizing and 'SubtitleFrameTypography.allowedTextWidth' in export_sizing
 assert 'fun relativeFontSize(' in export_sizing
 assert 'override fun getBitmap(presentationTimeUs: Long)' in fx
@@ -400,15 +400,15 @@ assert 'SubtitleExportSizing.textBoxWidth(videoWidth)' in fx
 assert 'setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)' in fx
 assert 'RelativeSizeSpan(relativeFontSize)' in fx
 assert 'VideoSavedDialog(uri=savedUri' in export
-assert 'savedVideo = uri' in (root/'app/src/main/java/alsistemas/uaicortes/ExportTaskViewModel.kt').read_text() and 'onSuccess = { uri, report ->' in (root/'app/src/main/java/alsistemas/uaicortes/ExportTaskViewModel.kt').read_text()
-assert all(t in (root/'app/src/main/java/alsistemas/uaicortes/VideoSavedDialog.kt').read_text() for t in ['Vídeo salvo!', 'Assistir', 'Compartilhar'])
-assert 'Voltar ao editor' in export and 'Filmes/UaiCortes' in (root/'app/src/main/java/alsistemas/uaicortes/VideoSavedDialog.kt').read_text()
-assert (root/'app/src/test/java/alsistemas/uaicortes/SubtitleExportSizingTest.kt').exists()
+assert 'savedVideo = uri' in (root/'app/src/main/java/alsistemas/alstudio/ExportTaskViewModel.kt').read_text() and 'onSuccess = { uri, report ->' in (root/'app/src/main/java/alsistemas/alstudio/ExportTaskViewModel.kt').read_text()
+assert all(t in (root/'app/src/main/java/alsistemas/alstudio/VideoSavedDialog.kt').read_text() for t in ['Vídeo salvo!', 'Assistir', 'Compartilhar'])
+assert 'Voltar ao editor' in export and 'Filmes/ALStudio' in (root/'app/src/main/java/alsistemas/alstudio/VideoSavedDialog.kt').read_text()
+assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleExportSizingTest.kt').exists()
 print('OK: v0.1.52, legenda limitada ao quadro e confirmação em tela cheia após exportação')
 
 # Regressão workflow 37: o resultado deve existir antes da observação pela tela.
 # A partir da v0.1.64, o ViewModel gerencia ambos os estados, não remember local.
-export_vm_source=(root/'app/src/main/java/alsistemas/uaicortes/ExportTaskViewModel.kt').read_text()
+export_vm_source=(root/'app/src/main/java/alsistemas/alstudio/ExportTaskViewModel.kt').read_text()
 assert 'var savedName by mutableStateOf("")' in export_vm_source
 assert 'var savedVideo by mutableStateOf<Uri?>(null)' in export_vm_source
 assert export_vm_source.index('var savedVideo by') < export_vm_source.index('onSuccess = { uri, report ->')
@@ -427,11 +427,11 @@ assert 'MediaLibrary.load(context, false)' in browser and 'MediaLibrary.load(con
 assert 'GalleryRules.matches(' in browser and 'Galeria de vídeos' in browser
 assert 'READ_MEDIA_VISUAL_USER_SELECTED' in browser
 assert 'videoPicker.launch(arrayOf("video/*"))' in ui
-assert (root/'app/src/test/java/alsistemas/uaicortes/MediaGalleryRulesTest.kt').is_file()
+assert (root/'app/src/test/java/alsistemas/alstudio/MediaGalleryRulesTest.kt').is_file()
 print('OK: v0.1.64 / versionCode 74, galeria visual unificada e seletor Android alternativo')
 
 # v0.1.52: interface de exportação em tela cheia, sem porcentagem fictícia.
-progress_ui=(root/'app/src/main/java/alsistemas/uaicortes/ExportProgressUi.kt').read_text()
+progress_ui=(root/'app/src/main/java/alsistemas/alstudio/ExportProgressUi.kt').read_text()
 assert 'Dialog(onDismissRequest = {}, properties = DialogProperties(' in ui
 assert 'dismissOnBackPress = false' in ui and 'usePlatformDefaultWidth = false' in ui
 assert 'ExportProgressUi.renderPercent(exportPhase,progress)' in ui
@@ -439,17 +439,17 @@ assert 'Tempo decorrido: ${ExportProgressUi.elapsedLabel(elapsedSeconds)}' in ui
 assert 'ExportProgressUi.canCancel(exportPhase)' in ui
 assert 'confirmCancelExport && working' in ui
 assert 'savedVideo?.let { savedUri ->' in ui
-assert 'onSaving = {' in export_vm_source and 'ExportPhase.SAVING' in (root/'app/src/main/java/alsistemas/uaicortes/ExportTaskCoordinator.kt').read_text()
+assert 'onSaving = {' in export_vm_source and 'ExportPhase.SAVING' in (root/'app/src/main/java/alsistemas/alstudio/ExportTaskCoordinator.kt').read_text()
 assert 'fun progressOrNull(): Int?' in source
 assert 'if (t.getProgress(progressHolder) == Transformer.PROGRESS_STATE_AVAILABLE)' in source
 assert 'onSaving: () -> Unit = {}' in source and 'onSaving()' in source
 assert all(v in progress_ui for v in ['PREPARING','RENDERING','SAVING','renderPercent(', 'canCancel('])
-assert (root/'app/src/test/java/alsistemas/uaicortes/ExportProgressUiTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/ExportProgressUiTest.kt').exists()
 print('OK: 0.1.52 tela de exportação fullscreen, porcentagem real, cancelamento confirmado e salvamento diferenciado')
 
 # v0.1.52: novas transições coloridas e aplicação explícita por junção / todas.
-trans_fx=(root/'app/src/main/java/alsistemas/uaicortes/TransitionEffects.kt').read_text()
-trans_batch=(root/'app/src/main/java/alsistemas/uaicortes/TransitionBatch.kt').read_text()
+trans_fx=(root/'app/src/main/java/alsistemas/alstudio/TransitionEffects.kt').read_text()
+trans_batch=(root/'app/src/main/java/alsistemas/alstudio/TransitionBatch.kt').read_text()
 assert 'class ClipColorTransitionEffect(' in fx
 assert 'videoEffects += ClipColorTransitionEffect(' in source
 assert 'TransitionEffects.matrixAt(' in fx
@@ -459,13 +459,13 @@ for kind in ('Flash branco','Flash preto','Fade azul','Fade dourado','Preto e br
 assert 'fun apply(' in trans_batch and 'if (applyAll) joins' in trans_batch
 assert 'TransitionBatch.apply(p, safeBoundary, kind, durationMs, useAll)' in ui
 assert 'Aplicar a todas as junções' in ui and 'Text("Aplicar")' in ui
-assert (root/'app/src/test/java/alsistemas/uaicortes/TransitionEffectsTest.kt').exists()
-assert (root/'app/src/test/java/alsistemas/uaicortes/TransitionBatchTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/TransitionEffectsTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/TransitionBatchTest.kt').exists()
 print('OK: v0.1.52 transições RgbMatrix, seleção de rascunho, aplicar e aplicar a todas')
 
 # v0.1.52: regressão - corrotinas canceladas não viram erros da galeria.
-gallery = (root / 'app/src/main/java/alsistemas/uaicortes/MediaBrowser.kt').read_text()
-gallery_rules = (root / 'app/src/main/java/alsistemas/uaicortes/MediaGalleryRules.kt').read_text()
+gallery = (root / 'app/src/main/java/alsistemas/alstudio/MediaBrowser.kt').read_text()
+gallery_rules = (root / 'app/src/main/java/alsistemas/alstudio/MediaGalleryRules.kt').read_text()
 assert 'catch (e: CancellationException)' in gallery
 assert gallery.index('catch (e: CancellationException)') < gallery.index('catch (e: Exception)')
 assert 'throw e' in gallery[gallery.index('catch (e: CancellationException)'):gallery.index('catch (e: SecurityException)')]
@@ -476,13 +476,13 @@ assert 'private uri' not in gallery_rules
 print('OK: v0.1.52 - cancelamento Compose distinto de erros de galeria, retry e SAF')
 
 # v0.1.52: cabeçalho do TXT deve apresentar versão instalada, não a string histórica 0.1.41.
-diag = (root / 'app/src/main/java/alsistemas/uaicortes/DiagnosticRecorder.kt').read_text()
-assert 'Uai Cortes $appVersion | diagnóstico local' in diag
-assert 'Uai Cortes 0.1.41 | diagnóstico local' not in diag
+diag = (root / 'app/src/main/java/alsistemas/alstudio/DiagnosticRecorder.kt').read_text()
+assert 'ALStudio $appVersion | diagnóstico local' in diag
+assert 'ALStudio 0.1.41 | diagnóstico local' not in diag
 print('OK: diagnóstico TXT mostra versão instalada, não valor legado fixo')
 
 # v0.1.52: marca d'água de texto independente das legendas e persistente no projeto.
-watermark = (root/'app/src/main/java/alsistemas/uaicortes/TextWatermark.kt').read_text()
+watermark = (root/'app/src/main/java/alsistemas/alstudio/TextWatermark.kt').read_text()
 assert 'data class TextWatermark(' in watermark and 'fun toSubtitle(durationMs: Long)' in watermark
 assert 'opacity.coerceIn(0f, 1f)' in watermark and 'text.trim().take(80)' in watermark
 assert 'val textWatermark: TextWatermark? = null' in model
@@ -494,13 +494,13 @@ assert 'p.textWatermark?.toSubtitle(p.clips)' in ui
 assert 'project.textWatermark?.toSubtitle(project.clips)' in source
 assert 'textLayers += TimedSubtitleOverlay(listOf(watermarkCue), singleLine = false)' in source
 assert 'OverlayEffect(textLayers)' in source
-assert (root/'app/src/test/java/alsistemas/uaicortes/TextWatermarkTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/TextWatermarkTest.kt').exists()
 print('OK: v0.1.64 / versionCode 74, marca de texto em prévia/editor/MP4 e JSON legado')
 
 # v0.1.52: transcrição offline real e galeria de projetos segura.
-auto=(root/'app/src/main/java/alsistemas/uaicortes/AutoSubtitleEngine.kt').read_text()
-auto_ui=(root/'app/src/main/java/alsistemas/uaicortes/AutoSubtitleScreen.kt').read_text()
-motion=(root/'app/src/main/java/alsistemas/uaicortes/ClipMotionTransitionEffect.kt').read_text()
+auto=(root/'app/src/main/java/alsistemas/alstudio/AutoSubtitleEngine.kt').read_text()
+auto_ui=(root/'app/src/main/java/alsistemas/alstudio/AutoSubtitleScreen.kt').read_text()
+motion=(root/'app/src/main/java/alsistemas/alstudio/ClipMotionTransitionEffect.kt').read_text()
 assert 'com.alphacephei:vosk-android:0.3.75' in gradle
 assert 'android.permission.INTERNET' in (root/'app/src/main/AndroidManifest.xml').read_text()
 assert 'MediaExtractor()' in auto and 'MediaCodec.createDecoderByType' in auto
@@ -508,17 +508,17 @@ assert 'Recognizer(it, RATE.toFloat())' in auto and 'currentCoroutineContext().e
 assert 'vosk-model-small-pt-0.3.zip' in auto and 'MAX_EXTRACTED' in auto
 assert 'Modelo offline PT-BR pronto' in auto_ui and 'AutoSubtitleEngine.transcribe(' in auto_ui
 assert 'ModalBottomSheet(' in auto_ui and 'AutoSubtitleReviewList(' in auto_ui
-assert 'SpeechModelSettingsScreen' in (root/'app/src/main/java/alsistemas/uaicortes/SpeechModelSettingsScreen.kt').read_text()
+assert 'SpeechModelSettingsScreen' in (root/'app/src/main/java/alsistemas/alstudio/SpeechModelSettingsScreen.kt').read_text()
 assert 'AutoSubtitleScreen(current' in ui and 'onAutoSubtitles' in ui
 assert 'pendingProjectDelete' in ui and 'ConfirmDeleteProjectDialog' in ui and 'projectSession.delete(target.id)' in ui
-assert 'Excluir projeto?' in (root/'app/src/main/java/alsistemas/uaicortes/ProjectEditorDialogs.kt').read_text()
+assert 'Excluir projeto?' in (root/'app/src/main/java/alsistemas/alstudio/ProjectEditorDialogs.kt').read_text()
 assert 'getScaledFrameAtTime' in ui and 'Miniatura do projeto' in ui
 assert 'ClipMotionTransitionEffect(' in source and 'MatrixTransformation' in motion
-assert 'ZOOM_IN' in (root/'app/src/main/java/alsistemas/uaicortes/TransitionEffects.kt').read_text()
+assert 'ZOOM_IN' in (root/'app/src/main/java/alsistemas/alstudio/TransitionEffects.kt').read_text()
 print('OK: v0.1.52, ASR offline Vosk, tutorial/modelo, movimento em Media3, confirmação e miniaturas')
 
 # v0.1.56: contratos de modularização e serviços compartilhados.
-app_files = root/'app/src/main/java/alsistemas/uaicortes'
+app_files = root/'app/src/main/java/alsistemas/alstudio'
 # v194: fluxo de importação de vídeo tem estado de confirmação no activity; diálogo e política
 # foram extraídos para MediaInsertionUi.kt. A proteção da mídia agora tem Lifecycle
 # próprio, mantendo MainActivity abaixo de 800 linhas sem comprimir ilegivelmente a UI.
@@ -538,7 +538,7 @@ assert 'persist(readForMutation().filterNot' in codec
 assert 'GalleryVideoSaver.save(context, file, fileName)' in source
 assert 'VideoSavedDialog(uri=savedUri' in ui
 assert "IS_PENDING, 1" in saver and "IS_PENDING, 0" in saver
-assert 'projectCollectionCodecRoundTrip' in (root/'app/src/test/java/alsistemas/uaicortes/ProjectStoreTest.kt').read_text()
+assert 'projectCollectionCodecRoundTrip' in (root/'app/src/test/java/alsistemas/alstudio/ProjectStoreTest.kt').read_text()
 print('OK: v0.1.64 / 65, modularização, estado transitório, MediaStore único e backup fail-closed')
 
 # v0.1.56: restauração conservadora da navegação sem serializar mídia no Bundle.
@@ -558,38 +558,38 @@ assert all(token in vm for token in ['fun stage(', 'fun commit(', 'fun open(', '
 assert 'state[ACTIVE_ID]' in vm and 'state[ACTIVE_ID] ?: ""' in vm
 assert 'projectController.' not in main
 assert 'controller.load(restoredId)' in session
-assert (root/'app/src/test/java/alsistemas/uaicortes/ProjectSessionCoordinatorTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/ProjectSessionCoordinatorTest.kt').exists()
 assert 'EditorNavigation.back(' in main and 'workspace.reconcile(project, mediaOrigin, mediaAction)' in main
 assert 'val Saver: Saver<EditorWorkspaceState, ArrayList<String>>' in state
 assert 'fun reconcile(project: VideoProject?' in state and 'snapshotTokens()' in state
 assert 'fun restoreRoute(' in nav and 'fun back(' in nav
 assert 'VideoProject' not in state.split('snapshotTokens()')[1].split('companion object')[0]
-assert (root/'app/src/test/java/alsistemas/uaicortes/EditorNavigationTest.kt').exists()
-assert (root/'app/src/test/java/alsistemas/uaicortes/EditorWorkspaceStateTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/EditorNavigationTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/EditorWorkspaceStateTest.kt').exists()
 print('OK: v0.1.64 / 65, saved state reduzido, projeto por ID, navegação e testes de recuperação')
 
 # v0.1.56: controllers extraídos da atividade e testes de regressão.
-operations = (root/'app/src/main/java/alsistemas/uaicortes/ProjectOperations.kt').read_text()
-pip_operations = (root/'app/src/main/java/alsistemas/uaicortes/OverlayOperations.kt').read_text()
-import_operations = (root/'app/src/main/java/alsistemas/uaicortes/MediaImportOperations.kt').read_text()
-main = (root/'app/src/main/java/alsistemas/uaicortes/MainActivity.kt').read_text()
+operations = (root/'app/src/main/java/alsistemas/alstudio/ProjectOperations.kt').read_text()
+pip_operations = (root/'app/src/main/java/alsistemas/alstudio/OverlayOperations.kt').read_text()
+import_operations = (root/'app/src/main/java/alsistemas/alstudio/MediaImportOperations.kt').read_text()
+main = (root/'app/src/main/java/alsistemas/alstudio/MainActivity.kt').read_text()
 assert all(v in operations for v in ['class ProjectController(', 'interface ProjectRepository', 'fun delete(', 'fun append('])
 assert all(v in pip_operations for v in ['object OverlayOperations', 'fun insert(', 'fun apply(', 'fun remove('])
 assert all(v in import_operations for v in ['object MediaImportRules', 'class MediaImportController', 'fun videoClips(', 'fun audio('])
 assert all(v in main for v in ['projectSession.stage(ClipAudioBindings.pruneDeleted(p))', 'projectSession.append(', 'OverlayOperations.apply(', 'OverlayOperations.insert(', 'mediaTasks.videos('])
 assert 'store.save(p)' not in main and 'store.delete(target.id)' not in main
 for name in ['ProjectOperationsTest.kt', 'OverlayOperationsTest.kt', 'MediaImportOperationsTest.kt']:
-    assert (root/'app/src/test/java/alsistemas/uaicortes'/name).exists()
+    assert (root/'app/src/test/java/alsistemas/alstudio'/name).exists()
 print('OK: v0.1.64 / 65, controllers projetos/PiP/importação e testes')
 
 # v0.1.56: o Media3 recebe solicitação explícita de bitrate na exportação.
-quality=(root/'app/src/main/java/alsistemas/uaicortes/VideoExportQuality.kt').read_text()
-export_ui=(root/'app/src/main/java/alsistemas/uaicortes/ExportScreen.kt').read_text()
+quality=(root/'app/src/main/java/alsistemas/alstudio/VideoExportQuality.kt').read_text()
+export_ui=(root/'app/src/main/java/alsistemas/alstudio/ExportScreen.kt').read_text()
 assert '720 -> when (preset)' in quality and '1080 -> when (preset)' in quality
 assert 'ExportBitratePreset.HIGH -> 8_000_000' in quality and 'ExportBitratePreset.HIGH -> 18_000_000' in quality
 assert '.setRequestedVideoEncoderSettings(' in source and '.setEncoderFactory(encoderFactory)' in source
-assert 'estimatedMiBPerMinute(' in export_ui and '1080' in (root/'app/src/main/java/alsistemas/uaicortes/ProjectStore.kt').read_text()
-assert (root/'app/src/test/java/alsistemas/uaicortes/VideoExportQualityTest.kt').exists()
+assert 'estimatedMiBPerMinute(' in export_ui and '1080' in (root/'app/src/main/java/alsistemas/alstudio/ProjectStore.kt').read_text()
+assert (root/'app/src/test/java/alsistemas/alstudio/VideoExportQualityTest.kt').exists()
 print('OK: v0.1.56, qualidade explícita 720p/1080p, armazenamento temporário e testes')
 
 assert 'minimumFreeBytes(' in quality and 'minimumFreeBytes(' in source
@@ -607,8 +607,8 @@ assert 'LaunchedEffect(project) {' in main
 assert 'mediaTasks.videos(uris, persistDocumentAccess, importTarget.id)' in main and 'MediaImportTasks(mediaController)' in main
 assert 'VideoImportRequest(project?.id.orEmpty()' in main
 assert 'verifiedMediaDuration(context, uri)' in import_operations
-assert 'assertEquals(0, restored.selectedBoundary)' in (root/'app/src/test/java/alsistemas/uaicortes/EditorWorkspaceStateTest.kt').read_text()
-assert all((root/'app/src/test/java/alsistemas/uaicortes'/n).exists() for n in [
+assert 'assertEquals(0, restored.selectedBoundary)' in (root/'app/src/test/java/alsistemas/alstudio/EditorWorkspaceStateTest.kt').read_text()
+assert all((root/'app/src/test/java/alsistemas/alstudio'/n).exists() for n in [
  'TransitionBoundaryPolicyTest.kt','MediaImportJobPolicyTest.kt'])
 print('OK: v0.1.57, junção zero-based (workflow 50) e importação verificada em IO')
 
@@ -629,8 +629,8 @@ assert all(s in media_tasks for s in ['withContext(ioDispatcher)', 'fun tryStart
 assert all(s in coordinator for s in ['CoroutineStart.LAZY', 'val ticket = gate.tryStart(kind)',
                                       'if (gate.finish(ticket))', 'previous?.cancel()',
                                       'catch (cancelled: CancellationException)', 'throw cancelled'])
-assert (root/'app/src/test/java/alsistemas/uaicortes/MediaImportTasksTest.kt').exists()
-assert (root/'app/src/test/java/alsistemas/uaicortes/MediaTaskCoordinatorTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/MediaImportTasksTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/MediaTaskCoordinatorTest.kt').exists()
 print('OK: v0.1.64, cancelamento e identidade de tarefa, dispatcher IO, destino protegido')
 
 # v0.1.64: o ViewModel gerencia projetos; mídia/sessão inteira nunca no SavedStateHandle.
@@ -646,7 +646,7 @@ assert 'fun delete(id: String): ProjectSnapshot = accept(controller.delete(id, s
 assert 'val project = projectSession.project' in main
 assert 'ProjectStore(context)' not in main
 assert 'projectController.' not in main
-assert (root/'app/src/test/java/alsistemas/uaicortes/ProjectSessionCoordinatorTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/ProjectSessionCoordinatorTest.kt').exists()
 print('OK: v0.1.64 ViewModel e sessão de projetos, restaurando ID sem serializar mídia')
 
 # v0.1.64: motor exportação gerenciado pelo ViewModel, sem serializar mídia ou trabalho.
@@ -665,14 +665,14 @@ assert 'fun setProject(' in export_vm and 'fun dismissSaved()' in export_vm
 assert 'class ExportTaskCoordinator' in export_tasks
 assert 'current.id != id' in export_tasks and 'snapshot.phase == ExportPhase.SAVING' in export_tasks
 assert 'isSavingToGallery = true' in engine and 'if (isSavingToGallery) return' in engine
-assert (root/'app/src/test/java/alsistemas/uaicortes/ExportTaskCoordinatorTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/ExportTaskCoordinatorTest.kt').exists()
 print('OK: v0.1.64 ViewModel de exportação, tickets, progresso real, cancelamento e salvamento protegido')
 
 # v0.1.64: timeline centralizada, velocidade pequena no VM, restauro de seek.
-playback=(root/'app/src/main/java/alsistemas/uaicortes/TimelinePlaybackCoordinator.kt').read_text()
-playback_vm=(root/'app/src/main/java/alsistemas/uaicortes/EditorPlaybackViewModel.kt').read_text()
-editor=(root/'app/src/main/java/alsistemas/uaicortes/EditorScreen.kt').read_text()
-preview=(root/'app/src/main/java/alsistemas/uaicortes/PreviewMediaUtils.kt').read_text()
+playback=(root/'app/src/main/java/alsistemas/alstudio/TimelinePlaybackCoordinator.kt').read_text()
+playback_vm=(root/'app/src/main/java/alsistemas/alstudio/EditorPlaybackViewModel.kt').read_text()
+editor=(root/'app/src/main/java/alsistemas/alstudio/EditorScreen.kt').read_text()
+preview=(root/'app/src/main/java/alsistemas/alstudio/PreviewMediaUtils.kt').read_text()
 assert all(x in playback for x in ['fun target(', 'fun projectPosition(', 'fun step(', 'TimelineSeekTarget'])
 assert all(x in playback_vm for x in ['class EditorPlaybackViewModel', 'SavedStateHandle', 'PreviewPlayback.SPEEDS', 'fun selectProject(', 'fun updateSpeed('])
 assert 'TimelinePlaybackCoordinator.target(' in preview and 'TimelinePlaybackCoordinator.projectPosition(' in preview
@@ -684,8 +684,8 @@ assert 'FrameStepPolicy.target(currentMs, p.durationMs, 1, frameFps)' in editor
 assert 'UnifiedEditorTimeline(p,currentMs' in editor and 'detectDragGestures' in (app_files/'UnifiedEditorTimeline.kt').read_text()
 assert 'if (!restoringMedia && !scrubbing' in editor
 assert 'seekProjectPosition(player, p.clips, latestPosition)' in editor
-assert (root/'app/src/test/java/alsistemas/uaicortes/TimelinePlaybackCoordinatorTest.kt').exists()
-assert (root/'app/src/test/java/alsistemas/uaicortes/EditorPlaybackViewModelTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/TimelinePlaybackCoordinatorTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/EditorPlaybackViewModelTest.kt').exists()
 print('OK: v0.1.64 / versionCode 74, timeline global, ViewModel de velocidade, seek/cancelamento de arrasto')
 
 # v0.1.69: recuperação explícita e gravação segura.
@@ -699,18 +699,18 @@ assert 'projects.map { it.id }.distinct().size == projects.size' in codec
 assert 'lastReadIssue' in codec and 'storageWarning' in vm
 assert 'catalogAlertDismissed' in main and 'CatalogStorageWarning(' in main and 'Atenção ao armazenamento de projetos' in (app_files/'ProjectAppNoticeDialogs.kt').read_text()
 assert 'onSaveHome = { if (write(p)) leaveEditor("save") }' in main
-assert (root/'app/src/test/java/alsistemas/uaicortes/ProjectCatalogRecoveryTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/ProjectCatalogRecoveryTest.kt').exists()
 print('OK: v0.1.69 / versionCode 74, recuperação de backup, aviso e escrita protegida')
 
 # v0.1.69: novos fluxos de Home, galeria, nomes, PiP e modelo Vosk.
-home=(root/'app/src/main/java/alsistemas/uaicortes/HomeScreens.kt').read_text()
-main=(root/'app/src/main/java/alsistemas/uaicortes/MainActivity.kt').read_text()
-pipui=(root/'app/src/main/java/alsistemas/uaicortes/PipScreen.kt').read_text()
-vosk=(root/'app/src/main/java/alsistemas/uaicortes/SpeechModelSettingsScreen.kt').read_text()
+home=(root/'app/src/main/java/alsistemas/alstudio/HomeScreens.kt').read_text()
+main=(root/'app/src/main/java/alsistemas/alstudio/MainActivity.kt').read_text()
+pipui=(root/'app/src/main/java/alsistemas/alstudio/PipScreen.kt').read_text()
+vosk=(root/'app/src/main/java/alsistemas/alstudio/SpeechModelSettingsScreen.kt').read_text()
 assert 'onDeleteAll' in home and 'Excluir todos os projetos' in home
 assert 'pendingDeleteAll' in main and 'projectSession.deleteAll()' in main
 assert 'pendingNewProjectName' in main and 'ProjectNaming.title(newProjectName)' in main
-assert 'ProjectNaming.exportName(p.title)' in (root/'app/src/main/java/alsistemas/uaicortes/ExportScreen.kt').read_text()
+assert 'ProjectNaming.exportName(p.title)' in (root/'app/src/main/java/alsistemas/alstudio/ExportScreen.kt').read_text()
 assert 'if (showSearch) OutlinedTextField' in browser
 assert 'if (scope == GalleryScope.IMAGES_AND_VIDEOS) LazyRow' in browser
 assert 'PipTimePresets.clipPeriods' in pipui and 'RangeSlider(' in pipui
@@ -733,13 +733,13 @@ assert 'markViewed()' in main and 'WhatsNewScreen(::back)' in main
 assert 'if (whatsNewSeen.shouldOpen())' in main and 'screen = "whats_new"' in main
 assert '"whats_new"' in nav and '"whats_new"' in main and 'IA e voz' in home
 assert 'putStringSet' in seen and '.commit()' in seen
-assert (root/'app/src/test/java/alsistemas/uaicortes/WhatsNewReleaseNotesTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/WhatsNewReleaseNotesTest.kt').exists()
 print('OK: v0.1.69 / versionCode 74, tela Novidades uma vez e fonte única com Sobre')
 
 # v0.1.69: além de download interno, permitir importação segura de ZIP via SAF.
-vosk=(root/'app/src/main/java/alsistemas/uaicortes/AutoSubtitleEngine.kt').read_text()
-vosk_ui=(root/'app/src/main/java/alsistemas/uaicortes/SpeechModelSettingsScreen.kt').read_text()
-progress=(root/'app/src/main/java/alsistemas/uaicortes/ModelTransferProgress.kt').read_text()
+vosk=(root/'app/src/main/java/alsistemas/alstudio/AutoSubtitleEngine.kt').read_text()
+vosk_ui=(root/'app/src/main/java/alsistemas/alstudio/SpeechModelSettingsScreen.kt').read_text()
+progress=(root/'app/src/main/java/alsistemas/alstudio/ModelTransferProgress.kt').read_text()
 assert 'suspend fun importZip(' in vosk and 'installationMutex.withLock' in vosk
 assert 'MAX_EXTRACTED' in vosk and 'canonicalFile' in vosk and 'ensureActive()' in vosk
 assert 'contentResolver.openInputStream(uri)' in vosk and 'finally' in vosk
@@ -747,7 +747,7 @@ assert 'rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()
 assert 'Text("Navegador"' in vosk_ui and 'Text("Importar ZIP"' in vosk_ui
 assert 'ModelTransferProgress.percent' in vosk and 'ModelTransferProgress.bytesLabel' in vosk_ui
 assert 'onTransfer(count, expected)' in vosk and 'Servidor demorou a responder' in vosk
-assert '0.1.76' in (root/'app/src/main/java/alsistemas/uaicortes/AppReleaseNotes.kt').read_text()
+assert '0.1.76' in (root/'app/src/main/java/alsistemas/alstudio/AppReleaseNotes.kt').read_text()
 print('OK: v0.1.69 / versionCode 74, importação SAF, progresso de bytes, limpeza e diagnóstico Vosk')
 
 # v0.1.71: modelo oficial pt antigo usa final.mdl/mfcc.conf na raiz, não am/conf.
@@ -760,7 +760,7 @@ assert 'VoskModelLayout.detect(unpack)' in vosk_engine
 assert 'VoskModelLayout.detect(target)' in vosk_engine
 assert 'Row(Modifier.fillMaxWidth()' in vosk_ui
 assert all(label in vosk_ui for label in ['Text("Baixar"', 'Text("Navegador"', 'Text("Importar ZIP"'])
-assert (root/'app/src/test/java/alsistemas/uaicortes/VoskModelLayoutTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/VoskModelLayoutTest.kt').exists()
 print('OK: v0.1.71, layouts Vosk legado/moderno, 3 botoes em linha e teste de regressao')
 
 # v0.1.71: instalação confirmada não exibe etapa antiga de descompactação.
@@ -770,7 +770,7 @@ assert 'SpeechInstallUiPolicy.idleStage(installed, busy, stage, failure)' in spe
 assert speech_ui.count('stage = ""') >= 2
 assert 'if (installed && !busy)' in speech_ui
 assert '!installed && !busy && failure.isBlank()' in speech_policy
-assert (root/'app/src/test/java/alsistemas/uaicortes/SpeechInstallUiPolicyTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/SpeechInstallUiPolicyTest.kt').exists()
 print('OK: v0.1.71, limpeza de progresso concluido e teste da etapa antiga')
 
 # v0.1.72: câmera de quadro e velocidades de prévia mais rápidas.
@@ -785,7 +785,7 @@ assert 'Dispatchers.IO' in editor and 'savingFrame' in editor and 'PhotoCamera' 
 assert 'MediaMetadataRetriever.OPTION_CLOSEST' in frame_saver
 assert 'MediaStore.Images.Media.IS_PENDING' in frame_saver and 'resolver.delete(uri' in frame_saver
 assert 'TimelinePlaybackCoordinator.target' in frame_plan
-assert (root/'app/src/test/java/alsistemas/uaicortes/FrameCapturePlanTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/FrameCapturePlanTest.kt').exists()
 print('OK: v0.1.72: captura PNG com MediaStore seguro; v0.1.75 velocidades até 6×')
 
 # v0.1.75: botões -/+ e quadro anterior/próximo aproximados.
@@ -798,13 +798,13 @@ assert 'FrameStepPolicy.target' in editor and 'VideoFrameRate.read' in editor
 assert 'Ajuste fino' not in editor and 'Voltar cinco segundos' not in editor
 assert 'val SPEEDS = listOf(0.1f' in (app_files/'PreviewPlayback.kt').read_text()
 assert all(x in policy for x in ['FALLBACK_FPS', 'intervalMs', 'fun target'])
-assert (root/'app/src/test/java/alsistemas/uaicortes/FrameStepPolicyTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/FrameStepPolicyTest.kt').exists()
 print('OK: v0.1.75 seletor -/+/1×, passo aproximado por FPS e testes de regressão')
 
 # v0.1.75: novos cartões e ações de áudio sem alterar modelos/exportação.
-audio_ui=(root/'app/src/main/java/alsistemas/uaicortes/AudioScreen.kt').read_text()
-audio_parts=(root/'app/src/main/java/alsistemas/uaicortes/AudioSectionUi.kt').read_text()
-audio_labels=(root/'app/src/main/java/alsistemas/uaicortes/AudioScreenLabels.kt').read_text()
+audio_ui=(root/'app/src/main/java/alsistemas/alstudio/AudioScreen.kt').read_text()
+audio_parts=(root/'app/src/main/java/alsistemas/alstudio/AudioSectionUi.kt').read_text()
+audio_labels=(root/'app/src/main/java/alsistemas/alstudio/AudioScreenLabels.kt').read_text()
 assert all(label in audio_ui for label in [
     'Mixagem', 'Adicionar áudio', 'Extrair do projeto',
     'Projeto inteiro', 'Clipe atual', 'Vídeo externo', 'Salvar e usar',
@@ -812,16 +812,16 @@ assert all(label in audio_ui for label in [
 ])
 assert 'AudioPanelCard' in audio_parts and 'AudioTrackCard' in audio_parts
 assert 'readableFileName' in audio_labels and 'activeTrackCount' in audio_labels
-assert (root/'app/src/test/java/alsistemas/uaicortes/AudioScreenLabelsTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/AudioScreenLabelsTest.kt').exists()
 print('OK: v0.1.75 Áudio modularizado em cartões com funcionalidades preservadas')
 
 # v0.1.75: clip-bound narration must stay distinct from project-global music.
-clip_screen=(root/'app/src/main/java/alsistemas/uaicortes/ClipAudioScreen.kt').read_text()
-binding=(root/'app/src/main/java/alsistemas/uaicortes/ClipAudioBindings.kt').read_text()
-timing=(root/'app/src/main/java/alsistemas/uaicortes/ClipAudioTiming.kt').read_text()
-nav=(root/'app/src/main/java/alsistemas/uaicortes/EditorNavigation.kt').read_text()
-main=(root/'app/src/main/java/alsistemas/uaicortes/MainActivity.kt').read_text()
-editor=(root/'app/src/main/java/alsistemas/uaicortes/EditorScreen.kt').read_text()
+clip_screen=(root/'app/src/main/java/alsistemas/alstudio/ClipAudioScreen.kt').read_text()
+binding=(root/'app/src/main/java/alsistemas/alstudio/ClipAudioBindings.kt').read_text()
+timing=(root/'app/src/main/java/alsistemas/alstudio/ClipAudioTiming.kt').read_text()
+nav=(root/'app/src/main/java/alsistemas/alstudio/EditorNavigation.kt').read_text()
+main=(root/'app/src/main/java/alsistemas/alstudio/MainActivity.kt').read_text()
+editor=(root/'app/src/main/java/alsistemas/alstudio/EditorScreen.kt').read_text()
 assert all(token in clip_screen for token in [
     'Importar áudio', 'Trocar áudio', 'Pré-escuta do áudio', 'Aplicar somente a este clipe',
     'Remover áudio deste clipe', 'rememberDeviceAudioPicker()', 'Dispatchers.IO'
@@ -832,14 +832,14 @@ assert 'clipId: String? = null' in model and 'clipSourceAnchorMs: Long = 0L' in 
 assert '.put("clipId", clipId)' in model and 'j.optString("clipId")' in model
 assert 'ExportAudioPolicy.activeExtraTracks(project)' in source
 assert 'ClipAudioBindings.resolved(p).forEach' in editor
-assert 'ClipAudioBindings.resolved(p).filter { (it.kind == VoiceIaPolicy.KIND) == voiceTrack }.forEach' in (root/'app/src/main/java/alsistemas/uaicortes/EditorTimelineUi.kt').read_text()
+assert 'ClipAudioBindings.resolved(p).filter { (it.kind == VoiceIaPolicy.KIND) == voiceTrack }.forEach' in (root/'app/src/main/java/alsistemas/alstudio/EditorTimelineUi.kt').read_text()
 assert 'ClipAudioTiming.resolve(' in binding and 'fun resolve(' in timing
 assert 'Clone only the audio bound' in binding and 'pruneDeleted' in binding
-assert 'ClipAudioBindings.cloneAttached(' in (root/'app/src/main/java/alsistemas/uaicortes/TrimTimelineEdit.kt').read_text()
+assert 'ClipAudioBindings.cloneAttached(' in (root/'app/src/main/java/alsistemas/alstudio/TrimTimelineEdit.kt').read_text()
 assert 'ClipAudioBindings.pruneDeleted(' in main
 assert 'schemaVersion", 4' in model
-assert (root/'app/src/test/java/alsistemas/uaicortes/ClipAudioBindingsTest.kt').exists()
-assert (root/'app/src/test/java/alsistemas/uaicortes/ClipAudioTimingTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/ClipAudioBindingsTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/ClipAudioTimingTest.kt').exists()
 print('OK: v0.1.75 narração por clipe, vínculo e alinhamento na prévia/exportação, duplicação/divisão e JSON legado')
 
 # v0.1.76: integração opcional TTS, sem alterar esquema de projeto nem publicar chaves.
@@ -854,7 +854,7 @@ assert all(x in gemini_ui for x in ['GeminiAudioFiles.save', 'AudioTrack(', 'pro
 assert 'GeminiNarrationSection(p, timelinePositionMs, update, onOpenGeminiSettings,' in (app_files/'AudioScreen.kt').read_text()
 assert 'onClick("gemini_settings")' in home
 assert 'android:allowBackup="false"' in (root/'app/src/main/AndroidManifest.xml').read_text()
-assert (root/'app/src/test/java/alsistemas/uaicortes/GeminiTtsCoreTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/GeminiTtsCoreTest.kt').exists()
 print('OK: v0.1.76: infraestrutura Gemini, Keystore, UI, WAV, metadados e testes presentes (não substitui build)')
 
 # v0.1.78: menus compactos, diálogos e seleção de vozes reais.
@@ -876,14 +876,14 @@ assert 'val target = GeminiVoicePresentation.fold(debouncedQuery.trim())' in voi
 assert 'Gerar por IA' in voice_ui and 'Selecionar voz' not in voice_ui
 assert 'voice.id' in voice_ui and 'voice.name' in voice_ui
 assert 'GeminiVoicePresentation.fold' in voice_filter and 'GeminiVoicePresentation.searchableText(it)' in voice_filter
-assert (root/'app/src/test/java/alsistemas/uaicortes/GeminiVoiceSearchTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/GeminiVoiceSearchTest.kt').exists()
 print('OK: v0.1.77 menus Gemini mantidos, narração modal e pesquisa de vozes por ID/nome')
 
 # v0.1.78: fluxo de salvar, edição global e avanço Vosk de áudio real.
-visual=(root/'app/src/main/java/alsistemas/uaicortes/SubtitleVisualEditor.kt').read_text()
-subtitle_ui=(root/'app/src/main/java/alsistemas/uaicortes/SubtitleScreen.kt').read_text()
-transcription=(root/'app/src/main/java/alsistemas/uaicortes/AutoSubtitleEngine.kt').read_text()
-transcription_ui=(root/'app/src/main/java/alsistemas/uaicortes/AutoSubtitleScreen.kt').read_text()
+visual=(root/'app/src/main/java/alsistemas/alstudio/SubtitleVisualEditor.kt').read_text()
+subtitle_ui=(root/'app/src/main/java/alsistemas/alstudio/SubtitleScreen.kt').read_text()
+transcription=(root/'app/src/main/java/alsistemas/alstudio/AutoSubtitleEngine.kt').read_text()
+transcription_ui=(root/'app/src/main/java/alsistemas/alstudio/AutoSubtitleScreen.kt').read_text()
 assert 'onSaveEditor = { if (write(it)) screen = "editor" }' in main
 assert 'onSaveHome = { if (write(it)) screen = "home" }' not in main
 assert 'Editar todas' in subtitle_ui and 'SubtitleBatchEditDialog(' in subtitle_ui
@@ -896,12 +896,12 @@ assert 'onProgress(null, "Carregando o modelo' in transcription
 assert 'TranscriptionStageProgress.decoding(' in transcription
 assert 'SystemClock.elapsedRealtime()' in transcription_ui
 assert 'if (runningCloud || progress == null) LinearProgressIndicator' in transcription_ui
-assert (root/'app/src/test/java/alsistemas/uaicortes/TranscriptionStageProgressTest.kt').exists()
-assert (root/'app/src/test/java/alsistemas/uaicortes/SubtitleBatchVisualTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/TranscriptionStageProgressTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleBatchVisualTest.kt').exists()
 print('OK: v0.1.78: navegação Salvar->editor, edição em lote/undo e transcrição com progresso real')
 
 # v0.1.79: legenda inferior, autoajuste real, transparência PiP e pausa na captura.
-full_ui = "\n".join((root/"app/src/main/java/alsistemas/uaicortes"/name).read_text() for name in ui_files)
+full_ui = "\n".join((root/"app/src/main/java/alsistemas/alstudio"/name).read_text() for name in ui_files)
 assert 'val opacity: Float = 1f' in model
 assert '.put("opacity", opacity.coerceIn(0f, 1f).toDouble())' in model
 assert 'j.optDouble("opacity", 1.0)' in model
@@ -911,44 +911,44 @@ assert 'alpha = pip.opacity.coerceIn(0f, 1f)' in full_ui
 assert 'pip.opacity.coerceIn(0f, 1f) else 0f' in source
 assert 'Opacidade do PiP' in full_ui
 assert 'Rodapé · 8%' in full_ui and 'SubtitleAutoFit.factor(' in full_ui
-assert 'SubtitleAutoFit.factor(' in (root/'app/src/main/java/alsistemas/uaicortes/SubtitleExportSizing.kt').read_text()
+assert 'SubtitleAutoFit.factor(' in (root/'app/src/main/java/alsistemas/alstudio/SubtitleExportSizing.kt').read_text()
 assert 'val frozenMs = projectPosition(player, p.clips, p.durationMs)' in full_ui
 assert 'player.pause()' in full_ui and 'val frozenMs = projectPosition' in full_ui
 assert 'Renderizando quadro em' in full_ui and 'FrameSnapshotProject.prepare' in full_ui
 timeline_source = (app_files/'UnifiedEditorTimeline.kt').read_text()
 assert 'UnifiedTimelinePolicy.mainSpans(project.clips,false)' in timeline_source
 assert 'UnifiedTimelinePolicy.mainSpans(project.clips,true)' in timeline_source
-assert (root/'app/src/test/java/alsistemas/uaicortes/SubtitleAutoFitTest.kt').exists()
-assert (root/'app/src/test/java/alsistemas/uaicortes/PipOpacityPersistenceTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleAutoFitTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/PipOpacityPersistenceTest.kt').exists()
 print('OK: v0.1.79 posição inferior, ajuste de texto, PiP alpha e captura pausada')
 
 # v0.1.80: regressão do CI 67 — palavras excepcionalmente longas não podem
 # extrapolar a largura do quadro nem ser forçadas ao mínimo de 48%.
-fit_code = (root/'app/src/main/java/alsistemas/uaicortes/SubtitleAutoFit.kt').read_text()
-sizing_code = (root/'app/src/main/java/alsistemas/uaicortes/SubtitleExportSizing.kt').read_text()
+fit_code = (root/'app/src/main/java/alsistemas/alstudio/SubtitleAutoFit.kt').read_text()
+sizing_code = (root/'app/src/main/java/alsistemas/alstudio/SubtitleExportSizing.kt').read_text()
 assert 'minOf(1f, wordFactor, linesFactor.coerceAtLeast(.48f))' in fit_code
 assert '(base * factor).coerceAtLeast(Float.MIN_VALUE)' in sizing_code
 assert '(base * factor).coerceAtLeast(0.01f)' not in sizing_code
-assert 'unusuallyLongSingleWordMayShrinkBelowNormalFloor' in (root/'app/src/test/java/alsistemas/uaicortes/SubtitleAutoFitTest.kt').read_text()
-assert 'extremeWordWidthStillFitsWithoutInvalidScale' in (root/'app/src/test/java/alsistemas/uaicortes/SubtitleExportSizingTest.kt').read_text()
+assert 'unusuallyLongSingleWordMayShrinkBelowNormalFloor' in (root/'app/src/test/java/alsistemas/alstudio/SubtitleAutoFitTest.kt').read_text()
+assert 'extremeWordWidthStillFitsWithoutInvalidScale' in (root/'app/src/test/java/alsistemas/alstudio/SubtitleExportSizingTest.kt').read_text()
 print('OK: v0.1.80 regressão CI 67: palavra longa respeita a largura na prévia/exportação')
 
 # v0.1.81: dimensionamento por clipe antes do bitmap da legenda e diagnóstico real.
-export=(root/'app/src/main/java/alsistemas/uaicortes/ExportEngine.kt').read_text()
+export=(root/'app/src/main/java/alsistemas/alstudio/ExportEngine.kt').read_text()
 assert export.index('Presentation.createForShortSide(height)') < export.index('TimedSubtitleOverlay(project.subtitles')
 assert 'setEffects(Effects(emptyList(), listOf(Presentation.createForHeight(height))))' not in export
 assert 'onSuccess: (Uri, ExportQualityReport) -> Unit' in export
-report=(root/'app/src/main/java/alsistemas/uaicortes/ExportQualityReport.kt').read_text()
+report=(root/'app/src/main/java/alsistemas/alstudio/ExportQualityReport.kt').read_text()
 assert 'averageFps' in report and 'fellBackInResolution' in report
-assert (root/'app/src/test/java/alsistemas/uaicortes/ExportQualityReportTest.kt').exists()
-assert 'exportDetails=qualityReport?.lines().orEmpty()' in (root/'app/src/main/java/alsistemas/uaicortes/ExportScreen.kt').read_text()
+assert (root/'app/src/test/java/alsistemas/alstudio/ExportQualityReportTest.kt').exists()
+assert 'exportDetails=qualityReport?.lines().orEmpty()' in (root/'app/src/main/java/alsistemas/alstudio/ExportScreen.kt').read_text()
 print('OK: v0.1.81: texto dimensionado antes do overlay e relatório pós-MediaStore')
 
 # v0.1.83: bitrate selecionado acompanha UI, VM, motor e reserva de espaço.
-quality = (root/'app/src/main/java/alsistemas/uaicortes/VideoExportQuality.kt').read_text()
-export_screen = (root/'app/src/main/java/alsistemas/uaicortes/ExportScreen.kt').read_text()
-viewmodel_export = (root/'app/src/main/java/alsistemas/uaicortes/ExportTaskViewModel.kt').read_text()
-report_export = (root/'app/src/main/java/alsistemas/uaicortes/ExportQualityReport.kt').read_text()
+quality = (root/'app/src/main/java/alsistemas/alstudio/VideoExportQuality.kt').read_text()
+export_screen = (root/'app/src/main/java/alsistemas/alstudio/ExportScreen.kt').read_text()
+viewmodel_export = (root/'app/src/main/java/alsistemas/alstudio/ExportTaskViewModel.kt').read_text()
+report_export = (root/'app/src/main/java/alsistemas/alstudio/ExportQualityReport.kt').read_text()
 assert 'enum class ExportBitratePreset' in quality and 'MAXIMUM' in quality and 'COMPACT' in quality
 assert 'videoBitrateBps(height, preset)' in export
 assert 'project.durationMs, height, true, preset' in export
@@ -960,16 +960,16 @@ assert 'destination = destination, frameMode = frameMode' in export_vm
 assert 'estimatedMiBPerMinute(quality,true,bitratePreset)' in export_screen
 assert 'engine.start(project, quality, requestedName, preset = preset' in viewmodel_export
 assert 'requestedVideoBitrateBps' in report_export and 'bitrateWellBelowRequest' in report_export
-assert (root/'app/src/test/java/alsistemas/uaicortes/VideoExportQualityTest.kt').exists()
-assert (root/'app/src/test/java/alsistemas/uaicortes/ExportQualityReportTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/VideoExportQualityTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/ExportQualityReportTest.kt').exists()
 print('OK: v0.1.83 perfis de bitrate, reserva, GOP solicitado e relatório de taxa real')
 
-source_quality=(root/'app/src/main/java/alsistemas/uaicortes/ExportSourceQualityPolicy.kt').read_text()
+source_quality=(root/'app/src/main/java/alsistemas/alstudio/ExportSourceQualityPolicy.kt').read_text()
 assert 'withContext(Dispatchers.IO)' in export_screen and 'MediaMetadataRetriever' in export_screen
 assert 'ExportSourceQualityPolicy.warning(sourceShortSide, quality)' in export_screen
 assert 'estimatedMiBForDuration(p.durationMs,quality,true,bitratePreset)' in export_screen
 assert 'fun warning(minSourceShortSide: Int?' in source_quality
-assert (root/'app/src/test/java/alsistemas/uaicortes/ExportSourceQualityPolicyTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/ExportSourceQualityPolicyTest.kt').exists()
 print('OK: v0.1.83 diagnóstico da fonte offline e estimativa do projeto')
 
 # v0.1.83: não voltar a truncar a duração a 24h nem a exibir perfil fixo.
@@ -986,7 +986,7 @@ assert 'internal data class ExportQualityReport' in report_export
 print('OK: v0.1.84 correção de visibilidade da API de exportação (CI 70)')
 
 # CI 71 / v0.1.85: a release pode ter somente UMA novidade; reversing singleton é idêntico.
-notes_test=(root/'app/src/test/java/alsistemas/uaicortes/WhatsNewReleaseNotesTest.kt').read_text()
+notes_test=(root/'app/src/test/java/alsistemas/alstudio/WhatsNewReleaseNotesTest.kt').read_text()
 assert 'val pair = listOf(features.first(), second)' in notes_test
 assert 'AppReleaseNotes.fingerprintFor(pair.reversed())' in notes_test
 assert 'aSingleFeatureHasNoOrderChangeButItsContentStillChangesFingerprint' in notes_test
@@ -1001,19 +1001,19 @@ assert 'ReleaseSummary("0.1.86", listOf(' in notes
 print('OK: v0.1.86 CI72: lint Media3 com opt-in local nos spans de legendas')
 
 # v0.1.89: persistência e recuperação configurável; não altera o esquema dos projetos.
-backup=(root/'app/src/main/java/alsistemas/uaicortes/ProjectBackups.kt').read_text()
-backup_ui=(root/'app/src/main/java/alsistemas/uaicortes/ProjectBackupSettingsScreen.kt').read_text()
-backup_policy=(root/'app/src/main/java/alsistemas/uaicortes/ProjectBackupPolicy.kt').read_text()
+backup=(root/'app/src/main/java/alsistemas/alstudio/ProjectBackups.kt').read_text()
+backup_ui=(root/'app/src/main/java/alsistemas/alstudio/ProjectBackupSettingsScreen.kt').read_text()
+backup_policy=(root/'app/src/main/java/alsistemas/alstudio/ProjectBackupPolicy.kt').read_text()
 assert all(x in backup for x in ['AtomicFile(', 'ProjectBackupCodec.decode', 'writeExternal(', 'DocumentFile.fromTreeUri', 'takePersistableUriPermission', 'MAX_BYTES', 'sha256'])
 assert all(x in backup_ui for x in ['OpenDocumentTree()', 'OpenDocument()', 'CreateDocument(', 'AlertDialog(', '"Restaurar"', '"Exportar"'])
 assert all(x in backup_policy for x in ['15, 30, 60, 120, 300', '3, 5, 10', 'SHA-256'])
 assert '"backup_settings" -> ProjectBackupSettingsScreen(' in main
 assert 'ProjectBackupLifecycle(backupStore, if (projectSession.isEditingDraft) "" else activeProjectId, screen)' in main
 assert 'Lifecycle.Event.ON_STOP' in (app_files/'ProjectBackupLifecycle.kt').read_text()
-assert 'Environment.DIRECTORY_MOVIES + "/UaiCortes"' in (root/'app/src/main/java/alsistemas/uaicortes/GalleryVideoSaver.kt').read_text()
+assert 'Environment.DIRECTORY_MOVIES + "/ALStudio"' in (root/'app/src/main/java/alsistemas/alstudio/GalleryVideoSaver.kt').read_text()
 assert '"backup_settings"' in nav
-assert 'ProjectBackupCodecTest.kt' in {p.name for p in (root/'app/src/test/java/alsistemas/uaicortes').glob('*.kt')}
-print('OK: v0.1.88 histórico de projetos, configurações, SAF e destino Filmes/UaiCortes')
+assert 'ProjectBackupCodecTest.kt' in {p.name for p in (root/'app/src/test/java/alsistemas/alstudio').glob('*.kt')}
+print('OK: v0.1.88 histórico de projetos, configurações, SAF e destino Filmes/ALStudio')
 
 # v0.1.89: palette, authentic Vosk timing, editor/export colors, back-navigation.
 word_fx=(app_files/'SubtitleWordEffects.kt').read_text()
@@ -1030,7 +1030,7 @@ assert 'SubtitleTextCasePolicy.display(cue.text, cue.textCase)' in sub_animation
 assert 'SubtitleWordEffects.colors(active.copy(text=rendered' in fx and 'frame.highlightColorOverride ?: active.highlightColor' in fx
 assert 'SubtitleStyleGallery(draft,onChange)' in (app_files/'SubtitleVisualEditor.kt').read_text() and 'SubtitleWordColorEditor(draft,onChange)' in (app_files/'SubtitleVisualEditor.kt').read_text()
 assert 'val presets = listOf(' in styles and 'Itálico amarelo' in styles
-assert (root/'app/src/test/java/alsistemas/uaicortes/SubtitleWordEffectsTest.kt').is_file()
+assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleWordEffectsTest.kt').is_file()
 assert (root/'docs/VALIDATION_0.1.89.md').is_file()
 print('OK: v0.1.89 galeria de legendas, Vosk por palavra, estilos no MP4 e Voltar para Home')
 
@@ -1049,7 +1049,7 @@ assert 'gemini-3.5-transcribe' in transcription_request and 'timestamp_granulari
 assert 'Enviar e gerar' in auto_ui and 'GeminiCredentialStore(context)' in auto_ui
 assert 'word_info' in parser and 'GeminiSubtitleParser.parse' in remote
 assert 'onManageGemini' in main
-assert all((root/'app/src/test/java/alsistemas/uaicortes'/name).exists() for name in ['GeminiSubtitleParserTest.kt','SubtitleFileExportTest.kt','SubtitlePresentationTest.kt'])
+assert all((root/'app/src/test/java/alsistemas/alstudio'/name).exists() for name in ['GeminiSubtitleParserTest.kt','SubtitleFileExportTest.kt','SubtitlePresentationTest.kt'])
 assert (root/'docs/VALIDATION_0.1.90.md').exists()
 assert 'ReleaseSummary("0.1.90", listOf(' in notes
 print('OK: v0.1.90 presets, exportação SAF, exclusão total, Gemini consentido e versionamento')
@@ -1064,7 +1064,7 @@ assert 'sizeSp = DEFAULT_SUBTITLE_SIZE_SP' in auto and 'sizeSp=DEFAULT_SUBTITLE_
 assert 'generatedSize' in auto_ui and 'helpPosition' in screen
 assert 'SubtitleAudioCache.getOrPrepare' in remote
 assert (app_files/'SubtitleAudioCache.kt').exists()
-assert 'SubtitleAudioFingerprintTest.kt' in {p.name for p in (root/'app/src/test/java/alsistemas/uaicortes').glob('*.kt')}
+assert 'SubtitleAudioFingerprintTest.kt' in {p.name for p in (root/'app/src/test/java/alsistemas/alstudio').glob('*.kt')}
 assert (root/'docs/VALIDATION_0.1.91.md').exists()
 assert 'ReleaseSummary("0.1.91", listOf(' in notes
 print('OK: v0.1.91 faixas horizontais, modelos animados, cache WAV e tamanhos pré-aplicação')
@@ -1101,7 +1101,7 @@ policy=(app_files/'SubtitlePreviewPolicy.kt').read_text()
 assert 'projectPosition(player,p.clips,p.durationMs)>=cue.endMs' not in subtitle
 assert 'if (player.playbackState == Player.STATE_ENDED)' in subtitle
 assert 'LiveSubtitleLayers(p.subtitles, subtitleClock, cursorMs, captionPlaying' in subtitle
-live_layers = (root/'app/src/main/java/alsistemas/uaicortes/SubtitleLiveClock.kt').read_text()
+live_layers = (root/'app/src/main/java/alsistemas/alstudio/SubtitleLiveClock.kt').read_text()
 assert 'SubtitlePreviewPolicy.firstAt(cues, playbackMs)' in live_layers and 'key(cue.id)' in live_layers
 assert 'if (playing) clock.value else fallbackMs' in live_layers
 assert 'seekProjectPosition(player, p.clips, 0L)' in subtitle
@@ -1110,7 +1110,7 @@ assert 'GeminiNarrationSection(p, timelinePositionMs, update, onOpenGeminiSettin
 assert 'AudioQuickAction("Gerar por IA",Icons.Default.AutoAwesome' in narration
 assert 'Text("Extrair do projeto"' in audio
 assert 'projectMs < it.endMs' in policy
-assert (root/'app/src/test/java/alsistemas/uaicortes/SubtitlePreviewPolicyTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/SubtitlePreviewPolicyTest.kt').exists()
 assert (root/'docs/VALIDATION_0.1.94.md').exists()
 assert 'ReleaseSummary("0.1.94", listOf(' in notes
 print('OK: v0.1.94 player contínuo, legendas sincronizadas e botão Gerar por IA na linha')
@@ -1130,7 +1130,7 @@ assert 'GeminiPreviewIdentity.TEXT' in narration and 'GeminiPreviewIdentity.id('
 assert 'lastPreview?.delete()' not in narration and 'preview?.delete()' not in narration
 assert 'gemini-voice-previews' in preview and '.limitMb()' in preview and 'fun prune(' in preview
 assert 'MessageDigest.getInstance("SHA-256")' in identity
-assert (root/'app/src/test/java/alsistemas/uaicortes/GeminiVoicePresentationTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/GeminiVoicePresentationTest.kt').exists()
 assert (root/'docs/VALIDATION_0.1.95.md').exists()
 assert 'ReleaseSummary("0.1.95", listOf(' in notes
 print('OK: v0.1.95 catálogo de vozes, nomes localizados sem alteração do ID e cache privado de amostras')
@@ -1143,7 +1143,7 @@ assert 'GeminiNarrationStyling.instruction(style, pace, expressiveness, pitch)' 
 assert narration.count('GeminiPreviewIdentity.id(') >= 2
 assert 'val instruction = styleInstruction' in narration
 assert 'speech_metadata' in voice_core and 'GeminiSpeechLanguage.style(style, languageMode)' in voice_core
-assert (root/'app/src/test/java/alsistemas/uaicortes/GeminiNarrationStylingTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/GeminiNarrationStylingTest.kt').exists()
 assert (root/'docs/VALIDATION_0.1.96.md').exists()
 assert 'ReleaseSummary("0.1.96", listOf(' in notes
 print('OK: v0.1.96 presets e instruções de estilo compostas com cache coerente')
@@ -1161,7 +1161,7 @@ assert 'Central de Vozes' in narration and 'onChoose = { chosen ->' in narration
 assert 'addTimelineConfirm = true' in narration and 'Adicionar narração à mixagem?' in narration
 assert 'if (creds.hasKey() && voices.isEmpty()) loadVoices()' not in narration
 assert '?: available.firstOrNull()' not in narration
-assert (root/'app/src/test/java/alsistemas/uaicortes/SubtitleNarrationReuseTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleNarrationReuseTest.kt').exists()
 assert (root/'docs/VALIDATION_0.1.97.md').exists()
 assert 'ReleaseSummary("0.1.97", listOf(' in notes
 print('OK: v0.1.97 reutilização local de legendas, confirmações e voz manual')
@@ -1185,27 +1185,27 @@ print('OK: v0.1.98 CI83 scripts Gradle restaurados, fonte verificável')
 # v0.1.100: a Home/Sobre compartilham ações e versão, o GitHub Manager lê metadados atuais.
 from check_version_sync import check
 assert check(root) == (current_version, current_code)
-home = (root/'app/src/main/java/alsistemas/uaicortes/HomeScreens.kt').read_text()
+home = (root/'app/src/main/java/alsistemas/alstudio/HomeScreens.kt').read_text()
 assert 'internal fun HomePrimaryActions(' in home
 assert 'HomePrimaryActions(onCreate,' in home
 assert 'OutlinedButton(onClick = onUpdates' in home
 assert 'AppVersionLabel()' in home and home.count('AppVersionLabel()') >= 3
 assert 'Testar visual da Home' not in home
 assert 'enabled = !preview' in home
-assert (root/'app/src/androidTest/java/alsistemas/uaicortes/HomeAboutPreviewAndroidTest.kt').exists()
-assert (root/'app/src/test/java/alsistemas/uaicortes/HomeAboutVersionContractTest.kt').exists()
+assert (root/'app/src/androidTest/java/alsistemas/alstudio/HomeAboutPreviewAndroidTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/HomeAboutVersionContractTest.kt').exists()
 assert (root/'docs/VALIDATION_0.1.100.md').is_file()
 assert (root/'docs/VALIDATION_0.1.101.md').is_file()
 print('OK: v0.1.100 Home/Sobre, prévia sem efeitos e metadados GitHub Manager')
 
 # v0.1.100: update checker must not silently download/install or lose URI security.
-update_core=(root/'app/src/main/java/alsistemas/uaicortes/GitHubUpdateCore.kt').read_text()
-update_manager=(root/'app/src/main/java/alsistemas/uaicortes/GitHubUpdateManager.kt').read_text()
-update_ui=(root/'app/src/main/java/alsistemas/uaicortes/GitHubUpdateUi.kt').read_text()
+update_core=(root/'app/src/main/java/alsistemas/alstudio/GitHubUpdateCore.kt').read_text()
+update_manager=(root/'app/src/main/java/alsistemas/alstudio/GitHubUpdateManager.kt').read_text()
+update_ui=(root/'app/src/main/java/alsistemas/alstudio/GitHubUpdateUi.kt').read_text()
 manifest=(root/'app/src/main/AndroidManifest.xml').read_text()
 for needle in ('releases?per_page=20', 'BuildConfig.GITHUB_RELEASE_REPOSITORY', 'showPrompt: Boolean = false', 'SHA-256', 'FileProvider.getUriForFile', 'getPackageArchiveInfo', 'GitHubUpdateCore.parseReleases'):
     assert needle in update_manager, needle
-assert 'githubUpdates.checkOnForeground()' in (root/'app/src/main/java/alsistemas/uaicortes/MainActivity.kt').read_text()
+assert 'githubUpdates.checkOnForeground()' in (root/'app/src/main/java/alsistemas/alstudio/MainActivity.kt').read_text()
 assert 'manager.download(release)' in update_ui and 'confirmDownload' in update_ui
 assert 'REQUEST_INSTALL_PACKAGES' in manifest
 assert '<cache-path name="atualizacoes" path="updates/" />' in (root/'app/src/main/res/xml/diagnostic_file_paths.xml').read_text()
@@ -1214,10 +1214,10 @@ assert 'GitHubUpdateCore.newer' not in update_manager or 'GitHubUpdateCore.parse
 print('OK: v0.1.100 atualização consentida, download verificado, FileProvider privado e CI versionado')
 
 assert "Release requer os 4 Secrets de assinatura estável" in workflow
-assert (root/'app/src/test/java/alsistemas/uaicortes/GitHubUpdateCoreTest.kt').is_file()
+assert (root/'app/src/test/java/alsistemas/alstudio/GitHubUpdateCoreTest.kt').is_file()
 
 # v0.1.101 CI85: automated test must read Android BuildConfig and historical notes.
-version_test = (root/'app/src/test/java/alsistemas/uaicortes/HomeAboutVersionContractTest.kt').read_text()
+version_test = (root/'app/src/test/java/alsistemas/alstudio/HomeAboutVersionContractTest.kt').read_text()
 assert 'BuildConfig.VERSION_NAME' in version_test and 'BuildConfig.VERSION_CODE' in version_test
 assert 'AppReleaseNotes.recent.flatMap { it.features }' in version_test
 assert 'assertEquals("0.1.99", AppReleaseNotes.VERSION_NAME)' not in version_test
@@ -1228,20 +1228,20 @@ assert 'GeminiVoiceCatalog.fetchCatalog' in voice_core
 assert 'shouldFallbackOnHttp' in voice_catalog and 'code == 400 || code == 422' in voice_catalog
 assert 'GeminiVoiceCatalog.safeMessage' in narration and 'Diagnóstico do catálogo' in narration
 assert 'Executar teste novamente' in narration and 'GeminiVoiceCatalogFailure' in narration
-assert (root/'app/src/test/java/alsistemas/uaicortes/GeminiVoiceCatalogTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/GeminiVoiceCatalogTest.kt').exists()
 assert (root/'docs/VALIDATION_0.1.102.md').exists()
 assert 'ReleaseSummary("0.1.102", listOf(' in notes
 print('OK: v0.1.102 diagnóstico de vozes e fallback manual sem gerar áudio')
 
 # v0.1.104: consulta ao GitHub deve distinguir falhas e manter download com confirmação.
-update_diag = (root/'app/src/main/java/alsistemas/uaicortes/GitHubUpdateDiagnostics.kt').read_text()
+update_diag = (root/'app/src/main/java/alsistemas/alstudio/GitHubUpdateDiagnostics.kt').read_text()
 assert 'UnknownHostException' in update_diag and 'SocketTimeoutException' in update_diag
 assert 'SSLException' in update_diag and 'rateLimitRemaining' in update_diag
 assert 'GitHubUpdateDiagnostics.exception(error)' in update_manager
 assert 'GitHubUpdateDiagnostics.http(' in update_manager
 assert 'openRepositoryReleases(input)' not in update_ui and 'Abrir Releases no navegador' not in update_ui
 assert 'https://github.com/$repo/releases' in update_manager
-assert (root/'app/src/test/java/alsistemas/uaicortes/GitHubUpdateDiagnosticsTest.kt').is_file()
+assert (root/'app/src/test/java/alsistemas/alstudio/GitHubUpdateDiagnosticsTest.kt').is_file()
 assert (root/'docs/VALIDATION_0.1.104.md').is_file()
 print('OK: v0.1.104 GitHub erros categorizados, navegador de fallback e confirmações mantidas')
 
@@ -1258,7 +1258,7 @@ assert 'GeminiVoiceCenterScreen(onBack' in voice_ui
 assert '"Femininas" -> voices.filter { it.gender.equals("female", true) }' in voice_search
 assert '"Masculinas" -> voices.filter { it.gender.equals("male", true) }' in voice_search
 assert 'Características não informadas' in voice_presentation
-assert (root/'app/src/test/java/alsistemas/uaicortes/GeminiVoiceCompactPickerTest.kt').is_file()
+assert (root/'app/src/test/java/alsistemas/alstudio/GeminiVoiceCompactPickerTest.kt').is_file()
 assert (root/'docs/VALIDATION_0.1.106.md').is_file()
 assert 'ReleaseSummary("0.1.106", listOf(' in notes
 print('OK: v0.1.106 seleção compacta, filtros confiáveis, detalhes opcionais e navegação')
@@ -1284,7 +1284,7 @@ assert 'startMs = NarrationReferenceAlignment.start(result.segment, referenceSta
 assert 'timedReview = true' in narration and 'Checkbox(checked = approveOverrun' in narration
 assert 'onSaveToAudio(changed)' in narration
 assert 'if (playable < 250L || playable < duration)' in narration
-assert (root/'app/src/test/java/alsistemas/uaicortes/SubtitleNarrationTimelineTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleNarrationTimelineTest.kt').exists()
 assert (root/'tools/test_narration_sync_contract.py').exists()
 assert (root/'docs/VALIDATION_0.1.111.md').exists()
 assert 'ReleaseSummary("0.1.111", listOf(' in notes
@@ -1304,15 +1304,15 @@ from test_audio_reference_contract import *
 print('OK: v0.1.112 referência sonora local e alinhamento com confirmação')
 
 # v0.1.113: análise local do trecho selecionado, visualização de energia e sugestão confirmada.
-activity = (root/'app/src/main/java/alsistemas/uaicortes/ReferenceAudioActivity.kt').read_text()
-probe = (root/'app/src/main/java/alsistemas/uaicortes/ReferenceAudioProbe.kt').read_text()
-reference_ui = (root/'app/src/main/java/alsistemas/uaicortes/AudioReferenceAlignmentUi.kt').read_text()
+activity = (root/'app/src/main/java/alsistemas/alstudio/ReferenceAudioActivity.kt').read_text()
+probe = (root/'app/src/main/java/alsistemas/alstudio/ReferenceAudioProbe.kt').read_text()
+reference_ui = (root/'app/src/main/java/alsistemas/alstudio/AudioReferenceAlignmentUi.kt').read_text()
 assert 'MediaExtractor()' in probe and 'MediaCodec.createDecoderByType' in probe
 assert 'Dispatchers.IO' in probe and 'currentCoroutineContext().ensureActive()' in probe
 assert 'fun detect(' in activity and 'MIN_REGION_MS' in activity
 assert 'ReferenceActivityWaveform(activity' in reference_ui
 assert '"Usar sugestão neste trecho"' in reference_ui and '"Aplicar horários"' in reference_ui
-assert (root/'app/src/test/java/alsistemas/uaicortes/ReferenceAudioActivityTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/ReferenceAudioActivityTest.kt').exists()
 assert (root/'docs/VALIDATION_0.1.113.md').exists()
 assert 'ReleaseSummary("0.1.113", listOf(' in notes
 from test_reference_activity_contract import *

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v246: diagnóstico real, importação segura e acesso ao reparo."""
 from pathlib import Path
-r = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/uaicortes'
+r = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/alstudio'
 imp = (r/'StaticImageClip.kt').read_text()
 policy = (r/'ImageImportSafety.kt').read_text()
 ui = (r/'MainImageInsertionUi.kt').read_text()

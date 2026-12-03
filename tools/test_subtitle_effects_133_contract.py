@@ -2,7 +2,7 @@
 """Contratos da etapa 0.1.133; não substituem Android real/Media3."""
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-b=r/'app/src/main/java/alsistemas/uaicortes'
+b=r/'app/src/main/java/alsistemas/alstudio'
 a=(b/'SubtitleAnimations.kt').read_text()
 s=(b/'SubtitleStyles.kt').read_text()
 u=(b/'SubtitleVisualEditor.kt').read_text()

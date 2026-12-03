@@ -3,7 +3,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-src = root / 'app/src/main/java/alsistemas/uaicortes'
+src = root / 'app/src/main/java/alsistemas/alstudio'
 read = lambda name: (src / name).read_text(encoding='utf-8')
 pip = read('PipScreen.kt')
 main, panel = pip.split('    if (panelVisible && pip != null)', 1)
@@ -34,5 +34,5 @@ exporter = read('ExportEngine.kt')
 assert 'val watermark = project.textWatermark?.toSubtitle(project.clips)' in exporter
 assert 'textLayers += TimedSubtitleOverlay(listOf(watermarkCue), singleLine = false)' in exporter
 assert 'outputLayers += TimedSubtitleOverlay(listOf(watermarkCue), singleLine = false)' in exporter
-assert (root / 'app/src/androidTest/java/alsistemas/uaicortes/WatermarkTimingAndroidTest.kt').exists()
+assert (root / 'app/src/androidTest/java/alsistemas/alstudio/WatermarkTimingAndroidTest.kt').exists()
 print('OK: PiP compacto, paleta e fontes da marca, vínculo de clipe, prévia e exportação')

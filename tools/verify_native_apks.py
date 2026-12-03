@@ -4,7 +4,7 @@ from zipfile import ZipFile
 
 ABIS = ("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
 NAMES = dict(zip(ABIS, ("arm32", "arm64", "x86", "x86_64")))
-LIBS = ("libchromaprint.so", "libuai_fingerprint.so", "libc++_shared.so")
+LIBS = ("libchromaprint.so", "libalstudio_fingerprint.so", "libc++_shared.so")
 
 def verify(path, required, only=None):
     with ZipFile(path) as archive:

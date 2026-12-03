@@ -1,4 +1,4 @@
-# Uai Cortes v0.1.105 — Validação da prévia Animar Imagens
+# ALStudio v0.1.105 — Validação da prévia Animar Imagens
 
 ## Mudanças
 - `ImageAnimationPreviewDecoder.decode`: lê o arquivo SAF/MediaStore por stream; evita miniaturas que mudam enquadramento, aplica orientação EXIF, amostra em duas etapas e não amplia imagens pequenas.

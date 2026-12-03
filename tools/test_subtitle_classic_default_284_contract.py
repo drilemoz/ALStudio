@@ -3,7 +3,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-path = root / 'app/src/test/java/alsistemas/uaicortes/VoiceIaSpeakerVoicePolicyTest.kt'
+path = root / 'app/src/test/java/alsistemas/alstudio/VoiceIaSpeakerVoicePolicyTest.kt'
 test = path.read_text(encoding='utf-8')
 default, explicit = test.split('fun classicalGeneratedStyleHonorsAnExplicitSizeOf12', 1)
 default = default.split('fun classicalGeneratedStyleMatchesSrtButKeepsWordTimingsAndSpeaker', 1)[1]

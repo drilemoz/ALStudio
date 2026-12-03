@@ -1,4 +1,4 @@
-# Validação — Uai Cortes 0.1.171
+# Validação — ALStudio 0.1.171
 
 ## Mudanças
 - `TrimScreen.kt`: UI visual de edição, controles fixos, undo/redo, menu de ferramentas, saída para o editor.

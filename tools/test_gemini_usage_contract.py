@@ -2,7 +2,7 @@
 """Contratos estáticos do monitor Gemini (não substituem Android/API real)."""
 from pathlib import Path
 p=Path(__file__).resolve().parents[1]
-s=p/'app/src/main/java/alsistemas/uaicortes'
+s=p/'app/src/main/java/alsistemas/alstudio'
 ledger=(s/'GeminiUsageLedger.kt').read_text()
 ui=(s/'GeminiUsageUi.kt').read_text()
 settings=(s/'GeminiSettingsUi.kt').read_text()
@@ -30,5 +30,5 @@ for file in ('VideoSavedDialog.kt','AutoSubtitleScreen.kt','GeminiNarrationUi.kt
 assert 'não representam saldo nem fatura oficial do Google' in ui
 for name in ('gemini_backup_rules.xml','gemini_data_extraction_rules.xml'):
     assert 'gemini_usage_local_v1.xml' in (p/'app/src/main/res/xml'/name).read_text()
-assert 'GeminiUsageLedgerAndroidTest' in (p/'app/src/androidTest/java/alsistemas/uaicortes/GeminiUsageLedgerAndroidTest.kt').read_text()
+assert 'GeminiUsageLedgerAndroidTest' in (p/'app/src/androidTest/java/alsistemas/alstudio/GeminiUsageLedgerAndroidTest.kt').read_text()
 print('OK: histórico local, dados reais, estimativas explícitas e pré-contagem opcional')

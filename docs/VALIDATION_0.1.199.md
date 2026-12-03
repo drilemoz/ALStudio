@@ -1,7 +1,7 @@
-# Validação — Uai Cortes v0.1.199 (versionCode 200)
+# Validação — ALStudio v0.1.199 (versionCode 200)
 
 ## Escopo
-- `UaiShapes` centraliza formas Material 3 e os contornos leves de botões, cartões, diálogos e sheets. Adaptação visual inicial em Home, PiP, Áudio, salvamento, Vozes IA, Legendas, Novidades e Narração.
+- `ALStudioShapes` centraliza formas Material 3 e os contornos leves de botões, cartões, diálogos e sheets. Adaptação visual inicial em Home, PiP, Áudio, salvamento, Vozes IA, Legendas, Novidades e Narração.
 - PiP: prévia começa com altura máxima de 250 dp, expansível; ferramentas reduzidas a 58 dp, ajuda recolhível e controles de transparência compactados. A edição gestual, a posição fracionária, os horários, os ajustes e a composição MP4 seguem inalterados.
 - Áudio: player Media3 isolado para pré-escuta de cada faixa importada e música, respeitando volume e intervalos, pausando os demais players e liberando recursos ao sair. A extração do projeto continua acessível no painel recolhido; o atalho rápido da Home permanece.
 - Diálogo de saída: três ações horizontais com botões de altura 64 dp e cantos de 8 dp; salvamento e confirmação permanecem iguais.

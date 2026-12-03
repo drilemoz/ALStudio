@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.195 — Validação da correção CI161
+# ALStudio 0.1.195 — Validação da correção CI161
 
 ## Diagnóstico
 

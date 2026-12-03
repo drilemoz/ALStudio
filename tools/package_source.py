@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Gera e valida um ZIP de código-fonte completo do Uai Cortes.
+"""Gera e valida um ZIP de código-fonte completo do ALStudio.
 
-Uso: python3 tools/package_source.py --output /caminho/UaiCortes-vX.Y.Z.zip
+Uso: python3 tools/package_source.py --output /caminho/ALStudio-vX.Y.Z.zip
 Importante: nunca adiciona chaves, configurações locais, binários de build ou cache.
 """
 import argparse
@@ -28,9 +28,9 @@ REQUIRED = {
     'tools/package_apks.py', 'tools/validate_source.py', 'tools/package_source.py',
     'app/src/main/AndroidManifest.xml',
     'subtitle-core/build.gradle.kts',
-    'subtitle-core/src/main/kotlin/alsistemas/uaicortes/subtitles/core/SubtitleTextCasePolicy.kt',
-    'app/src/main/java/alsistemas/uaicortes/AppReleaseNotes.kt',
-    'app/src/main/java/alsistemas/uaicortes/GeminiNarrationUi.kt',
+    'subtitle-core/src/main/kotlin/alsistemas/alstudio/subtitles/core/SubtitleTextCasePolicy.kt',
+    'app/src/main/java/alsistemas/alstudio/AppReleaseNotes.kt',
+    'app/src/main/java/alsistemas/alstudio/GeminiNarrationUi.kt',
 }
 IGNORED_DIRS = {'.git', '.gradle', '.idea', 'build', 'dist', 'dist_source',
                 '__pycache__', '.pytest_cache', '.kotlin', '.cxx', 'node_modules'}
@@ -81,7 +81,7 @@ def build_zip(output: Path, version: str):
             fail(f'ZIP incompleto: {missing}')
         if archive.testzip() is not None:
             fail('CRC inválido no ZIP')
-        with TemporaryDirectory(prefix='uaicortes-source-check-') as temp:
+        with TemporaryDirectory(prefix='alstudio-source-check-') as temp:
             # Todos os nomes são relativos e gerados pelo próprio projeto.
             archive.extractall(temp)
             reconstructed = Path(temp)

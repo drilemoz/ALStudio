@@ -4,7 +4,7 @@ Não equivale a um build Android nem a teste instrumentado Media3/SAF.
 """
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-main = root/'app/src/main/java/alsistemas/uaicortes'
+main = root/'app/src/main/java/alsistemas/alstudio'
 ui = (main/'QuickVideoToolsScreen.kt').read_text()
 flow = (main/'QuickAudioSessionScreen.kt').read_text()
 engine = (main/'AudioExtractionEngine.kt').read_text()

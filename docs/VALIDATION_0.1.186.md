@@ -1,4 +1,4 @@
-# Validação — Uai Cortes 0.1.186 / versionCode 187
+# Validação — ALStudio 0.1.186 / versionCode 187
 
 ## Objetivos
 - Dialogo de saída mais curto, sem persistir ao descartar.

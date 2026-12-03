@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.303 — Áudios do aparelho
+# ALStudio 0.1.303 — Áudios do aparelho
 
 Base 0.1.302. versionCode 304. Esquema, edição e exportação preservados.
 
@@ -14,7 +14,7 @@ Base 0.1.302. versionCode 304. Esquema, edição e exportação preservados.
 
 166 scripts de regressão Python passaram, além de validate_source.py, validação estática CI70/CI72 e sincronização de versões. O contrato novo cobre as rotas, a alternativa de documentos, permissões e cópias privadas. O teste JUnit de busca e filtro WAV foi incluído, mas não executado. A tentativa de compilação/lint foi bloqueada pela ausência de Gradle e de seu wrapper JAR neste ambiente.
 
-A [prévia da tela](Previa-Audios-UaiCortes.png) é uma representação com nomes fictícios, não uma captura de execução.
+A [prévia da tela](Previa-Audios-ALStudio.png) é uma representação com nomes fictícios, não uma captura de execução.
 
 ## Teste no aparelho
 

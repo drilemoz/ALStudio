@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-s=r/'app/src/main/java/alsistemas/uaicortes'
-core=r/'subtitle-core/src/main/kotlin/alsistemas/uaicortes/subtitles/core/SubtitleTextCasePolicy.kt'
+s=r/'app/src/main/java/alsistemas/alstudio'
+core=r/'subtitle-core/src/main/kotlin/alsistemas/alstudio/subtitles/core/SubtitleTextCasePolicy.kt'
 assert core.exists()
 assert 'include(":app", ":subtitle-core")' in (r/'settings.gradle.kts').read_text()
 assert 'implementation(project(":subtitle-core"))' in (r/'app/build.gradle.kts').read_text()

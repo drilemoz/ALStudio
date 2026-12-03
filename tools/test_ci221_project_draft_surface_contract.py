@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 
 root = Path(__file__).resolve().parents[1]
-source = (root / 'app/src/main/java/alsistemas/uaicortes/ProjectDraftUi.kt').read_text(encoding='utf-8')
+source = (root / 'app/src/main/java/alsistemas/alstudio/ProjectDraftUi.kt').read_text(encoding='utf-8')
 required_import = 'import androidx.compose.material3.Surface'
 assert required_import in source.splitlines(), 'CI221: falta import de androidx.compose.material3.Surface'
 assert source.count('Surface(') >= 3, 'CI221: cartões Surface de rascunho ausentes'

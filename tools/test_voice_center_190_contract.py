@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-APP = ROOT / 'app/src/main/java/alsistemas/uaicortes'
+APP = ROOT / 'app/src/main/java/alsistemas/alstudio'
 
 
 def source(name):
@@ -47,7 +47,7 @@ class VoiceCenter190Contract(unittest.TestCase):
 
     def test_fixed_phrase_and_cache_identity(self):
         identity = source('GeminiPreviewIdentity.kt')
-        self.assertIn('Este é o Uai Cortes.', identity)
+        self.assertIn('Este é o ALStudio.', identity)
         self.assertIn('Fácil, não é?', identity)
         self.assertIn('Agora... vamos ouvir', identity)
         self.assertIn('"gemini-sample-v3"', identity)

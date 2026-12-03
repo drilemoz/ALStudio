@@ -1,4 +1,4 @@
-# Validação Uai Cortes v0.1.264 / versionCode 265
+# Validação ALStudio v0.1.264 / versionCode 265
 
 - Origem: fonte v0.1.263 e logs workflow 221, 09/11/2026.
 - Causa: `ProjectDraftUi.kt` usava `Surface` nos diálogos `ConfirmRecoverDraft` e `InvalidEditorDraft` sem `import androidx.compose.material3.Surface`.

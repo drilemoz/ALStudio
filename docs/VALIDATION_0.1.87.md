@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.87 — Animar Imagens
+# ALStudio 0.1.87 — Animar Imagens
 
 ## Escopo
 

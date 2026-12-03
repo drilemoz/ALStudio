@@ -1,4 +1,4 @@
-# Validação Uai Cortes v0.1.153 — Favoritos e progresso
+# Validação ALStudio v0.1.153 — Favoritos e progresso
 
 - Base: v0.1.152. Nova versão: 0.1.153 / versionCode 154.
 - Favoritos são IDs públicos armazenados em SharedPreferences, sem segredos de API.

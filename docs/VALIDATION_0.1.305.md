@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.305 — Modelos e encaixe de voz
+# ALStudio 0.1.305 — Modelos e encaixe de voz
 
 Base 0.1.304, versionCode 306. Formato do projeto preservado.
 
@@ -11,4 +11,4 @@ Base 0.1.304, versionCode 306. Formato do projeto preservado.
 
 168 scripts de regressão passaram, além da validação geral, CI70 e CI72 estáticos e sincronização de versões. Testes JUnit incluem conservação do WAV, limite na próxima fala e detecção da mesma versão instalada. A compilação e o lint não rodaram pela ausência de Gradle e do wrapper JAR.
 
-Em Android, verificar geração de cinco falas e queda da contagem após inserir, uma regeneração, importação de WAV e MP3 com silêncio, diferença de duração acima de 25%, contraste e margem do rosa na prévia e no MP4. A imagem [Prévia](Previa-Modelos-UaiCortes.png) é ilustrativa.
+Em Android, verificar geração de cinco falas e queda da contagem após inserir, uma regeneração, importação de WAV e MP3 com silêncio, diferença de duração acima de 25%, contraste e margem do rosa na prévia e no MP4. A imagem [Prévia](Previa-Modelos-ALStudio.png) é ilustrativa.

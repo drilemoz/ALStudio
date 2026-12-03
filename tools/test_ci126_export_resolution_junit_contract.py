@@ -6,9 +6,9 @@ Esta verificação estática complementa os testes JVM/Gradle, não os substitui
 from pathlib import Path
 import re
 r=Path(__file__).resolve().parents[1]
-main=(r/'app/src/main/java/alsistemas/uaicortes/ExportTaskCoordinator.kt').read_text(encoding='utf8')
-test=(r/'app/src/test/java/alsistemas/uaicortes/ExportTaskCoordinatorTest.kt').read_text(encoding='utf8')
-screen=(r/'app/src/main/java/alsistemas/uaicortes/ExportScreen.kt').read_text(encoding='utf8')
+main=(r/'app/src/main/java/alsistemas/alstudio/ExportTaskCoordinator.kt').read_text(encoding='utf8')
+test=(r/'app/src/test/java/alsistemas/alstudio/ExportTaskCoordinatorTest.kt').read_text(encoding='utf8')
+screen=(r/'app/src/main/java/alsistemas/alstudio/ExportScreen.kt').read_text(encoding='utf8')
 allowed={int(v.strip()) for v in re.search(r'require\(quality in listOf\(([^)]+)\)',main).group(1).split(',')}
 accepted={int(v.strip()) for v in re.search(r'fun everyAdvertisedResolutionIsAccepted\(\).*?listOf\(([^)]+)\)',test,re.S).group(1).split(',')}
 invalid={int(v.strip()) for v in re.search(r'fun invalidResolutionOrFileNameAreRejected\(\).*?listOf\(([^)]+)\)',test,re.S).group(1).split(',')}

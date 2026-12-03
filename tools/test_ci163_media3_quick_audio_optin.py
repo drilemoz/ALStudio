@@ -6,9 +6,9 @@ Esta regressão estática não substitui o :app:lintDebug no CI.
 import re
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-engine = (root / "app/src/main/java/alsistemas/uaicortes/AudioExtractionEngine.kt").read_text()
-screen = (root / "app/src/main/java/alsistemas/uaicortes/QuickVideoToolsScreen.kt").read_text()
-split = (root / "app/src/main/java/alsistemas/uaicortes/QuickVideoSplitEngine.kt").read_text()
+engine = (root / "app/src/main/java/alsistemas/alstudio/AudioExtractionEngine.kt").read_text()
+screen = (root / "app/src/main/java/alsistemas/alstudio/QuickVideoToolsScreen.kt").read_text()
+split = (root / "app/src/main/java/alsistemas/alstudio/QuickVideoSplitEngine.kt").read_text()
 assert "import androidx.media3.common.util.UnstableApi" in engine
 assert re.search(r'@androidx\.annotation\.OptIn\(UnstableApi::class\)\s+class\s+AudioExtractionEngine\(', engine)
 assert not re.search(r'@UnstableApi\s+class\s+AudioExtractionEngine\(', engine)

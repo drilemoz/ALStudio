@@ -2,9 +2,9 @@
 """Verifica integração da retomada por lotes sem alegar build Android."""
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-a=(r/'app/src/main/java/alsistemas/uaicortes/GeminiNarrationUi.kt').read_text()
-b=(r/'app/src/main/java/alsistemas/uaicortes/GeminiNarrationCheckpoint.kt').read_text()
-model=(r/'app/src/main/java/alsistemas/uaicortes/ProjectStore.kt').read_text()
+a=(r/'app/src/main/java/alsistemas/alstudio/GeminiNarrationUi.kt').read_text()
+b=(r/'app/src/main/java/alsistemas/alstudio/GeminiNarrationCheckpoint.kt').read_text()
+model=(r/'app/src/main/java/alsistemas/alstudio/ProjectStore.kt').read_text()
 assert 'GeminiNarrationCheckpoint(ctx, project.id)' in a
 assert 'checkpoint.recover(project)' in a and 'LaunchedEffect(checkpoint, currentDraft)' in a
 assert 'currentDraft.recovered.value = true' in a

@@ -3,7 +3,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-src = root / 'app/src/main/java/alsistemas/uaicortes'
+src = root / 'app/src/main/java/alsistemas/alstudio'
 read = lambda file: (src / (file + '.kt')).read_text()
 picker = read('DeviceAudioPicker')
 manifest = (root / 'app/src/main/AndroidManifest.xml').read_text()
@@ -44,5 +44,5 @@ assert 'ProjectMediaCopies.Kind.AUDIO' in read('QuickAudioDialog')
 repair = read('MediaRelinkVerification')
 assert repair.index('length >= target.minimumSourceEndMs') < repair.index('ProjectMediaCopies.Kind.AUDIO')
 assert 'takePersistableUriPermission' in repair
-assert (root / 'app/src/test/java/alsistemas/uaicortes/DeviceAudioSearchTest.kt').exists()
+assert (root / 'app/src/test/java/alsistemas/alstudio/DeviceAudioSearchTest.kt').exists()
 print('OK: seletor de áudio unificado, permissões por versão, arquivos e cópia privada')

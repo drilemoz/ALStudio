@@ -2,7 +2,7 @@
 """Vozes IA v0.1.144: garante filtros e ajuste somente sob ação explícita."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-base = root/'app/src/main/java/alsistemas/uaicortes'
+base = root/'app/src/main/java/alsistemas/alstudio'
 ui = (base/'VoiceIaScreen.kt').read_text()
 policy = (base/'VoiceIaSync.kt').read_text()
 draft = (base/'VoiceIaDraftStore.kt').read_text()

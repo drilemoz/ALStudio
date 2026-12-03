@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-src = root / 'app/src/main/java/alsistemas/uaicortes'
+src = root / 'app/src/main/java/alsistemas/alstudio'
 read = lambda name: (src / (name + '.kt')).read_text()
 sheet = read('TransitionScreen')
 preview = read('TransitionVideoPreview')
@@ -17,7 +17,7 @@ assert 'JunctionTransitionPlan.holdAudioBackedImages(joins)' in engine
 assert 'ExportMp4Inspector.sourceHasAudio(context, Uri.parse(clip.uri))' in engine
 assert 'EditedMediaItemSequence.withAudioAndVideoFrom(mainItems)' in engine
 assert 'setRemoveAudio(true)' in read('JunctionTransitionRender')
-tests = root / 'app/src/test/java/alsistemas/uaicortes'
+tests = root / 'app/src/test/java/alsistemas/alstudio'
 for filename in ('SubtitleAnimationsTest','SubtitleKaraokeAccentsTest','SubtitleStudio202Test','SubtitleStudioMotion204Test'):
     code = (tests / (filename + '.kt')).read_text()
     assert 'SubtitleAnimations.SINGLE_WORD' in code

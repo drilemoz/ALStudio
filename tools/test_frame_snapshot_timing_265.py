@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 
 root=Path(__file__).resolve().parents[1]
-source=root/'app/src/main/java/alsistemas/uaicortes/FrameSnapshotTiming.kt'
+source=root/'app/src/main/java/alsistemas/alstudio/FrameSnapshotTiming.kt'
 assert source.is_file()
 compiler=shutil.which('kotlinc')
 if compiler is None:
@@ -14,7 +14,7 @@ if compiler is None:
 else:
     with tempfile.TemporaryDirectory() as temp:
         main=Path(temp)/'SnapshotTimingMain.kt'
-        main.write_text('''package alsistemas.uaicortes
+        main.write_text('''package alsistemas.alstudio
 fun main() {
     val x = FrameSnapshotTiming.slice(1000,5000,3250)!!
     check(x.startMs==2750L && x.endMs==4350L && x.frameAtMs==500L)

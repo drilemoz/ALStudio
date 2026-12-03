@@ -1,4 +1,4 @@
-# Validação — Uai Cortes v0.1.114 / versionCode 115
+# Validação — ALStudio v0.1.114 / versionCode 115
 
 ## Escopo
 - Comparação local A/B do vídeo original versus WAV Gemini preparado por fala (não é reprodução simultânea nem clonagem de voz).

@@ -2,7 +2,7 @@
 """Cut UX and bounded preview, without replacing Android runtime tests."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-src = root / 'app/src/main/java/alsistemas/uaicortes'
+src = root / 'app/src/main/java/alsistemas/alstudio'
 read = lambda n: (src / (n + '.kt')).read_text(encoding='utf-8')
 trim, timeline, policy, media = map(read, ('TrimScreen','TrimVisualTimeline','TrimMarksPolicy','StaticImageClip'))
 assert 'Marcar início' in trim and 'Marcar fim' in trim and 'Prévia do corte' in trim
@@ -20,5 +20,5 @@ assert 'Text("Remover trecho")' in trim and 'val removal = removing' in trim
 assert 'TrimVisualMath.timeInClip(' in timeline and 'cursorMs - clipStartMs' in timeline
 assert 'handleStartMs' in timeline and 'handlesEnabled' in timeline
 assert 'TrimTimelineEdit.split(it, clip.id, point)' in trim
-assert (root/'app/src/test/java/alsistemas/uaicortes/TrimMarks292Test.kt').is_file()
+assert (root/'app/src/test/java/alsistemas/alstudio/TrimMarks292Test.kt').is_file()
 print('OK: marcações, alças, quadro aproximado, prévia limitada e edição sem alterar a mídia')

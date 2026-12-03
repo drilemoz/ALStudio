@@ -1,4 +1,4 @@
-# Validação — Uai Cortes 0.1.80 / versionCode 81
+# Validação — ALStudio 0.1.80 / versionCode 81
 
 ## Falha encontrada no GitHub Actions — workflow Gerar APK 67
 

@@ -1,4 +1,4 @@
-# Validação Uai Cortes v0.1.152 — CI128
+# Validação ALStudio v0.1.152 — CI128
 
 ## Evidências do workflow 128
 - :app:testDebugUnitTest, :app:compileDebugAndroidTestKotlin, :app:lintDebug e :app:assembleRelease: BUILD SUCCESSFUL.

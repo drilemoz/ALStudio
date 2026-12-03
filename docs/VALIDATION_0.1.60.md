@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.60: verificações e limites
+# ALStudio 0.1.60: verificações e limites
 
 ## Alterações
 - Coordenador independente `MediaTaskCoordinator` com `MediaTaskGate` baseado em tickets únicos.

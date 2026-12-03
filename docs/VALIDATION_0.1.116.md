@@ -1,4 +1,4 @@
-# Validação — Uai Cortes v0.1.116 / versionCode 117
+# Validação — ALStudio v0.1.116 / versionCode 117
 
 - Gerador: um campo por fala, controles Anterior/Próxima, ação de geração fixa após área rolável e motivo do botão desabilitado.
 - Importador: páginas limitadas a 12 itens, seleção explícita; o limite de 12 segue validado em `SubtitleNarrationTimeline` tanto na interface quanto antes da API.

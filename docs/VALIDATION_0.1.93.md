@@ -1,4 +1,4 @@
-# Uai Cortes v0.1.93 — controles compactos e prévia fixa
+# ALStudio v0.1.93 — controles compactos e prévia fixa
 
 ## Evidência e mudança
 - Inspeção de vídeo de 77,5s com navegação por Estilo/Animação, configurações individuais e Editar todas. Prévia desaparecia ao rolar.

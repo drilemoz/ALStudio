@@ -6,7 +6,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-APP = ROOT / 'app/src/main/java/alsistemas/uaicortes'
+APP = ROOT / 'app/src/main/java/alsistemas/alstudio'
 
 def src(name):
     return (APP / name).read_text(encoding='utf-8')

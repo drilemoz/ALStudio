@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT/'app/src/main/java/alsistemas/uaicortes'
+SRC = ROOT/'app/src/main/java/alsistemas/alstudio'
 
 class QueueContract(unittest.TestCase):
     def test_atomic_nonsecret_queue(self):

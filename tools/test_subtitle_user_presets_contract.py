@@ -2,7 +2,7 @@
 """Contratos estáticos da biblioteca de estilos; não substituem Gradle nem teste Android."""
 from pathlib import Path
 base=Path(__file__).resolve().parents[1]
-src=base/'app/src/main/java/alsistemas/uaicortes'
+src=base/'app/src/main/java/alsistemas/alstudio'
 model=(src/'SubtitleUserPresets.kt').read_text()
 store=(src/'SubtitleUserPresetStore.kt').read_text()
 ui=(src/'SubtitleUserPresetPanel.kt').read_text()
@@ -22,5 +22,5 @@ assert 'enabled = nameError == null && !busy && ready' in ui
 assert 'SubtitleUserPresets.rename' in ui and 'SubtitleUserPresets.remove' in ui
 assert '"Excluir modelo pessoal?"' in ui
 assert 'saveAll(' in ui and 'store.write(next)' in ui
-assert (base/'app/src/test/java/alsistemas/uaicortes/SubtitleUserPresetTest.kt').exists()
+assert (base/'app/src/test/java/alsistemas/alstudio/SubtitleUserPresetTest.kt').exists()
 print('OK: modelos pessoais offline, sem texto/tempo/posição, nome único, persistência confirmada e edição por confirmação')

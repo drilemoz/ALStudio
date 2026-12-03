@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.55: validação e pendências
+# ALStudio 0.1.55: validação e pendências
 
 ## Verificações nesta entrega
 

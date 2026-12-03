@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Contratos de integração da 286. Os testes JVM cobrem o áudio e a política de cortes."""
 from pathlib import Path
-root = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/uaicortes'
+root = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/alstudio'
 read = lambda name: (root / (name + '.kt')).read_text(encoding='utf-8')
 screen = read('StandaloneTextToVoiceScreen')
 controls = read('VoiceStudioControls')

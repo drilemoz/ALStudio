@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.166 — YouTube OAuth e publicação direta (fase 2)
+# ALStudio 0.1.166 — YouTube OAuth e publicação direta (fase 2)
 
 **Base:** código-fonte 0.1.165. **Versão:** 0.1.166 / versionCode 167. **Data:** 05/11/2026.
 
@@ -14,7 +14,7 @@
 
 ## Segurança e limites
 
-- **Antes de testar:** configure um cliente OAuth do tipo Android no Google Cloud com package name `alsistemas.uaicortes` e SHA-1 do certificado REAL que assina o APK instalado. Ative a YouTube Data API v3, configure a tela de consentimento e eventuais usuários de teste; o aparelho necessita Google Play services compatível.
+- **Antes de testar:** configure um cliente OAuth do tipo Android no Google Cloud com package name `alsistemas.alstudio` e SHA-1 do certificado REAL que assina o APK instalado. Ative a YouTube Data API v3, configure a tela de consentimento e eventuais usuários de teste; o aparelho necessita Google Play services compatível.
 - O app não cria, testa ou publica na sua conta sem consentimento. A autorização depende da configuração do projeto Google Cloud. Não foi realizada chamada autorizada à API nesta entrega.
 - A sessão retomável de upload existe somente durante a operação; **não é persistida criptografada**. Após interrupção, esta versão não oferece retomar a mesma sessão entre reinícios. Isso evita guardar URL sensível, mas exige conferir YouTube Studio antes de qualquer novo envio, para não duplicar publicações.
 - Upload restrito a `content://` com tamanho conhecido até 2 GiB. Permissões SAF precisam continuar válidas. O cliente usa HTTPS fixo para a API e valida o host da sessão de upload, mas não testa redes reais neste ambiente.

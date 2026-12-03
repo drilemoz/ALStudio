@@ -1,7 +1,7 @@
-# Uai Cortes v0.1.92 — correção CI 77
+# ALStudio v0.1.92 — correção CI 77
 
 ## Evidência fornecida pelo usuário
-- Workflow `Gerar APK Uai Cortes 77`, tarefa `:app:lintDebug`.
+- Workflow `Gerar APK ALStudio 77`, tarefa `:app:lintDebug`.
 - Relatório: 1 erro `Range`, 92 avisos e 2 observações. Local: `SubtitleAudioCache.kt:57`.
 - `:app:compileDebugKotlin`, `:app:compileReleaseKotlin`, `:app:testDebugUnitTest`, `:app:lintVitalRelease` e `:app:assembleRelease` foram concluídos no workflow 77, mas `lintDebug` falhou e impediu publicação.
 

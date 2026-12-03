@@ -1,8 +1,8 @@
-# Validação — Uai Cortes 0.1.187 / versionCode 188
+# Validação — ALStudio 0.1.187 / versionCode 188
 
 ## Falha reproduzida por inspeção do workflow 154
 - Etapa `Testes, Lint e compilar Release`: `:app:compileDebugAndroidTestKotlin FAILED`.
-- Arquivo `app/src/androidTest/java/alsistemas/uaicortes/HomeAboutPreviewAndroidTest.kt`, linha 5: `Unresolved reference 'assertDoesNotExist'`.
+- Arquivo `app/src/androidTest/java/alsistemas/alstudio/HomeAboutPreviewAndroidTest.kt`, linha 5: `Unresolved reference 'assertDoesNotExist'`.
 - Causa: import de topo inválido `androidx.compose.ui.test.assertDoesNotExist`. O método é acessível diretamente no `SemanticsNodeInteraction` devolvido por `onNodeWithText`.
 
 ## Alteração

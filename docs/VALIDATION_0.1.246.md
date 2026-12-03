@@ -1,4 +1,4 @@
-# Validação da fonte UaiCortes 0.1.246 / versionCode 247
+# Validação da fonte ALStudio 0.1.246 / versionCode 247
 
 ## Escopo
 

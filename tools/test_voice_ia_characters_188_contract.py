@@ -2,7 +2,7 @@
 """Novos contratos estáticos de navegação/atribuição, não substituem build Android."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-src = root / 'app/src/main/java/alsistemas/uaicortes'
+src = root / 'app/src/main/java/alsistemas/alstudio'
 model = (src/'ProjectStore.kt').read_text()
 ui = (src/'VoiceIaScreen.kt').read_text()
 policy = (src/'VoiceIaVoiceAssignments.kt').read_text()

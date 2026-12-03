@@ -2,7 +2,7 @@
 """v0.1.269: Editor de Áudio usa galeria visual e áudio por clipe é opção direta."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-src = root / 'app/src/main/java/alsistemas/uaicortes'
+src = root / 'app/src/main/java/alsistemas/alstudio'
 audio = (src / 'AudioClipEditorScreen.kt').read_text()
 menu = (src / 'EditorScreen.kt').read_text()
 linked = (src / 'ClipAudioScreen.kt').read_text()

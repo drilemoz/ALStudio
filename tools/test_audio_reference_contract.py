@@ -2,7 +2,7 @@
 """Contrato de áudio de referência local. Não substitui build Android/integração real."""
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-files=root/'app/src/main/java/alsistemas/uaicortes'
+files=root/'app/src/main/java/alsistemas/alstudio'
 ui=(files/'GeminiNarrationUi.kt').read_text()
 align=(files/'NarrationReferenceAlignment.kt').read_text()
 dialog=(files/'AudioReferenceAlignmentUi.kt').read_text()

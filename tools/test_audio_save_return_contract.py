@@ -2,9 +2,9 @@
 """Verificações estruturais do salvar-e-voltar de Áudio: não substituem o build Android."""
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-ui=(root/'app/src/main/java/alsistemas/uaicortes/AudioScreen.kt').read_text()
-main=(root/'app/src/main/java/alsistemas/uaicortes/MainActivity.kt').read_text()
-labels=(root/'app/src/main/java/alsistemas/uaicortes/AudioScreenLabels.kt').read_text()
+ui=(root/'app/src/main/java/alsistemas/alstudio/AudioScreen.kt').read_text()
+main=(root/'app/src/main/java/alsistemas/alstudio/MainActivity.kt').read_text()
+labels=(root/'app/src/main/java/alsistemas/alstudio/AudioScreenLabels.kt').read_text()
 assert 'onSaveAndReturn: (VideoProject) -> Boolean' in ui
 assert 'Text("Salvar e voltar ao vídeo"' in ui
 assert 'HorizontalDivider()' in ui and '.navigationBarsPadding()' in ui

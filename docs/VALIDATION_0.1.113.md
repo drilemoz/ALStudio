@@ -1,4 +1,4 @@
-# Validação — Uai Cortes v0.1.113 / versionCode 114
+# Validação — ALStudio v0.1.113 / versionCode 114
 
 ## Objetivo
 

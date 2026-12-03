@@ -2,11 +2,11 @@
 """Contratos estruturais do instalador Vosk 0.1.180 (não substitui teste Android)."""
 from pathlib import Path
 r = Path(__file__).resolve().parents[1]
-engine = (r/'app/src/main/java/alsistemas/uaicortes/AutoSubtitleEngine.kt').read_text()
-installer = (r/'app/src/main/java/alsistemas/uaicortes/VoskArchiveInstaller.kt').read_text()
-feedback = (r/'app/src/main/java/alsistemas/uaicortes/VoskInstallFeedback.kt').read_text()
-ui = (r/'app/src/main/java/alsistemas/uaicortes/SpeechModelSettingsScreen.kt').read_text()
-unit = (r/'app/src/test/java/alsistemas/uaicortes/VoskArchiveInstallerTest.kt').read_text()
+engine = (r/'app/src/main/java/alsistemas/alstudio/AutoSubtitleEngine.kt').read_text()
+installer = (r/'app/src/main/java/alsistemas/alstudio/VoskArchiveInstaller.kt').read_text()
+feedback = (r/'app/src/main/java/alsistemas/alstudio/VoskInstallFeedback.kt').read_text()
+ui = (r/'app/src/main/java/alsistemas/alstudio/SpeechModelSettingsScreen.kt').read_text()
+unit = (r/'app/src/test/java/alsistemas/alstudio/VoskArchiveInstallerTest.kt').read_text()
 assert 'installationMutex.withLock' in engine
 assert 'VoskArchiveInstaller.extract' in engine and 'VoskArchiveInstaller.installValidated' in engine
 assert 'currentCoroutineContext()' in engine and 'context.ensureActive()' in engine
@@ -26,5 +26,5 @@ for v in ('officialPortugueseZipIsAccepted', 'zipWithExtraDirectoryIsAccepted',
           'rejectsOtherModelAndMissingFiles', 'rejectsUnsafeAndOversizedZip',
           'restoresValidPreviousModelWhenInstallWasInterrupted'):
     assert v in unit, v
-assert 'schemaVersion' in (r/'app/src/main/java/alsistemas/uaicortes/ProjectStore.kt').read_text()
+assert 'schemaVersion' in (r/'app/src/main/java/alsistemas/alstudio/ProjectStore.kt').read_text()
 print('OK: Vosk ZIP com CRC, rollback, limite, segurança, código de diagnóstico e testes')

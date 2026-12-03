@@ -2,7 +2,7 @@
 """Contrato estático: consulta de modelos e geração sob consentimento; não faz requisições."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-source = root/'app/src/main/java/alsistemas/uaicortes'
+source = root/'app/src/main/java/alsistemas/alstudio'
 client = (source/'GeminiVideoCaptionClient.kt').read_text()
 model = (source/'GeminiCaptionModelPolicy.kt').read_text()
 ui = (source/'VideoSavedDialog.kt').read_text()
@@ -23,5 +23,5 @@ assert 'putString("model",' in ui and 'MODE_PRIVATE' in ui
 assert 'no MP4' not in client # nenhuma mídia é enviada ou anexada
 assert '"video/mp4"' not in client and 'multipart' not in client.lower()
 assert 'retry' not in client.lower() and 'Thread.sleep(' not in client
-assert (root/'app/src/test/java/alsistemas/uaicortes/GeminiCaptionModelPolicyTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/GeminiCaptionModelPolicyTest.kt').exists()
 print('OK: modelos sob demanda, JSON com schema, cinco hashtags, 100 caracteres e consentimento')

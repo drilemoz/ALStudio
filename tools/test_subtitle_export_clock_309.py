@@ -3,7 +3,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-source = root / "app/src/main/java/alsistemas/uaicortes"
+source = root / "app/src/main/java/alsistemas/alstudio"
 engine = (source / "ExportEngine.kt").read_text(encoding="utf-8")
 overlay = (source / "VideoEffects.kt").read_text(encoding="utf-8").split(
     "class TimedSubtitleOverlay(", 1)[1]
@@ -18,7 +18,7 @@ assert overlay.count("val active = cueAt(timelineMs)") == 3
 assert overlay.count("SubtitleAnimations.frame(it, timelineMs)") == 3
 assert "SubtitlePreviewPolicy.firstAt(cues, timelineMs)" in overlay
 
-instrumented = (root / "app/src/androidTest/java/alsistemas/uaicortes/"
+instrumented = (root / "app/src/androidTest/java/alsistemas/alstudio/"
     "SubtitleExportClock309AndroidTest.kt").read_text(encoding="utf-8")
 for term in ("verify(withPip = false)", "verify(withPip = true)",
              "sourceDurationMs = 2_000L", "startMs = 200L", "glyphPixels(retriever",

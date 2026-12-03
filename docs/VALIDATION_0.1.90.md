@@ -1,4 +1,4 @@
-# Uai Cortes v0.1.90 — Verificações
+# ALStudio v0.1.90 — Verificações
 
 ## Alterações
 - Corrige preservação de sombra nos presets sem valor explícito; teste v0.1.89 reprovado no workflow 75 deve passar sem apagar a asserção.

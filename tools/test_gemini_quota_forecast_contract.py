@@ -2,7 +2,7 @@
 """Contratos da previsão local e troca controlada (não substitui build/Google real)."""
 from pathlib import Path
 p=Path(__file__).resolve().parents[1]
-s=p/'app/src/main/java/alsistemas/uaicortes'
+s=p/'app/src/main/java/alsistemas/alstudio'
 forecast=(s/'GeminiQuotaForecast.kt').read_text()
 quota_ui=(s/'GeminiQuotaUi.kt').read_text()
 usage=(s/'GeminiUsageUi.kt').read_text()
@@ -28,5 +28,5 @@ assert 'store.temporarilyBlocked(candidate.projectId, model)' in fail
 assert 'setAutoFallback(true)' in (s/'GeminiKeyPoolSettings.kt').read_text()
 assert 'model: String = ""' in fail and 'model: String = ""' in store
 assert all('gemini_limits_local_v1.xml' in (p/'app/src/main/res/xml'/x).read_text() for x in ('gemini_backup_rules.xml','gemini_data_extraction_rules.xml'))
-assert 'GeminiQuotaPolicyTest' in (p/'app/src/test/java/alsistemas/uaicortes/GeminiQuotaPolicyTest.kt').read_text()
+assert 'GeminiQuotaPolicyTest' in (p/'app/src/test/java/alsistemas/alstudio/GeminiQuotaPolicyTest.kt').read_text()
 print('OK: previsão por função/modelo/projeto, configuração manual, failover 429 por modelo e privacidade')

@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.182 — Legendas por personagem
+# ALStudio 0.1.182 — Legendas por personagem
 
 ## Mudanças
 - Campos opcionais `subtitleSpeakers` e `speakerId` com padrão vazio em projetos antigos, sem aumentar `schemaVersion` 4.

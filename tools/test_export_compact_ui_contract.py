@@ -3,9 +3,9 @@
 from pathlib import Path
 import re
 r=Path(__file__).resolve().parents[1]
-s=(r/'app/src/main/java/alsistemas/uaicortes/ExportScreen.kt').read_text()
-e=(r/'app/src/main/java/alsistemas/uaicortes/ExportEngine.kt').read_text()
-p=(r/'app/src/main/java/alsistemas/uaicortes/VideoExportFormatPolicy.kt').read_text()
+s=(r/'app/src/main/java/alsistemas/alstudio/ExportScreen.kt').read_text()
+e=(r/'app/src/main/java/alsistemas/alstudio/ExportEngine.kt').read_text()
+p=(r/'app/src/main/java/alsistemas/alstudio/VideoExportFormatPolicy.kt').read_text()
 assert 'CompactExportOption(' in s and 'CompactExportLabel(' in s
 assert all(x in s for x in ['"Original"','"Vertical 9:16"','"Mostrar tudo"','"Preencher"'])
 assert 'Text("${q}p"' not in s # valores não ficam com bitrate no cartão de resolução
@@ -13,7 +13,7 @@ assert 'CompactExportOption("${q}p"' in s
 assert 'CompactExportOption("${preset.label} · ${mbps}M"' in s
 assert 'var previewExpanded by rememberSaveable' in s
 assert 'if(previewExpanded)' in s and 'InlineVideoPreview(previewAspect)' in s
-assert 'configureExportPreviewFrame' in s and 'AspectRatioFrameLayout.RESIZE_MODE_ZOOM' in (r/'app/src/main/java/alsistemas/uaicortes/PreviewMediaUtils.kt').read_text()
+assert 'configureExportPreviewFrame' in s and 'AspectRatioFrameLayout.RESIZE_MODE_ZOOM' in (r/'app/src/main/java/alsistemas/alstudio/PreviewMediaUtils.kt').read_text()
 assert 'if(destination.isVertical && showFrameGuides)' in s
 assert 'guideKind != "UI"' in s and 'guideKind != "TEXT"' in s
 assert 'ExportFrameIllustration(false)' in s and 'ExportFrameIllustration(true)' in s

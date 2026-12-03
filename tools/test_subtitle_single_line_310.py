@@ -3,7 +3,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-src = root / 'app/src/main/java/alsistemas/uaicortes'
+src = root / 'app/src/main/java/alsistemas/alstudio'
 read = lambda name: (src / f'{name}.kt').read_text()
 
 renderer = read('SubtitleSingleLineRenderer')
@@ -30,6 +30,6 @@ proofread = read('SubtitleProofreadDialog')
 assert 'color = MaterialTheme.colorScheme.errorContainer' in proofread
 assert 'GeminiRecoveryFeedback(recovery)' in proofread
 assert 'request(model)' in proofread
-assert (root / 'app/src/test/java/alsistemas/uaicortes/SubtitleSingleLinePolicyTest.kt').is_file()
-assert (root / 'app/src/androidTest/java/alsistemas/uaicortes/SubtitleSingleLineRendererAndroidTest.kt').is_file()
+assert (root / 'app/src/test/java/alsistemas/alstudio/SubtitleSingleLinePolicyTest.kt').is_file()
+assert (root / 'app/src/androidTest/java/alsistemas/alstudio/SubtitleSingleLineRendererAndroidTest.kt').is_file()
 print('OK: quebra automática sem alterar dados, desenho compartilhado e diálogos de legenda')

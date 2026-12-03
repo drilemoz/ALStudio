@@ -4,7 +4,7 @@ Não substitui compilação Compose, acessibilidade ou teste Android real.
 """
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-base=root/'app/src/main/java/alsistemas/uaicortes'
+base=root/'app/src/main/java/alsistemas/alstudio'
 settings=(base/'GeminiSettingsUi.kt').read_text()
 pool=(base/'GeminiKeyPoolSettings.kt').read_text()
 usage=(base/'GeminiUsageUi.kt').read_text()

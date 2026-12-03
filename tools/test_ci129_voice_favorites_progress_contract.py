@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Favoritos reutilizados na Central, progresso de TTS permanece honesto."""
 from pathlib import Path
-src=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/uaicortes'
+src=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/alstudio'
 ui=(src/'VoiceIaScreen.kt').read_text()
 center=(src/'GeminiVoiceCenterScreen.kt').read_text()
 fav=(src/'GeminiVoiceFavorites.kt').read_text()

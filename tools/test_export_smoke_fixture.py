@@ -6,7 +6,7 @@ import shutil
 import subprocess
 root = Path(__file__).resolve().parents[1]
 fixture = root/'app/src/androidTest/assets/export_smoke_16x9.mp4'
-test = root/'app/src/androidTest/java/alsistemas/uaicortes/ExportPipelineSmokeAndroidTest.kt'
+test = root/'app/src/androidTest/java/alsistemas/alstudio/ExportPipelineSmokeAndroidTest.kt'
 assert fixture.is_file() and 1000 < fixture.stat().st_size < 512_000
 assert test.is_file()
 text = test.read_text(encoding='utf-8')

@@ -2,7 +2,7 @@
 """Contratos de regressão v147, complementares ao teste Android real."""
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-src=r/'app/src/main/java/alsistemas/uaicortes'
+src=r/'app/src/main/java/alsistemas/alstudio'
 s=(src/'ExportScreen.kt').read_text()
 assert 'listOf(720,1080).forEach' in s
 assert 'Modifier.weight(1f).height(62.dp)' in s

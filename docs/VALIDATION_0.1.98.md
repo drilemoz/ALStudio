@@ -2,7 +2,7 @@
 
 ## Incidente observado
 
-- Run: Gerar APK Uai Cortes 83, etapa “Validar código-fonte e política de publicação”.
+- Run: Gerar APK ALStudio 83, etapa “Validar código-fonte e política de publicação”.
 - O GitHub Actions falhou no acesso `root/app/build.gradle.kts` com `FileNotFoundError`.
 - Diferença exata entre ZIP e diretório gerador da v0.1.97: `app/build.gradle.kts`, `build.gradle.kts` e `settings.gradle.kts` ausentes no ZIP; outros 294 arquivos sem divergência byte a byte.
 - O workflow não chegou à compilação Android; o log não prova nenhum erro Kotlin.

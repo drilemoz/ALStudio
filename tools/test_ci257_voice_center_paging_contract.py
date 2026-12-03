@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT/'app/src/main/java/alsistemas/uaicortes'
+SRC = ROOT/'app/src/main/java/alsistemas/alstudio'
 
 class VoiceCenter257(unittest.TestCase):
     def test_pagination_and_global_search(self):

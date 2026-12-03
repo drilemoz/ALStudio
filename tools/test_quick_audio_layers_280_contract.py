@@ -3,7 +3,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-src = root / 'app/src/main/java/alsistemas/uaicortes'
+src = root / 'app/src/main/java/alsistemas/alstudio'
 read = lambda name: (src / name).read_text(encoding='utf-8')
 editor = read('EditorScreen.kt')
 quick = read('QuickAudioDialog.kt')
@@ -26,6 +26,6 @@ assert actions.index('onClick = onDiscard') < actions.index('onClick = onRecover
 assert 'Falas que precisam de ajuste nas legendas' in read('VoiceIaScreen.kt')
 tests = root / 'app/src/androidTest'
 assert (tests / 'assets/export_pip_detail_280.mp4').stat().st_size > 2000
-pip_test = (tests / 'java/alsistemas/uaicortes/PipExportQualityAndroidTest.kt').read_text()
+pip_test = (tests / 'java/alsistemas/alstudio/PipExportQualityAndroidTest.kt').read_text()
 assert 'verify(720, 1280)' in pip_test and 'verify(1080, 1920)' in pip_test and 'getPixel(' in pip_test
 print('OK: áudio contínuo, aplicação explícita, Camadas, recuperação e cobertura de pixels Android')

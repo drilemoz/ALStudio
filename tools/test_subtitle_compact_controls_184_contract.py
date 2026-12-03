@@ -2,8 +2,8 @@
 """Contratos da barra compacta e filtro sem ocultar faixas (complementam Android)."""
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-s=(r/'app/src/main/java/alsistemas/uaicortes/SubtitleScreen.kt').read_text()
-t=(r/'app/src/main/java/alsistemas/uaicortes/EditorTimelineUi.kt').read_text()
+s=(r/'app/src/main/java/alsistemas/alstudio/SubtitleScreen.kt').read_text()
+t=(r/'app/src/main/java/alsistemas/alstudio/EditorTimelineUi.kt').read_text()
 assert 'Text("Linha do tempo"' in s
 assert 'onToggleFollow: () -> Unit' in s and 'onToggleCompact: () -> Unit' in s
 assert 'Icon(if(followPlayback) Icons.Default.Sync' in s
@@ -23,5 +23,5 @@ assert 'Text("Em reprodução: "' not in s
 assert '"Legenda: ${formatPipMs(selected.startMs)}' not in s
 assert 'deleteAllConfirm = true' in s and 'SubtitleActionIcon(Icons.Default.DeleteSweep, "Apagar todas"' in s
 assert 'onSaveEditor' in s and 'SubtitleListNavigation.newInterval(p.durationMs,cursorMs)' in s
-assert 'schemaVersion", 4' in (r/'app/src/main/java/alsistemas/uaicortes/ProjectStore.kt').read_text()
+assert 'schemaVersion", 4' in (r/'app/src/main/java/alsistemas/alstudio/ProjectStore.kt').read_text()
 print('OK: player compacto, menus acessíveis, timeline integral, filtros visuais e edição preservada')

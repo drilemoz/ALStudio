@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Contratos para limites visuais, encaixe e inserção no Uai Cortes."""
+"""Contratos para limites visuais, encaixe e inserção no ALStudio."""
 from pathlib import Path
-base=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/uaicortes'
+base=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/alstudio'
 read=lambda name: (base/(name+'.kt')).read_text()
 ui=read('SubtitleScreen')
 assert 'itemsIndexed(filtered,key=' in ui and 'pageCues' not in ui

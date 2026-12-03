@@ -2,10 +2,10 @@
 """Confere os controles essenciais, sem confundir fonte com build Android."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-source = (root/'app/src/main/java/alsistemas/uaicortes/TrimScreen.kt').read_text()
-visual = (root/'app/src/main/java/alsistemas/uaicortes/TrimVisualTimeline.kt').read_text()
-core = (root/'app/src/main/java/alsistemas/uaicortes/TrimTimelineEdit.kt').read_text()
-app = (root/'app/src/main/java/alsistemas/uaicortes/MainActivity.kt').read_text()
+source = (root/'app/src/main/java/alsistemas/alstudio/TrimScreen.kt').read_text()
+visual = (root/'app/src/main/java/alsistemas/alstudio/TrimVisualTimeline.kt').read_text()
+core = (root/'app/src/main/java/alsistemas/alstudio/TrimTimelineEdit.kt').read_text()
+app = (root/'app/src/main/java/alsistemas/alstudio/MainActivity.kt').read_text()
 for label in ('Dividir aqui','Marcar início','Marcar fim','Remover trecho','Pronto','Prévia do corte','Ajuste preciso',
               'Remover esse pedaço?','Desfazer','Refazer','Voltar ao editor'):
     assert label in source, label
@@ -17,6 +17,6 @@ for token in ('internal object TrimRemoveRange', 'sourceDurationMs', 'shiftGloba
     if token == 'sourceDurationMs': continue
     assert token in core, token
 assert 'onDone = { saved -> if (write(saved)) screen = "editor" }' in app
-assert 'schemaVersion", 4' in (root/'app/src/main/java/alsistemas/uaicortes/ProjectStore.kt').read_text()
-assert 'class TrimVisualRedesignTest' in (root/'app/src/test/java/alsistemas/uaicortes/TrimVisualRedesignTest.kt').read_text()
+assert 'schemaVersion", 4' in (root/'app/src/main/java/alsistemas/alstudio/ProjectStore.kt').read_text()
+assert 'class TrimVisualRedesignTest' in (root/'app/src/test/java/alsistemas/alstudio/TrimVisualRedesignTest.kt').read_text()
 print('OK: Editor visual com linha do tempo única, recorte e remoção segura no projeto')

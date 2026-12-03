@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.54: estado e navegação recuperáveis
+# ALStudio 0.1.54: estado e navegação recuperáveis
 
 ## Componentes adicionados ou alterados
 

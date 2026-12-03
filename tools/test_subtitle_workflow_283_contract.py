@@ -3,7 +3,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-src = root / 'app/src/main/java/alsistemas/uaicortes'
+src = root / 'app/src/main/java/alsistemas/alstudio'
 read = lambda n: (src / n).read_text(encoding='utf-8')
 editor, exporter, display = map(read, ('SubtitleScreen.kt', 'ExportEngine.kt', 'SubtitleExportPreview.kt'))
 assert 'DEFAULT_SUBTITLE_SIZE_SP = 14' in read('SubtitleAppearancePolicy.kt')

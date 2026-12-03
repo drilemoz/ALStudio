@@ -1,4 +1,4 @@
-# Validação do Uai Cortes 0.1.312
+# Validação do ALStudio 0.1.312
 
 - A API oficial descreve o modelo Gemini 3.5 Transcribe para transcrição de arquivos (sem streaming), com entrada de áudio diretamente ou por URI, e horários por palavra. Esta versão usa Interactions com chave ativa e sem streaming.
 - Transcrição do projeto mantém pt-BR, horários por palavra e diarização opcional. O WAV normalizado até 2 MiB segue direto, sem a etapa Files. Acima do limite, mantém upload e espera da ativação. Não há reenvio por troca de formato depois de falhar.

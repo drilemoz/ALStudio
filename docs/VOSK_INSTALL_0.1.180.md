@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.180 — Instalação segura do Vosk
+# ALStudio 0.1.180 — Instalação segura do Vosk
 
 ## Problema observado
 

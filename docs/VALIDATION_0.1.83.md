@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.83 / versionCode 84 — revisão de exportação
+# ALStudio 0.1.83 / versionCode 84 — revisão de exportação
 
 ## Base
 

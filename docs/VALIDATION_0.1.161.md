@@ -1,6 +1,6 @@
-# Uai Cortes 0.1.161 — implementação e validação do Estúdio de Cenas
+# ALStudio 0.1.161 — implementação e validação do Estúdio de Cenas
 
-Data: 05/11/2026. Base recebida: `UaiCortes-v0.1.160-Gemini-Consumo-Compacto-Tarifas.zip`.
+Data: 05/11/2026. Base recebida: `ALStudio-v0.1.160-Gemini-Consumo-Compacto-Tarifas.zip`.
 
 ## Entrega implementada no código
 
@@ -14,20 +14,20 @@ Data: 05/11/2026. Base recebida: `UaiCortes-v0.1.160-Gemini-Consumo-Compacto-Tar
 
 ## Arquivos novos
 
-- `app/src/main/java/alsistemas/uaicortes/FlowStudioModel.kt`
-- `app/src/main/java/alsistemas/uaicortes/FlowStudioAi.kt`
-- `app/src/main/java/alsistemas/uaicortes/FlowStudioScreen.kt`
-- `app/src/main/java/alsistemas/uaicortes/FlowStudioStorage.kt`
-- `app/src/main/java/alsistemas/uaicortes/GeminiSceneImageClient.kt`
-- `app/src/test/java/alsistemas/uaicortes/FlowStudioModelTest.kt`
-- `app/src/androidTest/java/alsistemas/uaicortes/FlowStudioStorageAndroidTest.kt`
+- `app/src/main/java/alsistemas/alstudio/FlowStudioModel.kt`
+- `app/src/main/java/alsistemas/alstudio/FlowStudioAi.kt`
+- `app/src/main/java/alsistemas/alstudio/FlowStudioScreen.kt`
+- `app/src/main/java/alsistemas/alstudio/FlowStudioStorage.kt`
+- `app/src/main/java/alsistemas/alstudio/GeminiSceneImageClient.kt`
+- `app/src/test/java/alsistemas/alstudio/FlowStudioModelTest.kt`
+- `app/src/androidTest/java/alsistemas/alstudio/FlowStudioStorageAndroidTest.kt`
 - `tools/test_flow_studio_161_contract.py`
 - `tools/StudioKotlinSyntaxCheck.kt`
 - `docs/VALIDATION_0.1.161.md`
 
 ## Arquivos alterados
 
-`AGENTS.md`, `README.md`, `CHANGELOG.md`, `RELEASE_NOTES.md`, `VERSION`, `app/build.gradle.kts`, `app_identity.json`, `github-manager.json`, `.github/workflows/android-apk.yml`, `tools/package_apks.py`, `app/src/main/java/alsistemas/uaicortes/AppReleaseNotes.kt`, `FlowPromptScreen.kt`, `FlowWorkspaceScreen.kt`, `GeminiVideoCaptionClient.kt`, `HomeScreens.kt`, `app/src/main/res/xml/diagnostic_file_paths.xml`, `app/src/androidTest/java/alsistemas/uaicortes/HomeAboutPreviewAndroidTest.kt`, `tools/test_flow_watermark_contract.py`, `tools/test_home_three_cards_contract.py`.
+`AGENTS.md`, `README.md`, `CHANGELOG.md`, `RELEASE_NOTES.md`, `VERSION`, `app/build.gradle.kts`, `app_identity.json`, `github-manager.json`, `.github/workflows/android-apk.yml`, `tools/package_apks.py`, `app/src/main/java/alsistemas/alstudio/AppReleaseNotes.kt`, `FlowPromptScreen.kt`, `FlowWorkspaceScreen.kt`, `GeminiVideoCaptionClient.kt`, `HomeScreens.kt`, `app/src/main/res/xml/diagnostic_file_paths.xml`, `app/src/androidTest/java/alsistemas/alstudio/HomeAboutPreviewAndroidTest.kt`, `tools/test_flow_watermark_contract.py`, `tools/test_home_three_cards_contract.py`.
 
 ## Verificações executadas neste ambiente
 

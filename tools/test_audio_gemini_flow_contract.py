@@ -4,7 +4,7 @@ Não substitui testes Android instrumentados nem chamada real ao Gemini.
 """
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-base = root / 'app/src/main/java/alsistemas/uaicortes'
+base = root / 'app/src/main/java/alsistemas/alstudio'
 audio = (base/'AudioScreen.kt').read_text()
 voice = (base/'GeminiNarrationUi.kt').read_text()
 main = (base/'MainActivity.kt').read_text()

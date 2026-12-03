@@ -2,7 +2,7 @@
 """Testes estáticos da nova ação Renomear, preservando dados dos projetos."""
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-src=r/'app/src/main/java/alsistemas/uaicortes'
+src=r/'app/src/main/java/alsistemas/alstudio'
 ui=(src/'HomeScreens.kt').read_text()
 main=(src/'MainActivity.kt').read_text()
 store=(src/'ProjectStore.kt').read_text()

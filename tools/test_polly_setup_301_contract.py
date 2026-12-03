@@ -2,7 +2,7 @@
 """Contratos da tela. Teste de conexão e reprodução real exigem conta AWS e Android."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-src = root / "app/src/main/java/alsistemas/uaicortes"
+src = root / "app/src/main/java/alsistemas/alstudio"
 ui = (src / "PollySettingsScreen.kt").read_text()
 policy = (src / "PollySetupPolicy.kt").read_text()
 assert all(x in ui for x in (

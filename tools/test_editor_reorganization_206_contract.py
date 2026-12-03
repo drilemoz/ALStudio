@@ -2,9 +2,9 @@
 """Acessos fixos e menu de mídias sem ações redundantes."""
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-editor=(root/'app/src/main/java/alsistemas/uaicortes/EditorScreen.kt').read_text()
-nav=(root/'app/src/main/java/alsistemas/uaicortes/EditorNavigation.kt').read_text()
-timeline=(root/'app/src/main/java/alsistemas/uaicortes/UnifiedEditorTimeline.kt').read_text()
+editor=(root/'app/src/main/java/alsistemas/alstudio/EditorScreen.kt').read_text()
+nav=(root/'app/src/main/java/alsistemas/alstudio/EditorNavigation.kt').read_text()
+timeline=(root/'app/src/main/java/alsistemas/alstudio/UnifiedEditorTimeline.kt').read_text()
 assert 'Icon(Icons.Default.Save, "Salvar projeto e sair")' in editor
 assert 'Reparar arquivos de mídia' in editor and 'Icons.Default.MoreVert' in editor
 assert editor.index('Triple("Cortar"') < editor.index('Triple("Transição"')

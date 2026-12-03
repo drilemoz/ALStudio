@@ -7,7 +7,7 @@
 - `MusicExportTimingAndroidTest` cria um WAV local e exporta um projeto curto, então decodifica o MP4 para localizar o áudio adicional, a música e o silêncio entre os dois.
 
 ```sh
-gradle :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=alsistemas.uaicortes.MusicExportTimingAndroidTest
+gradle :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=alsistemas.alstudio.MusicExportTimingAndroidTest
 ```
 
 ## Conferência em aparelho

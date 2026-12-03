@@ -2,7 +2,7 @@
 """Keep header, toolbar routing and seek behavior independent from media exports."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-src = root / "app/src/main/java/alsistemas/uaicortes"
+src = root / "app/src/main/java/alsistemas/alstudio"
 read = lambda name: (src / f"{name}.kt").read_text()
 editor, timeline, header, policy, activity = map(read, [
     "EditorScreen", "UnifiedEditorTimeline", "EditorTimelineHeader", "EditorTimelineHeaderPolicy", "MainActivity"])

@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 R = Path(__file__).resolve().parents[1]
-S = R/'app/src/main/java/alsistemas/uaicortes'
+S = R/'app/src/main/java/alsistemas/alstudio'
 read=lambda name:(S/name).read_text(encoding='utf-8')
 assert 'val isImage: Boolean = false' in read('ProjectStore.kt')
 assert '.put("isImage", isImage)' in read('ProjectStore.kt')
@@ -41,5 +41,5 @@ assert '.setImageDurationMs(clip.durationMs)' in read('StaticImageClip.kt')
 assert 'if (!clip.isImage)' in read('AutoSubtitleEngine.kt')
 assert 'if (clip.isImage)' in read('AudioExtractionEngine.kt')
 assert 'if (clip.isImage)' in read('HomeScreens.kt')
-assert (R/'app/src/test/java/alsistemas/uaicortes/ImageClipPolicyTest.kt').is_file()
+assert (R/'app/src/test/java/alsistemas/alstudio/ImageClipPolicyTest.kt').is_file()
 print('OK: fotos como clipe principal, capa/posição/duração, SAF, prévia, exportação Media3, imagens sem áudio, legado v4.')

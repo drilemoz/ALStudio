@@ -1,4 +1,4 @@
-# Uai Cortes v0.1.91 — verificações
+# ALStudio v0.1.91 — verificações
 
 - Fonte: v0.1.90 (versionCode 91), novo código versionCode 92.
 - Galeria e seletores horizontais finitos, sem navegação circular.

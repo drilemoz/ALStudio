@@ -3,7 +3,7 @@ These inspect source and do not substitute Android runtime tests.
 """
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-SRC=ROOT/'app/src/main/java/alsistemas/uaicortes'
+SRC=ROOT/'app/src/main/java/alsistemas/alstudio'
 sub=(SRC/'SubtitleScreen.kt').read_text()
 policy=(SRC/'SubtitleSpeakerStyles.kt').read_text()
 model=(SRC/'ProjectStore.kt').read_text()

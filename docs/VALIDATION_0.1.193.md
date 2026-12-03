@@ -1,4 +1,4 @@
-# Validação Uai Cortes 0.1.193
+# Validação ALStudio 0.1.193
 - `python tools/check_version_sync.py`
 - `python tools/validate_source.py`
 - `python -m unittest discover -s tools -p 'test_*py'`

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Contrato v240: identidade vocal, humor independente, importação local e proteção de fila."""
 from pathlib import Path
-src = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/uaicortes'
+src = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/alstudio'
 ui = (src / 'VoiceIaScreen.kt').read_text()
 policy = (src / 'VoiceIaVoiceAssignments.kt').read_text()
 external = (src / 'VoiceIaExternalAudio.kt').read_text()

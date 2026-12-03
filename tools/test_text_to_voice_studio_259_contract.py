@@ -2,7 +2,7 @@
 """Contratos da tela Estúdio de Voz 0.1.259; não substitui compilação Android."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-app = root/'app/src/main/java/alsistemas/uaicortes'
+app = root/'app/src/main/java/alsistemas/alstudio'
 s = (app/'StandaloneTextToVoiceScreen.kt').read_text()
 lib = (app/'StandaloneVoiceLibrary.kt').read_text()
 draft = (app/'StandaloneVoiceDraftStore.kt').read_text()

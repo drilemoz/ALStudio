@@ -2,7 +2,7 @@
 """V0.1.233: testes de segurança e comportamento; não equivalem a build Android."""
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-b=r/'app/src/main/java/alsistemas/uaicortes'
+b=r/'app/src/main/java/alsistemas/alstudio'
 ui=(b/'GeminiVoiceCenterScreen.kt').read_text()
 pure=(b/'GeminiVoiceDiscovery.kt').read_text()
 store=(b/'GeminiVoiceReviewStore.kt').read_text()

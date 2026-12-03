@@ -3,7 +3,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-source = root / 'app/src/main/java/alsistemas/uaicortes'
+source = root / 'app/src/main/java/alsistemas/alstudio'
 read = lambda name: (source / name).read_text(encoding='utf-8')
 editor = read('EditorScreen.kt')
 timeline = read('UnifiedEditorTimeline.kt')
@@ -29,5 +29,5 @@ assert 'ExportAudioPolicy.musicWindow(music, project.durationMs, sourceDuration)
 assert 'sequence.addGap(window.timelineStartMs * 1000L)' in export and 'sequence.addGap(window.trailingMs * 1000L)' in export
 assert 'if (music.loops)' in export and 'setIsLooping(true)' in export
 assert 'activeMusic(project) != null' in policy
-assert (root / 'app/src/androidTest/java/alsistemas/uaicortes/MusicExportTimingAndroidTest.kt').is_file()
+assert (root / 'app/src/androidTest/java/alsistemas/alstudio/MusicExportTimingAndroidTest.kt').is_file()
 print('OK: música independente, pop-up, faixa compacta, janela de exportação e compatibilidade')

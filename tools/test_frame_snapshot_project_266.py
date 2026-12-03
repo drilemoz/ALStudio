@@ -9,12 +9,12 @@ import subprocess
 import tempfile
 
 root=Path(__file__).resolve().parents[1]
-src=root/'app/src/main/java/alsistemas/uaicortes'
+src=root/'app/src/main/java/alsistemas/alstudio'
 compiler=shutil.which('kotlinc')
 if not compiler:
     print('SKIP: kotlinc ausente')
 else:
-    stubs = '''package alsistemas.uaicortes
+    stubs = '''package alsistemas.alstudio
 
 data class VoiceTone(val enabled:Boolean=false)
 data class Clip(val uri:String, val title:String="V",val id:String="C",val isImage:Boolean=false,
@@ -66,7 +66,7 @@ object TimelinePlaybackCoordinator {
     }
 }
 '''
-    checks='''package alsistemas.uaicortes
+    checks='''package alsistemas.alstudio
 fun main() {
     val clip=Clip(uri="content://v",endMs=6000)
     val plain=VideoProject(clips=listOf(clip))
@@ -95,7 +95,7 @@ fun main() {
     println("OK: verificações Kotlin/JVM do snapshot real (original, PiP, legenda, marca, borda)")
 }
 '''
-    with tempfile.TemporaryDirectory(prefix='uaicortes-snapshot-266-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='alstudio-snapshot-266-') as tmp:
         d=Path(tmp); (d/'Stubs.kt').write_text(stubs);(d/'Main.kt').write_text(checks)
         jar=d/'snapshot-test.jar'
         subprocess.run([compiler,str(src/'FrameSnapshotProject.kt'),str(src/'FrameSnapshotTiming.kt'),

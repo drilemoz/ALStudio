@@ -2,7 +2,7 @@
 """Separa cotas temporais e conserva áudio já pronto em geração em lote."""
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-p=root/'app/src/main/java/alsistemas/uaicortes'
+p=root/'app/src/main/java/alsistemas/alstudio'
 forecast=(p/'GeminiQuotaForecast.kt').read_text()
 usage=(p/'GeminiUsageUi.kt').read_text()
 voice=(p/'VoiceIaScreen.kt').read_text()
@@ -20,5 +20,5 @@ assert 'limits.rpd != null && forecast.remainingToday == 0' in pacing
 assert 'VoiceIaBatchPlanner.plan(' in voice and 'VoiceIaBatchItem' in planner
 assert 'File(it.filePath).isFile' in voice
 assert 'Nenhuma palavra será removida' in voice
-assert 'GeminiQuotaWindowTest' in (root/'app/src/test/java/alsistemas/uaicortes/GeminiQuotaWindowTest.kt').read_text()
+assert 'GeminiQuotaWindowTest' in (root/'app/src/test/java/alsistemas/alstudio/GeminiQuotaWindowTest.kt').read_text()
 print('OK: RPM e RPD separados, ritmo local e plano de reaproveitamento de WAV')

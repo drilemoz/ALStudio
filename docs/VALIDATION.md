@@ -34,7 +34,7 @@
 
 ## v0.1.208 (versionCode 209): correção do contrato CI172
 
-- Falha observada: workflow **Gerar APK Uai Cortes 172**, etapa **Validar código-fonte e regressões locais**; `AssertionError` em `tools/test_main_image_clip_169_contract.py:12`.
+- Falha observada: workflow **Gerar APK ALStudio 172**, etapa **Validar código-fonte e regressões locais**; `AssertionError` em `tools/test_main_image_clip_169_contract.py:12`.
 - Causa: teste da versão anterior ainda exigia o botão Imagem na barra horizontal, apesar da mudança planejada para o menu da linha do tempo.
 - Correção limitada ao teste: verificar encaminhamento `onAddImage` em `EditorScreen`, item Imagem e menu Adicionar em `UnifiedEditorTimeline`; impedir retorno de atalho duplicado.
 - A falha foi antes da etapa Gradle; o log fornecido não comprova nem refuta compilação Android da v0.1.207.
@@ -104,7 +104,7 @@
 - Pendente CI: :app:testDebugUnitTest, :app:lintDebug e :app:assembleRelease. Testar galeria no Android 13/14/15, acesso parcial, revogação, múltiplos vídeos, PiP, importação de vídeo externo para áudio e SAF.
 
 ## v0.1.43 (versionCode 44) · 27/10/2026
-- Corrigido erro de compilação do workflow **Gerar APK Uai Cortes 37**: `MainActivity.kt` referenciava `savedName` e `savedVideo` na confirmação de exportação sem declarar o estado no escopo de `ExportScreen`.
+- Corrigido erro de compilação do workflow **Gerar APK ALStudio 37**: `MainActivity.kt` referenciava `savedName` e `savedVideo` na confirmação de exportação sem declarar o estado no escopo de `ExportScreen`.
 - Estados `remember(p.id)` adicionados antes do callback `onSuccess`, com `savedVideo` explicitamente tipado como `Uri?`; a confirmação em tela cheia, Abrir, Compartilhar, Voltar ao editor e Fechar permanecem.
 - Validação estrutural ganhou regressão específica para essas declarações e sua ordem; sem mudanças nos projetos, legendas, motor Media3 ou formato do MP4. Compilação Android e teste físico continuam pendentes.
 
@@ -183,7 +183,7 @@ Pré-escuta adicionada com ExoPlayer e limitação de trecho. Requer compilaçã
 
 Correção v0.1.22: o workflow 19 compilou Kotlin Debug/Release, executou testes e lint com sucesso, mas falhou no empacotamento porque tools/package_apks.py ainda esperava 0.1.17/versionCode 17. Constantes sincronizadas para 0.1.22/versionCode 23. Compilação e publicação da nova versão pendentes.
 
-# Uai Cortes 0.1.22 | Validação
+# ALStudio 0.1.22 | Validação
 
 ## Funcionalidade implementada no código
 - Persistência de até quatro PiPs no campo `overlays`, `schemaVersion=4`, IDs estáveis; projetos com `pip` legado migrados em leitura.

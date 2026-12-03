@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-s=r/'app/src/main/java/alsistemas/uaicortes'
+s=r/'app/src/main/java/alsistemas/alstudio'
 time=(s/'EditorTimelineUi.kt').read_text()
 pip=(s/'PipScreen.kt').read_text()
 layout=(s/'OverlayEditorLogic.kt').read_text()

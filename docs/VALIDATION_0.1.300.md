@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.300 — Entrada de logo e fotos PiP
+# ALStudio 0.1.300 — Entrada de logo e fotos PiP
 
 Base 0.1.299, versionCode 301. Preservados assinatura, schema 4 e cinco variantes do APK.
 

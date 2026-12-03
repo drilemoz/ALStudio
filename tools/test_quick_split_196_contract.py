@@ -2,7 +2,7 @@
 """Contrato da ferramenta rápida: regras, navegação, isolamento e salvamento seguro."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-src = root / 'app/src/main/java/alsistemas/uaicortes'
+src = root / 'app/src/main/java/alsistemas/alstudio'
 policy = (src/'QuickVideoSplitPolicy.kt').read_text()
 engine = (src/'QuickVideoSplitEngine.kt').read_text()
 ui = (src/'QuickVideoToolsScreen.kt').read_text()

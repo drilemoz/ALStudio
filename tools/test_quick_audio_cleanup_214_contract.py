@@ -4,7 +4,7 @@ Não é teste de ContentResolver/SAF em dispositivo real.
 """
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-main = root/'app/src/main/java/alsistemas/uaicortes'
+main = root/'app/src/main/java/alsistemas/alstudio'
 engine = (main/'AudioExtractionEngine.kt').read_text()
 screen = (main/'QuickVideoToolsScreen.kt').read_text()
 result = (main/'QuickAudioSessionScreen.kt').read_text()

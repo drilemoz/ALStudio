@@ -1,4 +1,4 @@
-# Validação — Uai Cortes 0.1.185
+# Validação — ALStudio 0.1.185
 
 ## Alvo
 Simplificar Vosk/Gemini e a seleção manual de personagens sem alterar transcrição, custos, rascunhos nem persistência.

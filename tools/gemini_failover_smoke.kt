@@ -1,5 +1,5 @@
 // Teste JVM puro e independente do Android/Google. Executável com kotlinc.
-package alsistemas.uaicortes
+package alsistemas.alstudio
 
 fun main() {
     fun ok(value: Boolean, reason: String) { check(value) { reason } }

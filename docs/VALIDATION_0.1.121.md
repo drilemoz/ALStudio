@@ -1,7 +1,7 @@
 # Validação da versão 0.1.121 — workflow 100
 
 ## Evidência recebida
-- Logs de GitHub Actions `Gerar APK Uai Cortes 100`, versão 0.1.120.
+- Logs de GitHub Actions `Gerar APK ALStudio 100`, versão 0.1.120.
 - A tarefa `:app:compileDebugAndroidTestKotlin` falhou em `HomeAboutPreviewAndroidTest.kt:5:33` com `Unresolved reference 'assertExists'`.
 - O Kotlin principal e o Debug Java compilaram nos logs; os warnings `Icons.Default.*` são não fatais.
 - O build parou antes de `:app:assembleRelease` e da publicação dos cinco APKs.

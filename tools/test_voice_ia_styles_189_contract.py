@@ -2,7 +2,7 @@
 """Contratos estruturais da v189; complementam testes Kotlin/JVM e CI."""
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-src=root/'app/src/main/java/alsistemas/uaicortes'
+src=root/'app/src/main/java/alsistemas/alstudio'
 ui=(src/'VoiceIaScreen.kt').read_text()
 style=(src/'VoiceIaStylePolicy.kt').read_text()
 saved=(src/'VoiceIaVoiceAssignments.kt').read_text()

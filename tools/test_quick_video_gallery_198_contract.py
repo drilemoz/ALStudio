@@ -4,7 +4,7 @@ Validação estática de navegação/seleção. Não substitui teste Android.
 """
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-source=root/'app/src/main/java/alsistemas/uaicortes'
+source=root/'app/src/main/java/alsistemas/alstudio'
 quick=(source/'QuickVideoToolsScreen.kt').read_text()
 main=(source/'MainActivity.kt').read_text()
 browser=(source/'MediaBrowser.kt').read_text()

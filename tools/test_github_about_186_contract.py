@@ -2,7 +2,7 @@
 """Contrato v0.1.186: Sobre, retorno do editor e download consentido."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-java = root / 'app/src/main/java/alsistemas/uaicortes'
+java = root / 'app/src/main/java/alsistemas/alstudio'
 home = (java/'HomeScreens.kt').read_text()
 main = (java/'MainActivity.kt').read_text()
 manager = (java/'GitHubUpdateManager.kt').read_text()

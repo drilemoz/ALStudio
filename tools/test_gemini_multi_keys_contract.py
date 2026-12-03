@@ -5,7 +5,7 @@ Não substitui Android Keystore, Gradle ou testes reais na API.
 from pathlib import Path
 import re
 p = Path(__file__).resolve().parents[1]
-base = p/'app/src/main/java/alsistemas/uaicortes'
+base = p/'app/src/main/java/alsistemas/alstudio'
 store=(base/'GeminiCredentialStore.kt').read_text()
 fail=(base/'GeminiKeyFailover.kt').read_text()
 policy=(base/'GeminiFailoverPolicy.kt').read_text()

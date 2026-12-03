@@ -10,4 +10,4 @@
 
 1. Exportar novamente o projeto com a abertura de 2 s. Comparar as mesmas falas na timeline e no novo MP4. Não reutilizar o arquivo anterior.
 2. Conferir também projetos sem abertura, com clipe dividido ou aparado e com PiP ou transição composta. Na existência de tempos por palavra, comparar o destaque em trechos antes e depois da junção.
-3. Para a regressão automatizada no Android, executar `gradle :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=alsistemas.uaicortes.SubtitleExportClock309AndroidTest`.
+3. Para a regressão automatizada no Android, executar `gradle :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=alsistemas.alstudio.SubtitleExportClock309AndroidTest`.

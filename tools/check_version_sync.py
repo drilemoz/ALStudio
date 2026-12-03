@@ -33,7 +33,7 @@ def check(root: Path = ROOT) -> tuple[str, int]:
 
     for name in ('github-manager.json', 'app_identity.json'):
         data = json.loads((root/name).read_text(encoding='utf-8'))
-        equals(data.get('displayName'), 'Uai Cortes', name+'.displayName')
+        equals(data.get('displayName'), 'ALStudio', name+'.displayName')
         equals(data.get('version'), version, name+'.version')
         android_data = data.get('android')
         if not isinstance(android_data, dict):
@@ -48,7 +48,7 @@ def check(root: Path = ROOT) -> tuple[str, int]:
     workflow = (root/'.github/workflows/android-apk.yml').read_text()
     equals(require_regex(workflow, r"VERSION:\s*'([^']+)'", 'workflow'), version, 'workflow.VERSION')
     equals(int(require_regex(workflow, r"VERSION_CODE:\s*'(\d+)'", 'workflow')), code, 'workflow.VERSION_CODE')
-    release = (root/'app/src/main/java/alsistemas/uaicortes/AppReleaseNotes.kt').read_text()
+    release = (root/'app/src/main/java/alsistemas/alstudio/AppReleaseNotes.kt').read_text()
     equals(require_regex(release, r'const val VERSION_NAME\s*=\s*"([^"]+)"', 'AppReleaseNotes.kt'), version, 'Sobre.VERSION_NAME')
     equals(int(require_regex(release, r'const val VERSION_CODE\s*=\s*(\d+)', 'AppReleaseNotes.kt')), code, 'Sobre.VERSION_CODE')
     equals(require_regex(release, r'ReleaseSummary\("([^"\n]+)"', 'AppReleaseNotes.kt'), version, 'Novidades.versão atual')

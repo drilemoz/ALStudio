@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.181 — Validação da prévia de legendas
+# ALStudio 0.1.181 — Validação da prévia de legendas
 
 ## Problema
 

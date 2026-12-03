@@ -2,7 +2,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-app = root / 'app/src/main/java/alsistemas/uaicortes'
+app = root / 'app/src/main/java/alsistemas/alstudio'
 plan = (app / 'JunctionTransitionPlan.kt').read_text()
 render = (app / 'JunctionTransitionRender.kt').read_text()
 engine = (app / 'ExportEngine.kt').read_text()
@@ -33,8 +33,8 @@ assert 'minOf(a.durationMs, 1100L)' in sample and 'TransitionBatch.apply(project
 assert 'setStartPositionMs(job.playbackStartMs).setEndPositionMs(job.playbackEndMs)' in preview
 assert 'TransitionFramePreview' not in sheet and 'ModalBottomSheet(' in sheet and 'Aplicar nesta junção' in sheet
 assert 'suspendPreviewForPanel' in editor and 'player.clearMediaItems()' in editor
-assert (root / 'app/src/test/java/alsistemas/uaicortes/JunctionTransition293Test.kt').is_file()
-assert (root / 'app/src/androidTest/java/alsistemas/uaicortes/JunctionTransition293AndroidTest.kt').is_file()
+assert (root / 'app/src/test/java/alsistemas/alstudio/JunctionTransition293Test.kt').is_file()
+assert (root / 'app/src/androidTest/java/alsistemas/alstudio/JunctionTransition293AndroidTest.kt').is_file()
 for color in ('red', 'blue'):
     assert (root / f'app/src/androidTest/assets/junction_293_{color}.mp4').is_file()
 print('OK: sobreposição na junção, relógio preservado, vídeo de prévia e descarte de temporários')

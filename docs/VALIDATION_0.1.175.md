@@ -1,8 +1,8 @@
-# Relatório de implementação — Uai Cortes 0.1.175 (versionCode 176)
+# Relatório de implementação — ALStudio 0.1.175 (versionCode 176)
 
 ## Base e compatibilidade
 
-- Base de código-fonte: Uai Cortes 0.1.174 (versionCode 175), inspecionado com `AGENTS.md`.
+- Base de código-fonte: ALStudio 0.1.174 (versionCode 175), inspecionado com `AGENTS.md`.
 - Preservado `schemaVersion=4` e campos antigos de projetos/credenciais.
 - Integridade dos fluxos Gemini, YouTube, Meta e TikTok não foi alterada nesta fase.
 

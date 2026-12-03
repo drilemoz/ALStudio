@@ -11,19 +11,19 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-source = (root / 'app/src/main/java/alsistemas/uaicortes/ExportEngine.kt').read_text()
+source = (root / 'app/src/main/java/alsistemas/alstudio/ExportEngine.kt').read_text()
 assert re.search(r'\binternal\s+fun\s+start\s*\(\s*project:\s*VideoProject', source)
 assert 'preset: ExportBitratePreset = ExportBitratePreset.HIGH' in source
 assert 'onSuccess: (Uri, ExportQualityReport) -> Unit' in source
-assert 'internal enum class ExportBitratePreset' in (root / 'app/src/main/java/alsistemas/uaicortes/VideoExportQuality.kt').read_text()
-assert 'internal data class ExportQualityReport' in (root / 'app/src/main/java/alsistemas/uaicortes/ExportQualityReport.kt').read_text()
+assert 'internal enum class ExportBitratePreset' in (root / 'app/src/main/java/alsistemas/alstudio/VideoExportQuality.kt').read_text()
+assert 'internal data class ExportQualityReport' in (root / 'app/src/main/java/alsistemas/alstudio/ExportQualityReport.kt').read_text()
 
 kotlinc = shutil.which('kotlinc')
 if not kotlinc:
     print('SKIP: kotlinc não disponível; a verificação estática foi aplicada')
     raise SystemExit(0)
 
-fixture = '''package alsistemas.uaicortes
+fixture = '''package alsistemas.alstudio
 internal enum class ExportBitratePreset { HIGH }
 internal data class ExportQualityReport(val code: Int)
 class ExportEngine {

@@ -1,4 +1,4 @@
-# Validação do Uai Cortes 0.1.74 / versionCode 75
+# Validação do ALStudio 0.1.74 / versionCode 75
 
 ## Escopo
 

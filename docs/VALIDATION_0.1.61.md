@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.61: refatoração de sessão por ViewModel
+# ALStudio 0.1.61: refatoração de sessão por ViewModel
 
 ## Escopo
 - `EditorProjectViewModel`: ciclo de vida do cadastro de projetos separado da composição. `SavedStateHandle` armazena **apenas ID**, restaurando o JSON existente via `ProjectStore`.

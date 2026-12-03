@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-source = (ROOT / "app/src/main/java/alsistemas/uaicortes/ExportScreen.kt").read_text(encoding="utf-8")
+source = (ROOT / "app/src/main/java/alsistemas/alstudio/ExportScreen.kt").read_text(encoding="utf-8")
 assert "Icons.Default.InfoOutline" not in source, "CI 209: referência inválida ao ícone InfoOutline voltou"
 assert re.search(r"Icon\(Icons\.Default\.Info,\s*null,", source), "O ícone informativo precisa ser Icons.Default.Info"
 assert "Mantenha o aplicativo aberto." in source

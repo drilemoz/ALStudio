@@ -1,4 +1,4 @@
-# Uai Cortes — validação v0.1.157 (05/11/2026)
+# ALStudio — validação v0.1.157 (05/11/2026)
 
 ## Escopo implementado
 - `GeminiUsageAnalytics.kt`: projeções opcionais USD por milhão de tokens de entrada e saída definidas pelo usuário, separadas por projeto/modelo. Custo parcial somente com ambas as contagens informadas e operação concluída; nunca representar cobrança oficial.

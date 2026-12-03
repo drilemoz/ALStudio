@@ -11,7 +11,7 @@
 Executar com aparelho conectado ou emulador com OpenGL e encoder H.264:
 
 ```sh
-gradle :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=alsistemas.uaicortes.PipExportQualityAndroidTest
+gradle :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=alsistemas.alstudio.PipExportQualityAndroidTest
 ```
 
 Também conferir em tela pequena e fonte ampliada:

@@ -1,8 +1,8 @@
-# Uai Cortes 0.1.55: operações reutilizáveis
+# ALStudio 0.1.55: operações reutilizáveis
 
 ## Topologia
 
-`MainActivity/UaiApp` mantém Compose, Launchers SAF, AlertDialogs, navegação e Toast. Não implementa o algoritmo de alocação de PiP nem a montagem de clipes/áudio.
+`MainActivity/ALStudioApp` mantém Compose, Launchers SAF, AlertDialogs, navegação e Toast. Não implementa o algoritmo de alocação de PiP nem a montagem de clipes/áudio.
 
 - `ProjectOperations.kt`: `ProjectRepository` isola o armazenamento; `StoredProjectRepository` adapta o `ProjectStore`; `ProjectController` retorna `ProjectSnapshot` depois de persistir, abre projeto pelo ID e compõe novos clipes sem alterar entradas existentes.
 - `OverlayOperations.kt`: recebe dimensões de mídia por injeção de função; calcula conflitos e resolve layout sem Context. Resultados tipados `OverlayUpdate` e `OverlayInsertion` distinguem aprovação pendente, falhas e sucesso. Incluir/quitar PiPs mantém até quatro camadas.

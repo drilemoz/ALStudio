@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.307 — Legendas, nitidez e prévias
+# ALStudio 0.1.307 — Legendas, nitidez e prévias
 
 Base 0.1.306. versionCode 308. Formato do projeto preservado.
 
@@ -19,4 +19,4 @@ Base 0.1.306. versionCode 308. Formato do projeto preservado.
 
 170 scripts de regressão e a verificação do ZIP extraído, CRC e versão passaram localmente. JUnit adicional cobre classificação, preservação de horários e prévia curta. Gradle e seus testes Android não rodaram neste ambiente. Nenhuma chamada autenticada à API Gemini foi executada.
 
-Em Android, conferir a transcrição Gemini real com um trecho de 10–20 s, um erro HTTP (sem copiar a chave), revisão de português, exportação 9:16 Máxima e prévia PNG → MP4 com e sem uma faixa independente. A [imagem ilustrativa](Previa-Gemini-UaiCortes.png) usa HTTP 429 como exemplo, não como resultado do log do usuário.
+Em Android, conferir a transcrição Gemini real com um trecho de 10–20 s, um erro HTTP (sem copiar a chave), revisão de português, exportação 9:16 Máxima e prévia PNG → MP4 com e sem uma faixa independente. A [imagem ilustrativa](Previa-Gemini-ALStudio.png) usa HTTP 429 como exemplo, não como resultado do log do usuário.

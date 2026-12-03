@@ -3,7 +3,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-src = root / "app/src/main/java/alsistemas/uaicortes"
+src = root / "app/src/main/java/alsistemas/alstudio"
 def read(name):
     return (src / (name + ".kt")).read_text(encoding="utf-8")
 

@@ -3,7 +3,7 @@
 Contrato de fonte; não substitui instrumentação Android.
 """
 from pathlib import Path
-p=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/uaicortes'
+p=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/alstudio'
 ui=(p/'QuickVideoToolsScreen.kt').read_text()
 engine=(p/'QuickVideoSplitEngine.kt').read_text()
 saver=(p/'GalleryVideoSaver.kt').read_text()

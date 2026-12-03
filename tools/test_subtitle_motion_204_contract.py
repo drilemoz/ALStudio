@@ -2,8 +2,8 @@
 """Garante integração única de curva temporal Compose/Media3 e compatibilidade de legados."""
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-a=r/'app/src/main/java/alsistemas/uaicortes'
-core=(r/'subtitle-core/src/main/kotlin/alsistemas/uaicortes/subtitles/core/SubtitleMotionPolicy.kt').read_text()
+a=r/'app/src/main/java/alsistemas/alstudio'
+core=(r/'subtitle-core/src/main/kotlin/alsistemas/alstudio/subtitles/core/SubtitleMotionPolicy.kt').read_text()
 anim=(a/'SubtitleAnimations.kt').read_text()
 preview=(a/'SubtitleScreen.kt').read_text()
 export=(a/'VideoEffects.kt').read_text()
@@ -22,5 +22,5 @@ assert 'SubtitleAnimations.CINEMATIC' in editor
 assert 'SubtitleStudioPresets.recommended' in gallery
 for legacy in ('TYPEWRITER','KARAOKE','FADE','POP','RISE','WORD_REVEAL'):
     assert 'const val '+legacy in anim
-assert (r/'subtitle-core/src/test/kotlin/alsistemas/uaicortes/subtitles/core/SubtitleMotionPolicyTest.kt').exists()
+assert (r/'subtitle-core/src/test/kotlin/alsistemas/alstudio/subtitles/core/SubtitleMotionPolicyTest.kt').exists()
 print('OK: 0.1.204 curvas suaves isoladas, legados preservados e exportador/prévia compartilhados')

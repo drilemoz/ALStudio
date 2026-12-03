@@ -5,7 +5,7 @@ Não verifica renderização Compose nem substitui o teste TTS/Android real.
 """
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-java = root/'app/src/main/java/alsistemas/uaicortes'
+java = root/'app/src/main/java/alsistemas/alstudio'
 settings = (java/'GeminiSettingsUi.kt').read_text()
 pool = (java/'GeminiKeyPoolSettings.kt').read_text()
 usage = (java/'GeminiUsageUi.kt').read_text()

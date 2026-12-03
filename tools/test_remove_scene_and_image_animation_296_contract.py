@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-src = root / 'app/src/main/java/alsistemas/uaicortes'
+src = root / 'app/src/main/java/alsistemas/alstudio'
 read = lambda name: (src / (name + '.kt')).read_text()
 for file in ('AnimateImagesScreen', 'ImageAnimationEngine', 'ImageAnimationDraftStore',
     'FlowStudioScreen', 'FlowWorkspaceScreen', 'FlowPromptScreen', 'GeminiSceneImageClient'):
@@ -20,5 +20,5 @@ assert all(x in read('GeminiVideoCaptionClient') for x in ('countCaptionInput', 
 assert all(x not in read('GeminiVideoCaptionClient') for x in ('refineFlowScene', 'countFlowInput', 'studio_scenes'))
 for tag in ('flowProject', 'flowRefs'):
     assert f'"{tag}"' in read('GeminiBatchStore')  # legacy batch metadata remains readable
-assert (root/'app/src/test/java/alsistemas/uaicortes/LegacySceneProjectWatermarkTest.kt').is_file()
+assert (root/'app/src/test/java/alsistemas/alstudio/LegacySceneProjectWatermarkTest.kt').is_file()
 print('OK: retirada dos dois módulos e preservação de projetos, editor, voz e exportação')

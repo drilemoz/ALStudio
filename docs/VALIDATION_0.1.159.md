@@ -1,4 +1,4 @@
-# Validação Uai Cortes v0.1.159
+# Validação ALStudio v0.1.159
 
 Implementação: Gemini Batch TEXTO em cenas Flow, vínculo local/fingerprint, consultas, revisão manual e parser REST de respostas inline.
 

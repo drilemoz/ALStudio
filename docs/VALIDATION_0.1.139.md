@@ -11,7 +11,7 @@
 - `python3 tools/check_version_sync.py`
 - `python3 tools/test_voice_ia_contract.py`
 - `python3 tools/validate_source.py` e `tools/test_*.py`
-- `app/src/test/java/alsistemas/uaicortes/VoiceIaPolicyTest.kt` (JUnit, rodar no Gradle).
+- `app/src/test/java/alsistemas/alstudio/VoiceIaPolicyTest.kt` (JUnit, rodar no Gradle).
 
 ## Pendências obrigatórias
 - Compilar `:app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:lintDebug :app:assembleRelease` no CI (5 APKs).

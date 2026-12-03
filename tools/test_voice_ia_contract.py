@@ -2,7 +2,7 @@
 """Contrato estático v139; não substitui compilação Gradle ou teste Gemini real."""
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-src=root/'app/src/main/java/alsistemas/uaicortes'
+src=root/'app/src/main/java/alsistemas/alstudio'
 editor=(src/'EditorScreen.kt').read_text()
 assert 'Triple("Vozes IA", Icons.Default.RecordVoiceOver, "voices")' in editor
 assert 'resolved.filter { it.kind==VoiceIaPolicy.KIND }' in (src/'UnifiedEditorTimeline.kt').read_text()

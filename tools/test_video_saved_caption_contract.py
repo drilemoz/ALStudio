@@ -2,7 +2,7 @@
 """Contratos da tela de exportação e de privacidade (não substitui build Android)."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-source = root/'app/src/main/java/alsistemas/uaicortes'
+source = root/'app/src/main/java/alsistemas/alstudio'
 ui = (source/'VideoSavedDialog.kt').read_text()
 client = (source/'GeminiVideoCaptionClient.kt').read_text()
 policy = (source/'VideoCaptionPolicy.kt').read_text()

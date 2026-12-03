@@ -2,7 +2,7 @@
 """Contrato estático da v0.1.111. Complementar ao Kotlin/JVM; não equivale a build Android."""
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-base=root/'app/src/main/java/alsistemas/uaicortes'
+base=root/'app/src/main/java/alsistemas/alstudio'
 ui=(base/'GeminiNarrationUi.kt').read_text()
 logic=(base/'SubtitleNarrationTimeline.kt').read_text()
 assert 'SubtitleNarrationTimeline.validate(segments, current.durationMs)' in ui

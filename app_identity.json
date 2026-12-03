@@ -1,9 +1,9 @@
 {
-  "displayName": "Uai Cortes",
-  "version": "0.1.336",
+  "displayName": "ALStudio",
+  "version": "0.1.337",
   "android": {
-    "applicationId": "alsistemas.uaicortes",
-    "versionName": "0.1.336",
-    "versionCode": 337
+    "applicationId": "alsistemas.alstudio",
+    "versionName": "0.1.337",
+    "versionCode": 338
   }
 }

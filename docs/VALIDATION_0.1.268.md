@@ -1,4 +1,4 @@
-# Validação UaiCortes 0.1.268 / versionCode 269
+# Validação ALStudio 0.1.268 / versionCode 269
 
 - Fonte base: v0.1.267, 834 arquivos; log do workflow 225 anexado pelo usuário.
 - Resultado do CI 225: regressões locais passaram; task `:app:testDebugUnitTest` reportou 714 testes concluídos, um reprovado (`FrameSnapshotTimingTest.nearEndNeverExceedsOriginal`, linha 17). A falha não foi de compilação Kotlin: o compilador executou e emitiu avisos de APIs deprecated.

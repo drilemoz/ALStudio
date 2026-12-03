@@ -2,7 +2,7 @@
 """Nomes/MIME, temporização compartilhada, Downloads e recuperação explícita de 503."""
 from pathlib import Path
 
-base = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/uaicortes'
+base = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/alstudio'
 read = lambda name: (base / (name + '.kt')).read_text()
 export = read('SubtitleFileExport')
 writer = read('SubtitleDocumentWriter')

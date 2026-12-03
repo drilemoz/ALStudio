@@ -1,4 +1,4 @@
-# Validação — Uai Cortes v0.1.115 / versionCode 116
+# Validação — ALStudio v0.1.115 / versionCode 116
 
 - Checkpoint por projeto em `filesDir/gemini_narration_sessions` com gravação temporária, `fsync` e rename atômico. Não há credenciais no JSON.
 - WAVs em `filesDir/gemini_narrations`: verificar tamanho + SHA-256 na recuperação; rejeitar paths externos e seleção obsoleta após alterações de legenda.

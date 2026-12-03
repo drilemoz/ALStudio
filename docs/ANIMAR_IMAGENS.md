@@ -13,7 +13,7 @@
 - Prévia reduzida para 238 dp, imagens com cartões compactos; alça ☰ atualiza posição durante o gesto, com rolagem de borda; setas permanecem.
 - Botões Ajustes e Animar lado a lado; configurações avançadas compactadas.
 - Progresso corrigido para evitar o `NullPointerException` documentado no TXT: capturar o valor local (0–100%) antes de alimentar a lambda Compose; sem `!!`. Sem porcentagem Media3, mostrar barra indeterminada.
-- A exibição usa a marca Uai Cortes; o processamento continua no Media3 offline.
+- A exibição usa a marca ALStudio; o processamento continua no Media3 offline.
 - Testar no aparelho: exportar 3 e 15 fotos, reordenar no meio e nas bordas, cancelar exportação, salvar MP4 e enviar à timeline.
 
 # Animar Imagens offline · v0.1.50
@@ -26,7 +26,7 @@
 4. Toque em **Animar automaticamente**. A prévia mostra movimentos de zoom/pan entre as fotos.
 5. Opcionalmente ajuste intensidade, duração, proporção, qualidade e transições; a taxa padrão é 30 FPS.
 6. Toque em **Salvar vídeo MP4**. O processamento acontece totalmente no dispositivo e informa o progresso quando o Media3 disponibilizar.
-7. Ao concluir, o vídeo aparece em **Filmes/UaiCortes**. Use **Enviar para timeline do editor** para adicionar áudio, efeitos, PiPs e legendas ao MP4.
+7. Ao concluir, o vídeo aparece em **Filmes/ALStudio**. Use **Enviar para timeline do editor** para adicionar áudio, efeitos, PiPs e legendas ao MP4.
 
 ## Configurações padrão
 
@@ -61,8 +61,8 @@
 1. Importe as fotografias e ajuste a ordem pela alça ou pelas setas.
 2. Use **Ajustes** para intensidade, tempo por foto, proporção, qualidade e transição.
 3. Toque em **Salvar** (cabeçalho) para guardar **somente o rascunho** da sequência e seus ajustes. Isso não cria vídeo. Ao abrir Animar Imagens outra vez, o rascunho é recuperado se a mídia ainda estiver acessível pelo Android.
-4. Pressionar **Voltar** com alterações não salvas abre **Salvar e voltar / Descartar alterações / Continuar**. Se o Uai Cortes estiver terminando a cópia do MP4 na galeria, aguarde a confirmação antes de sair.
-5. Toque em **Animar**, avalie a prévia e depois escolha **Salvar MP4**. O app salva o rascunho antes da renderização e a mídia gerada em Filmes/UaiCortes.
+4. Pressionar **Voltar** com alterações não salvas abre **Salvar e voltar / Descartar alterações / Continuar**. Se o ALStudio estiver terminando a cópia do MP4 na galeria, aguarde a confirmação antes de sair.
+5. Toque em **Animar**, avalie a prévia e depois escolha **Salvar MP4**. O app salva o rascunho antes da renderização e a mídia gerada em Filmes/ALStudio.
 6. Na confirmação em tela cheia, escolha **Abrir vídeo**, **Compartilhar** ou **Editar com áudio, legendas e PiP**. Essa última ação leva o MP4 ao **mesmo editor** usado por qualquer vídeo; se a ferramenta foi aberta de dentro de um projeto, o MP4 é acrescentado como clipe, caso contrário vira um novo projeto editável.
 7. No editor, adicione áudio, narração, cortes, legendas, marca d’água e PiP, salvando o projeto e exportando novamente depois dessas edições.
 

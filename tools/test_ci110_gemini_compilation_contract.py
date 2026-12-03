@@ -7,8 +7,8 @@ from pathlib import Path
 import re
 
 root = Path(__file__).resolve().parents[1]
-ui = (root / "app/src/main/java/alsistemas/uaicortes/GeminiUsageUi.kt").read_text()
-client = (root / "app/src/main/java/alsistemas/uaicortes/GeminiVideoCaptionClient.kt").read_text()
+ui = (root / "app/src/main/java/alsistemas/alstudio/GeminiUsageUi.kt").read_text()
+client = (root / "app/src/main/java/alsistemas/alstudio/GeminiVideoCaptionClient.kt").read_text()
 # Historicamente os filtros usavam horizontalScroll. Desde v0.1.146,
 # os três intervalos ocupam largura proporcional e não precisam de rolagem.
 if "Modifier.horizontalScroll(rememberScrollState())" in ui:

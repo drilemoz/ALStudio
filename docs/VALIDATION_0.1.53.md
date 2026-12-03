@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.53: matriz de validação
+# ALStudio 0.1.53: matriz de validação
 
 ## Realizado no ambiente de edição
 - Integridade dos arquivos do projeto e versão `0.1.53` / `versionCode 54`.

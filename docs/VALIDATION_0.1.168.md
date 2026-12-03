@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.168 — relatório de implementação e validação
+# ALStudio 0.1.168 — relatório de implementação e validação
 
 Data: 05/11/2026 · versionName **0.1.168** · versionCode **169**.
 
@@ -12,15 +12,15 @@ Data: 05/11/2026 · versionName **0.1.168** · versionCode **169**.
 
 ## Arquivos novos/modificados principais
 
-- `app/src/main/java/alsistemas/uaicortes/SocialMetaAuth.kt` (novo)
-- `app/src/main/java/alsistemas/uaicortes/SocialExternalApis.kt`
-- `app/src/main/java/alsistemas/uaicortes/SocialScreens.kt`
-- `app/src/main/java/alsistemas/uaicortes/SocialExternalDialogs.kt`
-- `app/src/main/java/alsistemas/uaicortes/MainActivity.kt`
+- `app/src/main/java/alsistemas/alstudio/SocialMetaAuth.kt` (novo)
+- `app/src/main/java/alsistemas/alstudio/SocialExternalApis.kt`
+- `app/src/main/java/alsistemas/alstudio/SocialScreens.kt`
+- `app/src/main/java/alsistemas/alstudio/SocialExternalDialogs.kt`
+- `app/src/main/java/alsistemas/alstudio/MainActivity.kt`
 - `app/src/main/AndroidManifest.xml`
 - `app/build.gradle.kts`
 - `.github/workflows/android-apk.yml`
-- `app/src/main/java/alsistemas/uaicortes/AppReleaseNotes.kt`
+- `app/src/main/java/alsistemas/alstudio/AppReleaseNotes.kt`
 - `tools/test_social_meta_oauth_168.py` (novo)
 - `VERSION`, `README.md`, `CHANGELOG.md`, `RELEASE_NOTES.md`, `AGENTS.md`, `app_identity.json`, `github-manager.json`, `tools/package_apks.py`
 
@@ -40,11 +40,11 @@ Data: 05/11/2026 · versionName **0.1.168** · versionCode **169**.
 - Login Meta é para **Página**, não publica em perfil pessoal. Perfil pessoal e Kwai continuam por compartilhamento Android.
 - Sem backend próprio não há troca de OAuth TikTok; o modo de token temporário segue disponível e é separado de uma conexão permanente.
 - Nenhuma métrica automática Meta/TikTok foi adicionada nesta versão; YouTube conserva seus caminhos existentes.
-- O SDK Meta gerencia internamente o token de usuário; o Uai Cortes não adiciona esse token à persistência da aplicação nem ao ZIP de exportação. Os tokens de Página ficam apenas na memória e são perdidos ao encerrar o processo ou desconectar.
+- O SDK Meta gerencia internamente o token de usuário; o ALStudio não adiciona esse token à persistência da aplicação nem ao ZIP de exportação. Os tokens de Página ficam apenas na memória e são perdidos ao encerrar o processo ou desconectar.
 
 ## Configuração no GitHub Actions
 
-Opcionalmente cadastrar `META_APP_ID` e `META_CLIENT_TOKEN` (identificadores de cliente expostos ao APK, **não** App Secret) nos Secrets do projeto, além da assinatura Android existente. Cadastrar o pacote `alsistemas.uaicortes`, o hash da assinatura real e os escopos solicitados no portal Meta. Verificar aprovação de `pages_show_list`, `pages_read_engagement`, `pages_manage_posts` e permissões reais de Página. `TIKTOK_CLIENT_KEY` é apenas preparo; não habilita OAuth sem backend. **Nunca** enviar `client_secret`/App Secret para o build Android.
+Opcionalmente cadastrar `META_APP_ID` e `META_CLIENT_TOKEN` (identificadores de cliente expostos ao APK, **não** App Secret) nos Secrets do projeto, além da assinatura Android existente. Cadastrar o pacote `alsistemas.alstudio`, o hash da assinatura real e os escopos solicitados no portal Meta. Verificar aprovação de `pages_show_list`, `pages_read_engagement`, `pages_manage_posts` e permissões reais de Página. `TIKTOK_CLIENT_KEY` é apenas preparo; não habilita OAuth sem backend. **Nunca** enviar `client_secret`/App Secret para o build Android.
 
 ## Preservação
 

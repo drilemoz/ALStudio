@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.174 — Relatório de implementação e validação
+# ALStudio 0.1.174 — Relatório de implementação e validação
 
 **Base:** código-fonte 0.1.173. **Nova versão:** 0.1.174, versionCode 175. **Data:** 05/11/2026. **Status:** fonte preparada para validação Android, sem APK compilado nesta sessão.
 
@@ -14,7 +14,7 @@
 
 ## Arquivos de implementação
 
-- `app/src/main/java/alsistemas/uaicortes/TimelineDirectEdit.kt` **novo** — políticas de edição, limites, aviso de conflitos e encaixe.
+- `app/src/main/java/alsistemas/alstudio/TimelineDirectEdit.kt` **novo** — políticas de edição, limites, aviso de conflitos e encaixe.
 - `UnifiedEditorTimeline.kt` — nova seleção/gestos, alças, scroll/zoom, histórico e alternância de encaixe.
 - `EditorScreen.kt` — integração com o projeto, pausa durante gestos, leitura assíncrona de duração da fonte, commits únicos e undo/redo.
 - `ProjectStore.kt` — offset opcional e compatível para PiP.
@@ -23,7 +23,7 @@
 - `PipScreen.kt` — limites de duração descontando a entrada da mídia.
 - `OverlayOperations.kt` — reinício do offset ao substituir mídia PiP.
 - `AppReleaseNotes.kt`, `AGENTS.md`, `VERSION`, Gradle, workflow, `tools/package_apks.py`, JSON de identidade, README, CHANGELOG e RELEASE_NOTES — versionamento e documentação.
-- `app/src/test/java/alsistemas/uaicortes/TimelineDirectEditTest.kt` **novo** e `OverlaySourceStartPersistenceTest.kt` **novo** — testes JVM para o CI.
+- `app/src/test/java/alsistemas/alstudio/TimelineDirectEditTest.kt` **novo** e `OverlaySourceStartPersistenceTest.kt` **novo** — testes JVM para o CI.
 - `tools/test_timeline_direct_174_contract.py` **novo**, `tools/test_ci172_unified_timeline_and_api.py`, `tools/test_voice_ia_contract.py` e `tools/validate_source.py` — contrato estrutural novo e adequação aos componentes substituídos, sem desativar verificações do motor antigo.
 
 ## Testes executados nesta sessão

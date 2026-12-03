@@ -1,13 +1,13 @@
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-base=root/'app/src/main/java/alsistemas/uaicortes'
+base=root/'app/src/main/java/alsistemas/alstudio'
 ui=(base/'UnifiedEditorTimeline.kt').read_text()
 model=(base/'TimelineDirectEdit.kt').read_text()
 editor=(base/'EditorScreen.kt').read_text()
 project=(base/'ProjectStore.kt').read_text()
 export=(base/'ExportEngine.kt').read_text()
 preview=(base/'EditorTimelineUi.kt').read_text()
-tests=(root/'app/src/test/java/alsistemas/uaicortes/TimelineDirectEditTest.kt').read_text()
+tests=(root/'app/src/test/java/alsistemas/alstudio/TimelineDirectEditTest.kt').read_text()
 assert 'detectDragGestures' in ui and 'onDragEnd=' in ui
 assert 'TimelineHandle.LEFT' in ui and 'TimelineHandle.RIGHT' in ui
 assert 'selected=item' in ui and 'onSelectClip(item.id)' in ui

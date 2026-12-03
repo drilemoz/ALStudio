@@ -2,7 +2,7 @@
 """Contratos de regressão da 0.1.172. Não substituem teste Compose/Media3 em aparelho."""
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-src=r/'app/src/main/java/alsistemas/uaicortes'
+src=r/'app/src/main/java/alsistemas/alstudio'
 editor=(src/'EditorScreen.kt').read_text()
 timeline=(src/'UnifiedEditorTimeline.kt').read_text()
 image=(src/'MainImageInsertionUi.kt').read_text()

@@ -2,7 +2,7 @@
 """Regressão estrutural do salvamento explícito (não substitui testes Android)."""
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-s=r/'app/src/main/java/alsistemas/uaicortes'
+s=r/'app/src/main/java/alsistemas/alstudio'
 ui=(s/'MainActivity.kt').read_text()
 vm=(s/'EditorProjectViewModel.kt').read_text()
 draft=(s/'ProjectDraftSession.kt').read_text()
@@ -34,6 +34,6 @@ assert 'fun clear()' in recovery and 'generation.incrementAndGet()' in recovery
 assert 'ProjectBackupLifecycle(backupStore, if (projectSession.isEditingDraft) "" else activeProjectId' in ui
 assert 'storageUsage' in backup and 'deleteOrphanedSnapshots' in backup
 assert 'confirmOrphanCleanup' in backups_ui and 'Limpar backups órfãos' in backups_ui
-assert (r/'app/src/test/java/alsistemas/uaicortes/ProjectDraftSessionTest.kt').exists()
+assert (r/'app/src/test/java/alsistemas/alstudio/ProjectDraftSessionTest.kt').exists()
 assert 'schemaVersion", 4' in (s/'ProjectStore.kt').read_text()
 print('OK: rascunho separado, confirmação de saída, backup seguro, cópia e recuperação com integridade')

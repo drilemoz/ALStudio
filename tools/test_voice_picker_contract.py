@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A seleção de voz de narração é local; o mesmo componente é usado pelo editor."""
 from pathlib import Path
-src=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/uaicortes'
+src=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/alstudio'
 ui=(src/'GeminiNarrationUi.kt').read_text()
 center=(src/'GeminiVoiceCenterScreen.kt').read_text()
 presentation=(src/'GeminiVoicePresentation.kt').read_text()

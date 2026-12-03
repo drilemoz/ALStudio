@@ -1,4 +1,4 @@
-# Uai Cortes v0.1.99 — verificação Home e versão GitHub Manager
+# ALStudio v0.1.99 — verificação Home e versão GitHub Manager
 
 ## Mudanças
 - `HomePrimaryActions`: componente Compose da Home reutilizado como prévia somente leitura em Sobre. Botão de criação e cartão Animar Imagens estão desativados na prévia.

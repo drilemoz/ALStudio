@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.301 — Configuração do Polly
+# ALStudio 0.1.301 — Configuração do Polly
 
 Base 0.1.300, versionCode 302. Schema, assinatura e variantes de APK preservados.
 

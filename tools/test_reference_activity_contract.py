@@ -2,7 +2,7 @@
 """Check local-only audio energy analysis and explicit user consent boundaries."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-base = root / 'app/src/main/java/alsistemas/uaicortes'
+base = root / 'app/src/main/java/alsistemas/alstudio'
 probe = (base / 'ReferenceAudioProbe.kt').read_text()
 activity = (base / 'ReferenceAudioActivity.kt').read_text()
 ui = (base / 'AudioReferenceAlignmentUi.kt').read_text()
@@ -19,6 +19,6 @@ assert '"Aplicar horários"' in ui and '"Cancelar"' in ui
 assert 'marks + (selectedSegment.cueId to suggestion)' in ui
 assert 'onApply(NarrationReferenceAlignment.cleaned(segments, marks))' in ui
 assert 'synthesize' not in probe.lower() and 'upload' not in probe.lower()
-assert (root/'app/src/test/java/alsistemas/uaicortes/ReferenceAudioActivityTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/ReferenceAudioActivityTest.kt').exists()
 assert (root/'docs/VALIDATION_0.1.113.md').exists()
 print('OK: energy waveform local, scoped decoder, suggestions only with explicit confirmation')

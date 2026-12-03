@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.299 — Diagnóstico de engasgos
+# ALStudio 0.1.299 — Diagnóstico de engasgos
 
 Base 0.1.298, versionCode 300. Preservados a assinatura, o schema 4 e as cinco variantes do APK.
 

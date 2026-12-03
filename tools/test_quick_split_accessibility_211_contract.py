@@ -2,9 +2,9 @@
 """Contratos de responsividade e acessibilidade, sem substituir testes Android."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-ui = (root / 'app/src/main/java/alsistemas/uaicortes/QuickVideoToolsScreen.kt').read_text()
-engine = (root / 'app/src/main/java/alsistemas/uaicortes/QuickVideoSplitEngine.kt').read_text()
-policy = (root / 'app/src/main/java/alsistemas/uaicortes/QuickVideoSplitPolicy.kt').read_text()
+ui = (root / 'app/src/main/java/alsistemas/alstudio/QuickVideoToolsScreen.kt').read_text()
+engine = (root / 'app/src/main/java/alsistemas/alstudio/QuickVideoSplitEngine.kt').read_text()
+policy = (root / 'app/src/main/java/alsistemas/alstudio/QuickVideoSplitPolicy.kt').read_text()
 assert 'BoxWithConstraints(Modifier.fillMaxWidth())' in ui
 assert 'maxWidth < 330.dp || LocalDensity.current.fontScale >= 1.3f' in ui
 assert 'QuickDurationPreset("5 s"' in ui and 'QuickDurationPreset("10 s"' in ui

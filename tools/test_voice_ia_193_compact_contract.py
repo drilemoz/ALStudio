@@ -2,7 +2,7 @@
 from pathlib import Path
 import unittest
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT/'app/src/main/java/alsistemas/uaicortes'
+SRC = ROOT/'app/src/main/java/alsistemas/alstudio'
 UI=(SRC/'VoiceIaScreen.kt').read_text()
 class Compact193(unittest.TestCase):
  def test_compact_icons_conditional_and_long_press_actions(self):

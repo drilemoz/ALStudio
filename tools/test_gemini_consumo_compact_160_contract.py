@@ -4,7 +4,7 @@ Não substitui build Compose nem consulta oficial em tempo real.
 """
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-p=r/'app/src/main/java/alsistemas/uaicortes'
+p=r/'app/src/main/java/alsistemas/alstudio'
 u=(p/'GeminiUsageUi.kt').read_text()
 a=(p/'GeminiPricingUi.kt').read_text()
 c=(p/'GeminiPublicPriceCatalog.kt').read_text()

@@ -1,4 +1,4 @@
-# Consumo Gemini no Uai Cortes 0.1.131
+# Consumo Gemini no ALStudio 0.1.131
 
 ## Implementado no código-fonte
 

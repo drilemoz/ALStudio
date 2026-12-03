@@ -1,4 +1,4 @@
-# Uai Cortes: Coqui XTTS-v2 + Chatterbox V3
+# ALStudio: Coqui XTTS-v2 + Chatterbox V3
 
 Este é **um serviço Python opcional**, não um modelo embutido no APK. O celular
 usa HTTPS para enviar **somente quando você tocar em Gerar** o texto da fala e

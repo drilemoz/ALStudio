@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Contrato v0.1.279: Camadas (PiP + Marca d'água em abas). Checagem estrutural, não é build Android."""
 from pathlib import Path
-src = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/uaicortes'
+src = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/alstudio'
 rd = lambda n: (src / n).read_text(encoding='utf-8')
 main = rd('MainActivity.kt')
 assert 'tabs = { LayersTabs("pip") { screen = "watermark" } }' in main

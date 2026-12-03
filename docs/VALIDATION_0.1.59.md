@@ -1,4 +1,4 @@
-# Validação técnica Uai Cortes 0.1.59
+# Validação técnica ALStudio 0.1.59
 
 ## Escopo
 

@@ -5,7 +5,7 @@ Verificação de contrato do código-fonte; build Compose/Android continua neces
 """
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-ui = (root/'app/src/main/java/alsistemas/uaicortes/VoiceIaScreen.kt').read_text()
+ui = (root/'app/src/main/java/alsistemas/alstudio/VoiceIaScreen.kt').read_text()
 preview = ui[ui.index('private fun VoiceIaVideoPreview('):ui.index('private fun VoiceIaCueTimeline(')]
 assert 'InlineVideoPreview(aspect, maxHeightDp = if (previewExpanded) null else 210f)' in preview
 assert 'height(264.dp)' not in preview
@@ -23,8 +23,8 @@ assert 'shape = RoundedCornerShape(8.dp)' in ui
 assert 'api.synthesize(key, usedModel, voiceId, requestStyle, cue.text,' in ui
 assert 'allowModelRecovery = journal == null && chosen.size == 1' in ui
 assert 'editable = false' in ui
-policy = (root/'app/src/main/java/alsistemas/uaicortes/VoiceIaDisplayPolicy.kt').read_text()
+policy = (root/'app/src/main/java/alsistemas/alstudio/VoiceIaDisplayPolicy.kt').read_text()
 assert 'overrunMs(' in policy and 'fun seconds(' in policy
-model=(root/'app/src/main/java/alsistemas/uaicortes/ProjectStore.kt').read_text()
+model=(root/'app/src/main/java/alsistemas/alstudio/ProjectStore.kt').read_text()
 assert '.put("schemaVersion", 4)' in model
 print('OK: Voz geral, estilo em lote, cartões compactos, prévia adaptativa, décimos e aviso de duração')

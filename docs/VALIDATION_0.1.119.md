@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.119 — Etapa 2: fidelidade prévia/exportação
+# ALStudio 0.1.119 — Etapa 2: fidelidade prévia/exportação
 
 ## Divergências corrigidas no código
 
@@ -19,7 +19,7 @@
 
 ```sh
 gradle --no-daemon :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:lintDebug :app:assembleRelease
-gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=alsistemas.uaicortes.ExportPipelineSmokeAndroidTest
+gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=alsistemas.alstudio.ExportPipelineSmokeAndroidTest
 ```
 
 É necessário inspecionar visualmente um vídeo com **duas PiPs sobrepostas e legenda cruzando ambas**, outro com **transição de pan/zoom**, e comparar som e sincronismo. O preview de efeitos coloridos/sépia/monocromático ainda é aproximado. Não houve build Android neste ambiente sem SDK/Gradle.

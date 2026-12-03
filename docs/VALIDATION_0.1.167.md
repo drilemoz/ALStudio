@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.167 — validação da fase TikTok / Facebook Página
+# ALStudio 0.1.167 — validação da fase TikTok / Facebook Página
 
 Data: 05/11/2026. Base: fonte 0.1.166, código 167. Nova versão: `0.1.167`, `versionCode=168`.
 

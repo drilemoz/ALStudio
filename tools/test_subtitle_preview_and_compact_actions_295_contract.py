@@ -2,7 +2,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-src = root / 'app/src/main/java/alsistemas/uaicortes'
+src = root / 'app/src/main/java/alsistemas/alstudio'
 def files(name):
     return (src / f'{name}.kt').read_text()
 
@@ -29,6 +29,6 @@ assert 'parts[1] == projectId' not in files('ProjectMediaCopies')
 assert 'Mídias protegidas. Salve' not in files('ProjectMediaProtectionLifecycle')
 assert 'cues.count(SubtitleWordEffects::hasIndividualTimes)' in files('DiagnosticRecorder')
 assert 'cursor_delta_ms' in files('DiagnosticRecorder') and 'operation=protection' in files('DiagnosticRecorder')
-assert (root / 'app/src/androidTest/java/alsistemas/uaicortes/SubtitlePreviewSync295AndroidTest.kt').is_file()
+assert (root / 'app/src/androidTest/java/alsistemas/alstudio/SubtitlePreviewSync295AndroidTest.kt').is_file()
 assert (root / 'docs/VALIDATION_0.1.295.md').is_file()
 print('OK: relógio do player, palavra isolada, mixagem da junção e ações compactas')

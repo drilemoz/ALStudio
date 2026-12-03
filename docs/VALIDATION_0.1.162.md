@@ -1,6 +1,6 @@
-# Uai Cortes 0.1.162 — Estúdio de Cenas com revisão guiada
+# ALStudio 0.1.162 — Estúdio de Cenas com revisão guiada
 
-Data: 05/11/2026. Base: `UaiCortes-v0.1.161-Estudio-de-Cenas-IA-Fonte.zip` (fontes extraídas na sessão anterior). `versionName=0.1.162`; `versionCode=163`.
+Data: 05/11/2026. Base: `ALStudio-v0.1.161-Estudio-de-Cenas-IA-Fonte.zip` (fontes extraídas na sessão anterior). `versionName=0.1.162`; `versionCode=163`.
 
 ## Diagnóstico da captura enviada
 
@@ -17,14 +17,14 @@ A imagem mostrava formulário completo da história mesmo antes de haver uma pro
 
 ## Arquivos de implementação modificados
 
-- `app/src/main/java/alsistemas/uaicortes/FlowStudioScreen.kt`
-- `app/src/main/java/alsistemas/uaicortes/FlowStudioModel.kt`
-- `app/src/main/java/alsistemas/uaicortes/FlowStudioAi.kt`
-- `app/src/main/java/alsistemas/uaicortes/FlowStudioStorage.kt`
-- `app/src/test/java/alsistemas/uaicortes/FlowStudioModelTest.kt`
+- `app/src/main/java/alsistemas/alstudio/FlowStudioScreen.kt`
+- `app/src/main/java/alsistemas/alstudio/FlowStudioModel.kt`
+- `app/src/main/java/alsistemas/alstudio/FlowStudioAi.kt`
+- `app/src/main/java/alsistemas/alstudio/FlowStudioStorage.kt`
+- `app/src/test/java/alsistemas/alstudio/FlowStudioModelTest.kt`
 - `tools/test_flow_studio_161_contract.py` (checagem de versão sequencial)
 - `tools/test_flow_studio_162_contract.py` (novo teste de contrato da interface)
-- `app/src/main/java/alsistemas/uaicortes/AppReleaseNotes.kt`
+- `app/src/main/java/alsistemas/alstudio/AppReleaseNotes.kt`
 - `app/build.gradle.kts`, `.github/workflows/android-apk.yml`, `tools/package_apks.py`, `VERSION`, `app_identity.json`, `github-manager.json`
 - `AGENTS.md`, `README.md`, `CHANGELOG.md`, `RELEASE_NOTES.md` e este relatório.
 

@@ -3,7 +3,7 @@ from pathlib import Path
 import wave
 
 root = Path(__file__).resolve().parents[1]
-src = root / "app/src/main/java/alsistemas/uaicortes"
+src = root / "app/src/main/java/alsistemas/alstudio"
 read = lambda name: (src / (name + ".kt")).read_text()
 settings = read("GeminiTranscriptionSettings")
 client = read("GeminiSubtitleClient")

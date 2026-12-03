@@ -4,7 +4,7 @@ Contrato estático: exige build Android, testes instrumentados e teste de vídeo
 """
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-path = root/'app/src/main/java/alsistemas/uaicortes'
+path = root/'app/src/main/java/alsistemas/alstudio'
 ui = (path/'QuickVideoToolsScreen.kt').read_text()
 flow = (path/'QuickSplitSessionScreen.kt').read_text()
 engine = (path/'QuickVideoSplitEngine.kt').read_text()

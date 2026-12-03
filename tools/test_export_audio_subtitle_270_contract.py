@@ -2,7 +2,7 @@
 """Contratos de v0.1.270; análise estática não substitui codec Android real."""
 from pathlib import Path
 p=Path(__file__).resolve().parents[1]
-b=p/'app/src/main/java/alsistemas/uaicortes'
+b=p/'app/src/main/java/alsistemas/alstudio'
 e=(b/'ExportEngine.kt').read_text()
 a=(b/'ExportAudioPolicy.kt').read_text()
 s=(b/'ExportSubtitlePolicy.kt').read_text()
@@ -27,6 +27,6 @@ assert 'Áudio e legendas na exportação' in ui and 'NÃO a mixagem final' in u
 assert 'subtitleSummary.warnings' in ui
 assert 'Faixa de áudio no MP4 salvo:' in report
 for f in ('ExportAudioPolicyTest.kt', 'ExportSubtitlePolicyTest.kt'):
-    assert (p/'app/src/test/java/alsistemas/uaicortes'/f).exists(), f
-assert 'inspectorRecognizesRealVideoAndAudioFromFixture' in (p/'app/src/androidTest/java/alsistemas/uaicortes/ExportPipelineSmokeAndroidTest.kt').read_text()
+    assert (p/'app/src/test/java/alsistemas/alstudio'/f).exists(), f
+assert 'inspectorRecognizesRealVideoAndAudioFromFixture' in (p/'app/src/androidTest/java/alsistemas/alstudio/ExportPipelineSmokeAndroidTest.kt').read_text()
 print('OK: v270 audio legivel, sem 1s ficticio, MP4 confirmado, legendas diagnosticadas')

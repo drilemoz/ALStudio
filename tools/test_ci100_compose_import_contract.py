@@ -12,7 +12,7 @@ assert tests, 'Fontes AndroidTest ausentes'
 for test in tests:
     source = test.read_text(encoding='utf-8')
     assert 'import androidx.compose.ui.test.assertExists' not in source, f'Import inválido: {test}'
-home = root/'app/src/androidTest/java/alsistemas/uaicortes/HomeAboutPreviewAndroidTest.kt'
+home = root/'app/src/androidTest/java/alsistemas/alstudio/HomeAboutPreviewAndroidTest.kt'
 text = home.read_text(encoding='utf-8')
 assert '.assertExists()' in text, 'O teste Home/Sobre perdeu a verificação de existência'
 assert 'import androidx.compose.ui.test.onNodeWithText' in text

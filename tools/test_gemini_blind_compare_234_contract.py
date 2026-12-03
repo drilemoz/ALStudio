@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Contrato v0.1.234: comparação sem nomes, exclusivamente offline, sem romper seletores existentes."""
 from pathlib import Path
-b=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/uaicortes'
+b=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/alstudio'
 ui=(b/'GeminiVoiceCenterScreen.kt').read_text()
 pure=(b/'GeminiVoiceDiscovery.kt').read_text()
 for item in [

@@ -1,4 +1,4 @@
-# Validação — Uai Cortes 0.1.188 / versionCode 189
+# Validação — ALStudio 0.1.188 / versionCode 189
 
 ## Alterações
 - Preferências de voz por personagem e legenda em `VideoProject.voiceIaVoices`, com persistência por rascunho e compatibilidade JSON de `schemaVersion=4`.

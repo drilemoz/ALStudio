@@ -2,7 +2,7 @@
 """Editor de áudio independente, sem redes, com seleção e M4A via SAF."""
 from pathlib import Path
 r = Path(__file__).resolve().parents[1]
-src = r / 'app/src/main/java/alsistemas/uaicortes'
+src = r / 'app/src/main/java/alsistemas/alstudio'
 home = (src/'HomeScreens.kt').read_text()
 main = (src/'MainActivity.kt').read_text()
 nav = (src/'EditorNavigation.kt').read_text()
@@ -27,5 +27,5 @@ assert 'setRemoveVideo(true)' in engine and 'MimeTypes.AUDIO_AAC' in engine
 assert 'openOutputStream(destination, "w")' in engine and 'removeIncomplete' in engine
 assert 'DiagnosticRecorder.action("audio_editor", "export_success")' in ui
 assert 'KEYSTORE' not in ui and 'http://' not in ui and 'https://' not in ui
-assert (r/'app/src/test/java/alsistemas/uaicortes/AudioClipSelectionPolicyTest.kt').exists()
+assert (r/'app/src/test/java/alsistemas/alstudio/AudioClipSelectionPolicyTest.kt').exists()
 print('OK: editor de áudio com onda em streaming, cortes com prévia, M4A e integração Home')

@@ -3,7 +3,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-code = root / 'app/src/main/java/alsistemas/uaicortes'
+code = root / 'app/src/main/java/alsistemas/alstudio'
 read = lambda file: (code / file).read_text(encoding='utf-8')
 center = read('VoiceServicesScreen.kt')
 main = read('MainActivity.kt')
@@ -29,7 +29,7 @@ assert 'store.read()' in ui and 'Copy' not in ui
 assert 'OpenDocument()' in ui and 'CreateDocument("audio/mpeg")' in ui
 assert 'elevenlabs_secret_local.xml' in (root/'app/src/main/res/xml/gemini_backup_rules.xml').read_text()
 assert 'elevenlabs_secret_local.xml' in (root/'app/src/main/res/xml/gemini_data_extraction_rules.xml').read_text()
-assert 'ElevenLabs272Test' in (root/'app/src/test/java/alsistemas/uaicortes/ElevenLabs272Test.kt').read_text()
+assert 'ElevenLabs272Test' in (root/'app/src/test/java/alsistemas/alstudio/ElevenLabs272Test.kt').read_text()
 assert '0.1.272' in (root/'CHANGELOG.md').read_text()
 assert '0.1.272' in read('AppReleaseNotes.kt')
 print('OK: rota ElevenLabs, chave Keystore, acesso, vozes, consentimento de consumo, backup e testes')

@@ -2,7 +2,7 @@
 """Contratos estruturais do tratamento de voz (não substituem build e escuta)."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-src = root / 'app/src/main/java/alsistemas/uaicortes'
+src = root / 'app/src/main/java/alsistemas/alstudio'
 model = (src/'ProjectStore.kt').read_text()
 export = (src/'ExportEngine.kt').read_text()
 ui = (src/'AudioScreen.kt').read_text()
@@ -29,5 +29,5 @@ assert 'class VoiceToneDsp' in fx and 'VoiceTone.WARM' in fx
 assert 'onFlush(streamMetadata: AudioProcessor.StreamMetadata)' in processor
 assert 'DefaultAudioSink.Builder(context)' in processor
 assert 'setAudioProcessors(arrayOf<AudioProcessor>(VoiceToneProcessor(tone)))' in processor
-assert 'VoiceToneTest.kt' in {p.name for p in (root/'app/src/test/java/alsistemas/uaicortes').iterdir()}
+assert 'VoiceToneTest.kt' in {p.name for p in (root/'app/src/test/java/alsistemas/alstudio').iterdir()}
 print('OK: tratamento de voz por fonte, EQ, PCM, prévia, JSON legado e exportação')

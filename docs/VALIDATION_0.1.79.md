@@ -1,4 +1,4 @@
-# Validação Uai Cortes 0.1.79 — versionCode 80
+# Validação ALStudio 0.1.79 — versionCode 80
 
 ## Escopo
 

@@ -1,9 +1,9 @@
-# Validação Uai Cortes 0.1.170 — CI143
+# Validação ALStudio 0.1.170 — CI143
 
 ## Falha recebida
-- Origem: `UAI-Cortes-Gerar-APK-Uai-Cortes-143-logs.zip`.
+- Origem: `ALStudio-Gerar-APK-ALStudio-143-logs.zip`.
 - `:app:assembleRelease`, `:app:testDebugUnitTest` e `:app:compileDebugAndroidTestKotlin` concluíram no workflow 143, mas `:app:lintDebug` falhou.
-- Erro: `UnsafeOptInUsageError` em `app/src/main/java/alsistemas/uaicortes/StaticImageClip.kt:145` no método `setImageDurationMs` da Media3; 1 erro, 141 avisos e 2 dicas.
+- Erro: `UnsafeOptInUsageError` em `app/src/main/java/alsistemas/alstudio/StaticImageClip.kt:145` no método `setImageDurationMs` da Media3; 1 erro, 141 avisos e 2 dicas.
 
 ## Correção
 - `@OptIn(UnstableApi::class)` do **AndroidX** aplicado à função `ClipMediaItems.playback`; imports explícitos.

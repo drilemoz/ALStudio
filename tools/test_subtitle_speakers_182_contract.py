@@ -2,11 +2,11 @@
 """Proteções estruturais das legendas por personagem (sem prometer build Android)."""
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-p=(r/'app/src/main/java/alsistemas/uaicortes/ProjectStore.kt').read_text()
-s=(r/'app/src/main/java/alsistemas/uaicortes/SubtitleScreen.kt').read_text()
-t=(r/'app/src/main/java/alsistemas/uaicortes/EditorTimelineUi.kt').read_text()
-policy=(r/'app/src/main/java/alsistemas/uaicortes/SubtitleSpeakerPolicy.kt').read_text()
-manager=(r/'app/src/main/java/alsistemas/uaicortes/SubtitleSpeakersUi.kt').read_text()
+p=(r/'app/src/main/java/alsistemas/alstudio/ProjectStore.kt').read_text()
+s=(r/'app/src/main/java/alsistemas/alstudio/SubtitleScreen.kt').read_text()
+t=(r/'app/src/main/java/alsistemas/alstudio/EditorTimelineUi.kt').read_text()
+policy=(r/'app/src/main/java/alsistemas/alstudio/SubtitleSpeakerPolicy.kt').read_text()
+manager=(r/'app/src/main/java/alsistemas/alstudio/SubtitleSpeakersUi.kt').read_text()
 assert 'val subtitleSpeakers: List<SubtitleSpeaker> = emptyList()' in p
 assert 'val speakerId: String? = null' in p
 assert '.put("speakerId", speakerId)' in p and '.put("subtitleSpeakers", JSONArray()' in p
@@ -20,6 +20,6 @@ for marker in ['val activeCue=SubtitlePreviewPolicy.firstAt', 'if (compactPrevie
                'speakerFilter', 'followPlayback', 'onToggleFollow', 'SubtitleActionIcon(Icons.Default.Palette']:
     assert marker in s
 assert 'speakers.firstOrNull { it.id == cue.speakerId }' in t
-assert 'segmentMs' in (r/'app/src/main/java/alsistemas/uaicortes/SubtitleCompactLayout.kt').read_text() or 'windowMs' in (r/'app/src/main/java/alsistemas/uaicortes/SubtitleCompactLayout.kt').read_text()
-assert (r/'app/src/test/java/alsistemas/uaicortes/SubtitleSpeakerPolicyTest.kt').exists()
+assert 'segmentMs' in (r/'app/src/main/java/alsistemas/alstudio/SubtitleCompactLayout.kt').read_text() or 'windowMs' in (r/'app/src/main/java/alsistemas/alstudio/SubtitleCompactLayout.kt').read_text()
+assert (r/'app/src/test/java/alsistemas/alstudio/SubtitleSpeakerPolicyTest.kt').exists()
 print('OK: personagens locais, atribuição manual, filtro, cor opt-in, prévia e zoom')

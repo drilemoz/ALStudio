@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.304 — Vozes e Legendas
+# ALStudio 0.1.304 — Vozes e Legendas
 
 Base 0.1.303. versionCode 305. Nenhuma mudança no formato dos projetos.
 
@@ -14,7 +14,7 @@ Base 0.1.303. versionCode 305. Nenhuma mudança no formato dos projetos.
 
 - A lista usa páginas de cinco. Busca, filtros, timeline, editar todas, apagar todas e exportar não ficam limitados à página.
 - A faixa mostra importar SRT, exportar, editar todas, estilos por personagem e apagar todas. Os ícones têm descrição, rótulo ao manter pressionado e alvos de 48 dp. A lixeira continua com confirmação e opção de desfazer na sessão.
-- [Prévia de interface](Previa-Legendas-UaiCortes.png) com dados fictícios. Não é captura de Android.
+- [Prévia de interface](Previa-Legendas-ALStudio.png) com dados fictícios. Não é captura de Android.
 
 ## Verificação
 

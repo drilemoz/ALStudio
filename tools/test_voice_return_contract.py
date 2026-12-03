@@ -2,7 +2,7 @@
 """Contrato estático da navegação de voz. Não substitui teste UI Android."""
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-BASE=ROOT/'app/src/main/java/alsistemas/uaicortes'
+BASE=ROOT/'app/src/main/java/alsistemas/alstudio'
 voice=(BASE/'GeminiNarrationUi.kt').read_text()
 audio=(BASE/'AudioScreen.kt').read_text()
 main=(BASE/'MainActivity.kt').read_text()

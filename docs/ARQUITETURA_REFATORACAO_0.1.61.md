@@ -1,6 +1,6 @@
-# Arquitetura Uai Cortes 0.1.61
+# Arquitetura ALStudio 0.1.61
 
-`UaiApp()` (UI): navegação, dialogs, estados temporários do editor e launchers SAF.
+`ALStudioApp()` (UI): navegação, dialogs, estados temporários do editor e launchers SAF.
 
 `EditorProjectViewModel` (ciclo de vida Android): guarda projeto/lista carregados e ID ativo (SavedStateHandle). Possui `ProjectStore` com applicationContext, não guarda Activity nem URI de tarefa em Bundle.
 

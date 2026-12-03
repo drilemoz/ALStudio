@@ -5,7 +5,7 @@ O teste estático detecta a falha do workflow 191, mas não substitui o Gradle.
 """
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-screen = root / 'app/src/main/java/alsistemas/uaicortes/StandaloneTextToVoiceScreen.kt'
+screen = root / 'app/src/main/java/alsistemas/alstudio/StandaloneTextToVoiceScreen.kt'
 source = screen.read_text(encoding='utf-8')
 assert 'import androidx.activity.compose.BackHandler' in source, 'CI191: import Compose BackHandler ausente'
 assert 'import androidx.activity.BackHandler' not in source, 'CI191: import BackHandler inválido voltou'

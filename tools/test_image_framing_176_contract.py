@@ -2,13 +2,13 @@
 """Evita regressões na transformação de fotos da faixa principal."""
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-base=ROOT/'app/src/main/java/alsistemas/uaicortes'
+base=ROOT/'app/src/main/java/alsistemas/alstudio'
 model=(base/'ProjectStore.kt').read_text()
 preview=(base/'EditorScreen.kt').read_text()
 export=(base/'ExportEngine.kt').read_text()
 policy=(base/'ImageFraming.kt').read_text()
 effect=(base/'ImageFrameEffect.kt').read_text()
-test=(ROOT/'app/src/test/java/alsistemas/uaicortes/ImageFramingTest.kt').read_text()
+test=(ROOT/'app/src/test/java/alsistemas/alstudio/ImageFramingTest.kt').read_text()
 for fragment in ['imageFrameMode','imageZoom','imagePanX','imagePanY','ImageFraming.mode','ImageFraming.zoom','ImageFraming.pan']:
     assert fragment in model, fragment
 for fragment in ['detectTransformGestures','imageFrameDraft','Enquadrar imagem','Enquadramento salvo na imagem','ImageFraming.resolve','imageFrameDraft=null']:

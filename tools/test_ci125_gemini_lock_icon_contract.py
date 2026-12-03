@@ -4,7 +4,7 @@ Teste estrutural; não substitui compilação Gradle real.
 """
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-source = (root/'app/src/main/java/alsistemas/uaicortes/GeminiSettingsUi.kt').read_text(encoding='utf8')
+source = (root/'app/src/main/java/alsistemas/alstudio/GeminiSettingsUi.kt').read_text(encoding='utf8')
 assert 'Icons.Default.LockOutline' not in source, 'Símbolo indisponível no CI125'
 assert 'Icon(Icons.Default.Lock, null' in source, 'Cadeado de credencial ausente'
 assert 'import androidx.compose.material.icons.filled.*' in source

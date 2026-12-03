@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.183 — Diarização Gemini
+# ALStudio 0.1.183 — Diarização Gemini
 
 ## Documentação de referência
 - https://ai.google.dev/gemini-api/docs/transcribe — `transcription_config.mode` permite `diarization_mode: speaker` e `timestamp_granularities: [word]` combinados; speaker tags `spk_1` etc. Até oito vozes; três ou mais com identificação experimental.

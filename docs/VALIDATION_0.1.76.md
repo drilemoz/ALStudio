@@ -1,8 +1,8 @@
-# Uai Cortes 0.1.76 / versionCode 77 — Implementação Gemini TTS
+# ALStudio 0.1.76 / versionCode 77 — Implementação Gemini TTS
 
 ## Base e arquitetura inspecionadas
 
-- ZIP original: UaiCortes-v0.1.75-Audio-do-Clipe.zip, com versionName 0.1.75 e versionCode 76.
+- ZIP original: ALStudio-v0.1.75-Audio-do-Clipe.zip, com versionName 0.1.75 e versionCode 76.
 - Regras: AGENTS.md (esquema de projetos 4, cinco APKs Release, assinatura via Secrets, EditorProjectViewModel/ProjectStore, áudio via AudioTrack e ClipAudioBindings, Media3).
 - Configurações: HomeScreens.SettingsScreen, sem criar rota extra.
 - Editor de áudio: AudioScreen/AudioSectionUi, extração e seletor SAF; volume, recorte, preview.

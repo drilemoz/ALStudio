@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CI 218: quadro visível, reprodução única e integração de rotas sem regressão."""
 from pathlib import Path
-src = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/uaicortes'
+src = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/alstudio'
 editor = (src/'EditorScreen.kt').read_text()
 trim = (src/'TrimScreen.kt').read_text()
 renderer = (src/'FrameSnapshotRenderer.kt').read_text()

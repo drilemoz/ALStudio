@@ -2,8 +2,8 @@
 """Regressão da barra v193: três ações e um seletor compartilhado."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-ui = (root/'app/src/main/java/alsistemas/uaicortes/VoiceIaScreen.kt').read_text()
-center = (root/'app/src/main/java/alsistemas/uaicortes/GeminiVoiceCenterScreen.kt').read_text()
+ui = (root/'app/src/main/java/alsistemas/alstudio/VoiceIaScreen.kt').read_text()
+center = (root/'app/src/main/java/alsistemas/alstudio/GeminiVoiceCenterScreen.kt').read_text()
 bar = ui[ui.index('// Visão principal: apenas progresso, três ações e lista de falas.'):ui.index('if (status.isNotBlank())')]
 assert bar.count('VoiceIaToolbarAction(') == 4
 assert 'label = "Salvar e voltar"' in bar and 'else if (project.audioTracks.any' in bar

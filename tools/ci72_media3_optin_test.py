@@ -6,7 +6,7 @@ Isto é verificação de fonte, não substitui Android Lint real.
 import re
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-file = root / 'app/src/main/java/alsistemas/uaicortes/VideoEffects.kt'
+file = root / 'app/src/main/java/alsistemas/alstudio/VideoEffects.kt'
 s = file.read_text(encoding='utf-8')
 assert 'import androidx.annotation.OptIn' in s
 assert 'import kotlin.OptIn' not in s

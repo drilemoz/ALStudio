@@ -1,4 +1,4 @@
-# Uai Cortes v0.1.85 — Correção do CI 71
+# ALStudio v0.1.85 — Correção do CI 71
 
 ## Diagnóstico reproduzível
 

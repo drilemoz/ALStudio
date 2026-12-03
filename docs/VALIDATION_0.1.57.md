@@ -1,6 +1,6 @@
 # Validação 0.1.57
 
-Entrada: workflow `Gerar APK Uai Cortes 50`, 30/10/2026, 166 testes, 1 falha em `EditorWorkspaceStateTest.kt:62`.
+Entrada: workflow `Gerar APK ALStudio 50`, 30/10/2026, 166 testes, 1 falha em `EditorWorkspaceStateTest.kt:62`.
 
 ## Checagens locais (executadas)
 

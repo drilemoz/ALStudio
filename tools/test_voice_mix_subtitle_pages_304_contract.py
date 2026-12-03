@@ -2,7 +2,7 @@
 """Regressão estática para páginas, ações explícitas e volume salvo com a voz."""
 from pathlib import Path
 
-base = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/uaicortes'
+base = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/alstudio'
 read = lambda file: (base / (file + '.kt')).read_text()
 s = read('SubtitleScreen')
 prefs = read('VoiceActionPreferences')

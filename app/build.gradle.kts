@@ -5,24 +5,20 @@ plugins {
 }
 
 android {
-    namespace = "alsistemas.uaicortes"
+    namespace = "alsistemas.alstudio"
     compileSdk = 36
     ndkVersion = "28.2.13676358"
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
     defaultConfig {
-        applicationId = "alsistemas.uaicortes"
+        applicationId = "alsistemas.alstudio"
         minSdk = 26
-        externalNativeBuild { cmake { arguments += "-DANDROID_STL=c++_shared"; targets += listOf("uai_fingerprint", "chromaprint") } }
+        externalNativeBuild { cmake { arguments += "-DANDROID_STL=c++_shared"; targets += listOf("alstudio_fingerprint", "chromaprint") } }
         targetSdk = 36
-        versionCode = 337
-        versionName = "0.1.336"
+        versionCode = 338
+        versionName = "0.1.337"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // Definido pelo runner do GitHub Actions, sem inventar nome de repositório.
-        val ciRepository = System.getenv("GITHUB_REPOSITORY").orEmpty()
-        val safeRepository = ciRepository.takeIf {
-            Regex("[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}").matches(it)
-        }.orEmpty()
-        buildConfigField("String", "GITHUB_RELEASE_REPOSITORY", "\"$safeRepository\"")
+        // Canal oficial fixo, inclusive em builds locais.
+        buildConfigField("String", "GITHUB_RELEASE_REPOSITORY", "\"drilemoz/ALStudio\"")
 
     }
     signingConfigs {

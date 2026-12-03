@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.57 | estados, transições e importação
+# ALStudio 0.1.57 | estados, transições e importação
 
 ## Causa da falha no CI 50
 

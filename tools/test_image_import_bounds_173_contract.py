@@ -2,8 +2,8 @@ from pathlib import Path
 import re
 
 root = Path(__file__).resolve().parents[1]
-source = (root / 'app/src/main/java/alsistemas/uaicortes/StaticImageClip.kt').read_text()
-test = (root / 'app/src/androidTest/java/alsistemas/uaicortes/ImageClipImportAndroidTest.kt').read_text()
+source = (root / 'app/src/main/java/alsistemas/alstudio/StaticImageClip.kt').read_text()
+test = (root / 'app/src/androidTest/java/alsistemas/alstudio/ImageClipImportAndroidTest.kt').read_text()
 assert 'inJustDecodeBounds = true' in source
 assert 'val imageStream = context.contentResolver.openInputStream(uri)' in source
 assert 'imageStream.use { stream ->' in source

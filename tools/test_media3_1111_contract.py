@@ -8,9 +8,9 @@ modules = dict(re.findall(r'androidx\.media3:(media3-[\w-]+):(\d+\.\d+\.\d+)', g
 expected = {'media3-exoplayer', 'media3-ui', 'media3-transformer', 'media3-effect', 'media3-common'}
 assert set(modules) == expected, f'Módulos Media3 inesperados: {modules}'
 assert set(modules.values()) == {'1.11.1'}, f'Media3 desalinhado: {modules}'
-engine = (root/'app/src/main/java/alsistemas/uaicortes/ExportEngine.kt').read_text(encoding='utf-8')
-saver = (root/'app/src/main/java/alsistemas/uaicortes/GalleryVideoSaver.kt').read_text(encoding='utf-8')
-report = (root/'app/src/main/java/alsistemas/uaicortes/ExportQualityReport.kt').read_text(encoding='utf-8')
+engine = (root/'app/src/main/java/alsistemas/alstudio/ExportEngine.kt').read_text(encoding='utf-8')
+saver = (root/'app/src/main/java/alsistemas/alstudio/GalleryVideoSaver.kt').read_text(encoding='utf-8')
+report = (root/'app/src/main/java/alsistemas/alstudio/ExportQualityReport.kt').read_text(encoding='utf-8')
 assert 'experimentalSetMp4EditListTrimEnabled' not in engine, 'Corte com edit list pode expor quadros removidos'
 assert 'experimentalSetTrimOptimizationEnabled' not in engine, 'Não habilitar sem export simples elegível'
 assert 'Presentation.createForShortSide(height)' in engine

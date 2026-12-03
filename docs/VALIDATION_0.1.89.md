@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.89 — Plano de validação
+# ALStudio 0.1.89 — Plano de validação
 
 ## Mudanças
 - Preservação de tempos por palavra nas novas transcrições Vosk; texto corrigido na revisão automática ou no editor limpa os horários antigos. Se horários forem inválidos, fallback sem inventar medição.

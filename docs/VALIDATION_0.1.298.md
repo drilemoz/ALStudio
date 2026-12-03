@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.298
+# ALStudio 0.1.298
 
 Base 0.1.297, versionCode 299. Schema de projeto, assinatura, formato do ZIP e variantes de APK preservados.
 

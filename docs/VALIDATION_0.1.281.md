@@ -10,7 +10,7 @@ O campo opcional `textWatermark.clipId` mantém o JSON de projetos no schema 4. 
 - `WatermarkTimingAndroidTest` exporta três clipes e confere os pixels com e sem PiP. A marca precisa aparecer no clipe do meio e ficar ausente nos demais.
 
 ```sh
-gradle :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=alsistemas.uaicortes.WatermarkTimingAndroidTest
+gradle :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=alsistemas.alstudio.WatermarkTimingAndroidTest
 ```
 
 ## Conferência visual no Android

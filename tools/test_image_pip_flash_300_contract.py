@@ -2,7 +2,7 @@
 """Contrato estrutural do caminho visual. Pixels do MP4 exigem o Android."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-src = root / "app/src/main/java/alsistemas/uaicortes"
+src = root / "app/src/main/java/alsistemas/alstudio"
 engine = (src / "ExportEngine.kt").read_text()
 photo = (src / "TimedImagePipOverlay.kt").read_text()
 assert "topFirst.takeWhile { it.isImage }" in photo
@@ -16,5 +16,5 @@ assert "else transparent" in photo and "else hidden" in photo and "setAlphaScale
 assert "timeUs >= startUs && timeUs - startUs < pip.durationMs * 1_000L" in photo
 assert "OverlayEditorLogic.dimensions" in photo and "OverlayEditorLogic.position(pip.x, wf, pip.freePosition)" in photo
 assert "TimedImagePipOverlay.read(context, uri, maxEdge)" in engine
-assert (root / "app/src/androidTest/java/alsistemas/uaicortes/ImagePipFlashAndroidTest.kt").is_file()
+assert (root / "app/src/androidTest/java/alsistemas/alstudio/ImagePipFlashAndroidTest.kt").is_file()
 print("OK: fotos reaproveitam o quadro principal, z-order preservado e horários absolutos")

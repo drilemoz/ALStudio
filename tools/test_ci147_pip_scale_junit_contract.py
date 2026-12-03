@@ -2,8 +2,8 @@
 """CI147: impedir teste antigo de rejeitar 91% na escala PiP (5%–150%)."""
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-unit = (ROOT / 'app/src/test/java/alsistemas/uaicortes/OverlayEditorLogicTest.kt').read_text(encoding='utf-8')
-logic = (ROOT / 'app/src/main/java/alsistemas/uaicortes/OverlayEditorLogic.kt').read_text(encoding='utf-8')
+unit = (ROOT / 'app/src/test/java/alsistemas/alstudio/OverlayEditorLogicTest.kt').read_text(encoding='utf-8')
+logic = (ROOT / 'app/src/main/java/alsistemas/alstudio/OverlayEditorLogic.kt').read_text(encoding='utf-8')
 assert 'const val MIN_SCALE = 0.05f' in logic
 assert 'const val MAX_SCALE = 1.50f' in logic
 assert 'it in 5..150' in logic

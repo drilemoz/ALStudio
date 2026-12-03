@@ -2,7 +2,7 @@
 """Regressão estática das três variantes de karaokê (não substitui Android)."""
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-s=root/'app/src/main/java/alsistemas/uaicortes'
+s=root/'app/src/main/java/alsistemas/alstudio'
 a=(s/'SubtitleAnimations.kt').read_text()
 w=(s/'SubtitleWordEffects.kt').read_text()
 ui=(s/'SubtitleScreen.kt').read_text()

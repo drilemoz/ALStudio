@@ -14,7 +14,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 # Mantemos margem suficiente abaixo do limite de 125000 caracteres da API.
 MAX_PUBLICATION_BYTES = 80_000
-HEADING = re.compile(r"(?m)^# Uai Cortes[^\n]*versão\s+(\d+\.\d+\.\d+)[^\n]*$")
+HEADING = re.compile(r"(?m)^# ALStudio[^\n]*versão\s+(\d+\.\d+\.\d+)[^\n]*$")
 REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$")
 
 

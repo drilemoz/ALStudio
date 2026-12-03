@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.164 — Wizard visual e biblioteca reutilizável
+# ALStudio 0.1.164 — Wizard visual e biblioteca reutilizável
 
 **Base:** código-fonte 0.1.163 fornecido anteriormente no mesmo projeto. **Destino:** 0.1.164 / `versionCode=165`. **Data:** 05/11/2026.
 
@@ -16,11 +16,11 @@
 
 ## Arquivos alterados/criados
 
-- **Novo:** `app/src/main/java/alsistemas/uaicortes/FlowStudioWizardUi.kt` — assistente e cartões das cinco etapas.
-- **Novo:** `app/src/main/java/alsistemas/uaicortes/StudioReferenceLibrary.kt` — catálogo privado com salvamento atômico, importação de imagens e sugestões locais.
+- **Novo:** `app/src/main/java/alsistemas/alstudio/FlowStudioWizardUi.kt` — assistente e cartões das cinco etapas.
+- **Novo:** `app/src/main/java/alsistemas/alstudio/StudioReferenceLibrary.kt` — catálogo privado com salvamento atômico, importação de imagens e sugestões locais.
 - `FlowStudioScreen.kt`, `FlowStudioModel.kt`, `FlowStudioAi.kt`, `FlowStudioStorage.kt`, `GeminiVideoCaptionClient.kt` — integração da interface, IA por ficha, imagens e exportação.
-- `app/src/test/java/alsistemas/uaicortes/FlowStudioModelTest.kt` — novos testes de migração, imagens e sugestões.
-- **Novo:** `app/src/androidTest/java/alsistemas/uaicortes/StudioReferenceLibraryAndroidTest.kt` — teste de persistência e galeria para emulador/aparelho (não executado aqui).
+- `app/src/test/java/alsistemas/alstudio/FlowStudioModelTest.kt` — novos testes de migração, imagens e sugestões.
+- **Novo:** `app/src/androidTest/java/alsistemas/alstudio/StudioReferenceLibraryAndroidTest.kt` — teste de persistência e galeria para emulador/aparelho (não executado aqui).
 - **Novo:** `tools/test_flow_studio_164_contract.py` e atualização compatível de `tools/test_flow_studio_161_contract.py` e `tools/test_flow_studio_163_contract.py`.
 - Versionamento: `VERSION`, `app/build.gradle.kts`, `.github/workflows/android-apk.yml`, `tools/package_apks.py`, `app_identity.json`, `github-manager.json`, `AppReleaseNotes.kt`, `README.md`, `CHANGELOG.md`, `RELEASE_NOTES.md`, `AGENTS.md`.
 
@@ -47,4 +47,4 @@
 
 ## Próximos passos técnicos
 
-Executar o workflow `Gerar APK Uai Cortes` do GitHub Actions (`:app:testDebugUnitTest`, `:app:compileDebugAndroidTestKotlin`, `:app:lintDebug`, `:app:assembleRelease`), corrigir eventuais erros de tipos e testar no Android com pelo menos duas histórias e um personagem/cenário reutilizados, importando JPEG/PNG/WebP e verificando as cinco etapas, a migração da 0.1.163, a recuperação após reinício, os temas e o ZIP.
+Executar o workflow `Gerar APK ALStudio` do GitHub Actions (`:app:testDebugUnitTest`, `:app:compileDebugAndroidTestKotlin`, `:app:lintDebug`, `:app:assembleRelease`), corrigir eventuais erros de tipos e testar no Android com pelo menos duas histórias e um personagem/cenário reutilizados, importando JPEG/PNG/WebP e verificando as cinco etapas, a migração da 0.1.163, a recuperação após reinício, os temas e o ZIP.

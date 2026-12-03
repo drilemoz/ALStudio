@@ -2,7 +2,7 @@
 """Contratos da sincronização manual; complementam os testes unitários Kotlin."""
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-app=root/'app/src/main/java/alsistemas/uaicortes'
+app=root/'app/src/main/java/alsistemas/alstudio'
 policy=(app/'SubtitleWordTimingEditorPolicy.kt').read_text()
 ui=(app/'SubtitleWordTimingEditor.kt').read_text()
 editor=(app/'SubtitleScreen.kt').read_text()
@@ -19,5 +19,5 @@ assert 'animation=SubtitleAnimations.KARAOKE' not in editor or 'SubtitleAnimatio
 assert 'onSave(intervals)' in ui and 'Salvar legenda' in ui
 assert 'Ouvir' not in ui and 'não são detectados pelo áudio' in ui
 assert 'Sincronizar' in editor
-assert (root/'app/src/test/java/alsistemas/uaicortes/SubtitleWordTimingEditorPolicyTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleWordTimingEditorPolicyTest.kt').exists()
 print('OK: UI, política de sincronização, prévia, edição manual, preservação do schema e testes Kotlin')

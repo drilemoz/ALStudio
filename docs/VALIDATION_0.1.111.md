@@ -1,4 +1,4 @@
-# Validação — Uai Cortes v0.1.111 / versionCode 112
+# Validação — ALStudio v0.1.111 / versionCode 112
 
 ## Alterações
 
@@ -13,7 +13,7 @@
 
 - `tools/validate_source.py` e `tools/check_version_sync.py`.
 - `tools/test_narration_sync_contract.py` (contrato estático de UI, consentimento, geração e persistência).
-- `app/src/test/java/alsistemas/uaicortes/SubtitleNarrationTimelineTest.kt` (JUnit: teste destinado ao GitHub Actions; build Gradle ainda pendente).
+- `app/src/test/java/alsistemas/alstudio/SubtitleNarrationTimelineTest.kt` (JUnit: teste destinado ao GitHub Actions; build Gradle ainda pendente).
 - Compilação Kotlin/JVM isolada de `SubtitleNarrationReuse.kt` e `SubtitleNarrationTimeline.kt` com cinco cenários executados no harness local.
 - Parser Kotlin PSI sem erros sintáticos nos arquivos novos/modificados.
 - Extração do ZIP e execução do validador dentro da cópia extraída.

@@ -11,7 +11,7 @@ for path in tests:
     for member in ('assertDoesNotExist', 'assertExists'):
         assert not re.search(r'^\s*import\s+androidx\.compose\.ui\.test\.'+member+r'\s*$', source, re.M), f'{path}: import indevido de {member}'
 
-home = root/'app/src/androidTest/java/alsistemas/uaicortes/HomeAboutPreviewAndroidTest.kt'
+home = root/'app/src/androidTest/java/alsistemas/alstudio/HomeAboutPreviewAndroidTest.kt'
 source = home.read_text(encoding='utf-8')
 assert 'rule.onNodeWithText("Ver novidades").assertDoesNotExist()' in source
 assert 'rule.onNodeWithText("Testar visual da Home").assertDoesNotExist()' in source

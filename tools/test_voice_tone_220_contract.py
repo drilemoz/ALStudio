@@ -2,7 +2,7 @@
 """Contratos v220: o teste de compilação Kotlin/Android continua obrigatório no CI."""
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-s=r/'app/src/main/java/alsistemas/uaicortes'
+s=r/'app/src/main/java/alsistemas/alstudio'
 panel=(s/'VoiceTonePanel.kt').read_text()
 tone=(s/'VoiceTone.kt').read_text()
 play=(s/'AudioScreen.kt').read_text()

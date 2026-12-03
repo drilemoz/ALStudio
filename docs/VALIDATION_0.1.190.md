@@ -1,4 +1,4 @@
-# Verificação do Uai Cortes 0.1.190 (versionCode 191)
+# Verificação do ALStudio 0.1.190 (versionCode 191)
 
 - Fonte central: `GeminiVoiceCenterScreen`, reutilizada por Home, Vozes IA e Narração.
 - Persistência: `GeminiVoiceLibrary` (última lista não vazia), `GeminiVoicePreviewCache` (arquivos duráveis e tamanho configurável).

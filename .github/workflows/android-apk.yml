@@ -1,4 +1,4 @@
-name: Gerar APK Uai Cortes
+name: Gerar APK ALStudio
 
 on:
   workflow_dispatch:
@@ -15,8 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      VERSION: '0.1.336'
-      VERSION_CODE: '337'
+      VERSION: '0.1.337'
+      VERSION_CODE: '338'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -51,9 +51,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
-            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/uai-cortes-release.p12"
-            chmod 600 "$RUNNER_TEMP/uai-cortes-release.p12"
-            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/uai-cortes-release.p12" >> "$GITHUB_ENV"
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/alstudio-release.p12"
+            chmod 600 "$RUNNER_TEMP/alstudio-release.p12"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/alstudio-release.p12" >> "$GITHUB_ENV"
             echo 'Assinatura persistente ativada.'
           else
             echo 'ERRO: Release requer os 4 Secrets de assinatura estável. Sem eles, a atualização Android não é confiável.' >&2
@@ -92,7 +92,7 @@ jobs:
         run: |
           set -euo pipefail
           TAG="v$VERSION"
-          mapfile -t APKS < <(find dist -maxdepth 1 -type f -name "UaiCortes-v$VERSION-*.apk" | sort)
+          mapfile -t APKS < <(find dist -maxdepth 1 -type f -name "ALStudio-v$VERSION-*.apk" | sort)
           test "${#APKS[@]}" -eq 5
           # CI128: o histórico completo supera o limite 125000 da API; publicar só a versão atual.
           python3 tools/release_notes_for_github.py --output dist/RELEASE_NOTES_GITHUB.md
@@ -102,25 +102,25 @@ jobs:
           else
             gh release create "$TAG" "${APKS[@]}" \
               --target "$GITHUB_SHA" \
-              --title "Uai Cortes v$VERSION" \
+              --title "ALStudio v$VERSION" \
               --notes-file dist/RELEASE_NOTES_GITHUB.md \
               --prerelease
           fi
           for name in arm32 arm64 x86 x86_64 universal; do
             gh release view "$TAG" --json assets --jq '.assets[].name' \
-              | grep -Fx "UaiCortes-v$VERSION-$name.apk"
+              | grep -Fx "ALStudio-v$VERSION-$name.apk"
           done
       - name: Resumo com links diretos dos APKs
         shell: bash
         run: |
           set -euo pipefail
           {
-            echo '## Uai Cortes: 5 APKs por arquitetura'
+            echo '## ALStudio: 5 APKs por arquitetura'
             echo
             echo '| Variante | APK direto |'
             echo '|---|---|'
             for name in arm32 arm64 x86 x86_64 universal; do
-              apk="UaiCortes-v$VERSION-$name.apk"
+              apk="ALStudio-v$VERSION-$name.apk"
               echo "| $name | [Baixar $apk](https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$apk) |"
             done
             echo

@@ -6,8 +6,8 @@ from pathlib import Path
 import re
 
 root = Path(__file__).resolve().parents[1]
-test = (root/'app/src/test/java/alsistemas/uaicortes/SubtitleStylesTest.kt').read_text(encoding='utf-8')
-styles = (root/'app/src/main/java/alsistemas/uaicortes/SubtitleStyles.kt').read_text(encoding='utf-8')
+test = (root/'app/src/test/java/alsistemas/alstudio/SubtitleStylesTest.kt').read_text(encoding='utf-8')
+styles = (root/'app/src/main/java/alsistemas/alstudio/SubtitleStyles.kt').read_text(encoding='utf-8')
 assert 'first { it.name == "Etiqueta" }' in test, 'Modelo Etiqueta deve ser identificado pelo nome'
 assert not re.search(r'SubtitleStyles\.presets\.last\(\)', test), 'Teste presume que o último estilo tem identidade fixa'
 assert 'everyPresetPreservesContentTimingPositionAndSizeRegardlessOfOrdering' in test

@@ -3,7 +3,7 @@
 Checagem estrutural; não substitui compilação Android nem teste com Gemini real."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-src = root / 'app/src/main/java/alsistemas/uaicortes'
+src = root / 'app/src/main/java/alsistemas/alstudio'
 engine = (src / 'AutoSubtitleEngine.kt').read_text(encoding='utf-8')
 assert 'GAP_TOLERANCE_SAMPLES' in engine and 'writeSilence(missing)' in engine and 'emitted++' in engine
 client = (src / 'GeminiSubtitleClient.kt').read_text(encoding='utf-8')

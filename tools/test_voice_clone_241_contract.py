@@ -7,7 +7,7 @@ import io
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT/'app/src/main/java/alsistemas/uaicortes'
+SRC = ROOT/'app/src/main/java/alsistemas/alstudio'
 
 class VoiceClone241(unittest.TestCase):
     def read(self, name): return (SRC/name).read_text()

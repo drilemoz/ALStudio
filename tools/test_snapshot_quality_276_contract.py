@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Contrato v0.1.276: print do editor com mais qualidade. Checagem estrutural, não é build Android."""
 from pathlib import Path
-src = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/uaicortes'
+src = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/alstudio'
 rd = lambda n: (src / n).read_text(encoding='utf-8')
 assert 'fun snapshotTier' in rd('FrameSnapshotTiming.kt')
 assert 'FrameSnapshotTiming.snapshotTier(sourceShortSide)' in rd('FrameSnapshotProject.kt')

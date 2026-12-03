@@ -1,8 +1,8 @@
-# Uai Cortes v0.1.84 / versionCode 85 — correção do CI 70
+# ALStudio v0.1.84 / versionCode 85 — correção do CI 70
 
 ## Falha observada
 
-Workflow **Gerar APK Uai Cortes 70**, com compilação `compileDebugKotlin` e `compileReleaseKotlin` reprovada em `ExportEngine.kt`, linhas 177 e 179: a função pública `start()` expunha os tipos internos `ExportBitratePreset` e `ExportQualityReport`.
+Workflow **Gerar APK ALStudio 70**, com compilação `compileDebugKotlin` e `compileReleaseKotlin` reprovada em `ExportEngine.kt`, linhas 177 e 179: a função pública `start()` expunha os tipos internos `ExportBitratePreset` e `ExportQualityReport`.
 
 ## Correção
 

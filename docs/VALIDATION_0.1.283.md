@@ -7,5 +7,5 @@
 - Testes JVM cobrem palavras, horários, cortes originais e valor salvo. No aparelho, conferir a posição de reprodução, saída limpa, primeiro texto em sobreposição e o estilo do karaokê no MP4.
 
 ```sh
-gradle :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=alsistemas.uaicortes.SubtitlePrivateExportPreviewAndroidTest
+gradle :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=alsistemas.alstudio.SubtitlePrivateExportPreviewAndroidTest
 ```

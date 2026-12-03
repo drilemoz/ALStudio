@@ -2,7 +2,7 @@
 """v247: histórica offline e exportação voluntária, sem geração automática."""
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-base=r/'app/src/main/java/alsistemas/uaicortes'
+base=r/'app/src/main/java/alsistemas/alstudio'
 cache=(base/'GeminiVoicePreviewCache.kt').read_text()
 ui=(base/'GeminiVoiceCenterScreen.kt').read_text()
 for token in ('fun listByVoice(', 'fun countsByVoice(', 'fun removeOne(', 'readIndex()', 'GeminiSavedVoicePreview(', 'filter { (_, storedVoice) -> storedVoice == voiceId }'):
@@ -18,5 +18,5 @@ assert 'val requestedModel = sampleModel' in ui and 'val requestedText = sampleT
 assert 'client.synthesize(key, requestedModel, voice.id,' in ui
 assert 'AlertDialog(onDismissRequest = { pendingHistoryDelete = null }' in ui
 assert 'GeminiTtsClient' not in cache
-assert 'GeminiVoicePreviewHistory247AndroidTest' in (r/'app/src/androidTest/java/alsistemas/uaicortes/GeminiVoicePreviewHistory247AndroidTest.kt').read_text()
+assert 'GeminiVoicePreviewHistory247AndroidTest' in (r/'app/src/androidTest/java/alsistemas/alstudio/GeminiVoicePreviewHistory247AndroidTest.kt').read_text()
 print('OK: biblioteca de prévias offline, exportação WAV voluntária, exclusão individual e proteção da API')

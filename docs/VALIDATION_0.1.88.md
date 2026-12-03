@@ -13,5 +13,5 @@
 
 - **Não** copia vídeos, fotos ou áudios para backups JSON, nem restaura arquivos excluídos. A funcionalidade de copiar fontes importadas continua pendente.
 - Histórico privado desaparece se os dados do app forem apagados; backup SAF externo pode sobreviver, dependendo da pasta escolhida.
-- Não é backup em nuvem, não faz temporização exata com o app encerrado. Exportação permanece em `Movies/UaiCortes` no Android moderno.
+- Não é backup em nuvem, não faz temporização exata com o app encerrado. Exportação permanece em `Movies/ALStudio` no Android moderno.
 - Gradle/Android Lint e teste de restauração no Android real pendentes. Validação estrutural/sintática e testes de política não substituem compilação.

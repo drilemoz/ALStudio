@@ -2,7 +2,7 @@
 """Regressão estrutural para custos opcionais e latência real, sem inventar uso/cobrança."""
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-P = ROOT / 'app/src/main/java/alsistemas/uaicortes'
+P = ROOT / 'app/src/main/java/alsistemas/alstudio'
 analytics = (P/'GeminiUsageAnalytics.kt').read_text()
 ui = (P/'GeminiUsageUi.kt').read_text()
 prices = (P/'GeminiPricingUi.kt').read_text()

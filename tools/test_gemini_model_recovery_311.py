@@ -3,7 +3,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-src = root / 'app/src/main/java/alsistemas/uaicortes'
+src = root / 'app/src/main/java/alsistemas/alstudio'
 read = lambda name: (src / f'{name}.kt').read_text()
 core = read('GeminiModelRecovery')
 assert 'repeat(2)' in core and 'delay(1000)' in core
@@ -30,5 +30,5 @@ for ui in ('SubtitleProofreadDialog', 'VideoSavedDialog', 'SubtitleLipSyncDialog
            'VoiceIaScreen', 'GeminiVoiceCenterScreen'):
     assert 'GeminiRecoveryFeedback(' in read(ui), ui
 assert 'ActivityResultContracts.CreateDocument("text/plain")' in read('GeminiRecoveryUi')
-assert (root / 'app/src/test/java/alsistemas/uaicortes/GeminiModelRecoveryTest.kt').is_file()
+assert (root / 'app/src/test/java/alsistemas/alstudio/GeminiModelRecoveryTest.kt').is_file()
 print('OK: recuperação Gemini por modalidade, proveniência de voz e lote e relatório local')

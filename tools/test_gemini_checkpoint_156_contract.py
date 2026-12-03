@@ -3,7 +3,7 @@
 from pathlib import Path
 import unittest
 
-SRC = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/uaicortes'
+SRC = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/alstudio'
 
 class GeminiRecovery156Contract(unittest.TestCase):
     def test_atomic_private_and_bounded(self):

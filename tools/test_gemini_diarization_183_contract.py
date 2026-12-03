@@ -2,7 +2,7 @@
 """Validação de contrato da diarização Gemini (não substitui API/Android reais)."""
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-src=root/'app/src/main/java/alsistemas/uaicortes'
+src=root/'app/src/main/java/alsistemas/alstudio'
 client=(src/'GeminiSubtitleClient.kt').read_text()
 request=(src/'GeminiTranscriptionRequest.kt').read_text()
 parser=(src/'GeminiSubtitleParser.kt').read_text()
@@ -20,7 +20,7 @@ assert 'GeminiVoiceReviewUi(results' in (src/'AutoSubtitlePanel.kt').read_text()
 assert 'GeminiDiarizationPolicy.prepare(base' in auto and 'else onApply(proposal.copy(' in auto
 assert 'geminiClient.transcribe(context, source.project, apiKey, detect, report)' in auto
 assert 'onApply = { reviewed ->' in main and 'write(reviewed)' in main
-assert (root/'app/src/test/java/alsistemas/uaicortes/GeminiDiarizationPolicyTest.kt').exists()
+assert (root/'app/src/test/java/alsistemas/alstudio/GeminiDiarizationPolicyTest.kt').exists()
 assert 'GeminiTaskCheckpointStore' in auto and 'geminiCheckpoint.saveSubtitles' in auto
 assert '.put("speakerId", speakerId)' in (src/'ProjectStore.kt').read_text()
 assert (src/'GeminiVoiceReviewUi.kt').exists()

@@ -20,6 +20,6 @@ python3 tools/ci72_media3_optin_test.py
 ## Execução pendente, obrigatória antes de considerar a exportação validada
 
 - GitHub Actions: `gradle --no-daemon :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:lintDebug :app:assembleRelease`.
-- Em Android físico/emulador com hardware/encoder suportado, executar `gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=alsistemas.uaicortes.ExportPipelineSmokeAndroidTest` (requer dispositivo ou emulador conectado).
+- Em Android físico/emulador com hardware/encoder suportado, executar `gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=alsistemas.alstudio.ExportPipelineSmokeAndroidTest` (requer dispositivo ou emulador conectado).
 - Revisar com vídeos reais de 16:9/9:16: efeitos, cortes consecutivos, múltiplas faixas, transições, PiP e legenda. O smoke testa apenas UM caso, não toda a fidelidade visual/acústica.
 - Não há Gradle nem SDK Android completo neste ambiente; os comandos Android acima não foram executados nesta etapa.

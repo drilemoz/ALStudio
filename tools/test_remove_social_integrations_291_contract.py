@@ -2,7 +2,7 @@
 """No social SDK/routes/clients, without regressions in editing and local sharing."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-app = root / 'app/src/main/java/alsistemas/uaicortes'
+app = root / 'app/src/main/java/alsistemas/alstudio'
 read = lambda f: (app / (f + '.kt')).read_text(encoding='utf-8')
 prod = '\n'.join(p.read_text(encoding='utf-8') for p in app.glob('*.kt') if p.name != 'AppReleaseNotes.kt')
 manifest = (root / 'app/src/main/AndroidManifest.xml').read_text(encoding='utf-8')

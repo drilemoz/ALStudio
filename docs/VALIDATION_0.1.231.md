@@ -1,4 +1,4 @@
-# Uai Cortes 0.1.231 — Validação da Central de Vozes
+# ALStudio 0.1.231 — Validação da Central de Vozes
 
 Versão anterior 0.1.230; versionCode 232. Módulo independente e seletores do editor reutilizam a Central sem gerar áudio automaticamente. Novos recursos: UI segura para status bar, filtros dinâmicos por metadados, apelidos locais, prévias textuais e comparação A/B.
 

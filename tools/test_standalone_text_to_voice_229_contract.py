@@ -2,7 +2,7 @@
 """Contrato do Texto para Voz v0.1.229. Não substitui build/execução Android."""
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-code=root/'app/src/main/java/alsistemas/uaicortes'
+code=root/'app/src/main/java/alsistemas/alstudio'
 home=(code/'HomeScreens.kt').read_text()
 main=(code/'MainActivity.kt').read_text()
 nav=(code/'EditorNavigation.kt').read_text()

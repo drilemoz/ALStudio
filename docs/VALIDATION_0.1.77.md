@@ -1,6 +1,6 @@
-# Uai Cortes 0.1.77 · versionCode 78 — Interface Gemini
+# ALStudio 0.1.77 · versionCode 78 — Interface Gemini
 
-Data: 31/10/2026. Base real: fonte `UaiCortes-v0.1.76-Gemini-TTS.zip`.
+Data: 31/10/2026. Base real: fonte `ALStudio-v0.1.76-Gemini-TTS.zip`.
 
 ## Alterações
 

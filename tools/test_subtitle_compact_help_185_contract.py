@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Contrato de UI v185: priorizar ações e avisos sem esconder consentimento."""
 from pathlib import Path
-r=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/uaicortes'
+r=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/alstudio'
 a=(r/'AutoSubtitleScreen.kt').read_text()
 s=(r/'SubtitleSpeakersUi.kt').read_text()
 g=(r/'GeminiVoiceReviewUi.kt').read_text()

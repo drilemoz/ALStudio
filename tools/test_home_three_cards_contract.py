@@ -2,9 +2,9 @@
 """Contrato da faixa rolável com as seis ferramentas da Home, sem simular Android."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-ui = (root / 'app/src/main/java/alsistemas/uaicortes/HomeScreens.kt').read_text()
-main = (root / 'app/src/main/java/alsistemas/uaicortes/MainActivity.kt').read_text()
-android_test = (root / 'app/src/androidTest/java/alsistemas/uaicortes/HomeAboutPreviewAndroidTest.kt').read_text()
+ui = (root / 'app/src/main/java/alsistemas/alstudio/HomeScreens.kt').read_text()
+main = (root / 'app/src/main/java/alsistemas/alstudio/MainActivity.kt').read_text()
+android_test = (root / 'app/src/androidTest/java/alsistemas/alstudio/HomeAboutPreviewAndroidTest.kt').read_text()
 start = ui.index('@Composable internal fun HomePrimaryActions(')
 end = ui.index('@Composable internal fun MainHome(', start)
 actions = ui[start:end]

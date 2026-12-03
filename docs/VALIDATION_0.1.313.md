@@ -1,4 +1,4 @@
-# Validação do Uai Cortes 0.1.313
+# Validação do ALStudio 0.1.313
 
 - O catálogo do Google lista Gemini 3.5 Transcribe e Gemini 3.5 Flash-Lite no nível gratuito. O app usa a chave selecionada e não sabe o status de faturamento do projeto. Uma chave de projeto pago segue as condições daquele projeto.
 - O Transcribe mantém horários por palavra. O Flash-Lite lê o mesmo áudio e estima os horários por frase via saída JSON. Com a resposta alternativa, não guardar falantes, tempos por palavra nem aplicar animação de palavra automática.

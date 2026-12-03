@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 root = Path(__file__).resolve().parents[1]
-source = (root / 'app/src/main/java/alsistemas/uaicortes/StaticImageClip.kt').read_text()
+source = (root / 'app/src/main/java/alsistemas/alstudio/StaticImageClip.kt').read_text()
 assert 'import androidx.annotation.OptIn' in source
 assert 'import androidx.media3.common.util.UnstableApi' in source
 assert 'import kotlin.OptIn' not in source

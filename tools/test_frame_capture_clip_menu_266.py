@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regressão: captura sem muxer para quadro simples e toque diferente de arrasto."""
 from pathlib import Path
-src=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/uaicortes'
+src=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/alstudio'
 editor=(src/'EditorScreen.kt').read_text()
 menu=(src/'UnifiedEditorTimeline.kt').read_text()
 snapshot=(src/'FrameSnapshotProject.kt').read_text()

@@ -2,7 +2,7 @@
 """Contrato do teste de tamanho de legenda atualizado após o CI 262."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-package = 'java/alsistemas/uaicortes'
+package = 'java/alsistemas/alstudio'
 tests = (root / 'app/src/test' / package / 'SrtSpeechAlignmentTest.kt').read_text()
 appearance = (root / 'app/src/main' / package / 'SubtitleAppearancePolicy.kt').read_text()
 srt, pink = tests.split('fun pinkKaraokeUsesItsOwnDefaultAndHonorsExplicitSize()', 1)
