@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.339 — Compatibilidade do CI com a biblioteca musical
+
+O workflow 3 confirmou a assinatura persistente e parou na regressão Media3: o contrato anterior esperava cinco módulos, mas a integração musical utiliza também `media3-session`. O contrato agora exige os seis módulos na mesma versão 1.11.1, preservando a validação da exportação. VersionCode 340; SDK 36, identidade, canal e assinatura inalterados. A compilação Android continua sujeita à execução do CI.
+
 # ALStudio · versão 0.1.338 — Diagnóstico da assinatura
 
 O log do workflow 2 mostrou quatro Secrets vazios e interrupção antes da compilação Android. O CI agora valida a assinatura antes da instalação do SDK, informa os nomes ausentes no resumo do GitHub Actions, verifica o Base64 e testa o acesso à chave privada. O canal `drilemoz/ALStudio`, pacote `alsistemas.alstudio`, SDK 36 e cinco APKs permanecem. VersionCode 339. Configure os Secrets uma vez conforme [docs/ASSINATURA.md](docs/ASSINATURA.md); o código não cria uma chave efêmera nem contorna a assinatura de Release.

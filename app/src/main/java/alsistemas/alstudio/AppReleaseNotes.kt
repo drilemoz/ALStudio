@@ -16,11 +16,14 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.338"
-    const val VERSION_CODE = 339
+    const val VERSION_NAME = "0.1.339"
+    const val VERSION_CODE = 340
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.339", listOf(
+            ReleaseFeature("media3-session-339", "Validação da biblioteca musical", "O CI reconhece o módulo Media3 Session usado pelo player musical, mantendo as verificações de versão e exportação.", "check")
+        )),
         ReleaseSummary("0.1.338", listOf(
             ReleaseFeature("signing-338", "Verificação de assinatura", "O workflow identifica credenciais ausentes antes de instalar o SDK e valida a chave antes de compilar.", "check")
         )),

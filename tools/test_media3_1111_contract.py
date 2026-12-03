@@ -5,7 +5,7 @@ import re
 root = Path(__file__).resolve().parents[1]
 gradle = (root/'app/build.gradle.kts').read_text(encoding='utf-8')
 modules = dict(re.findall(r'androidx\.media3:(media3-[\w-]+):(\d+\.\d+\.\d+)', gradle))
-expected = {'media3-exoplayer', 'media3-ui', 'media3-transformer', 'media3-effect', 'media3-common'}
+expected = {'media3-exoplayer', 'media3-session', 'media3-ui', 'media3-transformer', 'media3-effect', 'media3-common'}
 assert set(modules) == expected, f'Módulos Media3 inesperados: {modules}'
 assert set(modules.values()) == {'1.11.1'}, f'Media3 desalinhado: {modules}'
 engine = (root/'app/src/main/java/alsistemas/alstudio/ExportEngine.kt').read_text(encoding='utf-8')
@@ -24,4 +24,4 @@ assert 'COPY_BUFFER_BYTES = 256 * 1024' in saver
 assert 'check(copied == source.length())' in saver
 assert 'resolver.delete(target, null, null)' in saver
 assert 'encodeSpeedFactor' in report
-print('OK: cinco módulos Media3 1.11.1, trim protegido, medição real e cópia local limitada')
+print('OK: seis módulos Media3 1.11.1, trim protegido, medição real e cópia local limitada')
