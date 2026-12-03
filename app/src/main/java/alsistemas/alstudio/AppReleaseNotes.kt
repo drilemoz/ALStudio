@@ -16,11 +16,14 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.340"
-    const val VERSION_CODE = 341
+    const val VERSION_NAME = "0.1.341"
+    const val VERSION_CODE = 342
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.341", listOf(
+            ReleaseFeature("native-abis-341", "APK universal", "O empacotamento exclui arquiteturas legadas e verifica as quatro arquiteturas suportadas, preservando a identificação musical.", "check")
+        )),
         ReleaseSummary("0.1.340", listOf(
             ReleaseFeature("music-backup-340", "Backup musical", "Exportação e importação de backups MP3, M4A e FLAC reconhecem os identificadores ALStudio e preservam a validação de integridade.", "check")
         )),

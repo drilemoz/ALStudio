@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.341 — Correção do APK universal
+
+O workflow 5 da versão 0.1.340 concluiu os testes, Lint e assembleRelease (BUILD SUCCESSFUL), e verificou assinatura, pacote e versão dos cinco APKs. A publicação foi bloqueada pela presença de mips64 no APK universal, sem libchromaprint.so. O empacotamento JNI agora exclui armeabi, mips e mips64 antes da assinatura. O verificador exige exatamente as quatro ABIs suportadas no universal e uma ABI no APK específico, com Chromaprint, biblioteca JNI, runtime C++ e licenças em todos os pacotes. Testes de regressão simulam ABIs extras, bibliotecas e licenças ausentes. Mantidos SDK 36, canal drilemoz/ALStudio, assinatura e cinco APKs Release. VersionCode 342. Próximo passo: executar o workflow e confirmar o conteúdo real do APK universal e a publicação.
+
 # ALStudio · versão 0.1.340 — Correção de backup musical
 
 O workflow 4 compilou Kotlin Debug e Release, mas um dos 1.100 testes unitários falhou: `BackupArchiveTest.roundTripMp3AndM4a`. O importador ainda reconhecia os identificadores antigos UAI2/UAI3 enquanto `TagBackup` já escrevia ALS2/ALS3. Os três identificadores ALS1/ALS2/ALS3 agora são definidos em um único lugar e validados explicitamente para MP3, M4A e FLAC. Acrescentados testes de ida e volta dos três formatos e rejeição de identificadores desconhecidos ou incompatíveis. Mantidas as verificações de integridade, a identidade, o SDK 36, a assinatura persistente e os cinco APKs. VersionCode 341. A compilação Android completa e a publicação dependem do CI.

@@ -14,8 +14,8 @@ android {
         minSdk = 26
         externalNativeBuild { cmake { arguments += "-DANDROID_STL=c++_shared"; targets += listOf("alstudio_fingerprint", "chromaprint") } }
         targetSdk = 36
-        versionCode = 341
-        versionName = "0.1.340"
+        versionCode = 342
+        versionName = "0.1.341"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Canal oficial fixo, inclusive em builds locais.
         buildConfigField("String", "GITHUB_RELEASE_REPOSITORY", "\"drilemoz/ALStudio\"")
@@ -53,7 +53,13 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true; buildConfig = true }
-    packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
+    packaging {
+        resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+        // Dependências antigas podem trazer ABIs removidas do NDK (ex.: mips64).
+        // O APK universal deve conter apenas as quatro ABIs dos splits e do motor acústico.
+        // Excluir antes de empacotar/assinar; não modificar os APKs já assinados.
+        jniLibs { excludes += setOf("**/armeabi/**", "**/mips/**", "**/mips64/**") }
+    }
 }
 
 dependencies {
