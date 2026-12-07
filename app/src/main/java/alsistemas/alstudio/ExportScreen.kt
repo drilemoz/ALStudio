@@ -92,7 +92,8 @@ private fun ExportFrameIllustration(crop: Boolean) {
 @Composable
 internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
     onPublicationDraftSave: (VideoPublicationDraft) -> Boolean,
-    onComplete: () -> Boolean, initialPositionMs: Long = 0L) {
+    onComplete: () -> Boolean, initialPositionMs: Long = 0L,
+    onOutputChange: (String, String) -> Boolean) {
     val context=LocalContext.current
     val exportVm: ExportTaskViewModel = viewModel()
     val exportState = exportVm.task
@@ -126,11 +127,10 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
         exportPreviewClip?.let { mediaAspect(context,it.uri,it.isImage) } ?: 16f/9f
     }
     var balanceClipAudio by rememberSaveable(p.id) { mutableStateOf(p.compilation) }
-    var destinationId by rememberSaveable(p.id) { mutableStateOf(if (p.compilation) ExportDestination.HORIZONTAL.name else ExportDestination.ORIGINAL.name) }
-    var frameModeId by rememberSaveable(p.id) { mutableStateOf(if (p.compilation) VerticalFrameMode.BLUR.name else VerticalFrameMode.FIT.name) }
+
     var showFrameGuides by rememberSaveable(p.id) { mutableStateOf(false) }
-    val destination = ExportDestination.fromId(destinationId)
-    val frameMode = VerticalFrameMode.fromId(frameModeId)
+    val destination = p.outputDestination
+    val frameMode = p.outputFrameMode
     val previewAspect = destination.aspectRatio ?: exportPreviewAspect
     DisposableEffect(previewPlayer) { onDispose {previewPlayer.release()} }
     LaunchedEffect(p.clips) {
@@ -259,7 +259,7 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                     CompactExportOption(label,icon,destination==item,!working,
                         Modifier.weight(1f).height(62.dp)) {
                         if (destination != item) {
-                            destinationId=item.name
+                            onOutputChange(item.name, frameMode.name)
                         }
                     }
                 }
@@ -280,19 +280,30 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                     CompactExportOption("Mostrar tudo",Icons.Default.AspectRatio,
                         frameMode==VerticalFrameMode.FIT,!working,
                         Modifier.weight(1f).height(42.dp), horizontal=true) {
-                        frameModeId=VerticalFrameMode.FIT.name
+                        onOutputChange(destination.name, VerticalFrameMode.FIT.name)
                     }
                     CompactExportOption("Preencher",Icons.Default.CenterFocusStrong,
                         frameMode==VerticalFrameMode.CENTER_CROP,!working,
                         Modifier.weight(1f).height(50.dp),horizontal=true) {
-                        frameModeId=VerticalFrameMode.CENTER_CROP.name
+                        onOutputChange(destination.name, VerticalFrameMode.CENTER_CROP.name)
                     }
                 }
                 Spacer(Modifier.height(5.dp))
                 CompactExportOption("Fundo desfocado", Icons.Default.AspectRatio,
                     frameMode==VerticalFrameMode.BLUR,!working,
                     Modifier.fillMaxWidth().height(44.dp),horizontal=true) {
-                    frameModeId=VerticalFrameMode.BLUR.name
+                    onOutputChange(destination.name, VerticalFrameMode.BLUR.name)
+                }
+                VerticalFrameMode.entries.filter { it.backgroundStyle != 0 }.forEach { mode ->
+                    CompactExportOption(mode.label, Icons.Default.AspectRatio,
+                        frameMode == mode, !working,
+                        Modifier.fillMaxWidth().height(44.dp), horizontal=true) {
+                        onOutputChange(destination.name, mode.name)
+                    }
+                }
+                if (frameMode.backgroundStyle != 0) {
+                    Text("Confira a cor das laterais no trecho renderizado.",
+                        fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (frameMode==VerticalFrameMode.BLUR) {
                     Text("A prévia rápida mostra o enquadramento. Use o trecho renderizado para conferir o desfoque.",

@@ -37,7 +37,18 @@ internal object GitHubUpdateCore {
         return false
     }
 
-    fun parseReleases(payload: String, repository: String, installed: String): GitHubUpdateRelease? {
+    private val abiVariants = mapOf("armeabi-v7a" to "arm32", "arm64-v8a" to "arm64",
+        "x86" to "x86", "x86_64" to "x86_64")
+
+    fun preferredVariant(installedAbis: Set<String>, runtimeAbis: List<String>): String {
+        val knownInstalled = installedAbis.filter { it in abiVariants }
+        val abi = if (knownInstalled.size == 1 && knownInstalled.first() in runtimeAbis)
+            knownInstalled.first() else runtimeAbis.firstOrNull { it in abiVariants }
+        return abiVariants[abi] ?: "universal"
+    }
+
+    fun parseReleases(payload: String, repository: String, installed: String,
+                      preferredVariant: String = "universal"): GitHubUpdateRelease? {
         val repo = normalizedRepository(repository) ?: return null
         val entries = JSONArray(payload)
         var chosen: GitHubUpdateRelease? = null
@@ -48,10 +59,15 @@ internal object GitHubUpdateCore {
             val tag = entry.optString("tag_name")
             if (!newer(tag, installed)) continue
             val version = tag.removePrefix("v")
-            val name = "ALStudio-v$version-universal.apk"
-            val expectedUrl = "https://github.com/$repo/releases/download/$tag/$name"
+            val variants = listOf(preferredVariant, "universal").filter {
+                it == "universal" || it in abiVariants.values
+            }.distinct()
             val assets = entry.optJSONArray("assets") ?: continue
-            for (j in 0 until assets.length()) {
+            var bestAsset: GitHubUpdateRelease? = null
+            for (variant in variants) {
+              val name = "ALStudio-v$version-$variant.apk"
+              val expectedUrl = "https://github.com/$repo/releases/download/$tag/$name"
+              for (j in 0 until assets.length()) {
                 val asset = assets.optJSONObject(j) ?: continue
                 val url = asset.optString("browser_download_url")
                 if (asset.optString("name") != name || !url.equals(expectedUrl, ignoreCase = true)) continue
@@ -61,10 +77,14 @@ internal object GitHubUpdateCore {
                 val releaseUrl = "https://github.com/$repo/releases/tag/$tag"
                 val release = GitHubUpdateRelease(version, name, url, releaseUrl,
                     entry.optString("body").take(1800), size, hash)
-                if (release.notes.isNotBlank()) availableNotes.putIfAbsent(version,
-                    GitHubReleaseNote(version, release.notes))
-                if (chosen == null || newer(release.version, chosen.version)) chosen = release
+                if (bestAsset == null || (bestAsset.sha256 == null && release.sha256 != null))
+                    bestAsset = release
+              }
             }
+            val release = bestAsset ?: continue
+            if (release.notes.isNotBlank()) availableNotes.putIfAbsent(version,
+                GitHubReleaseNote(version, release.notes))
+            if (chosen == null || newer(release.version, chosen.version)) chosen = release
         }
         val latest = chosen ?: return null
         val previous = availableNotes.values.filter { newer(latest.version, it.version) }
@@ -92,4 +112,6 @@ internal data class GitHubUpdateRelease(
     val size: Long,
     val sha256: String?,
     val previousNotes: List<GitHubReleaseNote> = emptyList()
-)
+) {
+    val variant: String get() = apkName.removeSuffix(".apk").substringAfterLast('-')
+}

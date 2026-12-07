@@ -117,7 +117,7 @@ import kotlinx.coroutines.launch
                     Column(Modifier.fillMaxWidth().padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Nova versão: ${release.version}", style = MaterialTheme.typography.titleMedium)
-                        Text("APK universal · ${GitHubDownloadProgress.readableBytes(release.size)}",
+                        Text("APK ${release.variant} · ${GitHubDownloadProgress.readableBytes(release.size)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         AvailableUpdateNotes(release)

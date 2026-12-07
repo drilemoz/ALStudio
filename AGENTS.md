@@ -1,3 +1,19 @@
+# ALStudio · versão 0.1.353 — Atualização por arquitetura
+
+O atualizador identifica as ABIs do APK instalado e do processo Android, prefere a variante específica arm32, arm64, x86 ou x86_64 e usa universal como alternativa. Para instalações universais, prioriza a ABI do processo. Exibe a variante real; mantém SHA-256, validação de pacote e versão e instalação consentida. Workflow já gera e verifica cinco APKs; sem alteração da assinatura. SDK 36, versionCode 354. Capítulos automáticos adiados para a próxima etapa. Build e publicação ainda não verificados nesta versão.
+
+# ALStudio · versão 0.1.352 — Laterais personalizadas
+
+Três cores sólidas para margens de formatos fixos: azul-marinho, grafite e creme. Escolha persistida no enquadramento existente, compartilhada com exportação. Prévia rápida não mostra a cor; trecho renderizado usa o shader. Imagens com enquadramento manual conservam o comportamento anterior. Sem texto, logo ou seletor RGB nesta etapa. SDK 36, versionCode 353 e cinco APKs mantidos. Build Android pendente.
+
+# ALStudio · versão 0.1.351 — Formato no editor
+
+Formato e enquadramento persistidos no projeto e compartilhados com a exportação. Prévia rápida sem desfoque; imagens conservam enquadramento próprio. SDK 36, versionCode 352 e cinco APKs mantidos. Build Android pendente.
+
+# ALStudio · versão 0.1.350 — Auditoria de integração
+
+Prévias e quadros renderizados reservam espaço para um único temporário, sem exigir cópia na galeria; captura de quadro não reserva áudio. Exportação final mantém reserva dupla. Preferências de inclusão de abertura e encerramento persistem; diálogo de nome sobrevive à recriação da Activity. SDK 36, versionCode 351 e cinco APKs mantidos. Compilação Android e testes reais pendentes.
+
 # ALStudio · versão 0.1.349 — Segurança de exportação longa
 
 Reserva estimada exibida na confirmação, bloqueio quando insuficiente, verificação antes da preparação de áudio/transições e nova verificação pelo tamanho real do MP4 antes da cópia. Mantido rollback existente da galeria. SDK 36, versionCode 350 e cinco APKs mantidos. Sem retomada parcial do encoder; testes Android pendentes.

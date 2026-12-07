@@ -951,7 +951,8 @@ viewmodel_export = (root/'app/src/main/java/alsistemas/alstudio/ExportTaskViewMo
 report_export = (root/'app/src/main/java/alsistemas/alstudio/ExportQualityReport.kt').read_text()
 assert 'enum class ExportBitratePreset' in quality and 'MAXIMUM' in quality and 'COMPACT' in quality
 assert 'videoBitrateBps(height, preset)' in export
-assert 'project.durationMs, height, true, preset' in export
+assert 'project.durationMs, height, onRenderedFrame == null, preset' in export
+assert export.count('publishToGallery = onRenderedFrame == null && onPreviewReady == null') == 3
 assert '.setiFrameIntervalSeconds(keyframeInterval)' in export
 assert 'else -> VideoExportQuality.REQUESTED_KEYFRAME_INTERVAL_SECONDS' in export
 assert 'project.subtitles.any { SubtitleAnimations.isKaraoke(it.animation) }' in export

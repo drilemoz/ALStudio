@@ -74,6 +74,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
     var previewVolume by remember(p.id) { mutableFloatStateOf(1f) }
     var previewVolumeMenu by remember { mutableStateOf(false) }
     var editorMoreMenu by remember(p.id) { mutableStateOf(false) }
+    var outputMenu by remember(p.id) { mutableStateOf(false) }
     val watermarkCue = remember(p.clips, p.textWatermark) { p.textWatermark?.toSubtitle(p.clips) }
     val activeFrameIndex = AdaptiveVideoLayout.activeClipIndex(p.clips.map { it.durationMs }, currentMs)
     val activeFrame = p.clips.getOrNull(activeFrameIndex)
@@ -293,6 +294,34 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
             if (imageFrameDraft == null) BlueButton("Exportar",{ onEdit("export") },
                 Modifier.width(102.dp),enabled=p.clips.isNotEmpty())
         }
+        if (imageFrameDraft == null) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                TextButton(onClick = { outputMenu = true }) {
+                    Text(p.outputDestination.label + if (p.outputDestination.hasFixedFrame) " · ${p.outputFrameMode.label}" else "")
+                    Icon(Icons.Default.ArrowDropDown, "Formato do projeto")
+                }
+                DropdownMenu(expanded = outputMenu, onDismissRequest = { outputMenu = false }) {
+                    ExportDestination.entries.forEach { destination ->
+                        DropdownMenuItem(text = { Text(destination.label) }, onClick = {
+                            outputMenu = false
+                            onUpdate(p.copy(outputDestinationId = destination.name))
+                        })
+                    }
+                    if (p.outputDestination.hasFixedFrame) VerticalFrameMode.entries.forEach { mode ->
+                        DropdownMenuItem(text = { Text(mode.label) }, onClick = {
+                            outputMenu = false
+                            onUpdate(p.copy(outputFrameModeId = mode.name))
+                        })
+                    }
+                }
+            }
+            if (p.outputDestination.hasFixedFrame && p.outputFrameMode.backgroundStyle != 0)
+                Text("Cor das laterais disponível no trecho renderizado.",
+                    modifier = Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.labelSmall)
+            if (p.outputDestination.hasFixedFrame && p.outputFrameMode == VerticalFrameMode.BLUR)
+                Text("Prévia rápida sem desfoque; confira no trecho renderizado.",
+                    modifier = Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.labelSmall)
+        }
         // Separate audio players track the editor playhead without modifying source media.
         p.music?.let { music ->
             MusicAudioPreview(music, p.durationMs, EditorPreviewVolume.output(music.volume, previewVolume),
@@ -316,7 +345,10 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                 p.clips.firstOrNull { !it.isImage }?.let { mediaAspect(context,it.uri,false) }
                     ?: 9f / 16f
             }
-            val displayedAspect=if(previewClip?.isImage==true) imageCanvasAspect else actualAspect
+            val displayedAspect = p.outputDestination.aspectRatio
+                ?: if(previewClip?.isImage==true) imageCanvasAspect else actualAspect
+            val cropPreview = previewClip?.isImage != true && p.outputDestination.hasFixedFrame &&
+                p.outputFrameMode == VerticalFrameMode.CENTER_CROP
             val fit=AdaptiveVideoLayout.fit(maxWidth.value,maxHeight.value,displayedAspect)
             val videoW=fit.width.dp
             val videoH=fit.height.dp
@@ -345,7 +377,8 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                 AndroidView(factory = { ctx -> previewPlayer(ctx).apply {
                     this.player = player
                     useController = false
-                } }, update = { it.player = player }, modifier = Modifier.fillMaxSize()
+                    configureExportPreviewFrame(this, cropPreview)
+                } }, update = { it.player = player; configureExportPreviewFrame(it, cropPreview) }, modifier = Modifier.fillMaxSize()
                     .graphicsLayer {
                         scaleX = imageTransform?.scale ?: motion.scale
                         scaleY = imageTransform?.scale ?: motion.scale

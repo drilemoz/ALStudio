@@ -275,7 +275,9 @@ data class VideoProject(
     val subtitleSpeakerStyles: Map<String, SubtitleCue> = emptyMap(),
     val subtitleStyleOverrides: Set<String> = emptySet(),
     val originalVoiceCues: Set<String> = emptySet(),
-    val compilation: Boolean = false
+    val compilation: Boolean = false,
+    val outputDestinationId: String? = null,
+    val outputFrameModeId: String? = null
 ) {
     val durationMs get() = clips.sumOf { it.durationMs }
     val pip: Overlay? get() = overlays.firstOrNull() // acesso legado somente leitura
@@ -283,6 +285,8 @@ data class VideoProject(
         .put("clips", JSONArray().also { a -> clips.forEach { a.put(it.json()) } })
         .put("schemaVersion", 4)
         .put("compilation", compilation)
+        .put("outputDestinationId", outputDestinationId)
+        .put("outputFrameModeId", outputFrameModeId)
         .put("overlays", JSONArray().also { a -> overlays.take(4).forEach { a.put(it.json()) } })
         .put("music", music?.json()).put("transition", transition)
         .put("subtitles", JSONArray().also { a -> subtitles.forEach { a.put(it.json()) } })
@@ -340,7 +344,9 @@ data class VideoProject(
                 j.optJSONArray("originalVoiceCues")?.let { a ->
                     (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() }.toSet()
                 } ?: emptySet(),
-                j.optBoolean("compilation", false))
+                j.optBoolean("compilation", false),
+                j.optString("outputDestinationId").takeIf { it.isNotBlank() && it != "null" },
+                j.optString("outputFrameModeId").takeIf { it.isNotBlank() && it != "null" })
         }
     }
 }

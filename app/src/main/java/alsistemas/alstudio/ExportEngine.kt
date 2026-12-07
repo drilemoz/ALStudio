@@ -277,7 +277,8 @@ class ExportEngine(private val context: Context) {
         require(onRenderedFrame == null || onPreviewReady == null)
         require(!isSavingToGallery) { "Aguarde a conclusão do salvamento anterior." }
         cancel()
-        val requiredBytes = VideoExportQuality.minimumFreeBytes(project.durationMs, height, true, preset)
+        val requiredBytes = VideoExportQuality.minimumFreeBytes(project.durationMs, height, onRenderedFrame == null, preset,
+            publishToGallery = onRenderedFrame == null && onPreviewReady == null)
         val availableBytes = context.cacheDir.usableSpace
         require(availableBytes >= requiredBytes) {
             "Espaço insuficiente: necessários aproximadamente ${VideoExportQuality.roundedMiB(requiredBytes)} MiB; " +
@@ -307,7 +308,8 @@ class ExportEngine(private val context: Context) {
         }
         val dir = if (joins.isEmpty()) null else try {
             require(context.cacheDir.usableSpace >= VideoExportQuality.minimumFreeBytes(
-                project.durationMs, height, true, preset)) { "Libere espaço para preparar as transições." }
+                project.durationMs, height, onRenderedFrame == null, preset,
+                publishToGallery = onRenderedFrame == null && onPreviewReady == null)) { "Libere espaço para preparar as transições." }
             File(context.cacheDir, "alstudio-transition-frames-${java.util.UUID.randomUUID()}").also {
                 require(it.mkdir()) { "Não foi possível criar o cache da transição." }
             }
@@ -384,7 +386,8 @@ class ExportEngine(private val context: Context) {
         val bitrateBps = VideoExportQuality.videoBitrateBps(height, preset)
         val portraitSize = VideoExportFormatPolicy.dimensions(destination, height)
         require(context.cacheDir.usableSpace >= VideoExportQuality.minimumFreeBytes(
-            project.durationMs, height, true, preset)) {
+            project.durationMs, height, onRenderedFrame == null, preset,
+                publishToGallery = onRenderedFrame == null && onPreviewReady == null)) {
             "Espaço livre insuficiente para exportar em ${height}p no perfil ${preset.label}. " +
                 "Libere armazenamento ou escolha um perfil/resolução menor."
         }
@@ -428,6 +431,9 @@ class ExportEngine(private val context: Context) {
                 if (destination.hasFixedFrame && frameMode == VerticalFrameMode.BLUR &&
                     blurCanvas != null && !hasImageFrame)
                     BlurBackgroundEffect(blurCanvas.first, blurCanvas.second)
+                else if (destination.hasFixedFrame && frameMode.backgroundStyle != 0 &&
+                    blurCanvas != null && !hasImageFrame)
+                    BlurBackgroundEffect(blurCanvas.first, blurCanvas.second, frameMode.backgroundStyle)
                 else presentation)
             if (hasImageFrame) {
                 val canvas = transitionCanvas ?: portraitSize

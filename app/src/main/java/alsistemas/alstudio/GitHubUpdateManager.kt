@@ -69,6 +69,26 @@ internal class GitHubUpdateManager(private val context: Context) {
         check(showPrompt = true)
     }
 
+    // A instalação pode ser universal ou conter uma única ABI. Respeitar a ABI
+    // do processo Android, inclusive em aparelhos de 64 bits com sistema 32 bits.
+    private fun installedVariant(): String {
+        val runtimeAbis = if (android.os.Process.is64Bit()) Build.SUPPORTED_64_BIT_ABIS
+            else Build.SUPPORTED_32_BIT_ABIS
+        val installedAbis = runCatching {
+            val info = context.applicationInfo
+            (listOf(info.sourceDir) + info.splitSourceDirs.orEmpty()).flatMap { path ->
+                java.util.zip.ZipFile(path).use { apk ->
+                    apk.entries().asSequence().mapNotNull { entry ->
+                        val parts = entry.name.split('/')
+                        if (parts.size == 3 && parts[0] == "lib" && parts[2].endsWith(".so"))
+                            parts[1] else null
+                    }.toList()
+                }
+            }.toSet()
+        }.getOrDefault(emptySet())
+        return GitHubUpdateCore.preferredVariant(installedAbis, runtimeAbis.toList())
+    }
+
     suspend fun check(showPrompt: Boolean = false) {
         if (result is GitHubUpdateResult.Checking) return
         val repo = GitHubUpdateCore.normalizedRepository(repository())
@@ -89,7 +109,7 @@ internal class GitHubUpdateManager(private val context: Context) {
                         ))
                     } else {
                         val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readTextLimited(8_000_000) }
-                        val release = GitHubUpdateCore.parseReleases(body, repo, BuildConfig.VERSION_NAME)
+                        val release = GitHubUpdateCore.parseReleases(body, repo, BuildConfig.VERSION_NAME, installedVariant())
                         if (release == null) GitHubUpdateResult.UpToDate
                         else GitHubUpdateResult.Available(release)
                     }

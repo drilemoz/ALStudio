@@ -25,7 +25,14 @@ internal enum class ExportDestination(val label: String) {
 
 /** Evita corte automático sem uma escolha explícita do usuário. */
 internal enum class VerticalFrameMode(val label: String) {
-    FIT("Mostrar tudo"), CENTER_CROP("Preencher tela"), BLUR("Fundo desfocado");
+    FIT("Mostrar tudo"), CENTER_CROP("Preencher tela"), BLUR("Fundo desfocado"), NAVY("Laterais azul-marinho"), GRAPHITE("Laterais grafite"), WARM("Laterais creme");
+
+    val backgroundStyle: Int get() = when (this) {
+        NAVY -> 1
+        GRAPHITE -> 2
+        WARM -> 3
+        else -> 0
+    }
 
     companion object {
         fun fromId(value: String?): VerticalFrameMode =
@@ -59,6 +66,8 @@ internal object VideoExportFormatPolicy {
         VerticalFrameMode.FIT ->
             "Mostra toda a imagem. Se a origem tiver outra proporção, acrescenta barras para preservar o conteúdo."
         VerticalFrameMode.BLUR -> "Preserva a imagem inteira sobre um fundo desfocado da própria mídia."
+        VerticalFrameMode.NAVY, VerticalFrameMode.GRAPHITE, VerticalFrameMode.WARM ->
+            "Preserva a imagem inteira e preenche as margens com uma cor sólida."
         VerticalFrameMode.CENTER_CROP ->
             "Preenche o quadro sem distorcer, cortando o centro da imagem. Pessoas, textos e objetos nas bordas podem desaparecer."
     }

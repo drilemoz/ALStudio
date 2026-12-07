@@ -1,0 +1,4 @@
+# Validação 0.1.350
+Base: ZIP 0.1.349. Corrigida reserva das três etapas do motor para prévia/captura; exportação final e publicação permanecem com reserva de cópia. Preferências de inclusão de modelos são gravadas imediatamente, inclusive se o diálogo for cancelado; escolher novo modelo o ativa. Diálogo de nome usa rememberSaveable.
+
+Executados: oito scripts de contrato (horizontal, blur, compilation, bookends, balance, integration, version_sync, ci147_export_publication), todos aprovados. Executado Kotlin/JVM para 48 combinações de duração, resolução e perfil e saturação de Long, aprovado. Tentativa de executar toda a suíte Python excedeu o limite de execução; resultado global não confirmado. SDK Android indisponível: build, JUnit Android e testes reais pendentes. Não há garantia de retomada de renderização parcial.

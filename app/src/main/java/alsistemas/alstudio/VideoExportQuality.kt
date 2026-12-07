@@ -69,11 +69,13 @@ internal object VideoExportQuality {
 
     /** Reserva estimada para MP4 temporário + cópia MediaStore + margem de trabalho. */
     fun minimumFreeBytes(durationMs: Long, outputShortSide: Int, withAudio: Boolean,
-                         preset: ExportBitratePreset = ExportBitratePreset.HIGH): Long {
+                         preset: ExportBitratePreset = ExportBitratePreset.HIGH,
+                         publishToGallery: Boolean = true): Long {
         val bytes = estimatedBytes(durationMs, outputShortSide, withAudio, preset)
-        val safeLimit = (Long.MAX_VALUE - MIN_WORKING_SPACE_BYTES) / 2L
+        val copies = if (publishToGallery) 2L else 1L
+        val safeLimit = (Long.MAX_VALUE - MIN_WORKING_SPACE_BYTES) / copies
         return if (bytes > safeLimit) Long.MAX_VALUE
-            else bytes * 2L + MIN_WORKING_SPACE_BYTES
+            else bytes * copies + MIN_WORKING_SPACE_BYTES
     }
 
     /** Reserva para copiar um MP4 já renderizado, com margem de trabalho. */

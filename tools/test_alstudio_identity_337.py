@@ -9,7 +9,7 @@ assert 'namespace = "alsistemas.alstudio"' in gradle and 'applicationId = "alsis
 assert 'buildConfigField("String", "GITHUB_RELEASE_REPOSITORY", "\\\"drilemoz/ALStudio\\\"")' in gradle
 assert ET.parse(root/'app/src/main/res/values/strings.xml').find("string[@name='app_name']").text=='ALStudio'
 assert 'android:label="@string/app_name"' in (root/'app/src/main/AndroidManifest.xml').read_text()
-assert 'ALStudio-v$version-universal.apk' in (base/'GitHubUpdateCore.kt').read_text()
+assert 'ALStudio-v$version-$variant.apk' in (base/'GitHubUpdateCore.kt').read_text()
 assert 'ALStudio-v{VERSION}' in (root/'tools/package_apks.py').read_text()
 assert 'ALStudio-v$VERSION-' in (root/'.github/workflows/android-apk.yml').read_text()
 assert 'Java_alsistemas_alstudio_music_NativeFingerprint_start' in (root/'app/src/main/cpp/fingerprint.cpp').read_text()

@@ -13,14 +13,14 @@ import androidx.media3.effect.GlShaderProgram
 
 /** One input texture: sharp FIT foreground over a blurred center-cropped background. */
 @OptIn(UnstableApi::class)
-internal class BlurBackgroundEffect(private val width: Int, private val height: Int) : GlEffect {
+internal class BlurBackgroundEffect(private val width: Int, private val height: Int, private val backgroundStyle: Int = 0) : GlEffect {
     override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram = try {
-        Program(width, height, useHdr)
+        Program(width, height, useHdr, backgroundStyle)
     } catch (e: Exception) {
         throw VideoFrameProcessingException(e)
     }
 
-    private class Program(private val width: Int, private val height: Int, hdr: Boolean) :
+    private class Program(private val width: Int, private val height: Int, hdr: Boolean, private val backgroundStyle: Int) :
         BaseGlShaderProgram(hdr, 1) {
         private val gl = GlProgram(VERTEX, FRAGMENT)
         private var ratio = 1f
@@ -34,6 +34,7 @@ internal class BlurBackgroundEffect(private val width: Int, private val height: 
                 gl.setBufferAttribute("aPosition", floatArrayOf(-1f,-1f, 1f,-1f, -1f,1f, 1f,1f), 2)
                 gl.setSamplerTexIdUniform("uTexture", inputTexId, 0)
                 gl.setFloatUniform("uRatio", ratio)
+                gl.setFloatUniform("uStyle", backgroundStyle.toFloat())
                 gl.bindAttributesAndUniforms()
                 GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
             } catch (e: Exception) {
@@ -54,12 +55,17 @@ internal class BlurBackgroundEffect(private val width: Int, private val height: 
             precision highp float;
             uniform sampler2D uTexture;
             uniform float uRatio;
+            uniform float uStyle;
             varying vec2 vUv;
             void main() {
                 vec2 p = vUv - 0.5;
                 vec2 fit = vec2(min(1.0, uRatio), min(1.0, 1.0/uRatio));
                 if (abs(p.x) <= fit.x*0.5 && abs(p.y) <= fit.y*0.5) {
                     gl_FragColor = texture2D(uTexture, p/fit + 0.5);
+                } else if (uStyle > 0.5) {
+                    vec3 color = uStyle < 1.5 ? vec3(0.055, 0.106, 0.188) :
+                        (uStyle < 2.5 ? vec3(0.15, 0.16, 0.18) : vec3(0.91, 0.86, 0.77));
+                    gl_FragColor = vec4(color, 1.0);
                 } else {
                     vec2 crop = vec2(min(1.0, 1.0/uRatio), min(1.0, uRatio));
                     vec2 uv = p*crop + 0.5;

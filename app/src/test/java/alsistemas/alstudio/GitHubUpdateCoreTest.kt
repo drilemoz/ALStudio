@@ -65,6 +65,31 @@ class GitHubUpdateCoreTest {
         assertEquals("Novidades\n- Em vídeo", GitHubUpdateCore.displayNotes("# **Novidades**\n- Em vídeo"))
     }
 
+    @Test fun respectsInstalledAndRuntimeAbi() {
+        assertEquals("arm32", GitHubUpdateCore.preferredVariant(setOf("armeabi-v7a"), listOf("armeabi-v7a")))
+        assertEquals("arm64", GitHubUpdateCore.preferredVariant(setOf("arm64-v8a"), listOf("arm64-v8a")))
+        assertEquals("arm32", GitHubUpdateCore.preferredVariant(setOf("arm64-v8a", "armeabi-v7a"), listOf("armeabi-v7a")))
+        assertEquals("x86_64", GitHubUpdateCore.preferredVariant(emptySet(), listOf("x86_64")))
+        assertEquals("universal", GitHubUpdateCore.preferredVariant(emptySet(), emptyList()))
+    }
+
+    @Test fun selectsSpecificAssetRegardlessOfOrderAndFallsBack() {
+        val universal = release("v0.1.400", false)
+        val arm64 = universal.replace("universal.apk", "arm64.apk")
+        val arm32 = universal.replace("universal.apk", "arm32.apk")
+        val assets = org.json.JSONArray()
+        for (raw in listOf(universal, arm32, arm64)) {
+            assets.put(org.json.JSONObject(raw).getJSONArray("assets").getJSONObject(0))
+        }
+        val row = org.json.JSONObject(universal).put("assets", assets)
+        val payload = org.json.JSONArray().put(row).toString()
+        assertEquals("arm64", GitHubUpdateCore.parseReleases(payload, "owner/repo", "0.1.399", "arm64")?.variant)
+        assertEquals("arm32", GitHubUpdateCore.parseReleases(payload, "owner/repo", "0.1.399", "arm32")?.variant)
+        assertEquals("universal", GitHubUpdateCore.parseReleases(payload, "owner/repo", "0.1.399", "x86")?.variant)
+        assets.getJSONObject(2).remove("digest")
+        assertEquals("universal", GitHubUpdateCore.parseReleases(org.json.JSONArray().put(row).toString(), "owner/repo", "0.1.399", "arm64")?.variant)
+    }
+
     private fun release(tag: String, prerelease: Boolean, draft: Boolean = false): String {
         val version = tag.removePrefix("v")
         val name = "ALStudio-v$version-universal.apk"

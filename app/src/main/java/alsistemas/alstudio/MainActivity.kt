@@ -142,14 +142,14 @@ internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolea
     var projectRenameInput by rememberSaveable { mutableStateOf("") }
     var pendingDeleteAll by remember { mutableStateOf(false) }
     var pendingExitEditor by remember { mutableStateOf(false) }
-    var pendingNewProjectName by remember { mutableStateOf(false) }
+    var pendingNewProjectName by rememberSaveable { mutableStateOf(false) }
     var newProjectName by rememberSaveable { mutableStateOf("Meu vídeo") }
     var newCompilation by rememberSaveable { mutableStateOf(false) }
     val compilationPrefs = remember(context) { context.getSharedPreferences("compilation_bookends", 0) }
     var introUri by rememberSaveable { mutableStateOf(compilationPrefs.getString("intro", "").orEmpty()) }
     var outroUri by rememberSaveable { mutableStateOf(compilationPrefs.getString("outro", "").orEmpty()) }
-    var includeIntro by rememberSaveable { mutableStateOf(true) }
-    var includeOutro by rememberSaveable { mutableStateOf(true) }
+    var includeIntro by rememberSaveable { mutableStateOf(compilationPrefs.getBoolean("include_intro", true)) }
+    var includeOutro by rememberSaveable { mutableStateOf(compilationPrefs.getBoolean("include_outro", true)) }
     var showBookends by rememberSaveable { mutableStateOf(false) }
     var pickingIntro by rememberSaveable { mutableStateOf(true) }
     var catalogAlertDismissed by rememberSaveable { mutableStateOf(false) }
@@ -346,7 +346,8 @@ internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolea
             val persisted = context.contentResolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
             if (persisted) {
                 val key = if (pickingIntro) "intro" else "outro"
-                compilationPrefs.edit().putString(key, uri.toString()).apply()
+                compilationPrefs.edit().putString(key, uri.toString())
+                    .putBoolean(if (pickingIntro) "include_intro" else "include_outro", true).apply()
                 if (pickingIntro) { introUri = uri.toString(); includeIntro = true }
                 else { outroUri = uri.toString(); includeOutro = true }
             } else android.widget.Toast.makeText(context, "O arquivo não permite acesso permanente. Escolha outro.", android.widget.Toast.LENGTH_LONG).show()
@@ -669,7 +670,12 @@ internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolea
                 "export" -> project?.let { current -> ExportScreen(current, store.quality(), ::back,
                     onPublicationDraftSave = { draft -> projectSession.project?.takeIf { it.id == current.id }
                         ?.let { write(it.copy(publicationDraft = draft)) } ?: false },
-                    onComplete = { leaveEditor("save") }, initialPositionMs = positionMs) }
+                    onComplete = { leaveEditor("save") }, initialPositionMs = positionMs,
+                    onOutputChange = { destination, frameMode ->
+                        projectSession.project?.takeIf { it.id == current.id }?.let {
+                            write(it.copy(outputDestinationId = destination, outputFrameModeId = frameMode))
+                        } ?: false
+                    }) }
             }
         }
         if (pendingExitEditor) ConfirmEditorExit(projectSession.hasSavedOriginal,
@@ -707,12 +713,13 @@ internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolea
             onConfirm = {
                 newProjectName = ProjectNaming.title(newProjectName)
                 pendingNewProjectName = false
-                if (newCompilation) { includeIntro = true; includeOutro = true; showBookends = true }
+                if (newCompilation) { showBookends = true }
                 else { pendingPicker = "new"; selectedClip = ""; openGallery("home", "new") }
             }, onCancel = { pendingNewProjectName = false })
         if (showBookends) CompilationBookendsDialog(
             introUri, outroUri, includeIntro, includeOutro,
-            onIntro = { includeIntro = it }, onOutro = { includeOutro = it },
+            onIntro = { includeIntro = it; compilationPrefs.edit().putBoolean("include_intro", it).apply() },
+            onOutro = { includeOutro = it; compilationPrefs.edit().putBoolean("include_outro", it).apply() },
             choose = { isIntro -> pickingIntro = isIntro; bookendPicker.launch(arrayOf("video/*")) },
             clear = { isIntro ->
                 if (isIntro) introUri = "" else outroUri = ""
