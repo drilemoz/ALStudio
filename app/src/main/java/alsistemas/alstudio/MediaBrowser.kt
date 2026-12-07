@@ -111,12 +111,13 @@ internal object MediaLibrary {
     }
 }
 
-private val thumbnails = object : LruCache<String, Bitmap>(20 * 1024 * 1024) {
-    override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+private val thumbnailGate = kotlinx.coroutines.sync.Semaphore(2)
+private val thumbnails = object : LruCache<String, Bitmap>(12 * 1024 * 1024) {
+    override fun sizeOf(key: String, value: Bitmap): Int = value.allocationByteCount
 }
 
 private fun thumbnail(context: Context, media: DeviceMedia): Bitmap? {
-    val key = media.uri.toString()
+    val key = "${media.uri}:${media.dateAddedSeconds}"
     synchronized(thumbnails) { thumbnails.get(key)?.let { return it } }
     val bmp = runCatching {
         if (Build.VERSION.SDK_INT >= 29) {
@@ -130,7 +131,24 @@ private fun thumbnail(context: Context, media: DeviceMedia): Bitmap? {
             context.contentResolver.openInputStream(media.uri)?.use { BitmapFactory.decodeStream(it, null, scaled) }
         } else {
             val retriever = MediaMetadataRetriever()
-            try { retriever.setDataSource(context, media.uri); retriever.getFrameAtTime(0) }
+            try {
+                retriever.setDataSource(context, media.uri)
+                if (Build.VERSION.SDK_INT >= 27) {
+                    val w = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 240
+                    val h = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 240
+                    val scale = 240.0 / maxOf(w, h, 240)
+                    retriever.getScaledFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+                        (w * scale).toInt().coerceAtLeast(1), (h * scale).toInt().coerceAtLeast(1))
+                } else {
+                    retriever.getFrameAtTime(0)?.let { frame ->
+                        val scale = 240.0 / maxOf(frame.width, frame.height, 240)
+                        val small = Bitmap.createScaledBitmap(frame, (frame.width * scale).toInt().coerceAtLeast(1),
+                            (frame.height * scale).toInt().coerceAtLeast(1), true)
+                        if (small !== frame) frame.recycle()
+                        small
+                    }
+                }
+            }
             finally { retriever.release() }
         }
     }.getOrNull()
@@ -371,7 +389,10 @@ internal fun compilationDuration(ms: Long): String {
 private fun MediaThumbnail(item: DeviceMedia, selectionOrder: Int?, onClick: () -> Unit) {
     val context = LocalContext.current
     val bitmap by produceState<Bitmap?>(initialValue = null, item.uri) {
-        value = withContext(Dispatchers.IO) { thumbnail(context, item) }
+        value = null
+        thumbnailGate.acquire()
+        try { value = withContext(Dispatchers.IO) { thumbnail(context, item) } }
+        finally { thumbnailGate.release() }
     }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp))
         .background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClick = onClick)) {

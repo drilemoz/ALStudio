@@ -1,0 +1,5 @@
+# Validação 0.1.349 (versionCode 350)
+
+Base: ZIP 0.1.348. A confirmação mostra a reserva estimada e o espaço livre interno e bloqueia a confirmação quando insuficiente. O motor verifica a reserva antes da preparação e novamente antes da publicação, usando o tamanho real do MP4 temporário mais 96 MiB. A reserva inicial existente considera duas cópias e margem. Mantém a limpeza e rollback existentes. Se a cópia falhar, a renderização precisa ser refeita; não há retomada parcial nem garantia de espaço em outro volume. O bitrate real pode variar. Não há monitoramento contínuo do disco.
+
+Executados: Kotlin/JVM, 24 combinações de duração (5, 10, 20 e 30 min), resolução (720/1080) e perfil, além de saturação e arredondamento; check_version_sync.py; validate_source.py. Adicionado teste JUnit equivalente. Não executados: compilação Android, JUnit Android, renderização prolongada e teste físico de falta de espaço. Recomenda-se testar 5, 10, 20 e 30 minutos, verificar duração/áudio, cancelar durante codificação, simular armazenamento insuficiente e confirmar ausência de entradas parciais na galeria.

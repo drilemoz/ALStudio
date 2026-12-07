@@ -277,6 +277,12 @@ class ExportEngine(private val context: Context) {
         require(onRenderedFrame == null || onPreviewReady == null)
         require(!isSavingToGallery) { "Aguarde a conclusão do salvamento anterior." }
         cancel()
+        val requiredBytes = VideoExportQuality.minimumFreeBytes(project.durationMs, height, true, preset)
+        val availableBytes = context.cacheDir.usableSpace
+        require(availableBytes >= requiredBytes) {
+            "Espaço insuficiente: necessários aproximadamente ${VideoExportQuality.roundedMiB(requiredBytes)} MiB; " +
+                "disponíveis ${availableBytes / 1048576L} MiB. Reduza a resolução ou qualidade."
+        }
         val preview = onPreviewReady != null
         val previewCanvas = originalAspectOverride?.takeIf { preview && !destination.hasFixedFrame }
             ?.let { transitionOutputSize(it, height) }
@@ -300,7 +306,7 @@ class ExportEngine(private val context: Context) {
             return
         }
         val dir = if (joins.isEmpty()) null else try {
-            require(context.cacheDir.usableSpace > VideoExportQuality.minimumFreeBytes(
+            require(context.cacheDir.usableSpace >= VideoExportQuality.minimumFreeBytes(
                 project.durationMs, height, true, preset)) { "Libere espaço para preparar as transições." }
             File(context.cacheDir, "alstudio-transition-frames-${java.util.UUID.randomUUID()}").also {
                 require(it.mkdir()) { "Não foi possível criar o cache da transição." }
@@ -377,7 +383,7 @@ class ExportEngine(private val context: Context) {
         require(project.clips.isNotEmpty()) { "Projeto sem vídeos" }
         val bitrateBps = VideoExportQuality.videoBitrateBps(height, preset)
         val portraitSize = VideoExportFormatPolicy.dimensions(destination, height)
-        require(context.cacheDir.usableSpace > VideoExportQuality.minimumFreeBytes(
+        require(context.cacheDir.usableSpace >= VideoExportQuality.minimumFreeBytes(
             project.durationMs, height, true, preset)) {
             "Espaço livre insuficiente para exportar em ${height}p no perfil ${preset.label}. " +
                 "Libere armazenamento ou escolha um perfil/resolução menor."
@@ -723,6 +729,9 @@ class ExportEngine(private val context: Context) {
                             // Recusar contêiner incompleto antes de publicar.
                             ExportMp4Inspector.requirePlayable(
                                 ExportMp4Inspector.inspectFile(context, target), expectedAudio)
+                            require(context.cacheDir.usableSpace >= VideoExportQuality.publicationFreeBytes(target.length())) {
+                                "Espaço insuficiente para copiar o MP4 final à galeria. Libere armazenamento e tente novamente."
+                            }
                             savedUri = saveToGallery(target, requestedName)
                             copyElapsedMs = (SystemClock.elapsedRealtime() - copyStartedAtMs)
                                 .coerceAtLeast(0L)

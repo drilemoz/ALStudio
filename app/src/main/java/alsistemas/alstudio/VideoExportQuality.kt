@@ -76,6 +76,16 @@ internal object VideoExportQuality {
             else bytes * 2L + MIN_WORKING_SPACE_BYTES
     }
 
+    /** Reserva para copiar um MP4 já renderizado, com margem de trabalho. */
+    fun publicationFreeBytes(fileBytes: Long): Long {
+        require(fileBytes >= 0L)
+        return if (fileBytes > Long.MAX_VALUE - MIN_WORKING_SPACE_BYTES) Long.MAX_VALUE
+            else fileBytes + MIN_WORKING_SPACE_BYTES
+    }
+
+    fun roundedMiB(bytes: Long): Long = bytes / 1048576L +
+        if (bytes % 1048576L == 0L) 0L else 1L
+
     /** Estimativa para o projeto completo; satura em Int.MAX_VALUE MiB em vez de transbordar. */
     fun estimatedMiBForDuration(durationMs: Long, outputShortSide: Int, withAudio: Boolean,
                                 preset: ExportBitratePreset = ExportBitratePreset.HIGH): Int {

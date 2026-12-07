@@ -500,6 +500,9 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
         val safeName = ProjectNaming.exportName(name)
         val estimated = VideoExportQuality.estimatedMiBForDuration(
             p.durationMs, quality, true, bitratePreset)
+        val requiredBytes = VideoExportQuality.minimumFreeBytes(p.durationMs, quality, true, bitratePreset)
+        val availableBytes = context.cacheDir.usableSpace
+        val storageEnough = availableBytes >= requiredBytes
         ALStudioActionDialog(title = "Tudo pronto para exportar",
             description = "Confira as configurações antes de salvar seu vídeo.",
             icon = Icons.Default.SaveAlt,
@@ -512,7 +515,7 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                     previewPlaying = false
                     exportVm.start(p, quality, safeName, bitratePreset, destination, frameMode, balanceClipAudio)
                 }
-            }, confirmEnabled = !working && p.clips.isNotEmpty()) {
+            }, confirmEnabled = !working && p.clips.isNotEmpty() && storageEnough) {
             Surface(shape = ALStudioShapes.item,
                 color = MaterialTheme.colorScheme.surfaceVariant) {
                 Column(Modifier.fillMaxWidth().padding(14.dp),
@@ -527,6 +530,12 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                     Text("Som: ${activeAudios.size} faixa(s) adicional(is), " +
                         "${if (musicEnabled) "música ativa" else "música ausente/silenciada"}, " +
                         "$pipAudios PiP(s) com áudio habilitado (origem será verificada).", style=MaterialTheme.typography.bodySmall)
+                    Text("Reserva estimada: ${VideoExportQuality.roundedMiB(requiredBytes)} MiB · " +
+                        "livres: ${availableBytes / 1048576L} MiB (armazenamento interno).",
+                        style=MaterialTheme.typography.bodySmall,
+                        color=if (storageEnough) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
+                    if (!storageEnough) Text("Libere espaço ou reduza a qualidade antes de exportar.",
+                        style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.error)
                     Text("Legendas: ${subtitleSummary.valid} visíveis no intervalo do vídeo.",
                         style=MaterialTheme.typography.bodySmall)
                     subtitleSummary.warnings.forEach { warning ->

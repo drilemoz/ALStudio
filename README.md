@@ -1,3 +1,15 @@
+# ALStudio · versão 0.1.349 — Segurança de exportação longa
+
+Reserva estimada exibida na confirmação, bloqueio quando insuficiente, verificação antes da preparação de áudio/transições e nova verificação pelo tamanho real do MP4 antes da cópia. Mantido rollback existente da galeria. SDK 36, versionCode 350 e cinco APKs mantidos. Sem retomada parcial do encoder; testes Android pendentes.
+
+# ALStudio · versão 0.1.348 — Memória e desempenho
+
+Pistas com composição limitada à janela horizontal e margem de pré-carregamento; mantém seleção e extensão. Transições fora da janela não são compostas. Galeria com cache de 12 MiB, até duas decodificações simultâneas e quadros reduzidos nas APIs 26–28 (API 26 ainda decodifica um quadro integral antes de reduzir). SDK 36, versionCode 349 e cinco APKs mantidos. Compilação Android e medição real de RAM pendentes.
+
+# ALStudio · versão 0.1.347 — Navegação de clipes
+
+Lista pesquisável com numeração e horários acumulados, atalhos anterior/próximo e centralização da rolagem em saltos explícitos. Zoom 16× em projetos a partir de dois minutos. A lista usa LazyColumn; as pistas existentes ainda não são virtualizadas. SDK 36, versionCode 348, cinco APKs mantidos. Compilação Android pendente.
+
 # ALStudio · versão 0.1.346 — Equilíbrio de volume
 
 Opção na exportação, ligada por padrão em compilações. Análise local de RMS em até três janelas de cinco segundos por clipe; reduz apenas áudio original sem ajuste manual, tom ou dublagem. Não amplifica áudio baixo, não é LUFS e não altera o projeto. Falhas de leitura da análise mantêm ganho original; validação de fontes continua. Prévia rápida sem efeito; teste renderizado analisa somente os recortes do teste. SDK 36, versionCode 347, cinco APKs mantidos. Compilação Android pendente.

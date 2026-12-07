@@ -16,11 +16,20 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.346"
-    const val VERSION_CODE = 347
+    const val VERSION_NAME = "0.1.349"
+    const val VERSION_CODE = 350
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.349", listOf(
+            ReleaseFeature("storage-349", "Exportação longa", "Confira a reserva de espaço antes de renderizar e antes de salvar na galeria.", "film")
+        )),
+        ReleaseSummary("0.1.348", listOf(
+            ReleaseFeature("memory-348", "Editor mais leve", "Pistas renderizam a região visível; miniaturas usam cache limitado e até duas decodificações simultâneas.", "film")
+        )),
+        ReleaseSummary("0.1.347", listOf(
+            ReleaseFeature("timeline-347", "Navegação de clipes", "Busque clipes por nome ou número, avance por cortes e use zoom de 16× em projetos longos.", "film")
+        )),
         ReleaseSummary("0.1.346", listOf(
             ReleaseFeature("balance-346", "Equilíbrio de volume", "Reduz clipes altos na exportação, preservando ajustes manuais.", "film")
         )),

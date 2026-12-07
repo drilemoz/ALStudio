@@ -1,5 +1,6 @@
 package alsistemas.alstudio
 
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -281,11 +282,19 @@ private fun TimelineLaneBody(kind: TimelineKind, entries: List<TimelineVisualSpa
     onEdit: (TimelineKind,String,TimelineHandle,Long,Long)->Unit,
     onGestureStart:()->Unit,onGestureEnd:()->Unit,
     canEdit: (String)->Boolean = {true},
-    transitions: List<Clip> = emptyList(),onTransition:(Int)->Unit={}) {
+    transitions: List<Clip> = emptyList(),onTransition:(Int)->Unit={},
+    visibleWindow: LongRange = 0L..total) {
     val laneHeight = UnifiedTimelinePolicy.laneHeightDp(kind).dp
     Box(Modifier.width(width).height(laneHeight).padding(vertical=2.dp)
         .clip(RoundedCornerShape(5.dp)).background(tint.copy(alpha=.07f))) {
-        entries.forEach { span ->
+        val visibleEntries = remember(entries, visibleWindow, selected, extendId, kind, total, width) {
+            val minimumVisibleMs = (total * (5f / width.value.coerceAtLeast(1f))).toLong() + 1L
+            entries.filter { span ->
+                span.id == extendId || selected == TimelineSelection(kind, span.id) ||
+                    TimelineViewport.intersects(span.startMs, maxOf(span.durationMs, minimumVisibleMs), visibleWindow)
+            }
+        }
+        visibleEntries.forEach { span ->
             key(kind,span.id) {
                 TimelineSegment(span,kind,total,width,tint,selected==TimelineSelection(kind,span.id),
                     editable=canEdit(span.id),laneHeight=laneHeight,canExtendRight=extendId==span.id,
@@ -299,9 +308,13 @@ private fun TimelineLaneBody(kind: TimelineKind, entries: List<TimelineVisualSpa
             }
         }
         if (transitions.size>1) {
-            var elapsed=0L
-            transitions.dropLast(1).forEachIndexed { index,clip ->
-                elapsed+=clip.durationMs
+            val cuts = remember(transitions) {
+                var elapsed = 0L
+                transitions.dropLast(1).map { clip -> elapsed += clip.durationMs; elapsed }
+            }
+            val marginMs = (total * (18f / width.value.coerceAtLeast(1f))).toLong() + 1L
+            cuts.forEachIndexed { index, elapsed ->
+                if (elapsed < visibleWindow.first - marginMs || elapsed > visibleWindow.last + marginMs) return@forEachIndexed
                 val x=width*(elapsed.toDouble()/total.coerceAtLeast(1L)).toFloat()
                 Box(Modifier.offset(x=x-9.dp).width(18.dp).height(13.dp)
                     .clickable {onTransition(index)}.semantics {
@@ -377,6 +390,16 @@ internal fun UnifiedEditorTimeline(
     val displayTotal = total + if (extending)
         UnifiedTimelinePolicy.endExtensionMs(total, sourceRemaining, zoom) else 0L
     val scroll=rememberScrollState()
+    val navigationScope = rememberCoroutineScope()
+    var navigatorOpen by remember(project.id) { mutableStateOf(false) }
+    fun navigateTo(ms: Long) {
+        onSeekOpened()
+        onSeek(ms)
+        navigationScope.launch {
+            val max = scroll.maxValue
+            if (max != Int.MAX_VALUE) scroll.scrollTo(LongTimelineNavigation.centerOffset(ms, displayTotal, zoom, max))
+        }
+    }
     val verticalScrollState = rememberScrollState()
     // No espaço curto, mantenha a prévia e as ferramentas disponíveis. As pistas continuam acessíveis.
     val maxLaneViewport = UnifiedTimelinePolicy.maxViewportHeightDp(LocalConfiguration.current.screenHeightDp).dp
@@ -424,7 +447,23 @@ internal fun UnifiedEditorTimeline(
         .padding(horizontal=4.dp),verticalArrangement=Arrangement.spacedBy(0.dp)) {
         EditorTimelineHeader(positionMs, project.durationMs, zoom, magnetic, canUndo, canRedo,
             onZoom = { zoom = it }, onMagnet = { magnetic = !magnetic }, onUndo = onUndo, onRedo = onRedo,
-            onSeek = onSeek, onSeekOpened = onSeekOpened)
+            onSeek = { navigateTo(it) }, onSeekOpened = onSeekOpened)
+        if (project.clips.size > 1) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { navigatorOpen = true }, modifier = Modifier.weight(1f)) {
+                    Text("Clipes (${project.clips.size})")
+                }
+                TextButton(onClick = { navigateTo(LongTimelineNavigation.previous(project.clips.map { it.durationMs }, positionMs)) }) { Text("Anterior") }
+                TextButton(onClick = { navigateTo(LongTimelineNavigation.next(project.clips.map { it.durationMs }, positionMs)) }) { Text("Próximo") }
+            }
+        }
+        if (navigatorOpen) LongTimelineClipSheet(project.clips, positionMs, onDismiss = { navigatorOpen = false },
+            onChoose = { id, start ->
+                selected = TimelineSelection(if (project.clips.firstOrNull { it.id == id }?.isImage == true) TimelineKind.MAIN_IMAGE else TimelineKind.MAIN_VIDEO, id)
+                onSelectClip(id)
+                navigateTo(start)
+                navigatorOpen = false
+            })
         Row(Modifier.fillMaxWidth().heightIn(max = maxLaneViewport).verticalScroll(verticalScrollState),
             verticalAlignment=Alignment.Top) {
             Column(Modifier.width(62.dp),verticalArrangement=Arrangement.spacedBy(0.dp)) {
@@ -452,6 +491,11 @@ internal fun UnifiedEditorTimeline(
             BoxWithConstraints(Modifier.weight(1f)) {
                 val viewportWidth = maxWidth
                 val stripWidth=maxWidth*zoom*(displayTotal.toDouble()/total).toFloat()
+                val viewportPx = with(LocalDensity.current) { viewportWidth.toPx() }.coerceAtLeast(1f)
+                val stripPx = with(LocalDensity.current) { stripWidth.toPx() }.coerceAtLeast(1f)
+                val visibleWindow by remember(scroll, viewportPx, stripPx, displayTotal) {
+                    derivedStateOf { TimelineViewport.window(scroll.value, viewportPx, stripPx, displayTotal) }
+                }
                 Box(Modifier.fillMaxWidth().horizontalScroll(scroll)) {
                     Box(Modifier.width(stripWidth).height(rulerHeight+lanesHeight)) {
                         Column(Modifier.fillMaxSize()) {
@@ -494,7 +538,7 @@ internal fun UnifiedEditorTimeline(
                                         onGestureStart=onGestureStart,onGestureEnd=onGestureEnd,
                                         canEdit={id -> isEditable(kinds[index],id)},
                                         transitions=if(kind == transitionLane)project.clips else emptyList(),
-                                        onTransition=onTransition)
+                                        onTransition=onTransition, visibleWindow=visibleWindow)
                                 }
                             }
                         }

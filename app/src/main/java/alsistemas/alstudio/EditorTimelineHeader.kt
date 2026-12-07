@@ -52,7 +52,7 @@ internal fun EditorTimelineHeader(positionMs: Long, durationMs: Long, zoom: Int,
                             style = MaterialTheme.typography.labelMedium)
                     }
                     DropdownMenu(expanded = zoomOpen, onDismissRequest = { zoomOpen = false }) {
-                        TimelineZoomItems(zoom) { level -> onZoom(level); zoomOpen = false }
+                        TimelineZoomItems(zoom, durationMs) { level -> onZoom(level); zoomOpen = false }
                     }
                 }
             }
@@ -68,7 +68,7 @@ internal fun EditorTimelineHeader(positionMs: Long, durationMs: Long, zoom: Int,
                 }
                 DropdownMenu(expanded = optionsOpen, onDismissRequest = { optionsOpen = false }) {
                     if (layout == EditorTimelineHeaderPolicy.Layout.MENU) {
-                        TimelineZoomItems(zoom) { level -> onZoom(level); optionsOpen = false }
+                        TimelineZoomItems(zoom, durationMs) { level -> onZoom(level); optionsOpen = false }
                         HorizontalDivider()
                     }
                     DropdownMenuItem(text = { Text(magneticDescription) },
@@ -89,8 +89,8 @@ internal fun EditorTimelineHeader(positionMs: Long, durationMs: Long, zoom: Int,
 }
 
 @Composable
-private fun TimelineZoomItems(zoom: Int, onChoose: (Int) -> Unit) {
-    EditorTimelineHeaderPolicy.zoomLevels.forEach { level ->
+private fun TimelineZoomItems(zoom: Int, durationMs: Long, onChoose: (Int) -> Unit) {
+    (EditorTimelineHeaderPolicy.zoomLevels + if (durationMs >= 120_000L) listOf(16) else emptyList()).forEach { level ->
         DropdownMenuItem(text = { Text("Zoom ${level}×") },
             leadingIcon = { if (zoom == level) Icon(Icons.Default.Check, "Selecionado") },
             onClick = { onChoose(level) })
