@@ -41,9 +41,11 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
     var previewTime by remember(p.id) { mutableLongStateOf(pip?.startAtMs ?: 0L) }
     val canvasIndex=AdaptiveVideoLayout.activeClipIndex(p.clips.map { it.durationMs },previewTime)
     val canvasClip=p.clips.getOrNull(canvasIndex)
-    val canvasAspect=remember(canvasClip?.uri,canvasClip?.isImage) {
+    val canvasSourceAspect=remember(canvasClip?.uri,canvasClip?.isImage) {
         canvasClip?.let { mediaAspect(context,it.uri,it.isImage) } ?: 16f/9f
     }
+    val canvasAspect = p.outputDestination.aspectRatio ?: canvasSourceAspect
+    val sideAnchors = SideBranding.anchors(p.outputDestination, p.outputFrameMode, canvasSourceAspect)
     var expanded by remember(p.id) { mutableStateOf<String?>(null) }
     var panelVisible by remember(p.id) { mutableStateOf(false) }
     var optionsVisible by remember(p.id) { mutableStateOf(false) }
@@ -191,7 +193,7 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
                     AndroidView(factory = { previewPlayer(it).apply {
                         this.player = player
                         useController = false
-                    } }, update = { it.player = player }, modifier = Modifier.fillMaxSize())
+                    } }, update = { it.player = player; configureExportPreviewFrame(it, p.outputFrameMode == VerticalFrameMode.CENTER_CROP && p.outputDestination.hasFixedFrame) }, modifier = Modifier.fillMaxSize())
                     p.overlays.forEach { layer ->
                         val active = previewTime >= layer.startAtMs &&
                             previewTime < layer.startAtMs + layer.durationMs
@@ -300,6 +302,18 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
                             "position" -> {
                                 Text("Escolha um dos nove pontos. Os atalhos deixam um espaço até a borda. Para sobrepor ou reposicionar PiPs em conflito, revise a confirmação.",
                                     style = MaterialTheme.typography.bodySmall)
+                                if (pip != null && pip.isImage && sideAnchors != null) {
+                                    Text("Logotipo nas laterais", style = MaterialTheme.typography.titleSmall)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        listOf("Esquerda" to sideAnchors.first, "Direita" to sideAnchors.second).forEach { (label, x) ->
+                                            OutlinedButton(onClick = {
+                                                val scale = SideBranding.logoScale(pip.scale, sourceAspect, canvasAspect, sideAnchors.first * 2f)
+                                                onChange(pip.copy(x = x, y = .5f, scale = scale, fitMode = OverlayEditorLogic.FIT))
+                                            }, modifier = Modifier.weight(1f)) { Text(label) }
+                                        }
+                                    }
+                                    Text("Ajuste a duração para cobrir toda a compilação, se desejar.", style = MaterialTheme.typography.bodySmall)
+                                }
                                 val names = listOf("Superior esquerdo", "Superior central", "Superior direito",
                                     "Meio esquerdo", "Centro", "Meio direito",
                                     "Inferior esquerdo", "Inferior central", "Inferior direito")

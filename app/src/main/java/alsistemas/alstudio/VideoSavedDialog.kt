@@ -63,7 +63,7 @@ internal fun VideoSavedDialog(
     var savedDraft by remember(uri) { mutableStateOf(initialPublicationDraft ?: VideoPublicationDraft()) }
     val onSaveLatest by rememberUpdatedState(onPublicationDraftSave)
     var draftSaveError by remember(uri) { mutableStateOf(false) }
-    fun currentDraft() = VideoPublicationDraft(description, hashtags)
+    fun currentDraft() = VideoPublicationDraft(description, hashtags, savedDraft.chaptersText)
     fun persistDraft(): Boolean {
         val draft = currentDraft()
         if (draft == savedDraft || onSaveLatest == null) return true

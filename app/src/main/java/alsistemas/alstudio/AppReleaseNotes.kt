@@ -16,11 +16,20 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.365"
-    const val VERSION_CODE = 366
+    const val VERSION_NAME = "0.1.368"
+    const val VERSION_CODE = 369
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.368", listOf(
+            ReleaseFeature("export-budget-368", "Exportação prolongada", "Limita quadros temporários de transição e evita reabrir mídias repetidas na validação.", "film")
+        )),
+        ReleaseSummary("0.1.367", listOf(
+            ReleaseFeature("manual-chapters-367", "Capítulos editáveis", "Edite e salve os capítulos do projeto antes de copiar.", "film")
+        )),
+        ReleaseSummary("0.1.366", listOf(
+            ReleaseFeature("side-branding-366", "Identidade nas laterais", "Atalhos para textos e imagens nas margens horizontais.", "film")
+        )),
         ReleaseSummary("0.1.365", listOf(
             ReleaseFeature("adaptive-audio-365", "Equilíbrio adaptativo", "Reduz clipes altos conforme o nível típico da compilação.", "film")
         )),

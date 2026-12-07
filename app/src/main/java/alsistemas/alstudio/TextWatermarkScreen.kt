@@ -48,9 +48,11 @@ internal fun TextWatermarkScreen(p: VideoProject, back: () -> Unit, atMs: Long,
     val frameMs = previewMs.coerceIn(0L, (total - 1L).coerceAtLeast(0L))
     val index = AdaptiveVideoLayout.activeClipIndex(lengths, frameMs)
     val clip = p.clips.getOrNull(index)
-    val aspect = remember(clip?.uri, clip?.isImage) {
+    val sourceAspect = remember(clip?.uri, clip?.isImage) {
         clip?.let { mediaAspect(context, it.uri, it.isImage) } ?: 16f / 9f
     }
+    val aspect = p.outputDestination.aspectRatio ?: sourceAspect
+    val sideAnchors = SideBranding.anchors(p.outputDestination, p.outputFrameMode, sourceAspect)
     val cue = remember(draft, p.clips) { draft.toSubtitle(p.clips) }
     val scopeIndex = p.clips.indexOfFirst { it.id == draft.clipId }
     val validScope = draft.clipId == null || scopeIndex >= 0
@@ -125,7 +127,7 @@ internal fun TextWatermarkScreen(p: VideoProject, back: () -> Unit, atMs: Long,
             AndroidView(factory = { ctx -> previewPlayer(ctx).apply {
                 this.player = player
                 useController = false
-            } }, update = { it.player = player }, modifier = Modifier.fillMaxSize())
+            } }, update = { it.player = player; configureExportPreviewFrame(it, p.outputFrameMode == VerticalFrameMode.CENTER_CROP && p.outputDestination.hasFixedFrame) }, modifier = Modifier.fillMaxSize())
             p.overlays.forEach { layer ->
                 if (frameMs >= layer.startAtMs && frameMs - layer.startAtMs < layer.durationMs) {
                     key(layer.id) {
@@ -229,6 +231,14 @@ internal fun TextWatermarkScreen(p: VideoProject, back: () -> Unit, atMs: Long,
                             Text("Guias de segurança (apenas prévia)", Modifier.weight(1f),
                                 style = MaterialTheme.typography.bodySmall)
                             Switch(checked = guides, onCheckedChange = { guides = it })
+                        }
+                        if (sideAnchors != null) {
+                            Text("Laterais do vídeo", style = MaterialTheme.typography.titleSmall)
+                            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                OutlinedButton(onClick = { draft = draft.copy(x = sideAnchors.first, y = .5f) }, modifier = Modifier.weight(1f)) { Text("Esquerda") }
+                                OutlinedButton(onClick = { draft = draft.copy(x = sideAnchors.second, y = .5f) }, modifier = Modifier.weight(1f)) { Text("Direita") }
+                            }
+                            Text("Confira se o texto cabe na margem de cada clipe.", style = MaterialTheme.typography.bodySmall)
                         }
                         Text("Posição rápida", style = MaterialTheme.typography.titleSmall)
                         val positions = listOf(

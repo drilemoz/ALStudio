@@ -53,16 +53,22 @@ internal object JunctionTransitionFrames {
         try {
             retriever.setDataSource(context, Uri.parse(side.clip.uri))
             val aspect = mediaAspect(context, side.clip.uri, false)
-            val (width, height) = transitionOutputSize(aspect, shortSide)
+            val (width, height) = boundedTransitionFrameSize(transitionOutputSize(aspect, shortSide), shortSide)
             val atUs = side.sourceStartMs.coerceAtLeast(0L) * 1000L
             val frame = if (Build.VERSION.SDK_INT >= 27)
                 retriever.getScaledFrameAtTime(atUs, MediaMetadataRetriever.OPTION_CLOSEST, width, height)
             else retriever.getFrameAtTime(atUs, MediaMetadataRetriever.OPTION_CLOSEST)
             requireNotNull(frame) { "Não foi possível obter o quadro de apoio de ${side.clip.title}." }
             try {
-                require(file.outputStream().buffered().use { frame.compress(Bitmap.CompressFormat.JPEG, 94, it) }) {
-                    "Não foi possível gravar o quadro temporário da transição."
-                }
+                val scaled = if (Build.VERSION.SDK_INT < 27 && (frame.width > width || frame.height > height)) {
+                    val (w, h) = boundedTransitionFrameSize(frame.width to frame.height, shortSide)
+                    Bitmap.createScaledBitmap(frame, w, h, true)
+                } else frame
+                try {
+                    require(file.outputStream().buffered().use { scaled.compress(Bitmap.CompressFormat.JPEG, 94, it) }) {
+                        "Não foi possível gravar o quadro temporário da transição."
+                    }
+                } finally { if (scaled !== frame) scaled.recycle() }
             } finally { frame.recycle() }
         } finally { retriever.release() }
     }

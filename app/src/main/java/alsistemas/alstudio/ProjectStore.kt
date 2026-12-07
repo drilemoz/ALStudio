@@ -246,13 +246,15 @@ data class AudioTrack(
 /** Rascunho de publicação vinculado ao ID do projeto (nenhuma mídia ou chave de API).
  * Rascunhos incompletos também são salvos; copiar exige as regras de VideoCaptionPolicy.
  */
-data class VideoPublicationDraft(val description: String = "", val hashtags: String = "") {
-    fun json(): JSONObject = JSONObject().put("description", description).put("hashtags", hashtags)
+data class VideoPublicationDraft(val description: String = "", val hashtags: String = "", val chaptersText: String? = null) {
+    fun json(): JSONObject = JSONObject().put("description", description).put("hashtags", hashtags).put("chaptersText", chaptersText ?: JSONObject.NULL)
     companion object {
         const val MAX_FIELD_LENGTH = 400
+        const val MAX_CHAPTERS_LENGTH = 32000
         fun read(json: JSONObject?): VideoPublicationDraft? = json?.let {
             VideoPublicationDraft(it.optString("description").take(MAX_FIELD_LENGTH),
-                it.optString("hashtags").take(MAX_FIELD_LENGTH))
+                it.optString("hashtags").take(MAX_FIELD_LENGTH),
+                if (it.isNull("chaptersText")) null else it.optString("chaptersText").take(MAX_CHAPTERS_LENGTH))
         }
     }
 }

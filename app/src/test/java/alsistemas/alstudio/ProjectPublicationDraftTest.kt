@@ -43,4 +43,10 @@ class ProjectPublicationDraftTest {
         assertEquals(VideoPublicationDraft.MAX_FIELD_LENGTH, result.description.length)
         assertEquals(VideoPublicationDraft.MAX_FIELD_LENGTH, result.hashtags.length)
     }
+    @Test fun manualChaptersRoundtripAndLegacyFallback() {
+        val draft = VideoPublicationDraft(chaptersText = "00:00 A\n00:10 B\n00:20 C")
+        assertEquals(draft, VideoPublicationDraft.read(draft.json()))
+        assertNull(VideoPublicationDraft.read(JSONObject())?.chaptersText)
+        assertEquals("", VideoPublicationDraft.read(VideoPublicationDraft(chaptersText = "").json())?.chaptersText)
+    }
 }

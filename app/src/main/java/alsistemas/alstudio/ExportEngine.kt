@@ -203,21 +203,23 @@ class ExportEngine(private val context: Context) {
     }
 
     private fun validateSources(project: VideoProject) {
+        // A mídia repetida ainda tem cada corte validado, mas só abre o descritor uma vez.
+        val checkedUris = mutableSetOf<String>()
         for ((index, clip) in project.clips.withIndex()) {
             require(ExportTimingPolicy.validClip(clip.startMs, clip.endMs, clip.sourceDurationMs)) {
                 "Trecho ${index + 1} possui início/fim inválidos; revise o corte antes de exportar."
             }
-            checkReadable(clip.uri, if (clip.isImage) "Imagem ${index + 1}" else "Vídeo ${index + 1}",
+            if (checkedUris.add(clip.uri)) checkReadable(clip.uri, if (clip.isImage) "Imagem ${index + 1}" else "Vídeo ${index + 1}",
                 Target.MAIN_IMAGE.takeIf { clip.isImage })
         }
         project.overlays.forEachIndexed { index, overlay ->
-            checkReadable(overlay.uri, "PiP ${index + 1}", Target.pip(overlay.isImage))
+            if (checkedUris.add(overlay.uri)) checkReadable(overlay.uri, "PiP ${index + 1}", Target.pip(overlay.isImage))
         }
         ExportAudioPolicy.activeExtraTracks(project).forEachIndexed { index, audio ->
-            checkReadable(audio.uri, "Áudio ${index + 1}")
+            if (checkedUris.add(audio.uri)) checkReadable(audio.uri, "Áudio ${index + 1}")
         }
         ExportAudioPolicy.activeMusic(project)?.let {
-            checkReadable(it.uri, "Música")
+            if (checkedUris.add(it.uri)) checkReadable(it.uri, "Música")
         }
         require(context.cacheDir.usableSpace >= 32L * 1024L * 1024L) {
             "Pouco espaço livre para gerar o MP4 temporário. Libere armazenamento e tente novamente."

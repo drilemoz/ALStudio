@@ -1,3 +1,15 @@
+# ALStudio · versão 0.1.368 — Exportação prolongada
+
+Validação abre cada URI uma vez por exportação, mantendo a validação de todos os cortes. Quadros JPEG de apoio de transições limitados a duas vezes o lado curto solicitado (máximo 4096 pixels), preservando a proporção e a resolução final. API 26 reduz após decodificar o quadro. SDK 36, versionCode 369 e cinco APKs mantidos. Build Android pendente. Próximas etapas: metadados de tamanho/resolução na galeria e correção ortográfica Gemini preservando falas e horários.
+
+# ALStudio · versão 0.1.367 — Capítulos editáveis
+
+Edição manual de títulos e horários em texto, validação de ordem, início zero, três capítulos e intervalos mínimos de dez segundos. Rascunho persistido por projeto, preservado no diálogo de exportação; restauração dos capítulos automáticos. Limite de 32 mil caracteres; horários manuais não são recalculados após alterações de montagem. SDK 36, versionCode 368, cinco APKs mantidos. Compilação Android pendente.
+
+# ALStudio · versão 0.1.366 — Identidade nas laterais
+
+Atalhos de posição para marca de texto e imagem PiP nas margens de clipes estreitos em 16:9 sem recorte. Prévia das camadas acompanha o formato fixo do projeto. A escala do logo é limitada à margem do clipe atual; textos longos e clipes de outras proporções exigem revisão. Reutiliza camadas e persistência existentes. SDK 36, versionCode 367. Compilação Android pendente.
+
 # ALStudio · versão 0.1.365 — Equilíbrio adaptativo de áudio
 
 O equilíbrio de exportação calcula a mediana RMS dos clipes elegíveis e limita o alvo entre 0,08 e 0,14; reduz somente clipes altos, com ganho mínimo 0,25. Mantém ajustes manuais, dublagem, silêncio e análise local. Não mede LUFS nem picos reais. SDK 36, versionCode 366 e cinco APKs preservados. Compilação Android pendente.

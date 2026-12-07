@@ -33,11 +33,12 @@ internal fun ProjectPublicationScreen(
     var hashtags by remember(project.id) {
         mutableStateOf(project.publicationDraft?.hashtags.orEmpty())
     }
+    var manualChapters by remember(project.id) { mutableStateOf(project.publicationDraft?.chaptersText) }
     var saved by remember(project.id) { mutableStateOf(project.publicationDraft ?: VideoPublicationDraft()) }
     var error by remember(project.id) { mutableStateOf(false) }
     var copied by remember(project.id) { mutableStateOf(false) }
     val latestSave by rememberUpdatedState(onSave)
-    fun current() = VideoPublicationDraft(description, hashtags)
+    fun current() = VideoPublicationDraft(description, hashtags, manualChapters)
     fun persist(): Boolean {
         val draft = current()
         if (draft == saved) return true
@@ -46,7 +47,7 @@ internal fun ProjectPublicationScreen(
         error = !success
         return success
     }
-    LaunchedEffect(project.id, description, hashtags) {
+    LaunchedEffect(project.id, description, hashtags, manualChapters) {
         if (current() != saved) {
             delay(650)
             persist()
@@ -123,25 +124,34 @@ internal fun ProjectPublicationScreen(
         val chapters = remember(project.clips) {
             YouTubeChapters.generate(project.clips.map { it.title to it.durationMs })
         }
-        var chaptersCopied by remember(project.id, chapters) { mutableStateOf(false) }
-        Text("Gerados pela ordem e duração dos clipes aparados. Cortes próximos são agrupados para manter capítulos de pelo menos 10 segundos. Copie separadamente da descrição curta.",
+        val chapterText = manualChapters ?: chapters.joinToString("\n")
+        val durationMs = remember(project.clips) { project.clips.sumOf { it.durationMs.coerceAtLeast(1L) } }
+        val chapterError = remember(chapterText, durationMs) { YouTubeChapters.validationError(chapterText, durationMs) }
+        var chaptersCopied by remember(project.id, chapterText) { mutableStateOf(false) }
+        Text("Edite os títulos e horários, adicione ou remova linhas. Os capítulos são salvos no projeto e copiados separadamente da descrição curta.",
             style = MaterialTheme.typography.bodySmall)
-        if (chapters.isEmpty()) {
-            Text("O projeto ainda não permite três capítulos de pelo menos 10 segundos.",
-                style = MaterialTheme.typography.bodySmall)
-        } else {
-            OutlinedTextField(value = chapters.joinToString("\n"), onValueChange = {},
-                readOnly = true, modifier = Modifier.fillMaxWidth(), label = { Text("${chapters.size} capítulos") },
-                minLines = 3, maxLines = 8)
-            OutlinedButton(onClick = {
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                clipboard?.setPrimaryClip(ClipData.newPlainText("Capítulos YouTube", chapters.joinToString("\n")))
-                chaptersCopied = clipboard != null
-            }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Default.ContentCopy, contentDescription = null)
-                Spacer(Modifier.width(6.dp))
-                Text(if (chaptersCopied) "Capítulos copiados" else "Copiar capítulos")
+        OutlinedTextField(value = chapterText, onValueChange = {
+            manualChapters = it.take(VideoPublicationDraft.MAX_CHAPTERS_LENGTH)
+        }, modifier = Modifier.fillMaxWidth(), label = { Text("Capítulos (um por linha)") },
+            minLines = 3, maxLines = 8, isError = chapterError != null)
+        if (chapterError != null) Text(chapterError, color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall)
+        if (manualChapters != null) {
+            Text("Capítulos manuais: revise os horários se modificar a montagem.", style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick = { manualChapters = null; chaptersCopied = false }, modifier = Modifier.fillMaxWidth()) {
+                Text("Restaurar capítulos automáticos")
             }
+        }
+        OutlinedButton(onClick = {
+            if (persist()) {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                clipboard?.setPrimaryClip(ClipData.newPlainText("Capítulos YouTube", chapterText.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")))
+                chaptersCopied = clipboard != null
+            }
+        }, enabled = chapterError == null, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.ContentCopy, contentDescription = null)
+            Spacer(Modifier.width(6.dp))
+            Text(if (chaptersCopied) "Capítulos copiados" else "Copiar capítulos")
         }
     }
 }
