@@ -144,6 +144,14 @@ internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolea
     var pendingExitEditor by remember { mutableStateOf(false) }
     var pendingNewProjectName by remember { mutableStateOf(false) }
     var newProjectName by rememberSaveable { mutableStateOf("Meu vídeo") }
+    var newCompilation by rememberSaveable { mutableStateOf(false) }
+    val compilationPrefs = remember(context) { context.getSharedPreferences("compilation_bookends", 0) }
+    var introUri by rememberSaveable { mutableStateOf(compilationPrefs.getString("intro", "").orEmpty()) }
+    var outroUri by rememberSaveable { mutableStateOf(compilationPrefs.getString("outro", "").orEmpty()) }
+    var includeIntro by rememberSaveable { mutableStateOf(true) }
+    var includeOutro by rememberSaveable { mutableStateOf(true) }
+    var showBookends by rememberSaveable { mutableStateOf(false) }
+    var pickingIntro by rememberSaveable { mutableStateOf(true) }
     var catalogAlertDismissed by rememberSaveable { mutableStateOf(false) }
     val dark = when (theme) {
         "Claro" -> false
@@ -269,8 +277,10 @@ internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolea
     fun importVideoClips(uris: List<Uri>, persistDocumentAccess: Boolean) {
         if (uris.isEmpty()) return
         val request = VideoImportRequest(project?.id.orEmpty(), pendingPicker == "new")
-        val importTarget = if (request.createNew) VideoProject() else project ?: VideoProject()
+        val importTarget = if (request.createNew) VideoProject(compilation = newCompilation) else project ?: VideoProject()
         val selectedBeforePicker = selectedClip
+        val intro = introUri.takeIf { request.createNew && importTarget.compilation && includeIntro && it.isNotBlank() }
+        val outro = outroUri.takeIf { request.createNew && importTarget.compilation && includeOutro && it.isNotBlank() }
         val origin = MediaTaskOrigin(project?.id.orEmpty(), screen, mediaAction)
         startMediaTask(MediaTaskKind.VIDEO, origin) {
             val imported = mediaTasks.videos(uris, persistDocumentAccess, importTarget.id)
@@ -291,11 +301,28 @@ internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolea
                 screen = "editor"
                 return@startMediaTask
             }
-            val base = projectSession.append(importTarget, imported.clips, createNew = false)
+            suspend fun loadBookend(value: String?): ClipImportBatch? {
+                if (value == null) return null
+                return try {
+                    mediaTasks.videos(listOf(Uri.parse(value)), true, importTarget.id)
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    DiagnosticRecorder.exception("compilation_bookend_import", failure)
+                    ClipImportBatch(emptyList(), 1)
+                }
+            }
+            val head = loadBookend(intro)
+            val tail = loadBookend(outro)
+            if (!origin.matches(project?.id.orEmpty(), screen, mediaAction)) return@startMediaTask
+            if (head?.rejected == 1 || tail?.rejected == 1) android.widget.Toast.makeText(context,
+                "Abertura ou encerramento indisponível; revise os clipes.", android.widget.Toast.LENGTH_LONG).show()
+            val ordered = head?.clips.orEmpty() + imported.clips + tail?.clips.orEmpty()
+            val base = projectSession.append(importTarget, ordered, createNew = false)
             val updated = if (request.createNew) base.copy(title = ProjectNaming.title(newProjectName)) else base
             if (request.createNew) projectSession.beginNew(ClipAudioBindings.pruneDeleted(updated))
             else if (!write(updated)) return@startMediaTask
-            if (selectedClip.isBlank()) selectedClip = imported.clips.first().id
+            if (selectedClip.isBlank()) selectedClip = ordered.first().id
             screen = "editor"
             if (imported.rejected > 0) android.widget.Toast.makeText(context,
                 "Alguns vídeos não puderam ser importados", android.widget.Toast.LENGTH_LONG).show()
@@ -311,6 +338,18 @@ internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolea
             mediaController.persistReadAccess(uri)
             incomingMainImage = uri
             screen = "editor"
+        }
+    }
+    val bookendPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            mediaController.persistReadAccess(uri)
+            val persisted = context.contentResolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
+            if (persisted) {
+                val key = if (pickingIntro) "intro" else "outro"
+                compilationPrefs.edit().putString(key, uri.toString()).apply()
+                if (pickingIntro) { introUri = uri.toString(); includeIntro = true }
+                else { outroUri = uri.toString(); includeOutro = true }
+            } else android.widget.Toast.makeText(context, "O arquivo não permite acesso permanente. Escolha outro.", android.widget.Toast.LENGTH_LONG).show()
         }
     }
     val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -432,7 +471,8 @@ internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolea
         } else Modifier
         Surface(modifier = Modifier.fillMaxSize().then(tapMonitor), color = MaterialTheme.colorScheme.background) {
             when (screen) {
-                "home" -> MainHome(projects, onCreate = { newProjectName = "Meu vídeo"; pendingNewProjectName = true },
+                "home" -> MainHome(projects, onCreate = { newCompilation = false; newProjectName = "Meu vídeo"; pendingNewProjectName = true },
+                    onCompilation = { newCompilation = true; newProjectName = "Minha compilação"; pendingNewProjectName = true },
                     onOpen = { openProject(it.id) },
                     onRename = { pendingProjectRename = it; projectRenameInput = it.title },
                     onDelete = { pendingProjectDelete = it },
@@ -608,7 +648,8 @@ internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolea
                     "image_insert" -> GalleryScope.IMAGES_ONLY
                     "new", "append", "audio_extract" -> GalleryScope.VIDEOS
                     else -> GalleryScope.IMAGES_AND_VIDEOS
-                }, allowMultiple = mediaAction == "new" || mediaAction == "append")
+                }, allowMultiple = mediaAction == "new" || mediaAction == "append",
+                    compilation = mediaAction == "new" && newCompilation)
                 "transition" -> project?.let { TransitionScreen(it, ::back, { write(it) }, selectedBoundary) }
                 "autosubtitle" -> project?.let { current -> AutoSubtitleScreen(current, ::back,
                     onManageModel = { previous = "autosubtitle"; screen = "speech_model" },
@@ -666,8 +707,19 @@ internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolea
             onConfirm = {
                 newProjectName = ProjectNaming.title(newProjectName)
                 pendingNewProjectName = false
-                pendingPicker = "new"; selectedClip = ""; openGallery("home", "new")
+                if (newCompilation) { includeIntro = true; includeOutro = true; showBookends = true }
+                else { pendingPicker = "new"; selectedClip = ""; openGallery("home", "new") }
             }, onCancel = { pendingNewProjectName = false })
+        if (showBookends) CompilationBookendsDialog(
+            introUri, outroUri, includeIntro, includeOutro,
+            onIntro = { includeIntro = it }, onOutro = { includeOutro = it },
+            choose = { isIntro -> pickingIntro = isIntro; bookendPicker.launch(arrayOf("video/*")) },
+            clear = { isIntro ->
+                if (isIntro) introUri = "" else outroUri = ""
+                compilationPrefs.edit().remove(if (isIntro) "intro" else "outro").apply()
+            }, onContinue = {
+                showBookends = false; pendingPicker = "new"; selectedClip = ""; openGallery("home", "new")
+            }, onCancel = { showBookends = false })
         pendingProjectRename?.let { target ->
             RenameProjectDialog(target.title, projectRenameInput,
                 onNameChange = { projectRenameInput = it },

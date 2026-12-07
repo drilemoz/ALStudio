@@ -125,12 +125,13 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
     val exportPreviewAspect=remember(exportPreviewClip?.uri, exportPreviewClip?.isImage) {
         exportPreviewClip?.let { mediaAspect(context,it.uri,it.isImage) } ?: 16f/9f
     }
-    var destinationId by rememberSaveable(p.id) { mutableStateOf(ExportDestination.ORIGINAL.name) }
-    var frameModeId by rememberSaveable(p.id) { mutableStateOf(VerticalFrameMode.FIT.name) }
+    var balanceClipAudio by rememberSaveable(p.id) { mutableStateOf(p.compilation) }
+    var destinationId by rememberSaveable(p.id) { mutableStateOf(if (p.compilation) ExportDestination.HORIZONTAL.name else ExportDestination.ORIGINAL.name) }
+    var frameModeId by rememberSaveable(p.id) { mutableStateOf(if (p.compilation) VerticalFrameMode.BLUR.name else VerticalFrameMode.FIT.name) }
     var showFrameGuides by rememberSaveable(p.id) { mutableStateOf(false) }
     val destination = ExportDestination.fromId(destinationId)
     val frameMode = VerticalFrameMode.fromId(frameModeId)
-    val previewAspect = if (destination.isVertical) 9f / 16f else exportPreviewAspect
+    val previewAspect = destination.aspectRatio ?: exportPreviewAspect
     DisposableEffect(previewPlayer) { onDispose {previewPlayer.release()} }
     LaunchedEffect(p.clips) {
         previewPlayer.setMediaItems(p.clips.map { clip ->
@@ -252,25 +253,26 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.fillMaxWidth()) {
                 listOf(
                     Triple(ExportDestination.ORIGINAL,Icons.Default.Movie,"Original"),
-                    Triple(ExportDestination.VERTICAL,Icons.Default.Videocam,"Vertical 9:16")
+                    Triple(ExportDestination.VERTICAL,Icons.Default.Videocam,"Vertical 9:16"),
+                    Triple(ExportDestination.HORIZONTAL,Icons.Default.AspectRatio,"Horizontal 16:9")
                 ).forEach { (item, icon, label) ->
-                    CompactExportOption(label,icon,destination.isVertical==item.isVertical,!working,
+                    CompactExportOption(label,icon,destination==item,!working,
                         Modifier.weight(1f).height(62.dp)) {
-                        if (destination.isVertical != item.isVertical) {
+                        if (destination != item) {
                             destinationId=item.name
                         }
                     }
                 }
             }
-            Text(if(destination.isVertical) "Proporção vertical 9:16" else "Mantém a proporção do vídeo",
+            Text(if(destination.hasFixedFrame) VideoExportFormatPolicy.requestedLabel(destination, quality) else "Mantém a proporção do vídeo",
                 fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier=Modifier.padding(top=4.dp))
             Spacer(Modifier.height(10.dp))
-            if (destination.isVertical) {
+            if (destination.hasFixedFrame) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.SpaceBetween) {
                     CompactExportLabel("Enquadramento",Icons.Default.AspectRatio)
-                    Text("9:16 vertical",style=MaterialTheme.typography.labelSmall,
+                    Text(destination.label,style=MaterialTheme.typography.labelSmall,
                         color=MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Spacer(Modifier.height(5.dp))
@@ -286,7 +288,17 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                         frameModeId=VerticalFrameMode.CENTER_CROP.name
                     }
                 }
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                Spacer(Modifier.height(5.dp))
+                CompactExportOption("Fundo desfocado", Icons.Default.AspectRatio,
+                    frameMode==VerticalFrameMode.BLUR,!working,
+                    Modifier.fillMaxWidth().height(44.dp),horizontal=true) {
+                    frameModeId=VerticalFrameMode.BLUR.name
+                }
+                if (frameMode==VerticalFrameMode.BLUR) {
+                    Text("A prévia rápida mostra o enquadramento. Use o trecho renderizado para conferir o desfoque.",
+                        fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (destination.isVertical) Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.SpaceBetween) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Checkbox(checked=showFrameGuides,onCheckedChange={
@@ -309,7 +321,7 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                         lineHeight=14.sp)
                 }
             }
-            if(destination.isVertical) {
+            if(destination.hasFixedFrame) {
             Surface(onClick={previewExpanded=!previewExpanded},
                 modifier=Modifier.fillMaxWidth(),shape=ALStudioShapes.card,
                 color=MaterialTheme.colorScheme.surfaceVariant.copy(alpha=.48f)) {
@@ -342,11 +354,11 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                         AndroidView(factory={previewPlayer(it).apply {
                                 player=previewPlayer; useController=false
                                 configureExportPreviewFrame(this,
-                                    destination.isVertical && frameMode==VerticalFrameMode.CENTER_CROP)
+                                    destination.hasFixedFrame && frameMode==VerticalFrameMode.CENTER_CROP)
                             }},modifier=Modifier.fillMaxSize(),update={
                                 it.player=previewPlayer
                                 configureExportPreviewFrame(it,
-                                    destination.isVertical && frameMode==VerticalFrameMode.CENTER_CROP)
+                                    destination.hasFixedFrame && frameMode==VerticalFrameMode.CENTER_CROP)
                             })
                         p.clips.getOrNull(exportClipIndex)?.let { clip ->
                             val clipStart=p.clips.take(exportClipIndex).sumOf { it.durationMs }
@@ -409,6 +421,14 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
             }
             Spacer(Modifier.height(12.dp))
             CompactExportLabel("Áudio e legendas na exportação", Icons.Default.Subtitles)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Equilibrar volume dos clipes")
+                    Text("Reduz clipes altos; preserva ajustes manuais, silêncio, música e dublagem. A análise local pode demorar.",
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                Switch(checked = balanceClipAudio, onCheckedChange = { balanceClipAudio = it }, enabled = !working)
+            }
             Text("${activeAudios.size} faixa(s) extra(s) · música ${if(musicEnabled) "ligada" else "desligada"} · " +
                 "${subtitleSummary.valid} legenda(s)" + if(pipAudios>0) " · $pipAudios PiP com áudio" else "",
                 style=MaterialTheme.typography.bodySmall,
@@ -474,7 +494,7 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
         }
     }
     sampleStart?.let { start ->
-        ExportSampleDialog(p, start, quality, bitratePreset, destination, frameMode) { sampleStart = null }
+        ExportSampleDialog(p, start, quality, bitratePreset, destination, frameMode, balanceClipAudio) { sampleStart = null }
     }
     if (confirmStartExport) {
         val safeName = ProjectNaming.exportName(name)
@@ -490,7 +510,7 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                 if (!working && p.clips.isNotEmpty()) {
                     previewPlayer.pause()
                     previewPlaying = false
-                    exportVm.start(p, quality, safeName, bitratePreset, destination, frameMode)
+                    exportVm.start(p, quality, safeName, bitratePreset, destination, frameMode, balanceClipAudio)
                 }
             }, confirmEnabled = !working && p.clips.isNotEmpty()) {
             Surface(shape = ALStudioShapes.item,
@@ -553,7 +573,7 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                 }
                 Text("Mostrar tudo: mantém o quadro completo, com barras quando a proporção muda.",
                     style=MaterialTheme.typography.bodySmall)
-                Text("Preencher: usa a altura e a largura de 9:16, mas corta as laterais (ou topo/baixo) da origem.",
+                Text("Preencher: usa toda a altura e largura do formato, mas corta as laterais (ou topo/baixo) da origem.",
                     style=MaterialTheme.typography.bodySmall)
                 Text("Guias de legendas: contorno central indica área sugerida. " +
                     "Guias de interface: faixas sombreadas simulam botões e descrição. " +

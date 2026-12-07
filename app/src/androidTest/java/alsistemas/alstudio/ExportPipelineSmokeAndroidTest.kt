@@ -126,7 +126,13 @@ class ExportPipelineSmokeAndroidTest {
         exportVerticalPortrait(VerticalFrameMode.FIT)
     }
 
-    private fun exportVerticalPortrait(mode: VerticalFrameMode) {
+    @Test fun exportHorizontalCompilationProducesLandscapeMp4() {
+        exportVerticalPortrait(VerticalFrameMode.FIT, ExportDestination.HORIZONTAL)
+    }
+
+    private fun exportVerticalPortrait(mode: VerticalFrameMode,
+        destination: ExportDestination = ExportDestination.VERTICAL) {
+        val expected = requireNotNull(VideoExportFormatPolicy.dimensions(destination, 720))
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val input = File.createTempFile("alstudio-social-smoke-", ".mp4", context.cacheDir)
@@ -139,9 +145,11 @@ class ExportPipelineSmokeAndroidTest {
                 input.outputStream().use { destination -> original.copyTo(destination) }
             }
             val project = VideoProject(
-                title = "Teste vertical local",
+                title = "Teste formato local",
                 clips = listOf(Clip(uri = Uri.fromFile(input).toString(), title = "Fonte 16:9",
-                    sourceDurationMs = 1600L, startMs = 0L, endMs = 1400L)),
+                    sourceDurationMs = 1600L, startMs = 0L, endMs = 1400L)).let { clips ->
+                    if (destination == ExportDestination.HORIZONTAL) clips + clips.first().copy(id = java.util.UUID.randomUUID().toString()) else clips
+                },
                 subtitles = listOf(SubtitleCue(text = "Teste social", startMs=0L, endMs=1200L))
             )
             instrumentation.runOnMainSync {
@@ -149,10 +157,10 @@ class ExportPipelineSmokeAndroidTest {
                 try {
                     engine!!.start(project, 720, "ALStudio_Test_Social_${mode.name}.mp4",
                         preset=ExportBitratePreset.COMPACT,
-                        destination=ExportDestination.VERTICAL, frameMode=mode,
+                        destination=destination, frameMode=mode,
                         onSuccess={ uri, report ->
                             if (report.fellBackInResolution)
-                                error.set("Saída diferente dos 720×1280 solicitados: ${report.resolution}")
+                                error.set("Saída diferente dos ${expected.first}×${expected.second} solicitados: ${report.resolution}")
                             saved.set(uri)
                             completed.countDown()
                         },
@@ -174,7 +182,11 @@ class ExportPipelineSmokeAndroidTest {
                 val height = retriever.extractMetadata(
                     MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
                 assertTrue("Resolução social inválida: ${width}x${height}",
-                    width == 720 && height == 1280)
+                    width == expected.first && height == expected.second)
+                if (destination == ExportDestination.HORIZONTAL) {
+                    val duration = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+                    assertTrue("Duração da compilação: $duration ms", duration in 2500L..3200L)
+                }
             } finally { retriever.release() }
         } finally {
             saved.get()?.let { runCatching { context.contentResolver.delete(it, null, null) } }

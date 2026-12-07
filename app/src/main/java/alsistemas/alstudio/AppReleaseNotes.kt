@@ -16,11 +16,26 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.341"
-    const val VERSION_CODE = 342
+    const val VERSION_NAME = "0.1.346"
+    const val VERSION_CODE = 347
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.346", listOf(
+            ReleaseFeature("balance-346", "Equilíbrio de volume", "Reduz clipes altos na exportação, preservando ajustes manuais.", "film")
+        )),
+        ReleaseSummary("0.1.345", listOf(
+            ReleaseFeature("bookends-345", "Abertura e encerramento", "Reutilize vídeos de introdução e encerramento nas compilações.", "film")
+        )),
+        ReleaseSummary("0.1.344", listOf(
+            ReleaseFeature("compilation-344", "Modo compilação", "Selecione e ordene Shorts, confira a duração e exporte em 16:9 com fundo desfocado por padrão.", "film")
+        )),
+        ReleaseSummary("0.1.343", listOf(
+            ReleaseFeature("blur-343", "Fundo desfocado", "Preserva vídeos verticais em compilações horizontais com fundo desfocado na exportação.", "film")
+        )),
+        ReleaseSummary("0.1.342", listOf(
+            ReleaseFeature("horizontal-342", "YouTube horizontal", "Exportação 16:9 em 720p ou 1080p, com ajuste ou corte central e prévias no editor.", "film")
+        )),
         ReleaseSummary("0.1.341", listOf(
             ReleaseFeature("native-abis-341", "APK universal", "O empacotamento exclui arquiteturas legadas e verifica as quatro arquiteturas suportadas, preservando a identificação musical.", "check")
         )),

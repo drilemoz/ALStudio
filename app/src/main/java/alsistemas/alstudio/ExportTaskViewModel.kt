@@ -55,7 +55,8 @@ internal class ExportTaskViewModel(application: Application) : AndroidViewModel(
     fun start(project: VideoProject, quality: Int, name: String,
               preset: ExportBitratePreset = ExportBitratePreset.HIGH,
               destination: ExportDestination = ExportDestination.ORIGINAL,
-              frameMode: VerticalFrameMode = VerticalFrameMode.FIT) {
+              frameMode: VerticalFrameMode = VerticalFrameMode.FIT,
+              balanceClipAudio: Boolean = false) {
         if (task.working) return
         setProject(project.id)
         if (name.isBlank() || project.clips.isEmpty()) return
@@ -71,7 +72,7 @@ internal class ExportTaskViewModel(application: Application) : AndroidViewModel(
         lastProgressBucket = -1
         try {
             engine.start(project, quality, requestedName, preset = preset,
-                destination = destination, frameMode = frameMode,
+                destination = destination, frameMode = frameMode, balanceClipAudio = balanceClipAudio,
                 onSaving = {
                     if (coordinator.saving(id)) {
                         DiagnosticRecorder.exportEvent("saving", quality)

@@ -285,7 +285,7 @@ assert 'InlineVideoPreview(aspect, maxHeightDp' in ui
 assert 'AndroidView(factory = { ctx -> previewPlayer(ctx)' in trim_screen # nova prévia de cortes preenche espaço útil
 assert 'LayerPreviewFrame(canvasAspect, Modifier.weight(1f))' in ui
 assert 'InlineVideoPreview(previewAspect)' in ui
-assert 'val previewAspect = if (destination.isVertical) 9f / 16f else exportPreviewAspect' in ui
+assert 'val previewAspect = destination.aspectRatio ?: exportPreviewAspect' in ui
 assert 'val fit=AdaptiveVideoLayout.fit(' in ui
 assert 'previewSubtitleScale(cue,textLimitPx,' in ui
 assert 'SubtitleFrameTypography.previewSizeSp(' in ui
@@ -655,7 +655,7 @@ export_vm = (app_files/'ExportTaskViewModel.kt').read_text()
 export_tasks = (app_files/'ExportTaskCoordinator.kt').read_text()
 engine = (app_files/'ExportEngine.kt').read_text()
 assert 'val exportVm: ExportTaskViewModel = viewModel()' in export_screen
-assert 'exportVm.start(p, quality, safeName, bitratePreset, destination, frameMode)' in export_screen
+assert 'exportVm.start(p, quality, safeName, bitratePreset, destination, frameMode, balanceClipAudio)' in export_screen
 assert 'destination = destination, frameMode = frameMode' in export_vm
 assert 'exportVm.cancel()' in export_screen
 assert 'DisposableEffect(engine)' not in export_screen
@@ -955,7 +955,7 @@ assert 'project.durationMs, height, true, preset' in export
 assert '.setiFrameIntervalSeconds(keyframeInterval)' in export
 assert 'else -> VideoExportQuality.REQUESTED_KEYFRAME_INTERVAL_SECONDS' in export
 assert 'project.subtitles.any { SubtitleAnimations.isKaraoke(it.animation) }' in export
-assert 'exportVm.start(p, quality, safeName, bitratePreset, destination, frameMode)' in export_screen
+assert 'exportVm.start(p, quality, safeName, bitratePreset, destination, frameMode, balanceClipAudio)' in export_screen
 assert 'destination = destination, frameMode = frameMode' in export_vm
 assert 'estimatedMiBPerMinute(quality,true,bitratePreset)' in export_screen
 assert 'engine.start(project, quality, requestedName, preset = preset' in viewmodel_export

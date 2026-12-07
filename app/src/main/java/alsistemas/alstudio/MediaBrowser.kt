@@ -146,7 +146,8 @@ internal fun DeviceMediaBrowser(
     onSelect: (List<DeviceMedia>) -> Unit,
     openDocuments: () -> Unit,
     scope: GalleryScope = GalleryScope.IMAGES_AND_VIDEOS,
-    allowMultiple: Boolean = false
+    allowMultiple: Boolean = false,
+    compilation: Boolean = false
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -177,6 +178,7 @@ internal fun DeviceMediaBrowser(
     var entries by remember { mutableStateOf<List<DeviceMedia>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     val selected = remember { mutableStateListOf<String>() }
+    var reviewSelection by remember { mutableStateOf(false) }
     var forceReload by remember { mutableIntStateOf(0) }
     LaunchedEffect(permissionEpoch, permission, forceReload, scope) {
         if (!permission) {
@@ -318,6 +320,11 @@ internal fun DeviceMediaBrowser(
                 }
             }
             if (allowMultiple && selected.isNotEmpty()) {
+                if (compilation) {
+                    val selectedMs = entries.filter { it.uri.toString() in selected }.sumOf { it.durationMs.coerceAtLeast(0L) }
+                    Text("${selected.size} vídeos · ${compilationDuration(selectedMs)} estimados", Modifier.padding(horizontal = 12.dp))
+                    TextButton(onClick = { reviewSelection = true }) { Text("Revisar ordem dos vídeos") }
+                }
                 Button(onClick = {
                     val ids = selected.toSet()
                     val chosen = entries.filter { it.uri.toString() in ids }
@@ -330,6 +337,34 @@ internal fun DeviceMediaBrowser(
             }
         }
     }
+    if (reviewSelection && compilation) {
+        AlertDialog(onDismissRequest = { reviewSelection = false },
+            title = { Text("Ordem da compilação") },
+            text = {
+                androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    items(selected.toList(), key = { it }) { id ->
+                        val index = selected.indexOf(id)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("${index + 1}. ${entries.firstOrNull { it.uri.toString() == id }?.name ?: "Vídeo"}",
+                                Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            IconButton(enabled = index > 0, onClick = {
+                                val i = selected.indexOf(id)
+                                if (i > 0) { selected.removeAt(i); selected.add(i - 1, id) }
+                            }) { Icon(Icons.Default.KeyboardArrowUp, "Mover para cima") }
+                            IconButton(enabled = index >= 0 && index < selected.lastIndex, onClick = {
+                                val i = selected.indexOf(id)
+                                if (i >= 0 && i < selected.lastIndex) { selected.removeAt(i); selected.add(i + 1, id) }
+                            }) { Icon(Icons.Default.KeyboardArrowDown, "Mover para baixo") }
+                        }
+                    }
+                }
+            }, confirmButton = { TextButton(onClick = { reviewSelection = false }) { Text("Concluir") } })
+    }
+}
+
+internal fun compilationDuration(ms: Long): String {
+    val seconds = ms.coerceAtLeast(0L) / 1000L
+    return "${seconds / 60} min ${seconds % 60} s"
 }
 
 @Composable

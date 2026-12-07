@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
 @OptIn(UnstableApi::class)
 @Composable
 internal fun ExportSampleDialog(project: VideoProject, position: Long, quality: Int,
-    preset: ExportBitratePreset, destination: ExportDestination, frameMode: VerticalFrameMode, close: () -> Unit) {
+    preset: ExportBitratePreset, destination: ExportDestination, frameMode: VerticalFrameMode, balanceClipAudio: Boolean = false, close: () -> Unit) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var seconds by remember { mutableIntStateOf(5) }
@@ -59,11 +59,11 @@ internal fun ExportSampleDialog(project: VideoProject, position: Long, quality: 
                 val first = project.clips.first()
                 ExportSamplePlan.prepare(project, start, duration) { uri ->
                     verifiedMediaDuration(context, Uri.parse(uri))
-                } to if (destination.isVertical) null
+                } to if (destination.hasFixedFrame) null
                     else mediaAspect(context, first.uri, first.isImage)
             }
             engine.start(sample.project, quality, "teste-trecho.mp4", preset, destination, frameMode,
-                originalAspectOverride = aspect, onSuccess = { _, _ -> }, onError = { error = it },
+                originalAspectOverride = aspect, balanceClipAudio = balanceClipAudio, onSuccess = { _, _ -> }, onError = { error = it },
                 onPreviewReady = { mp4 ->
                     file = mp4
                     val trim = MediaItem.ClippingConfiguration.Builder()

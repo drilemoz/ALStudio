@@ -167,7 +167,8 @@ class ExportEngine(private val context: Context) {
         val joins: List<JunctionTransitionPlan.Join>,
         val held: Map<JunctionTransitionPlan.Side, File> = emptyMap(),
         val canvas: Pair<Int, Int>? = null,
-        val photosTopFirst: List<TimedImagePipOverlay> = emptyList()
+        val photosTopFirst: List<TimedImagePipOverlay> = emptyList(),
+        val clipGains: Map<Int, Float> = emptyMap()
     )
 
     private fun clearTransitionFrames() {
@@ -271,12 +272,13 @@ class ExportEngine(private val context: Context) {
               onSuccess: (Uri, ExportQualityReport) -> Unit, onError: (String) -> Unit,
               onRenderedFrame: ((File) -> Unit)? = null,
               onPreviewReady: ((File) -> Unit)? = null,
-              originalAspectOverride: Float? = null) {
+              originalAspectOverride: Float? = null,
+              balanceClipAudio: Boolean = false) {
         require(onRenderedFrame == null || onPreviewReady == null)
         require(!isSavingToGallery) { "Aguarde a conclusão do salvamento anterior." }
         cancel()
         val preview = onPreviewReady != null
-        val previewCanvas = originalAspectOverride?.takeIf { preview && !destination.isVertical }
+        val previewCanvas = originalAspectOverride?.takeIf { preview && !destination.hasFixedFrame }
             ?.let { transitionOutputSize(it, height) }
         val joins = try {
             JunctionTransitionPlan.project(project)
@@ -291,8 +293,9 @@ class ExportEngine(private val context: Context) {
         fun begin(visuals: PreparedVisuals) =
             startPrepared(project, height, fileName, preset, destination, frameMode, onSaving,
                 onSuccess, onError, onRenderedFrame, onPreviewReady, visuals.joins, visuals.held,
-                visuals.canvas, visuals.photosTopFirst)
-        if (joins.isEmpty() && photos.isEmpty()) {
+                visuals.canvas, visuals.photosTopFirst, visuals.clipGains)
+        val balance = balanceClipAudio && onRenderedFrame == null
+        if (joins.isEmpty() && photos.isEmpty() && !balance) {
             begin(PreparedVisuals(joins, canvas = previewCanvas))
             return
         }
@@ -311,6 +314,7 @@ class ExportEngine(private val context: Context) {
             var handedOff = false
             try {
                 val visuals = withContext(Dispatchers.IO) {
+                    val clipGains = if (balance) ClipLevelBalance.analyze(context, project.clips) else emptyMap()
                     val maxEdge = (height * 2).coerceIn(720, 2560)
                     val photoLayers = photos.map { photo ->
                         currentCoroutineContext().ensureActive()
@@ -327,7 +331,7 @@ class ExportEngine(private val context: Context) {
                         }
                     }
                     if (dir == null) return@withContext PreparedVisuals(
-                        joins, canvas = previewCanvas, photosTopFirst = photoLayers)
+                        joins, canvas = previewCanvas, photosTopFirst = photoLayers, clipGains = clipGains)
                     val first = project.clips.first()
                     val geometry = VideoExportFormatPolicy.dimensions(destination, height)
                         ?: transitionOutputSize(originalAspectOverride
@@ -345,7 +349,7 @@ class ExportEngine(private val context: Context) {
                         DiagnosticRecorder.transitionStage(preview, TransitionStage.FRAME_PREP_FAILED,
                             TransitionDiagnosticContext(join.boundary, join.kind))
                     }
-                    PreparedVisuals(prepared, held, geometry, photoLayers)
+                    PreparedVisuals(prepared, held, geometry, photoLayers, clipGains)
                 }
                 preparingVisuals = null
                 begin(visuals)
@@ -368,7 +372,7 @@ class ExportEngine(private val context: Context) {
               onError: (String) -> Unit, onRenderedFrame: ((File) -> Unit)?,
               onPreviewReady: ((File) -> Unit)?, joins: List<JunctionTransitionPlan.Join>,
               heldFrames: Map<JunctionTransitionPlan.Side, File>, transitionCanvas: Pair<Int, Int>?,
-              timedPhotosTopFirst: List<TimedImagePipOverlay>) {
+              timedPhotosTopFirst: List<TimedImagePipOverlay>, clipGains: Map<Int, Float>) {
         require(!isSavingToGallery) { "Aguarde a conclusão do salvamento anterior." }
         require(project.clips.isNotEmpty()) { "Projeto sem vídeos" }
         val bitrateBps = VideoExportQuality.videoBitrateBps(height, preset)
@@ -404,7 +408,7 @@ class ExportEngine(private val context: Context) {
         fun imageLayout(clip: Clip): MutableList<androidx.media3.common.Effect> {
             val hasImageFrame = clip.isImage && (clip.imageFrameMode == ImageFraming.FILL ||
                 clip.imageZoom != 1f || clip.imagePanX != 0f || clip.imagePanY != 0f)
-            val crop = destination.isVertical && frameMode == VerticalFrameMode.CENTER_CROP && !hasImageFrame
+            val crop = destination.hasFixedFrame && frameMode == VerticalFrameMode.CENTER_CROP && !hasImageFrame
             // Set identical output geometry for both inputs of a combined transition.
             val presentation = when {
                 transitionCanvas != null -> junctionPresentation(transitionCanvas, crop)
@@ -413,7 +417,12 @@ class ExportEngine(private val context: Context) {
                     else Presentation.LAYOUT_SCALE_TO_FIT)
                 else -> Presentation.createForShortSide(height)
             }
-            val effects = mutableListOf<androidx.media3.common.Effect>(presentation)
+            val blurCanvas = transitionCanvas ?: portraitSize
+            val effects = mutableListOf<androidx.media3.common.Effect>(
+                if (destination.hasFixedFrame && frameMode == VerticalFrameMode.BLUR &&
+                    blurCanvas != null && !hasImageFrame)
+                    BlurBackgroundEffect(blurCanvas.first, blurCanvas.second)
+                else presentation)
             if (hasImageFrame) {
                 val canvas = transitionCanvas ?: portraitSize
                 val targetAspect = canvas?.let { it.first.toFloat() / it.second }
@@ -483,12 +492,13 @@ class ExportEngine(private val context: Context) {
                     if (onRenderedFrame != null) setRemoveAudio(true)
                 }
                 .setEffects(Effects(if (onRenderedFrame != null || clip.isImage ||
-                    (clip.volume == 1f && !clip.voiceTone.safe().enabled && gainWindows.isEmpty())) emptyList()
+                    (clip.volume == 1f && !clip.voiceTone.safe().enabled && gainWindows.isEmpty() && index !in clipGains)) emptyList()
                     else if (clip.preDubVolume != null) buildList {
                         val base = GeneratedVoiceMix.baseVolume(clip)
                         if (clip.voiceTone.safe().enabled) add(voiceProcessors(1f, clip.voiceTone))
                         add(DubGainProcessor(base, gainWindows))
                     }
+                    else if (index in clipGains) listOf(GainProcessor(clipGains.getValue(index)))
                     else listOf(voiceProcessors(clip.volume, clip.voiceTone)), videoEffects)).build()
         }
         val mainSequence = if (onRenderedFrame != null)
@@ -685,7 +695,7 @@ class ExportEngine(private val context: Context) {
                         requestedShortSide = height,
                         requestedFrameWidth = portraitSize?.first ?: 0,
                         requestedFrameHeight = portraitSize?.second ?: 0,
-                        destinationLabel = if (destination.isVertical) destination.label else null,
+                        destinationLabel = if (destination.hasFixedFrame) destination.label else null,
                         width = exportResult.width,
                         height = exportResult.height,
                         videoBitrateBps = exportResult.averageVideoBitrate,

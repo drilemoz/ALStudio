@@ -274,13 +274,15 @@ data class VideoProject(
     val voiceIaVoices: VoiceIaVoiceAssignments = VoiceIaVoiceAssignments(),
     val subtitleSpeakerStyles: Map<String, SubtitleCue> = emptyMap(),
     val subtitleStyleOverrides: Set<String> = emptySet(),
-    val originalVoiceCues: Set<String> = emptySet()
+    val originalVoiceCues: Set<String> = emptySet(),
+    val compilation: Boolean = false
 ) {
     val durationMs get() = clips.sumOf { it.durationMs }
     val pip: Overlay? get() = overlays.firstOrNull() // acesso legado somente leitura
     fun json(): JSONObject = JSONObject().put("id", id).put("title", title).put("updated", updated)
         .put("clips", JSONArray().also { a -> clips.forEach { a.put(it.json()) } })
         .put("schemaVersion", 4)
+        .put("compilation", compilation)
         .put("overlays", JSONArray().also { a -> overlays.take(4).forEach { a.put(it.json()) } })
         .put("music", music?.json()).put("transition", transition)
         .put("subtitles", JSONArray().also { a -> subtitles.forEach { a.put(it.json()) } })
@@ -337,7 +339,8 @@ data class VideoProject(
                 } ?: emptySet(),
                 j.optJSONArray("originalVoiceCues")?.let { a ->
                     (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() }.toSet()
-                } ?: emptySet())
+                } ?: emptySet(),
+                j.optBoolean("compilation", false))
         }
     }
 }

@@ -1,3 +1,23 @@
+# ALStudio · versão 0.1.346 — Equilíbrio de volume
+
+Opção na exportação, ligada por padrão em compilações. Análise local de RMS em até três janelas de cinco segundos por clipe; reduz apenas áudio original sem ajuste manual, tom ou dublagem. Não amplifica áudio baixo, não é LUFS e não altera o projeto. Falhas de leitura da análise mantêm ganho original; validação de fontes continua. Prévia rápida sem efeito; teste renderizado analisa somente os recortes do teste. SDK 36, versionCode 347, cinco APKs mantidos. Compilação Android pendente.
+
+# ALStudio · versão 0.1.345 — Abertura e encerramento
+
+Modelos opcionais de introdução e encerramento em vídeo, armazenados como referências SAF com permissão persistente. Cada nova compilação pode incluir, trocar ou remover os modelos; a importação protegida insere clipes normais antes e depois do conteúdo. A duração na galeria não inclui os modelos. Arquivo original deve continuar acessível para reutilização. SDK 36, versionCode 346 e cinco APKs mantidos. Compilação Android pendente.
+
+# ALStudio · versão 0.1.344 — Modo compilação
+
+Novo atalho Nova compilação na Home, seleção múltipla com duração estimada e revisão de ordem na galeria. Projeto persistido com marcador opcional compilation (legado false, schema 4 mantido). Exportação inicia em 16:9 e fundo desfocado, ambos editáveis. Reutiliza editor, importação protegida e motor existente. Seletor Android externo mantém a ordem entregue pelo provedor; reordenação posterior no editor. SDK 36, versionCode 345 e cinco APKs mantidos. Compilação Android pendente.
+
+# ALStudio · versão 0.1.343 — Fundo desfocado
+
+Novo modo de enquadramento na exportação fixa 16:9 e 9:16. Efeito GPU com imagem inteira e fundo desfocado da mesma textura, sem segunda faixa de áudio ou vídeo. Prévia rápida mantém FIT; trecho renderizado usa o efeito real. Imagens com enquadramento manual preservam o modo anterior. SDK 36, versionCode 344, assinatura e cinco APKs mantidos. Compilação Android e validação visual pendentes.
+
+# ALStudio · versão 0.1.342 — Vídeo horizontal 16:9
+
+Exportação horizontal 1280×720 ou 1920×1080, com Mostrar tudo (barras) ou Preencher (corte central), prévias de enquadramento, legendas, transições e trecho renderizado. Original e Vertical continuam disponíveis. Importação múltipla e montagem existentes são reaproveitadas. A escolha é feita na tela Exportar; fundo desfocado e modo compilação dedicado ficam para próximas versões. SDK 36, versionCode 343, assinatura e cinco APKs preservados. Validação Android pendente.
+
 # ALStudio · versão 0.1.341 — Correção do APK universal
 
 O workflow 5 da versão 0.1.340 concluiu os testes, Lint e assembleRelease (BUILD SUCCESSFUL), e verificou assinatura, pacote e versão dos cinco APKs. A publicação foi bloqueada pela presença de mips64 no APK universal, sem libchromaprint.so. O empacotamento JNI agora exclui armeabi, mips e mips64 antes da assinatura. O verificador exige exatamente as quatro ABIs suportadas no universal e uma ABI no APK específico, com Chromaprint, biblioteca JNI, runtime C++ e licenças em todos os pacotes. Testes de regressão simulam ABIs extras, bibliotecas e licenças ausentes. Mantidos SDK 36, canal drilemoz/ALStudio, assinatura e cinco APKs Release. VersionCode 342. Próximo passo: executar o workflow e confirmar o conteúdo real do APK universal e a publicação.

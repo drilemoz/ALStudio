@@ -16,6 +16,19 @@ class VideoExportFormatPolicyTest {
         }
     }
 
+    @Test fun horizontalRequestsExactLandscapeFrames() {
+        val destination = ExportDestination.HORIZONTAL
+        assertEquals(640 to 360, VideoExportFormatPolicy.dimensions(destination, 360))
+        assertEquals(854 to 480, VideoExportFormatPolicy.dimensions(destination, 480))
+        assertEquals(1280 to 720, VideoExportFormatPolicy.dimensions(destination, 720))
+        assertEquals(1920 to 1080, VideoExportFormatPolicy.dimensions(destination, 1080))
+        assertEquals("1920 × 1080 (16:9)", VideoExportFormatPolicy.requestedLabel(destination,1080))
+        assertEquals(destination, ExportDestination.fromId(destination.name))
+        assertTrue(destination.hasFixedFrame)
+        assertFalse(destination.isVertical)
+        assertEquals(16f / 9f, requireNotNull(destination.aspectRatio), 0.001f)
+    }
+
     @Test fun originalKeepsExistingGeometryAndHighQuality() {
         assertNull(VideoExportFormatPolicy.dimensions(ExportDestination.ORIGINAL,720))
         assertEquals(ExportBitratePreset.HIGH,
@@ -42,6 +55,12 @@ class VideoExportFormatPolicyTest {
     @Test fun framingIsExplicitAndWarnsBeforeCropping() {
         assertTrue(VideoExportFormatPolicy.framingDescription(VerticalFrameMode.FIT).contains("barras"))
         assertTrue(VideoExportFormatPolicy.framingDescription(VerticalFrameMode.CENTER_CROP).contains("cortando"))
+    }
+
+    @Test fun blurModeRestoresWithoutChangingLegacyDefaults() {
+        assertEquals(VerticalFrameMode.BLUR, VerticalFrameMode.fromId("BLUR"))
+        assertEquals(VerticalFrameMode.FIT, VerticalFrameMode.fromId(null))
+        assertTrue(VideoExportFormatPolicy.framingDescription(VerticalFrameMode.BLUR).contains("desfocado"))
     }
 
     @Test fun exactPortraitReportDetectsChangedAspectEvenWhenShortSideMatches() {

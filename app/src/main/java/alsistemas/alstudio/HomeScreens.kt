@@ -133,7 +133,8 @@ internal fun Heading(title: String, back: () -> Unit, accessory: @Composable (()
     onSettings: ()->Unit, onTab:(String)->Unit,
     onVoiceCenter: () -> Unit = {}, onQuickSplit: () -> Unit = {},
     onQuickAudio: () -> Unit = {}, onTextToVoice: () -> Unit = {},
-    onEditAudio: () -> Unit = {}, onMusicLibrary: () -> Unit = {}) {
+    onEditAudio: () -> Unit = {}, onMusicLibrary: () -> Unit = {},
+    onCompilation: () -> Unit = {}) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -155,6 +156,8 @@ internal fun Heading(title: String, back: () -> Unit, accessory: @Composable (()
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(12.dp))
+            ItemCard(Icons.Default.Movie, "Nova compilação", "Una seus Shorts em um vídeo horizontal 16:9", onClick = onCompilation)
+            Spacer(Modifier.height(8.dp))
             ItemCard(Icons.Default.LibraryMusic, "Biblioteca musical", "Player, playlists, organização e identificação", onClick = onMusicLibrary)
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
