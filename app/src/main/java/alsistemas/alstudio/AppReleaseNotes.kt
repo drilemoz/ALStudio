@@ -16,11 +16,13 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.405"
-    const val VERSION_CODE = 406
+    const val VERSION_NAME = "0.1.407"
+    const val VERSION_CODE = 408
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.407", listOf(ReleaseFeature("statistics-url-407", "Consulta pelo link", "Consulte o perfil com URL Context, verifique a leitura e escolha Google Search como alternativa manual.", "check"))),
+        ReleaseSummary("0.1.406", listOf(ReleaseFeature("statistics-search-406", "Pesquisa pública Gemini", "Pesquise perfis cadastrados, confira métricas públicas, fontes e consumo antes de registrar números manualmente.", "check"))),
         ReleaseSummary("0.1.405", listOf(ReleaseFeature("statistics-profiles-405", "Marcas e canais", "Cadastre marcas e links públicos, alterne entre painéis e mantenha o histórico de cada canal separado.", "check"))),
         ReleaseSummary("0.1.404", listOf(ReleaseFeature("statistics-404", "Estatísticas", "Painel independente com registro manual de métricas, gráfico por plataforma e guias para obter APIs oficiais.", "check"))),
         ReleaseSummary("0.1.403", listOf(ReleaseFeature("narration-stability-403", "Revisão do Modo Narração", "Confira a cobertura da voz antes de exportar, reinicie o checklist e evite trabalho de edição desnecessário na prévia.", "check"))),

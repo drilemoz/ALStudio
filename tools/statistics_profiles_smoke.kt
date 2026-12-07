@@ -11,6 +11,10 @@ fun main() {
     }
     check(!StatsProfileRules.validUrl(StatsPlatform.FACEBOOK, "https://facebook.com/profile.php?id=123&token=secret"))
     check(!StatsProfileRules.validUrl(StatsPlatform.YOUTUBE, "https://facebook.com/example"))
+    check(StatsProfileRules.sameProfileUrl("https://youtube.com/@Uai", "https://YOUTUBE.com/@Uai/"))
+    check(!StatsProfileRules.sameProfileUrl("https://youtube.com/@Uai", "https://youtube.com/@Other"))
+    check(!StatsProfileRules.sameProfileUrl("https://youtube.com/@Uai", "https://www.youtube.com/@Uai"))
+    check(!StatsProfileRules.sameProfileUrl("https://facebook.com/profile.php?id=123", "https://facebook.com/profile.php?id=456"))
     val b = StatsBrand(StatsBrand.LEGACY_ID, "Meus canais")
     check(b.copy(name = "Uai").id == b.id)
     println("OK: domínios, HTTPS, parâmetros, marcas e links públicos")

@@ -49,6 +49,7 @@ private fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(DateF
     var chartName by rememberSaveable { mutableStateOf(StatsPlatform.YOUTUBE.name) }
     var busy by remember { mutableStateOf(false) }
     var chartMenu by remember { mutableStateOf(false) }
+    var search by remember { mutableStateOf(false) }
     LaunchedEffect(store) {
         try {
             val loaded = withContext(Dispatchers.IO) { store.loadBrands() to store.load() }
@@ -94,12 +95,12 @@ private fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(DateF
             }
             Text("Central de monitoramento • ${brand?.profiles?.size ?: 0}/5 perfis cadastrados", style = MaterialTheme.typography.bodySmall)
 
-            Text("Dados manuais • coleta online em preparação", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Dados manuais • pesquisa pública Gemini disponível", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = ALStudioShapes.card) {
-                Icon(Icons.Default.Refresh, null); Spacer(Modifier.width(8.dp)); Text("Atualizar todos os canais")
+            Button(onClick = { search = true }, enabled = ready && !busy && brand?.profiles?.isNotEmpty() == true, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = ALStudioShapes.card) {
+                Icon(Icons.Default.Refresh, null); Spacer(Modifier.width(8.dp)); Text("Pesquisar canais")
             }
-            Text("Toque numa plataforma para cadastrar seu perfil ou registrar dados. A atualização por API será liberada nas próximas etapas.", style = MaterialTheme.typography.bodySmall)
+            Text("Cadastre os perfis e pesquise um canal por vez. Confira as fontes antes de registrar os números.", style = MaterialTheme.typography.bodySmall)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatsMetricCard("Seguidores e inscritos", total(audiences), "${audiences.size}/5 plataformas", Modifier.weight(1f))
                 StatsMetricCard("Visualizações", total(views), "${views.size}/5 plataformas", Modifier.weight(1f))
@@ -160,6 +161,8 @@ private fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(DateF
         }
         MainNav("statistics", onTab)
     }
+    if (search && brand != null && brand.profiles.isNotEmpty()) StatsSearchDialog(brand.profiles.values.toList(),
+        onDismiss = { search = false }, onManual = { platform -> search = false; error = null; selectedName = platform.name })
     if (tutorial) StatisticsApiGuide(onDismiss = { tutorial = false }, openGemini = { tutorial = false; openGemini() })
     if (ready && brand != null) selectedName?.let { name ->
         val platform = StatsPlatform.valueOf(name)

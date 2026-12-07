@@ -16,6 +16,13 @@ internal data class StatsBrand(val id: String, val name: String, val profiles: M
 }
 
 internal object StatsProfileRules {
+    // Comparação conservadora: não confundir perfis ou aceitar redirecionamentos para outra conta.
+    fun sameProfileUrl(expected: String, retrieved: String): Boolean = runCatching {
+        val a = URI(expected); val b = URI(retrieved)
+        a.scheme.equals(b.scheme, true) && a.host.equals(b.host, true) &&
+            a.rawPath.trimEnd('/') == b.rawPath.trimEnd('/') && a.rawQuery == b.rawQuery
+    }.getOrDefault(false)
+
     fun validUrl(platform: StatsPlatform, value: String): Boolean {
         val clean = value.trim()
         if (clean.length > 500) return false

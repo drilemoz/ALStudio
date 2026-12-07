@@ -21,11 +21,15 @@ import androidx.compose.ui.unit.dp
     }
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Como obter as APIs") }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Prepare as credenciais nos portais oficiais. Nesta versão somente a configuração Gemini existente está disponível; as integrações de estatísticas ainda serão implementadas.")
+            Text("Prepare as credenciais nos portais oficiais. A pesquisa pública e a consulta por URL com Gemini já estão disponíveis. As APIs diretas de estatísticas serão integradas nas próximas etapas.")
             Text("1. Google Gemini", fontWeight = FontWeight.Bold)
-            Text("Entre no Google AI Studio com sua conta Google, abra a seção de chaves de API, selecione/crie um projeto e gere ou copie sua chave. Volte ao ALStudio e abra Configurar Gemini para adicionar e testar a chave. Confira cotas e cobrança antes de usar. Não compartilhe a chave.")
+            Text("Entre no Google AI Studio com sua conta Google, abra a seção de chaves de API, selecione/crie um projeto e gere ou copie sua chave. Volte ao ALStudio e abra Configurar Gemini para adicionar e testar a chave. Confira cotas e cobrança antes de usar. Em Estatísticas, cadastre o link do canal, toque em Pesquisar canais, escolha o modelo e confirme. Google Search pode exigir faturamento ativo e cobrar por consultas além dos tokens. Não compartilhe a chave.")
             OutlinedButton(onClick = { open("https://aistudio.google.com/apikey") }, modifier = Modifier.fillMaxWidth()) { Text("Google AI Studio") }
             Button(onClick = openGemini, modifier = Modifier.fillMaxWidth()) { Text("Configurar Gemini no ALStudio") }
+            TextButton(onClick = { open("https://ai.google.dev/gemini-api/docs/google-search") }) { Text("Guia Google Search") }
+            Text("Consulta por URL: em Pesquisar canais, escolha Consulta pelo link e confirme. O Gemini usa a URL pública já cadastrada, sem outra chave. O acesso pode vir de cache; login, bloqueios e redirecionamentos podem impedir a leitura. Se a API não confirmar a leitura, tente Google Search ou registro manual. O conteúdo consultado pode consumir tokens.")
+            TextButton(onClick = { open("https://ai.google.dev/gemini-api/docs/generate-content/url-context") }) { Text("Guia URL Context") }
+            TextButton(onClick = { open("https://ai.google.dev/gemini-api/docs/pricing") }) { Text("Preços e cotas Gemini") }
             HorizontalDivider()
             Text("2. YouTube", fontWeight = FontWeight.Bold)
             Text("No Google Cloud Console, crie ou selecione um projeto. Em APIs e serviços → Biblioteca, ative YouTube Data API v3. Em Credenciais, crie uma chave de API restrita a esse serviço para dados públicos. Para métricas privadas, habilite YouTube Analytics API e prepare a autorização OAuth 2.0. A chave pública não libera receitas nem retenção.")
@@ -43,7 +47,7 @@ import androidx.compose.ui.unit.dp
             OutlinedButton(onClick = { open("https://developers.tiktok.com/docs/en/display-api-get-started") }, modifier = Modifier.fillMaxWidth()) { Text("Guia oficial TikTok") }
             HorizontalDivider()
             Text("5. Kwai e Clapper", fontWeight = FontWeight.Bold)
-            Text("Não há integração direta confirmada neste módulo. Por enquanto, use os números exibidos no painel de criador e registre os totais manualmente. A leitura de capturas e pesquisa Gemini serão etapas posteriores.")
+            Text("Não há integração direta confirmada neste módulo. Por enquanto, use os números exibidos no painel de criador e registre os totais manualmente. A pesquisa Gemini pode localizar dados públicos; a leitura de capturas será implementada depois.")
             Text("Não envie senhas, tokens ou chaves para o Gemini. A pesquisa pública pode apresentar números arredondados ou atrasados.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }, confirmButton = { TextButton(onClick = onDismiss) { Text("Fechar") } })
