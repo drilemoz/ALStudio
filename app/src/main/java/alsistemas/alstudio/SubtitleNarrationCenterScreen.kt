@@ -19,7 +19,10 @@ internal fun SubtitleNarrationCenterScreen(project: VideoProject, cursorMs: Long
     onBack: () -> Unit, onOpenVoices: () -> Unit, onOpenScript: () -> Unit,
     onImportScript: (String, Long) -> Unit, onOpenGeminiSettings: () -> Unit,
     onSave: (VideoProject) -> Boolean, visualOptions: DocumentaryOptions = DocumentaryOptions(),
-    onImportVisual: (String, Long) -> Unit = onImportScript) {
+    onImportVisual: (String, Long) -> Unit = onImportScript,
+    onImportDiary: (String, Long) -> Unit = onImportScript) {
+    var showDiary by remember(project.id) { mutableStateOf(false) }
+    var showFinalCaptions by remember(project.id) { mutableStateOf(false) }
     var showVisual by remember(project.id, project.clips, project.subtitles) { mutableStateOf(false) }
     val batches = remember(project.subtitles, project.durationMs) {
         SubtitleNarrationCenterPolicy.batches(project.subtitles.map {
@@ -53,9 +56,15 @@ internal fun SubtitleNarrationCenterScreen(project: VideoProject, cursorMs: Long
             ItemCard(Icons.Default.RecordVoiceOver, "Vozes por legenda",
                 "Dublagem por fala, personagens, vozes e sincronização individuais.",
                 enabled = batches.isNotEmpty(), onClick = onOpenVoices)
+            ItemCard(Icons.Default.Edit, "Diário de viagem",
+                "Registre fatos offline e use anotações como fonte para revisão documental.",
+                onClick = { showDiary = true })
             ItemCard(Icons.Default.Movie, "Narrar pelas imagens",
                 "Selecione quadros do vídeo e contexto das legendas para criar um roteiro com Gemini.",
                 enabled = project.clips.any { !it.isImage }, onClick = { showVisual = true })
+            ItemCard(Icons.Default.Subtitles, "Legendas da narração final",
+                "Crie legendas estimadas a partir dos roteiros e dos tempos dos áudios já inseridos.",
+                enabled = project.audioTracks.any { it.narration }, onClick = { showFinalCaptions = true })
             AudioPanelCard {
                 Text("Roteiro livre / documental", style = MaterialTheme.typography.titleMedium)
                 Text("Copie um lote para o Estúdio de Voz e escolha IA do roteiro → Revisão documental para melhorar a narração. O texto ficará separado das legendas. Para vídeos longos, abra o roteiro livre e escolha Narração por capítulos.",
@@ -92,6 +101,12 @@ internal fun SubtitleNarrationCenterScreen(project: VideoProject, cursorMs: Long
             }
             Spacer(Modifier.height(8.dp))
         }
+    }
+    if (showDiary) TravelDiaryDialog(project, cursorMs, { showDiary = false },
+        onUse = { text, start -> showDiary = false; onImportDiary(text, start) },
+        useLabel = "Usar no roteiro", scriptHasDraft = scriptHasDraft)
+    if (showFinalCaptions) key(project.id, project.audioTracks, project.clips, project.subtitles) {
+        FinalNarrationCaptionsDialog(project, onSave, { showFinalCaptions = false })
     }
     if (showVisual) key(project.id, project.clips, project.subtitles, cursorMs) {
         VisualNarrationDialog(project, cursorMs, visualOptions, scriptHasDraft, { showVisual = false }, onImportVisual)

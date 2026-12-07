@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.396 — Otimização para vídeos longos
+
+Exportação: valida as janelas reais das faixas extras e agrupa WAVs marcados como narração com roteiro vinculado em sequências Media3 não sobrepostas, preservando recortes, lacunas, volume e efeitos por item. Faixas comuns e narrações sem roteiro ou sem extensão WAV reconhecível mantêm sequências independentes. Intervalos sobrepostos recebem sequências distintas. Busca binária dos intervalos de atenuação; lista virtualizada na normalização, duração do projeto calculada uma vez na filtragem e reaproveitamento da leitura de metadados de uma mesma URI nas legendas finais, com verificação prévia de limites e cancelamento entre leituras. Sem mudança de formato dos projetos, limite de geração, API, mídias originais ou fluxo de edição. A redução de sequências é comprovada no planejamento JVM; consumo de memória, comportamento de gaps e timestamps do Media3 e exportação longa no Android ainda precisam ser medidos. SDK 36, versionCode 397, cinco variantes e assinatura preservados. Última etapa da lista inicial; próximo desenvolvimento: Modo Narração exclusivo (0.1.397).
+
 # ALStudio · versão 0.1.359 — Armazenamento de mídias
 
 Cópias privadas serializadas para evitar duplicações concorrentes da mesma referência. Reserva de 32 MiB no volume privado antes de copiar; fontes de tamanho desconhecido verificadas durante a escrita. Preserva mídias confirmadas e originais; não exclui duplicatas antigas. SDK 36, versionCode 360 e cinco APKs mantidos. Compilação Android pendente.

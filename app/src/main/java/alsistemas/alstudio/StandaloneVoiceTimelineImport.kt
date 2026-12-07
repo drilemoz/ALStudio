@@ -29,10 +29,13 @@ internal object StandaloneVoiceTimelineImport {
         val copy = ProjectMediaCopies.copy(context, Uri.fromFile(source), project.id,
             ProjectMediaCopies.Kind.AUDIO)
         val duration = withContext(Dispatchers.IO) { verifiedMediaDuration(context, copy) }
+        val info = withContext(Dispatchers.IO) { StandaloneVoiceLibrary(context).info(source) }
+        val transcript = info?.takeIf { it.durationMs == duration }?.narrationText.orEmpty()
         if (duration < 250L || duration > project.durationMs - cursor || !stillCurrent() ||
             project.audioTracks.any { it.uri == copy.toString() }) return false
         return persist(project.copy(audioTracks = project.audioTracks + AudioTrack(
             uri = copy.toString(), title = "Narração Gemini",
-            startMs = cursor, durationMs = duration, volume = 1f, narration = true)))
+            startMs = cursor, durationMs = duration, volume = 1f, narration = true, narrationText = transcript,
+            narrationSourceDurationMs = if (transcript.isNotBlank()) duration else 0L)))
     }
 }

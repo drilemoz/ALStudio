@@ -15,11 +15,8 @@ internal class ProjectNarrationMix(project: VideoProject) {
 
     fun active(clip: Clip, start: Long): Boolean {
         val end = start + clip.durationMs
-        fun intersects(windows: List<NarrationDucking.Window>) = windows.any {
-            it.start - NarrationDucking.ATTACK_MS < end &&
-                it.end > start - NarrationDucking.RELEASE_MS
-        }
-        return intersects(narration) || (clip.preDubVolume != null && intersects(dubbing))
+        return NarrationDucking.intersects(narration, start, end) ||
+            (clip.preDubVolume != null && NarrationDucking.intersects(dubbing, start, end))
     }
 
     fun gain(base: Float, legacyDub: Boolean, time: Long): Float = NarrationDucking.gain(base,

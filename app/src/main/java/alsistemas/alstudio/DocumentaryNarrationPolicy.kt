@@ -20,7 +20,8 @@ internal object DocumentaryNarrationPolicy {
     fun valid(text: String): Boolean = text.isNotBlank() && text.length <= StandaloneVoiceTextPolicy.MAX_CHARS
 
     fun instruction(options: DocumentaryOptions): String = """
-        Reescreva as legendas de referência como roteiro de narração em português brasileiro.
+        Reescreva as legendas ou anotações de referência como roteiro de narração em português brasileiro.
+        Rótulos de diário e posições na linha do tempo são metadados editoriais, não horário real da viagem; não os leia em voz alta.
         ${options.style.guidance}
         ${options.person.guidance}
         Remova hesitações, repetições acidentais e vícios de linguagem apenas quando não alterarem o sentido.

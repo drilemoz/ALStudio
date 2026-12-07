@@ -5,7 +5,7 @@ ui = read('NarrationLevelControls')
 assert 'NarrationLevelControls(p, update)' in read('AudioScreen')
 assert 'it.narration && ExportAudioPolicy.audible(it.volume)' in ui
 assert 'ClipAudioBindings.resolved(original)' in ui
-assert 'track.sourceStartMs, duration' in ui and 'original.durationMs - track.startMs' in ui
+assert 'track.sourceStartMs, duration' in ui and 'projectDuration - track.startMs' in ui
 assert 'Dispatchers.IO' in ui and 'ensureActive()' in ui and 'throw cancel' in ui
 assert 'if (project == original) update' in ui and 'track.copy(volume = it)' in ui
 assert 'MAX_TOTAL_MS' in ui and 'MAX_TRACK_MS' in ui

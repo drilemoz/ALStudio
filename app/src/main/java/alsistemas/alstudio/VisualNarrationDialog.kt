@@ -31,13 +31,15 @@ internal fun VisualNarrationDialog(project: VideoProject, cursorMs: Long, initia
     val model = remember(context) { GeminiCaptionModelPolicy.selectedOrDefault(
         context.getSharedPreferences("voice_studio_text", Context.MODE_PRIVATE).getString("model", null)) }
     var seconds by remember { mutableIntStateOf(60) }
+    var economy by remember { mutableStateOf(false) }
     val start = cursorMs.coerceIn(0L, project.durationMs)
     val end = minOf(project.durationMs, start + seconds * 1000L)
-    val samples = remember(project.clips, start, seconds) {
+    val samples = remember(project.clips, start, seconds, economy) {
         VisualNarrationPolicy.samples(project.clips.mapIndexed { i, c ->
             VisualNarrationPolicy.ClipRange(i, c.uri, c.startMs, c.endMs, c.isImage)
-        }, start, seconds)
+        }, start, seconds, if (economy) VisualNarrationPolicy.ECONOMY_FRAMES else VisualNarrationPolicy.MAX_FRAMES)
     }
+    var showDiary by remember { mutableStateOf(false) }
     var notes by remember { mutableStateOf("") }
     var options by remember { mutableStateOf(initial) }
     var frames by remember { mutableStateOf<List<VisualNarrationPolicy.Frame>>(emptyList()) }
@@ -97,6 +99,9 @@ internal fun VisualNarrationDialog(project: VideoProject, cursorMs: Long, initia
                         FilterChip(selected = seconds == value, enabled = !busy, onClick = { if (seconds != value) { seconds = value; reset() } }, label = { Text("${value}s") })
                     }
                 }
+                FilterChip(selected = economy, enabled = !busy, onClick = { economy = !economy; reset() },
+                    label = { Text("Economia de dados · até 3 quadros") })
+                if (economy) Text("Até 180 KiB em JPEG; menos detalhes visuais.", style = MaterialTheme.typography.bodySmall)
                 if (samples.isEmpty()) Text("Sem vídeo neste intervalo. Volte e mova o cursor.", color = MaterialTheme.colorScheme.error)
                 OutlinedButton(onClick = ::extract, enabled = !busy && samples.isNotEmpty(), modifier = Modifier.fillMaxWidth()) { Text("Preparar ${samples.size} quadros") }
                 frames.forEach { frame ->
@@ -123,6 +128,7 @@ internal fun VisualNarrationDialog(project: VideoProject, cursorMs: Long, initia
                     else if (notes.isNotBlank() && notes != reference) feedback = "Limpe as anotações antes de copiar as legendas, para não perder texto."
                     else { notes = reference; suggestion = null; feedback = "Legendas copiadas para o contexto. Originais preservados." }
                 }) { Text("Copiar legendas do intervalo") }
+                OutlinedButton(enabled = !busy, onClick = { showDiary = true }) { Text("Adicionar contexto do diário") }
                 if (!busy) DocumentaryOptionFields(options) { options = it; suggestion = null }
                 Text("${chosen.size} imagens · ${chosen.sumOf { it.jpeg.size } / 1024} KiB JPEG (antes da codificação). Modelo: $model (pode usar alternativa configurada na recuperação Gemini). O envio inclui as imagens marcadas e o contexto; pode consumir cota, dados e gerar cobrança. Não envia o vídeo, áudio, nomes de arquivos ou URIs.", style = MaterialTheme.typography.bodySmall)
                 Button(onClick = ::generate, enabled = !busy && VisualNarrationPolicy.validFrames(chosen), modifier = Modifier.fillMaxWidth()) { Text("Autorizar envio e gerar roteiro") }
@@ -141,4 +147,7 @@ internal fun VisualNarrationDialog(project: VideoProject, cursorMs: Long, initia
         }, dismissButton = {
             TextButton(onClick = { if (busy) { job?.cancel(); client.cancel() }; onClose() }) { Text(if (busy) "Cancelar" else "Fechar") }
         })
+    if (showDiary) TravelDiaryDialog(project, start, { showDiary = false },
+        onUse = { text, _ -> TravelDiary.append(notes, text)?.let { notes = it; suggestion = null }; showDiary = false },
+        useLabel = "Adicionar contexto", initialStart = start, initialEnd = end, existingContext = notes)
 }

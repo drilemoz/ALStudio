@@ -16,11 +16,15 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.392"
-    const val VERSION_CODE = 393
+    const val VERSION_NAME = "0.1.396"
+    const val VERSION_CODE = 397
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.396", listOf(ReleaseFeature("narration-long-video-396", "Narração em vídeos longos", "Agrupe WAVs narrados sem sobreposição na exportação e reduza o trabalho das consultas e listas de narração.", "check"))),
+        ReleaseSummary("0.1.395", listOf(ReleaseFeature("narration-recovery-395", "Recuperação e economia de dados", "Salve capítulos antes e depois da geração, retome os pendentes e escolha até três quadros no modo econômico.", "check"))),
+        ReleaseSummary("0.1.394", listOf(ReleaseFeature("travel-diary-394", "Diário de viagem", "Registre fatos offline por projeto e selecione anotações para roteiro ou análise visual.", "check"))),
+        ReleaseSummary("0.1.393", listOf(ReleaseFeature("final-narration-captions-393", "Legendas da narração final", "Prepare legendas aproximadas a partir dos roteiros e áudios inseridos, com prévia e SRT separado.", "captions"))),
         ReleaseSummary("0.1.392", listOf(ReleaseFeature("visual-narration-392", "Narração pelas imagens", "Confira quadros selecionados do vídeo e crie um roteiro com Gemini e contexto opcional das legendas.", "check"))),
         ReleaseSummary("0.1.391", listOf(ReleaseFeature("narration-level-391", "Normalização da narração", "Analise WAVs localmente, compare volumes e aplique ajustes sem modificar os originais.", "check"))),
         ReleaseSummary("0.1.390", listOf(ReleaseFeature("narration-ducking-390", "Som ambiente durante narração", "Atenue suavemente o áudio original durante a narração e recupere o volume nas pausas.", "check"))),

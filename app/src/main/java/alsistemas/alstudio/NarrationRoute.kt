@@ -32,7 +32,8 @@ internal fun NarrationRoute(route: String, project: VideoProject, workspace: Edi
             onImportScript = { text, start ->
                 importText(text, start, "Roteiro copiado das legendas, sem alterar o original.")
             }, onOpenGeminiSettings = settings, onSave = save, visualOptions = script.documentary.value,
-            onImportVisual = { text, start -> importText(text, start, "Roteiro visual aplicado. Legendas e arquivos preservados.") })
+            onImportVisual = { text, start -> importText(text, start, "Roteiro visual aplicado. Legendas e arquivos preservados.") },
+            onImportDiary = { text, start -> importText(text, start, "Anotações copiadas. Use IA do roteiro → Revisão documental para transformá-las em narração.") })
         "narration_voices" -> if (VoiceIaSubtitleGate.hasCues(project)) VoiceIaScreen(project,
             back = back, onSave = save, initialCueId = workspace.selectedSubtitleId,
             openGeminiSettings = settings)

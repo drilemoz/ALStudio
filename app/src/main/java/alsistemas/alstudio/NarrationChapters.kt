@@ -49,13 +49,21 @@ internal object NarrationChapters {
     }
 }
 
-/** Um plano por escopo; gravação explícita e atômica, sem duplicar os WAVs. */
+/** Um plano por escopo; gravação atômica, sem duplicar os WAVs. */
 internal class NarrationChapterStore(root: File, scope: String) {
     private val key = MessageDigest.getInstance("SHA-256").digest(scope.toByteArray(Charsets.UTF_8))
         .joinToString("") { "%02x".format(it.toInt() and 255) }
     private val target = File(root, "narration_chapters_$key.properties")
     fun exists() = target.isFile
-    fun save(plan: List<NarrationChapters.Chapter>): Boolean {
+    companion object { private val lock = Any() }
+    /** Não sobrescreve plano desconhecido ou ilegível durante uma geração. */
+    fun checkpoint(expected: List<NarrationChapters.Chapter>, next: List<NarrationChapters.Chapter>): Boolean = synchronized(lock) {
+        val saved = load()
+        if (target.exists() && (saved == null || (saved != expected && saved != next))) false
+        else save(next)
+    }
+    fun save(plan: List<NarrationChapters.Chapter>): Boolean = synchronized(lock) { saveLocked(plan) }
+    private fun saveLocked(plan: List<NarrationChapters.Chapter>): Boolean {
         if (!NarrationChapters.valid(plan)) return false
         return runCatching {
             val p = Properties().apply {

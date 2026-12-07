@@ -2,8 +2,8 @@ package alsistemas.alstudio
 
 import android.net.Uri
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -25,8 +25,8 @@ internal fun NarrationLevelControls(project: VideoProject, update: (VideoProject
     var snapshot by remember(project.id) { mutableStateOf<VideoProject?>(null) }
     var rows by remember(project.id) { mutableStateOf<List<LevelRow>?>(null) }
     var progress by remember(project.id) { mutableIntStateOf(0) }
-    val candidates = remember(project) { ClipAudioBindings.resolved(project).filter {
-        it.narration && ExportAudioPolicy.audible(it.volume) && it.startMs in 0 until project.durationMs && it.durationMs > 0
+    val candidates = remember(project) { val duration = project.durationMs; ClipAudioBindings.resolved(project).filter {
+        it.narration && ExportAudioPolicy.audible(it.volume) && it.startMs in 0 until duration && it.durationMs > 0
     } }
     AudioTrackCard {
         Text("Normalizar volume da narração", style = MaterialTheme.typography.titleSmall)
@@ -37,13 +37,14 @@ internal fun NarrationLevelControls(project: VideoProject, update: (VideoProject
     }
     val original = snapshot ?: return
     LaunchedEffect(original) {
+        val projectDuration = original.durationMs
         val tracks = ClipAudioBindings.resolved(original).filter {
-            it.narration && ExportAudioPolicy.audible(it.volume) && it.startMs in 0 until original.durationMs && it.durationMs > 0
+            it.narration && ExportAudioPolicy.audible(it.volume) && it.startMs in 0 until projectDuration && it.durationMs > 0
         }
         val result = mutableListOf<LevelRow>()
         var budget = NarrationLevelPolicy.MAX_TOTAL_MS
         for (track in tracks) {
-            val duration = minOf(track.durationMs, original.durationMs - track.startMs)
+            val duration = minOf(track.durationMs, projectDuration - track.startMs)
             val row = if (duration > budget || duration > NarrationLevelPolicy.MAX_TRACK_MS) {
                 LevelRow(track.id, track.title, track.volume, error = "Limite de análise atingido.")
             } else {
@@ -69,14 +70,13 @@ internal fun NarrationLevelControls(project: VideoProject, update: (VideoProject
     val changed = project != original
     AlertDialog(onDismissRequest = { snapshot = null }, title = { Text("Normalizar narração") },
         text = {
-            Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Alvo aproximado: −20 dBFS RMS em blocos ativos, com margem de pico. Limite de volume: 100%. Faixas mudas e comuns ficam intactas.")
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                item { Text("Alvo aproximado: −20 dBFS RMS em blocos ativos, com margem de pico. Limite de volume: 100%. Faixas mudas e comuns ficam intactas.") }
                 if (result == null) {
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                    Text("Analisadas: $progress")
+                    item { LinearProgressIndicator(Modifier.fillMaxWidth()); Text("Analisadas: $progress") }
                 } else {
-                    Text("${result.count { it.after != null }} analisadas · ${result.count { it.after == null }} ignoradas")
-                    result.forEach { row ->
+                    item { Text("${result.count { it.after != null }} analisadas · ${result.count { it.after == null }} ignoradas") }
+                    items(result) { row ->
                         HorizontalDivider()
                         Text(row.title, style = MaterialTheme.typography.titleSmall)
                         if (row.after != null) {
@@ -85,7 +85,7 @@ internal fun NarrationLevelControls(project: VideoProject, update: (VideoProject
                         } else Text(row.error.orEmpty(), style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                if (changed) Text("O projeto mudou. Feche e analise novamente.")
+                if (changed) item { Text("O projeto mudou. Feche e analise novamente.") }
             }
         }, confirmButton = {
             TextButton(enabled = !changed && result?.any { it.after != null } == true, onClick = {

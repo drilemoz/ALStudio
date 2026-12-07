@@ -908,7 +908,9 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
                 else "Serão enviados apenas os trechos pendentes. Cada trecho pronto fica salvo. "
             val modelNotice = if (!previewRequested && mode == VoiceStudioMode.CONTINUOUS)
                 "Se o modelo estiver indisponível, o app pode tentar outro mantendo a voz. " else ""
-            Text(details + modelNotice + "A solicitação poderá consumir cota ou gerar cobrança. " +
+            val chapterNotice = if (!previewRequested && mode == VoiceStudioMode.CONTINUOUS && activeChapter != null)
+                "O plano e o texto do capítulo serão salvos localmente antes do pedido; o WAV será vinculado automaticamente. Se já houver áudio, gerar novamente consome cota. " else ""
+            Text(details + modelNotice + chapterNotice + "A solicitação poderá consumir cota ou gerar cobrança. " +
                 "Nada é enviado antes de você confirmar.")
         },
         confirmButton = { TextButton(onClick = {
@@ -927,6 +929,13 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
                 VoiceStudioPlan.scenes(text, VoiceStudioMode.SEVEN, emptyList(), style, tone).first().text
                 else text
             val requestedChapter = activeChapter
+            val beforePlan = chapters
+            val checkpoint = if (!sample && requestedChapter != null)
+                NarrationChapters.edit(beforePlan, requestedChapter, requestedText) else null
+            if (!sample && requestedChapter != null && checkpoint == null) {
+                feedback = "Capítulo inválido; registre a edição em Capítulos antes de gerar."
+                return@TextButton
+            }
             val requestedVoice = voice!!.id
             val requestedModel = model
             val requestedStyle = interpretation
@@ -936,6 +945,15 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
             apiUsage = ""
             job = scope.launch {
                 try {
+                    if (checkpoint != null) {
+                        stage = "Salvando plano para recuperação..."
+                        val saved = withContext(Dispatchers.IO) { chapterStore.checkpoint(beforePlan, checkpoint) }
+                        if (!saved) {
+                            feedback = "Plano salvo diferente ou ilegível. Confira e salve o plano atual em Capítulos antes de tentar novamente. Nenhum pedido de voz enviado."
+                            return@launch
+                        }
+                        chapters = checkpoint
+                    }
                     val key = withContext(Dispatchers.IO) { credentials.read() }
                         ?: throw IOException("Configure uma chave Gemini em Serviços e APIs.")
                     pacing.beforeRequest(requestedModel) { wait ->
@@ -959,13 +977,16 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
                         feedback = "Amostra pronta. Duração real · ${VoiceStudioPlan.measured(wave.durationMs)}."
                     } else {
                         stage = "Salvando WAV no armazenamento privado..."
-                        val info = infoFor(wave, false)
-                        val file = withContext(Dispatchers.IO) { library.save(wave, info) }
-                        val chapterRecorded = requestedChapter?.takeIf { it == activeChapter }?.let { index ->
-                            NarrationChapters.edit(chapters, index, requestedText, file.name)?.let { next ->
-                                chapters = next; true
-                            }
-                        } == true
+                        val info = infoFor(wave, false).copy(narrationText = requestedText)
+                        // Commit the received WAV and chapter association before honoring cancellation.
+                        val (file, completedPlan, checkpointSaved) = withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+                            val file = library.save(wave, info)
+                            val next = if (checkpoint != null && requestedChapter != null)
+                                NarrationChapters.edit(checkpoint, requestedChapter, requestedText, file.name) else null
+                            Triple(file, next, next != null && chapterStore.checkpoint(checkpoint!!, next))
+                        }
+                        val chapterRecorded = completedPlan != null && requestedChapter == activeChapter
+                        if (chapterRecorded) chapters = completedPlan!!
                         reloadLibrary()
                         val recorded = withContext(Dispatchers.IO) {
                             ledger.events().lastOrNull { it.at >= started && it.operation == "narracao" &&
@@ -973,7 +994,8 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
                         }
                         apiUsage = recorded?.tokens?.total?.let { "$it tokens informados pelo Gemini." }
                             ?: "Consumo real de tokens não informado pela API."
-                        feedback = if (chapterRecorded) "WAV do capítulo salvo. Salve o plano em Capítulos para manter a associação."
+                        feedback = if (chapterRecorded && checkpointSaved) "WAV e plano do capítulo salvos automaticamente."
+                            else if (chapterRecorded) "WAV salvo; vínculo em memória. Confira e salve o plano em Capítulos."
                             else "Áudio gerado e salvo no aplicativo."
                         playFile(file)
                     }
@@ -985,7 +1007,20 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
                 } finally { busy = false; stage = "" }
             }
         }) { Text("Confirmar e gerar") } },
-        dismissButton = { TextButton(onClick = { confirm = false; previewRequested = false; retryScene = null }) { Text("Voltar") } })
+        dismissButton = { Row {
+            val readyName = activeChapter?.let { chapters.getOrNull(it) }
+                ?.takeIf { it.text == text && !previewRequested && mode == VoiceStudioMode.CONTINUOUS }
+                ?.audioName.orEmpty()
+            if (readyName.isNotBlank()) TextButton(onClick = {
+                confirm = false; previewRequested = false; retryScene = null
+                scope.launch {
+                    val file = withContext(Dispatchers.IO) { library.resolve(readyName)?.takeIf { it.length() > 44L } }
+                    if (file != null) { feedback = "WAV anterior reutilizado sem chamada à IA."; playFile(file) }
+                    else feedback = "WAV anterior indisponível. Gere novamente se necessário."
+                }
+            }) { Text("Usar WAV salvo") }
+            TextButton(onClick = { confirm = false; previewRequested = false; retryScene = null }) { Text("Voltar") }
+        } })
     if (renameFile != null) AlertDialog(onDismissRequest = { renameFile = null },
         title = { Text("Renomear áudio") },
         text = { OutlinedTextField(value = renameText,

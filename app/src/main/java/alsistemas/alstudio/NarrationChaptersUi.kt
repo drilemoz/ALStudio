@@ -29,7 +29,7 @@ internal fun NarrationChaptersDialog(plan: List<NarrationChapters.Chapter>, acti
     val chapter = plan.getOrNull(index)
     LaunchedEffect(plan) {
         files = withContext(Dispatchers.IO) { plan.mapNotNull { item ->
-            library.resolve(item.audioName)?.let { item.audioName to it }
+            library.resolve(item.audioName)?.takeIf { it.length() > 44L }?.let { item.audioName to it }
         }.toMap() }
         stored = withContext(Dispatchers.IO) { store.exists() }
     }
@@ -65,6 +65,11 @@ internal fun NarrationChaptersDialog(plan: List<NarrationChapters.Chapter>, acti
             if (chapter != null) {
                 HorizontalDivider()
                 Text("${plan.size} capítulos · ${plan.count { files.containsKey(it.audioName) }} com WAV salvo")
+                val nextPending = plan.indices.firstOrNull { !files.containsKey(plan[it].audioName) }
+                if (nextPending != null) TextButton(enabled = !working, onClick = { page = nextPending }) {
+                    Text("Ir ao primeiro pendente")
+                }
+                Text("Ao confirmar a geração de um capítulo, o plano será salvo automaticamente. Restaure o plano após uma interrupção e gere somente os pendentes.", style = MaterialTheme.typography.bodySmall)
                 if (onSync != null) OutlinedButton(enabled = !working && plan.all { files.containsKey(it.audioName) } &&
                     (active == null || plan.getOrNull(active)?.text == currentText), onClick = onSync) { Text("Sincronizar capítulos nas cenas") }
                 if (onSync != null && plan.any { !files.containsKey(it.audioName) })

@@ -26,9 +26,10 @@ internal object ExportAudioPolicy {
         return Window(start, source, playable, projectDurationMs - start - playable)
     }
 
-    fun activeExtraTracks(project: VideoProject): List<AudioTrack> =
-        ClipAudioBindings.resolved(project).filter { audible(it.volume) &&
-            it.startMs < project.durationMs }
+    fun activeExtraTracks(project: VideoProject): List<AudioTrack> {
+        val duration = project.durationMs
+        return ClipAudioBindings.resolved(project).filter { audible(it.volume) && it.startMs < duration }
+    }
 
     fun musicWindow(music: Music, projectDurationMs: Long,
                     sourceDurationMs: Long = music.sourceDurationMs): Window? =

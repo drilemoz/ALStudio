@@ -20,6 +20,19 @@ internal object NarrationDucking {
         return merged
     }
 
+    /** Windows are already merged and sorted. Binary search the first possible intersection. */
+    fun intersects(windows: List<Window>, start: Long, end: Long): Boolean {
+        if (end <= start) return false
+        val lower = start - RELEASE_MS
+        var lo = 0
+        var hi = windows.size
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (windows[mid].end <= lower) lo = mid + 1 else hi = mid
+        }
+        return windows.getOrNull(lo)?.let { it.start - ATTACK_MS < end } ?: false
+    }
+
     /** 0 = sem redução, 1 = redução total configurada. Busca apenas os vizinhos. */
     fun strength(windows: List<Window>, time: Long): Float {
         var lo = 0

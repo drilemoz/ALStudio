@@ -551,7 +551,10 @@ class ExportEngine(private val context: Context) {
         // antes de iniciar o Transformer, mantendo a origem e o projeto intactos.
         val activeAudio = ExportAudioPolicy.activeExtraTracks(project)
         val inspectedAudioDurations = mutableMapOf<String, Long>()
-        activeAudio.forEachIndexed { index, audio ->
+        // Validate all source windows before building sequences. Keep ordinary tracks
+        // independent; consecutive narration chapters share an audio-only sequence.
+        val exportDuration = project.durationMs
+        val audioWindows = activeAudio.mapIndexed { index, audio ->
             val sourceDuration = inspectedAudioDurations.getOrPut(audio.uri) {
                 verifiedMediaDuration(context, Uri.parse(audio.uri))
             }
@@ -560,18 +563,44 @@ class ExportEngine(private val context: Context) {
                     "Selecione novamente um arquivo de áudio compatível antes de exportar."
             }
             val window = ExportAudioPolicy.window(audio.startMs, audio.sourceStartMs,
-                audio.durationMs, sourceDuration, project.durationMs)
+                audio.durationMs, sourceDuration, exportDuration)
             require(window != null) {
                 "O corte do áudio ${index + 1} está fora da origem ou do vídeo. Revise o áudio."
             }
-            val track = EditedMediaItemSequence.Builder(setOf(C.TRACK_TYPE_AUDIO))
-            if (window.timelineStartMs > 0L) track.addGap(window.timelineStartMs * 1000L)
-            track.addItem(EditedMediaItem.Builder(MediaItem.Builder().setUri(audio.uri)
+            window
+        }
+        fun extraAudioItem(index: Int): EditedMediaItem {
+            val audio = activeAudio[index]
+            val window = audioWindows[index]
+            return EditedMediaItem.Builder(MediaItem.Builder().setUri(audio.uri)
                 .setClippingConfiguration(MediaItem.ClippingConfiguration.Builder()
                     .setStartPositionMs(window.sourceStartMs)
                     .setEndPositionMs(window.sourceStartMs + window.playableMs).build()).build())
-                .setEffects(Effects(listOf(voiceProcessors(audio.volume, audio.voiceTone)), emptyList())).build())
-            if (window.trailingMs > 0L) track.addGap(window.trailingMs * 1000L)
+                .setEffects(Effects(listOf(voiceProcessors(audio.volume, audio.voiceTone)), emptyList())).build()
+        }
+        fun audioSpan(index: Int): NarrationExportLanes.Span {
+            val window = audioWindows[index]
+            return NarrationExportLanes.Span(index, window.timelineStartMs,
+                window.timelineStartMs + window.playableMs)
+        }
+        val groupedNarration = activeAudio.indices.filter { index ->
+            val audio = activeAudio[index]
+            audio.narration && audio.narrationText.isNotBlank() &&
+                Uri.parse(audio.uri).lastPathSegment?.endsWith(".wav", ignoreCase = true) == true
+        }.toSet()
+        val narrationSpans = groupedNarration.map(::audioSpan)
+        val ordinaryLanes = activeAudio.indices.filterNot { it in groupedNarration }
+            .map { listOf(audioSpan(it)) }
+        for (lane in ordinaryLanes + NarrationExportLanes.pack(narrationSpans)) {
+            val track = EditedMediaItemSequence.Builder(setOf(C.TRACK_TYPE_AUDIO))
+            var position = 0L
+            for (span in lane) {
+                if (span.start > position) track.addGap((span.start - position) * 1000L)
+                track.addItem(extraAudioItem(span.index))
+                position = span.end
+            }
+            val trailing = exportDuration - position
+            if (trailing > 0L) track.addGap(trailing * 1000L)
             sequences += track.build()
         }
         ExportAudioPolicy.activeMusic(project)?.let { music ->

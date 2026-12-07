@@ -217,7 +217,9 @@ data class AudioTrack(
     val subtitleFingerprint: String? = null,
     /** Tratamento de voz opcional, sem modificar o arquivo original. */
     val voiceTone: VoiceTone = VoiceTone(),
-    val narration: Boolean = false
+    val narration: Boolean = false,
+    val narrationText: String = "",
+    val narrationSourceDurationMs: Long = 0L
 ) {
     fun json() = JSONObject().put("uri", uri).put("title", title)
         .put("startMs", startMs).put("durationMs", durationMs)
@@ -228,6 +230,8 @@ data class AudioTrack(
         .put("ttsModel", ttsModel).put("ttsStyle", ttsStyle)
         .put("subtitleFingerprint", subtitleFingerprint)
         .put("narration", narration)
+        .put("narrationText", narrationText.take(4000))
+        .put("narrationSourceDurationMs", narrationSourceDurationMs)
         .put("voiceTone", voiceTone.json())
     companion object { fun read(j: JSONObject) = AudioTrack(j.getString("uri"),
         j.optString("title"), j.optLong("startMs"), j.optLong("durationMs"),
@@ -242,7 +246,9 @@ data class AudioTrack(
         j.optString("ttsModel").takeIf { it.isNotBlank() && it != "null" },
         j.optString("ttsStyle").takeIf { it.isNotBlank() && it != "null" },
         j.optString("subtitleFingerprint").takeIf { it.isNotBlank() && it != "null" },
-        VoiceTone.read(j.optJSONObject("voiceTone")), j.optBoolean("narration", false)) }
+        VoiceTone.read(j.optJSONObject("voiceTone")), j.optBoolean("narration", false),
+        j.optString("narrationText", "").takeIf { it.length <= 4000 }.orEmpty(),
+        j.optLong("narrationSourceDurationMs", 0L).coerceAtLeast(0L)) }
 }
 
 /** Rascunho de publicação vinculado ao ID do projeto (nenhuma mídia ou chave de API).
