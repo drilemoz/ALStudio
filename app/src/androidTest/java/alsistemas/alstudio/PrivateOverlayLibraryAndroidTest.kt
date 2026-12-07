@@ -41,6 +41,14 @@ class PrivateOverlayLibraryAndroidTest {
         try {
             PrivateOverlayLibrary.rename(context, file.name, "  Marca  ")
             assertEquals("Marca", PrivateOverlayLibrary.displayName(context, file))
+            assertEquals(OverlayLibraryMetadata(), PrivateOverlayLibrary.metadata(context, file.name))
+            PrivateOverlayLibrary.setFavorite(context, file.name, true)
+            PrivateOverlayLibrary.setCategory(context, file.name, "  Logos  ")
+            PrivateOverlayLibrary.recordSelection(context, file.name)
+            val organized = PrivateOverlayLibrary.metadata(context, file.name)
+            assertTrue(organized.favorite)
+            assertEquals("Logos", organized.category)
+            assertTrue(organized.lastUsed > 0L)
             assertArrayEquals(byteArrayOf(1, 2, 3), file.readBytes())
             assertTrue(runCatching { PrivateOverlayLibrary.delete(context, file.name, refs, listOf(project)) }.isFailure)
             store.save(project)
@@ -65,6 +73,7 @@ class PrivateOverlayLibraryAndroidTest {
             prefs.edit().putString("projects", raw).commit()
             PrivateOverlayLibrary.delete(context, file.name, refs, emptyList())
             assertFalse(file.exists())
+            assertEquals(OverlayLibraryMetadata(), PrivateOverlayLibrary.metadata(context, file.name))
             assertFalse(context.getSharedPreferences("overlay_library_names", 0).contains(file.name))
         } finally {
             root.deleteRecursively()

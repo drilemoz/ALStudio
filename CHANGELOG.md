@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.381 — Favoritos e organização
+
+Favoritos e categoria por mídia, pesquisa por nome/categoria/ID sem distinção de acentos, filtros combináveis e ordenação por importação, nome, tamanho e última seleção. Histórico persistido quando uma mídia é escolhida na biblioteca, não após confirmação da edição. Metadados privados vinculados ao ID existente; nenhuma cópia ou migração. Exclusão protegida remove metadados somente após excluir a mídia. SDK 36, versionCode 382, cinco APKs e assinatura preservados. Próxima etapa: posicionamento preciso de PiPs (0.1.382).
+
 # ALStudio · versão 0.1.380 — Gerenciamento da biblioteca privada
 
 Renomeação por nome de exibição (URI e SHA-256 intactos), tamanho total das mídias, detalhes de projetos, rascunhos e backups locais, e exclusão confirmada com nova verificação de referências. Catálogo ou backup ilegível bloqueia exclusão. Mídias e nomes permanecem no armazenamento privado; atualizações não migram nem apagam arquivos. Backups externos exportados manualmente não são indexados. SDK 36, versionCode 381, cinco APKs e assinatura preservados. Próxima etapa: favoritos e organização (0.1.381).

@@ -27,6 +27,32 @@ internal object PrivateOverlayLibrary {
     fun displayName(context: Context, file: File): String =
         names(context).getString(file.name, null) ?: file.name.take(12)
 
+    private fun organization(context: Context) = context.getSharedPreferences("overlay_library_organization", Context.MODE_PRIVATE)
+    fun metadata(context: Context, id: String): OverlayLibraryMetadata = organization(context).let {
+        OverlayLibraryMetadata(it.getBoolean("favorite:$id", false), it.getString("category:$id", "").orEmpty(),
+            it.getLong("recent:$id", 0L))
+    }
+
+    suspend fun setFavorite(context: Context, id: String, value: Boolean) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            requireEntry(context, id)
+            check(organization(context).edit().putBoolean("favorite:$id", value).commit()) { "Não foi possível salvar favorito" }
+        }
+    }
+
+    suspend fun setCategory(context: Context, id: String, value: String) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            requireEntry(context, id)
+            val clean = OverlayLibraryOrganization.cleanCategory(value)
+            check(organization(context).edit().putString("category:$id", clean).commit()) { "Não foi possível salvar categoria" }
+        }
+    }
+
+    // Selection is recorded before the dialog closes; not tied to its cancelled coroutine scope.
+    fun recordSelection(context: Context, id: String) {
+        organization(context).edit().putLong("recent:$id", System.currentTimeMillis()).apply()
+    }
+
     private fun requireEntry(context: Context, id: String): File =
         entries(context).firstOrNull { it.name == id } ?: error("Mídia não encontrada na biblioteca")
 
@@ -50,6 +76,7 @@ internal object PrivateOverlayLibrary {
             check(usage[id].isNullOrEmpty()) { "Mídia usada por projeto ou recuperação. Exclusão bloqueada." }
             check(file.delete()) { "Não foi possível excluir a mídia" }
             names(context).edit().remove(id).apply()
+            organization(context).edit().remove("favorite:$id").remove("category:$id").remove("recent:$id").apply()
         }
     }
 
