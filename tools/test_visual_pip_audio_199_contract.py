@@ -23,7 +23,7 @@ assert 'CompactActionTile("Descartar"' in exit_ui and 'onDecision("save")' in ex
 assert 'onDecision("discard")' in exit_ui and 'onContinue()' in exit_ui
 assert 'LayerPreviewFrame(canvasAspect, Modifier.weight(1f))' in pip
 assert 'LayerTool(label, icon, Modifier.weight(1f)' in pip
-assert 'modifier.height(58.dp)' in layer_tools
+assert 'modifier.heightIn(min = 58.dp)' in layer_tools
 assert 'shape = ALStudioShapes.sheet' in pip
 assert 'PipLayer(' in pip and 'onUpdate = onChange' in pip
 assert 'onChange(pip.copy(opacity=value))' in pip and 'onChange(pip.copy(muted = !it))' in pip

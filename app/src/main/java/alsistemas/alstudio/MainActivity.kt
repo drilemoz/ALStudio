@@ -208,7 +208,7 @@ class MainActivity : ComponentActivity() {
         onRepair = { navTo("media_repair") })
     fun saveOverlays(current: VideoProject, requested: List<Overlay>, preferredId: String?,
                      decision: String = "ask"): Boolean {
-        val canvasAspect = current.clips.firstOrNull()?.let { mediaAspect(context, it.uri, it.isImage) } ?: 16f / 9f
+        val canvasAspect = current.outputDestination.aspectRatio ?: current.clips.firstOrNull()?.let { mediaAspect(context, it.uri, it.isImage) } ?: 16f / 9f
         return when (val result = OverlayOperations.apply(current, requested, preferredId,
                 canvasAspect, { mediaAspect(context, it.uri, it.isImage) }, decision)) {
             is OverlayUpdate.Confirm -> {

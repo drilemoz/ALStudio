@@ -11,10 +11,11 @@ assert 'FilterChip(selected = pip?.id == item.id' in main
 assert 'OverlayPlacement.MAX_PIPS' in main and 'Mais opções do PiP selecionado' in main
 assert 'Trocar mídia' in main and 'Som do PiP' in main
 assert 'Opacidade do PiP' not in main and 'Opacidade do PiP' in panel
-assert 'LayerOptionRow(label, value, expanded == key)' in panel
-assert 'if (expanded == key)' in panel and 'Escolher tamanho' in panel and 'resize(percent / 100f, pip.fitMode)' in panel
+assert 'when (section)' in panel and 'LayerOptionRow(' not in panel
+assert 'tools.forEach' not in panel and 'Escolher tamanho' in panel and 'resize(percent / 100f, pip.fitMode)' in panel
 assert 'PipTimePresets.clipPeriods' in panel and 'RangeSlider(' in panel
-assert 'OverlayEditorLogic.quickPreset' in panel
+assert 'PipPrecisionControls(pip, sourceAspect, canvasAspect, onChange)' in panel
+assert 'OverlayEditorLogic.quickPreset' in read('PipPrecisionControls.kt')
 assert 'pointerInput(pip.uri, canvasW, canvasH)' in read('EditorTimelineUi.kt')
 mark = read('TextWatermarkScreen.kt')
 assert 'LayerPreviewFrame(aspect, Modifier.weight(1f)' in mark and '200f' not in mark

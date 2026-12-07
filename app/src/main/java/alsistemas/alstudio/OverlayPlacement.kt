@@ -12,8 +12,10 @@ object OverlayPlacement {
     const val MAX_PIPS = 4
     private const val GAP = .012f
 
-    fun intersects(a: PlacementItem, b: PlacementItem, ax: Float = a.x, ay: Float = a.y,
-                   bx: Float = b.x, by: Float = b.y): Boolean {
+    fun intersects(a: PlacementItem, b: PlacementItem, ax: Float = OverlayEditorLogic.position(a.x, a.width, a.freePosition),
+                   ay: Float = OverlayEditorLogic.position(a.y, a.height, a.freePosition),
+                   bx: Float = OverlayEditorLogic.position(b.x, b.width, b.freePosition),
+                   by: Float = OverlayEditorLogic.position(b.y, b.height, b.freePosition)): Boolean {
         val overlapTime = a.startMs < b.startMs + b.durationMs && b.startMs < a.startMs + a.durationMs
         val overlapX = abs(ax - bx) < (a.width + b.width) / 2f + GAP
         val overlapY = abs(ay - by) < (a.height + b.height) / 2f + GAP

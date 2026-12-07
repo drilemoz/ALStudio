@@ -48,7 +48,7 @@ assert 'OverlayTimeline(' in ui and 'p.overlays.forEach' in ui
 assert 'ModalBottomSheet(' in ui and 'rememberModalBottomSheetState(skipPartiallyExpanded = true)' in ui
 assert 'dragHandle = null' in ui and 'onDismissRequest = ::closePanel' in ui
 assert 'scrimColor = Color.Black.copy(alpha = 0.12f)' in ui
-assert 'Modifier.weight(1f).height(58.dp)' in ui  # v0.1.199: controles PiP compactos
+assert 'modifier.heightIn(min = 58.dp)' in (root/'app/src/main/java/alsistemas/alstudio/LayersTabs.kt').read_text()  # controles compactos, altura adaptável
 assert 'options.chunked(2)' not in (root/'app/src/main/java/alsistemas/alstudio/PipScreen.kt').read_text() and 'AnimatedVisibility(' not in ui
 assert 'PipPopup(' not in ui and 'AlertDialog(' in ui
 pip_screen = (root/'app/src/main/java/alsistemas/alstudio/PipScreen.kt').read_text()

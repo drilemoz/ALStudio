@@ -385,7 +385,7 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
                         Icon(Icons.Default.Close, if (busy) "Cancelar" else "Fechar painel")
                     }
                 }
-                Box(Modifier.weight(1f, fill = false)) {
+                Box(Modifier.weight(1f, fill = page == AutoSubtitleRoute.REVIEW).fillMaxWidth()) {
                     when (page) {
                         AutoSubtitleRoute.SETUP -> Column(Modifier.verticalScroll(rememberScrollState()),
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {

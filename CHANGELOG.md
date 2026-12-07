@@ -1,3 +1,11 @@
+# ALStudio · versão 0.1.383 — Revisão visual de legendas e PiPs
+
+Revisão de legendas com prévia por ícone, menu de edição/divisão/união, texto e horários com espaço próprio e rodapé fixo. PiP abre apenas a ferramenta escolhida (posição, tamanho, duração, opacidade ou som), com cabeçalho e botão Concluído fora da rolagem. Cartões de ferramentas adaptam altura ao conteúdo. Preserva lógica, SDK 36, versionCode 384, cinco APKs e assinatura. Modelos reutilizáveis ficam para a próxima etapa (0.1.384), antes dos presets de legendas.
+
+# ALStudio · versão 0.1.382 — Posicionamento preciso de PiPs
+
+Nove pontos com margem de 0, 2, 4, 6 ou 10% do lado curto, alinhamento ao ponto mais próximo, setas com passos de 0,5%, 1% ou 5%, coordenadas do centro e controle de deslocamento livre por setas. Escala fina de 1% e maior tamanho sem corte (centralizado). Prévia sem recorte arredondado do conteúdo; validação de colisões usa o formato fixo do projeto e centros efetivos. Margens e passos são escolhas temporárias do painel; a posição resultante é salva nos campos existentes. Não altera caminhos, mídias, esquema ou dependências. SDK 36, versionCode 383, cinco APKs e assinatura preservados. Próxima etapa: modelos reutilizáveis (0.1.383).
+
 # ALStudio · versão 0.1.381 — Favoritos e organização
 
 Favoritos e categoria por mídia, pesquisa por nome/categoria/ID sem distinção de acentos, filtros combináveis e ordenação por importação, nome, tamanho e última seleção. Histórico persistido quando uma mídia é escolhida na biblioteca, não após confirmação da edição. Metadados privados vinculados ao ID existente; nenhuma cópia ou migração. Exclusão protegida remove metadados somente após excluir a mídia. SDK 36, versionCode 382, cinco APKs e assinatura preservados. Próxima etapa: posicionamento preciso de PiPs (0.1.382).

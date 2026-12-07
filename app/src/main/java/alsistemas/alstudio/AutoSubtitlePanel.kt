@@ -1,5 +1,6 @@
 package alsistemas.alstudio
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -7,6 +8,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -121,7 +124,8 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
             dismissButton = { TextButton(onClick = { splitCue = null }) { Text("Cancelar") } })
     }
     val hasSpeakers = remember(results) { results.any { it.speakerId != null } }
-    LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
         item {
             Text("Revisar ${results.size} legendas", style = MaterialTheme.typography.titleMedium)
             if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall)
@@ -152,21 +156,50 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
             }
         }
         itemsIndexed(results, key = { _, cue -> cue.id }) { index, cue ->
-            Surface(onClick = { onEdit(cue) }, shape = ALStudioShapes.card,
+            var menuOpen by remember(cue.id) { mutableStateOf(false) }
+            val next = results.getOrNull(index + 1)
+            val canSplit = SubtitleWordEffects.wordRanges(cue.text).size >= 2 && cue.endMs - cue.startMs >= 2
+            val canMerge = next != null && cue.speakerId == next.speakerId && cue.endMs <= next.startMs
+            Surface(modifier = Modifier.fillMaxWidth(), shape = ALStudioShapes.card,
                 color = MaterialTheme.colorScheme.surfaceVariant) {
-                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (hasSpeakers) {
-                        Text(GeminiDiarizationPolicy.reviewLabel(cue.speakerId, project.subtitleSpeakers,
-                            decisions, names), color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelMedium)
-                    }
-                    Text(cue.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text("${formatPipMs(cue.startMs)} – ${formatPipMs(cue.endMs)}" +
-                        if (cue.id in review) " · Confira o karaokê" else "",
-                        style = MaterialTheme.typography.labelSmall)
-                    if (cue.endMs > cue.startMs) {
-                        TextButton(onClick = { previewCueId = if (previewCueId == cue.id) null else cue.id }) {
-                            Text(if (previewCueId == cue.id) "Fechar prévia" else "Ver trecho")
+                Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f).clickable(onClickLabel = "Editar legenda") { onEdit(cue) }
+                            .padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            if (hasSpeakers) {
+                                Text(GeminiDiarizationPolicy.reviewLabel(cue.speakerId, project.subtitleSpeakers,
+                                    decisions, names), color = MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.labelMedium)
+                            }
+                            Text(cue.text, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                            Text("${formatPipMs(cue.startMs)} – ${formatPipMs(cue.endMs)}",
+                                style = MaterialTheme.typography.labelSmall)
+                            if (cue.id in review) Text("Confira o karaokê", color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.labelSmall)
+                        }
+                        if (cue.endMs > cue.startMs) {
+                            IconButton(onClick = { previewCueId = if (previewCueId == cue.id) null else cue.id }) {
+                                Icon(if (previewCueId == cue.id) Icons.Default.Close else Icons.Default.PlayArrow,
+                                    if (previewCueId == cue.id) "Fechar prévia" else "Ver trecho",
+                                    tint = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                        Box {
+                            IconButton(onClick = { menuOpen = true }) {
+                                Icon(Icons.Default.MoreVert, "Opções da legenda")
+                            }
+                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                DropdownMenuItem(text = { Text("Editar legenda") }, onClick = {
+                                    menuOpen = false; onEdit(cue)
+                                })
+                                if (canSplit) DropdownMenuItem(text = { Text("Dividir legenda") }, onClick = {
+                                    menuOpen = false; splitCue = cue
+                                })
+                                if (canMerge) DropdownMenuItem(text = { Text("Unir à próxima") }, onClick = {
+                                    menuOpen = false; onMerge(cue)
+                                })
+                            }
                         }
                     }
                     if (previewCue?.id == cue.id) {
@@ -175,11 +208,6 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
                                 SubtitleSpeechRange(cue.startMs, cue.endMs), null, true)
                         }
                     }
-                    if (SubtitleWordEffects.wordRanges(cue.text).size >= 2 && cue.endMs - cue.startMs >= 2)
-                        TextButton(onClick = { splitCue = cue }) { Text("Dividir legenda") }
-                    val next = results.getOrNull(index + 1)
-                    if (next != null && cue.speakerId == next.speakerId && cue.endMs <= next.startMs)
-                        TextButton(onClick = { onMerge(cue) }) { Text("Unir à próxima") }
                 }
             }
         }

@@ -4,7 +4,6 @@ import kotlin.math.roundToInt
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -13,8 +12,6 @@ import androidx.compose.ui.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.viewinterop.AndroidView
@@ -45,8 +42,8 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
     }
     val canvasAspect = p.outputDestination.aspectRatio ?: canvasSourceAspect
     val sideAnchors = SideBranding.anchors(p.outputDestination, p.outputFrameMode, canvasSourceAspect)
-    var expanded by remember(p.id) { mutableStateOf<String?>(null) }
-    var panelVisible by remember(p.id) { mutableStateOf(false) }
+    var activePanel by remember(p.id) { mutableStateOf<String?>(null) }
+    val panelVisible = activePanel != null
     var optionsVisible by remember(p.id) { mutableStateOf(false) }
     var showTimePresets by remember(p.id) { mutableStateOf(false) }
     val tools = listOf(
@@ -57,13 +54,11 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
     )
     fun openPanel(section: String) {
         player.pause()
-        expanded = section
-        panelVisible = true
+        activePanel = section
     }
     fun closePanel() {
-        panelVisible = false
         showTimePresets = false
-        expanded = null
+        activePanel = null
     }
     var previewExpanded by remember(p.id) { mutableStateOf(false) }
     var showPipHelp by remember(p.id) { mutableStateOf(false) }
@@ -99,7 +94,7 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
         val (oldW, oldH) = OverlayEditorLogic.dimensions(layer.scale, sourceAspect, canvasAspect, layer.fitMode)
         val x = OverlayEditorLogic.position(layer.x, oldW, layer.freePosition)
         val y = OverlayEditorLogic.position(layer.y, oldH, layer.freePosition)
-        onChange(layer.copy(scale = scale, fitMode = mode, freePosition = true,
+        onChange(layer.copy(scale = scale, fitMode = mode, freePosition = free,
             x = OverlayEditorLogic.position(x, w, free), y = OverlayEditorLogic.position(y, h, free)))
         limited = request > scale
     }
@@ -235,7 +230,13 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
                     horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     tools.forEach { (key, label, icon) ->
                         LayerTool(label, icon, Modifier.weight(1f),
-                            value = if (key == "opacity") "${(pip.opacity * 100).toInt()}%" else null) {
+                            value = when (key) {
+                                "position" -> "Ajustar"
+                                "size" -> "${(pip.scale * 100).roundToInt()}%"
+                                "duration" -> displayEditableTime(pip.durationMs)
+                                "opacity" -> "${(pip.opacity * 100).roundToInt()}%"
+                                else -> null
+                            }) {
                             openPanel(key)
                         }
                     }
@@ -258,9 +259,9 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
         }
     }
     androidx.activity.compose.BackHandler(enabled = previewExpanded && !panelVisible) { previewExpanded = false }
-    // ModalBottomSheet ocupa a parte inferior e fica POR CIMA dos botões.
-    // A altura é limitada para preservar a visualização do vídeo na parte superior.
+    // Uma janela por ferramenta; somente o conteúdo central rola.
     if (panelVisible && pip != null) {
+        val section = activePanel
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         val sheetHeight = (LocalConfiguration.current.screenHeightDp * 0.64f).dp
         ModalBottomSheet(
@@ -273,30 +274,22 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
         ) {
             Column(Modifier.fillMaxWidth()
                 .heightIn(max = sheetHeight)
-                .verticalScroll(rememberScrollState())
                 .imePadding()
                 .padding(horizontal = 16.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (expanded == "sound") "Som do PiP" else
-                        "Ajustes • PiP ${p.overlays.indexOfFirst { it.id == pip.id } + 1}",
+                    val title = tools.firstOrNull { it.first == section }?.second ?: "Som"
+                    Text("$title • PiP ${p.overlays.indexOfFirst { it.id == pip.id } + 1}",
                         style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     IconButton(onClick = ::closePanel) { Icon(Icons.Default.Close, "Fechar painel") }
                 }
-                if (expanded != "sound") tools.forEach { (key, label, _) ->
-                    val value = when (key) {
-                        "size" -> "${(pip.scale * 100).toInt()}%"
-                        "duration" -> displayEditableTime(pip.durationMs)
-                        "opacity" -> "${(pip.opacity * 100).toInt()}%"
-                        else -> null
-                    }
-                    LayerOptionRow(label, value, expanded == key) {
-                        expanded = if (expanded == key) null else key
-                    }
-                    if (expanded == key) {
-                        when (key) {
+                key(section, pip.id) {
+                    Column(Modifier.weight(1f, fill = false).fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        when (section) {
                             "position" -> {
-                                Text("Escolha um dos nove pontos. Os atalhos deixam um espaço até a borda. Para sobrepor ou reposicionar PiPs em conflito, revise a confirmação.",
+                                Text("Escolha um ponto ou ajuste com as setas. Conflitos continuam exigindo confirmação.",
                                     style = MaterialTheme.typography.bodySmall)
                                 if (pip != null && pip.isImage && sideAnchors != null) {
                                     Text("Logotipo nas laterais", style = MaterialTheme.typography.titleSmall)
@@ -310,31 +303,7 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
                                     }
                                     Text("Ajuste a duração para cobrir toda a compilação, se desejar.", style = MaterialTheme.typography.bodySmall)
                                 }
-                                val names = listOf("Superior esquerdo", "Superior central", "Superior direito",
-                                    "Meio esquerdo", "Centro", "Meio direito",
-                                    "Inferior esquerdo", "Inferior central", "Inferior direito")
-                                val icons = listOf(Icons.Default.NorthWest, Icons.Default.North,
-                                    Icons.Default.NorthEast, Icons.Default.West, Icons.Default.CenterFocusStrong,
-                                    Icons.Default.East, Icons.Default.SouthWest, Icons.Default.South,
-                                    Icons.Default.SouthEast)
-                                if (pip != null) for (row in 0..2) {
-                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        for (col in 0..2) {
-                                            val i = row * 3 + col
-                                            OutlinedButton(onClick = {
-                                                val (wf, hf) = OverlayEditorLogic.dimensions(
-                                                    pip.scale, sourceAspect, canvasAspect,pip.fitMode)
-                                                val (x, y) = OverlayEditorLogic.quickPreset(row, col, wf, hf, canvasAspect)
-                                                onChange(pip.copy(x = x, y = y))
-                                            }, modifier = Modifier.weight(1f).height(50.dp)
-                                                .semantics { contentDescription = names[i] },
-                                                shape = RoundedCornerShape(12.dp),
-                                                contentPadding = PaddingValues(0.dp)) {
-                                                Icon(icons[i], null)
-                                            }
-                                        }
-                                    }
-                                }
+                                PipPrecisionControls(pip, sourceAspect, canvasAspect, onChange)
                             }
                             "size" -> {
                                 if (pip != null) {
@@ -347,10 +316,23 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
                                             onClick={resize(pip.scale, OverlayEditorLogic.FILL)},
                                             label={Text("Preencher")})
                                     }
-                                    Slider(value = pip.scale.coerceIn(.05f, 1.50f),
+                                    val maxScale = OverlayEditorLogic.editedScale(1.5f, pip.fitMode)
+                                    Slider(value = pip.scale.coerceIn(.05f, maxScale),
                                         onValueChange = {
                                             resize(it, pip.fitMode)
-                                        }, valueRange = .05f..1.50f)
+                                        }, valueRange = .05f..maxScale)
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween) {
+                                        OutlinedButton(onClick = { resize(pip.scale - .01f, pip.fitMode) },
+                                            enabled = pip.scale > OverlayEditorLogic.MIN_SCALE) { Text("−1%") }
+                                        Text("${(pip.scale * 100).roundToInt()}%")
+                                        OutlinedButton(onClick = { resize(pip.scale + .01f, pip.fitMode) },
+                                            enabled = pip.scale < OverlayEditorLogic.editedScale(1.5f, pip.fitMode)) { Text("+1%") }
+                                    }
+                                    OutlinedButton(onClick = {
+                                        onChange(pip.copy(scale = 1f, fitMode = OverlayEditorLogic.FIT,
+                                            freePosition = false, x = .5f, y = .5f))
+                                    }, modifier = Modifier.fillMaxWidth()) { Text("Maior tamanho sem corte") }
                                     var sizesOpen by remember { mutableStateOf(false) }
                                     Box {
                                         OutlinedButton(onClick = { sizesOpen = true }) { Text("Escolher tamanho · ${ (pip.scale * 100).roundToInt() }%") }
@@ -428,24 +410,26 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
                                 }
                             }
                             "opacity" -> {
-                                Text("Opacidade do PiP", style = MaterialTheme.typography.bodySmall)
+                                Text("Opacidade do PiP · ${(pip.opacity * 100).roundToInt()}%",
+                                    style = MaterialTheme.typography.bodySmall)
                                 Slider(value = pip.opacity.coerceIn(0f, 1f),
                                     onValueChange = { value -> onChange(pip.copy(opacity=value)) },
                                     valueRange = 0f..1f)
                             }
+                            "sound" -> if (!pip.isImage) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Som do PiP selecionado", Modifier.weight(1f))
+                                    Switch(checked = !pip.muted,
+                                        onCheckedChange = { onChange(pip.copy(muted = !it)) })
+                                }
+                                if (!pip.muted) {
+                                    Text("Volume: ${(pip.volume * 100).toInt()}%")
+                                    Slider(value = pip.volume.coerceIn(0f, 1f),
+                                        onValueChange = { onChange(pip.copy(volume = it)) }, valueRange = 0f..1f)
+                                }
+                            }
+                            else -> Unit
                         }
-                    }
-                }
-                if (expanded == "sound" && !pip.isImage) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Som do PiP selecionado", Modifier.weight(1f))
-                        Switch(checked = !pip.muted,
-                            onCheckedChange = { onChange(pip.copy(muted = !it)) })
-                    }
-                    if (!pip.muted) {
-                        Text("Volume: ${(pip.volume * 100).toInt()}%")
-                        Slider(value = pip.volume.coerceIn(0f, 1f),
-                            onValueChange = { onChange(pip.copy(volume = it)) }, valueRange = 0f..1f)
                     }
                 }
                 Button(onClick = ::closePanel,

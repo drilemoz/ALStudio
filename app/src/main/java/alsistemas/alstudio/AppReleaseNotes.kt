@@ -16,11 +16,13 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.381"
-    const val VERSION_CODE = 382
+    const val VERSION_NAME = "0.1.383"
+    const val VERSION_CODE = 384
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.383", listOf(ReleaseFeature("compact-review-383", "Revisão e ajustes compactos", "Legendas com ações compactas e janelas individuais para posição, tamanho, duração e opacidade do PiP.", "check"))),
+        ReleaseSummary("0.1.382", listOf(ReleaseFeature("pip-precision-382", "Posicionamento preciso", "Ajuste margens, mova por passos, alinhe automaticamente e amplie logotipos sem corte.", "check"))),
         ReleaseSummary("0.1.381", listOf(ReleaseFeature("library-organization-381", "Favoritos e organização", "Organize marcas e PiPs por categoria, favoritos, nome, tamanho e última seleção; busque sem acentos.", "check"))),
         ReleaseSummary("0.1.380", listOf(ReleaseFeature("library-management-380", "Gerenciamento da biblioteca", "Renomeie mídias, confira projetos e armazenamento, e exclua apenas arquivos sem referências locais.", "check"))),
         ReleaseSummary("0.1.379", listOf(ReleaseFeature("library-audit-379", "Proteção da biblioteca privada", "Limpa importações interrompidas e verifica espaço antes de importar.", "check"))),

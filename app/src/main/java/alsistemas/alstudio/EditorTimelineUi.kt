@@ -678,7 +678,7 @@ internal fun PipLayer(pip: Overlay, timeMs: Long, playing: Boolean,
                         ))
                     }
                 } else Modifier)
-                .clip(RoundedCornerShape(6.dp))
+                .clipToBounds()
                 .background(Color.Transparent)
         ) {
             if (pip.isImage) {

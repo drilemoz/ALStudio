@@ -16,7 +16,9 @@ assert 'protectedCopy(' not in probe and 'AudioTrack(savedUri' not in probe
 assert 'media.protectedCopy(' in apply and 'current.audioTracks + updated' in apply
 assert 'window.omittedMs > 0L' in quick and 'quickAudioCoverage(window, project.clips)' in quick
 assert 'LayerTool(label, icon' in read('TextWatermarkScreen.kt') and 'LayerTool(label, icon' in read('PipScreen.kt')
-assert 'OverlayEditorLogic.quickPreset(row, col, wf, hf, canvasAspect)' in read('PipScreen.kt')
+assert 'PipPrecisionControls(pip, sourceAspect, canvasAspect, onChange)' in read('PipScreen.kt')
+assert 'OverlayEditorLogic.quickPreset(row, col, wf, hf, canvasAspect, margin)' in read('PipPrecisionControls.kt')
+assert 'margin: Float = .04f' in read('OverlayEditorLogic.kt')
 assert 'OverlayEditorLogic.quickPreset' not in read('OverlayPlacement.kt')
 assert 'OverlayEditorLogic.position(pip.x, wf, pip.freePosition)' in read('ExportEngine.kt')
 draft = read('ProjectDraftUi.kt').split('internal fun ConfirmRecoverDraft', 1)[1].split('internal fun InvalidEditorDraft', 1)[0]

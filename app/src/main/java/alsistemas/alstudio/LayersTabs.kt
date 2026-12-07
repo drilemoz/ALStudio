@@ -36,17 +36,17 @@ internal fun LayersTabs(selected: String, onSelect: (String) -> Unit) {
 @Composable
 internal fun LayerTool(label: String, icon: ImageVector, modifier: Modifier = Modifier,
     enabled: Boolean = true, value: String? = null, onClick: () -> Unit) {
-    Surface(onClick = onClick, modifier = modifier.height(58.dp), enabled = enabled,
+    Surface(onClick = onClick, modifier = modifier.heightIn(min = 58.dp), enabled = enabled,
         shape = ALStudioShapes.item, color = MaterialTheme.colorScheme.surfaceVariant) {
-        Column(Modifier.fillMaxSize().padding(4.dp),
+        Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center) {
             Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             Spacer(Modifier.height(2.dp))
-            Text(label, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 1,
+            Text(label, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 2,
                 overflow = TextOverflow.Ellipsis)
             value?.let {
-                Text(it, fontSize = 10.sp, lineHeight = 11.sp, maxLines = 1,
+                Text(it, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

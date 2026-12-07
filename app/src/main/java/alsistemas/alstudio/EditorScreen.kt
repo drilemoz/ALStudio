@@ -591,7 +591,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                     TimelineKind.PIP -> TimelineDirectEdit.overlay(p,id,handle,delta,
                         p.overlays.firstOrNull {it.id==id}?.uri?.let(sourceDurations::get),
                         aspectRatio={layer->mediaAspect(context,layer.uri,layer.isImage)},
-                        canvasAspect=activeFrame?.let {mediaAspect(context,it.uri,it.isImage)}?:9f/16f)
+                        canvasAspect=p.outputDestination.aspectRatio ?: activeFrame?.let {mediaAspect(context,it.uri,it.isImage)}?:9f/16f)
                     TimelineKind.AUDIO,TimelineKind.VOICE -> TimelineDirectEdit.audio(p,id,handle,delta,
                         p.audioTracks.firstOrNull {it.id==id}?.uri?.let(sourceDurations::get))
                     TimelineKind.MUSIC -> TimelineEditResult(p)

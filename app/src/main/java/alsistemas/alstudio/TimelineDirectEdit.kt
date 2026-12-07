@@ -186,14 +186,14 @@ internal object TimelineDirectEdit {
         val slots=requested.map { layer ->
             val ratio=aspectRatio(layer).takeIf { it.isFinite() && it>0f }?:1f
             val (w,h)=OverlayEditorLogic.dimensions(layer.scale,ratio,canvasAspect,layer.fitMode)
-            PlacementItem(layer.id,layer.startAtMs,layer.durationMs,layer.x,layer.y,w,h)
+            PlacementItem(layer.id,layer.startAtMs,layer.durationMs,layer.x,layer.y,w,h,layer.freePosition)
         }
         val approved=requested.flatMap { layer -> layer.overlapWith.map {
             OverlayPlacement.pair(layer.id,it) } }.toSet()
         val beforeSlots=project.overlays.map { layer ->
             val ratio=aspectRatio(layer).takeIf { it.isFinite() && it>0f }?:1f
             val (w,h)=OverlayEditorLogic.dimensions(layer.scale,ratio,canvasAspect,layer.fitMode)
-            PlacementItem(layer.id,layer.startAtMs,layer.durationMs,layer.x,layer.y,w,h)
+            PlacementItem(layer.id,layer.startAtMs,layer.durationMs,layer.x,layer.y,w,h,layer.freePosition)
         }
         val preexisting=OverlayPlacement.collisions(beforeSlots)-approved
         val conflicts=OverlayPlacement.collisions(slots)-approved-preexisting

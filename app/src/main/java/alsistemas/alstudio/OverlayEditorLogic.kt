@@ -45,17 +45,41 @@ object OverlayEditorLogic {
     }
 
     /** Só o atalho visual ganha margem. Arraste e posições salvas não são reinterpretados. */
-    fun quickPreset(row: Int, col: Int, width: Float, height: Float, canvasAspect: Float): Pair<Float, Float> {
+    fun quickPreset(row: Int, col: Int, width: Float, height: Float, canvasAspect: Float,
+                    margin: Float = .04f): Pair<Float, Float> {
         require(row in 0..2 && col in 0..2)
         val aspect = canvasAspect.coerceAtLeast(.05f)
-        val xMargin = .04f * min(1f, 1f / aspect)
-        val yMargin = .04f * min(1f, aspect)
+        val (xMargin, yMargin) = shortSideFractions(margin.coerceIn(0f, .10f), aspect)
         fun axis(slot: Int, occupied: Float, margin: Float): Float {
             val inset = min(.5f, occupied / 2f + margin)
             return when (slot) { 0 -> inset; 1 -> .5f; else -> 1f - inset }
         }
         return axis(col, width, xMargin) to axis(row, height, yMargin)
     }
+
+    /** Distância física igual nos dois eixos, em fração do lado curto. */
+    fun shortSideFractions(fraction: Float, canvasAspect: Float): Pair<Float, Float> {
+        val aspect = canvasAspect.coerceAtLeast(.05f)
+        return fraction * min(1f, 1f / aspect) to fraction * min(1f, aspect)
+    }
+
+    fun nudge(x: Float, y: Float, width: Float, height: Float, canvasAspect: Float,
+              dx: Int, dy: Int, step: Float, free: Boolean): Pair<Float, Float> {
+        val (sx, sy) = shortSideFractions(step, canvasAspect)
+        return position(position(x, width, free) + dx * sx, width, free) to
+            position(position(y, height, free) + dy * sy, height, free)
+    }
+
+    /** Alinha ao mais próximo dos nove pontos, sem mudar escala nem proporção. */
+    fun nearestPreset(x: Float, y: Float, width: Float, height: Float,
+                      canvasAspect: Float, margin: Float): Pair<Float, Float> =
+        (0..2).flatMap { row -> (0..2).map { col ->
+            quickPreset(row, col, width, height, canvasAspect, margin)
+        } }.minByOrNull { (px, py) ->
+            val dx = (px - x) * canvasAspect
+            val dy = py - y
+            dx * dx + dy * dy
+        } ?: (.5f to .5f)
 
     /** Percentual pode preencher o quadro ou usar zoom com recorte até 150%. */
     fun parsePercentage(input: String): Float? = input.trim().removeSuffix("%").trim()
