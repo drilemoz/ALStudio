@@ -198,11 +198,12 @@ internal fun Heading(title: String, back: () -> Unit, accessory: @Composable (()
     Row(Modifier.fillMaxWidth().navigationBarsPadding().height(72.dp)
         .background(MaterialTheme.colorScheme.surface), horizontalArrangement=Arrangement.SpaceEvenly) {
         listOf(Triple("home",Icons.Default.Home,"Início"),Triple("projects",Icons.Default.Folder,"Projetos"),
+            Triple("statistics",Icons.Default.Insights,"Estatísticas"),
             Triple("settings",Icons.Default.Settings,"Ajustes")).forEach { (page,icon,label) ->
             Column(Modifier.weight(1f).fillMaxHeight().clickable {onTab(page)},horizontalAlignment=Alignment.CenterHorizontally,
                 verticalArrangement=Arrangement.Center) {
                 Icon(icon,label,tint=if(active==page) Blue else MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(label,fontSize=12.sp,color=if(active==page) Blue else MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(label,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis,color=if(active==page) Blue else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

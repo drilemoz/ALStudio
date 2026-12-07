@@ -3,7 +3,7 @@ package alsistemas.alstudio
 /** Rotas e regras de recuperação em um único lugar para todas as ferramentas. */
 internal object EditorNavigation {
     private val routes = setOf(
-        "home", "narration_projects", "quick_split", "quick_audio", "edit_audio", "projects", "api_center", "settings", "gemini_settings", "polly_settings", "elevenlabs_settings", "voice_center", "text_to_voice", "general", "backup_settings", "appearance", "about", "whats_new", "diagnostics", "speech_model",
+        "home", "narration_projects", "quick_split", "quick_audio", "edit_audio", "projects", "statistics", "api_center", "settings", "gemini_settings", "polly_settings", "elevenlabs_settings", "voice_center", "text_to_voice", "general", "backup_settings", "appearance", "about", "whats_new", "diagnostics", "speech_model",
         "editor", "media_repair", "media", "pip", "audio", "voices", "clip_audio", "trim", "transition", "subtitles",
         "watermark", "publication", "export", "autosubtitle", "narration", "narration_voices", "narration_script", "narration_mode", "narration_preview"
     )
@@ -30,14 +30,14 @@ internal object EditorNavigation {
         if (route == "narration_preview") return if (narrationMode) "narration_mode" else "editor"
         if (narrationMode && route in setOf("editor", "audio", "subtitles", "narration", "narration_voices", "narration_script", "export")) return "narration_mode"
         return when (route) {
-        "narration_mode", "narration_projects", "editor", "home", "quick_split", "quick_audio", "edit_audio", "projects" -> "home"
+        "narration_mode", "narration_projects", "editor", "home", "quick_split", "quick_audio", "edit_audio", "projects", "statistics" -> "home"
         "api_center" -> "settings"
         "settings" -> if (previous == "audio" || previous == "voices") previous else "home"
         "media" -> knownRoute(mediaOrigin)
         "voice_center" -> if (previous == "settings") "settings" else "home"
         "text_to_voice" -> "home"
         "gemini_settings" -> if (previous == "audio" || previous == "voices" || previous == "api_center" || previous == "text_to_voice" || previous == "narration" ||
-            previous == "narration_voices" || previous == "narration_script") previous else "settings"
+            previous == "narration_voices" || previous == "narration_script" || previous == "statistics") previous else "settings"
         "polly_settings", "elevenlabs_settings" -> "api_center"
         "general", "backup_settings", "appearance", "about", "diagnostics" -> "settings"
         "whats_new" -> if (previous == "settings" || previous == "about") previous else "home"

@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.403"
-    const val VERSION_CODE = 404
+    const val VERSION_NAME = "0.1.404"
+    const val VERSION_CODE = 405
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.404", listOf(ReleaseFeature("statistics-404", "Estatísticas", "Painel independente com registro manual de métricas, gráfico por plataforma e guias para obter APIs oficiais.", "check"))),
         ReleaseSummary("0.1.403", listOf(ReleaseFeature("narration-stability-403", "Revisão do Modo Narração", "Confira a cobertura da voz antes de exportar, reinicie o checklist e evite trabalho de edição desnecessário na prévia.", "check"))),
         ReleaseSummary("0.1.402", listOf(ReleaseFeature("narration-preview-402", "Prévia do vídeo narrado", "Confira vídeo, voz, ambiente e legendas em tela de revisão, com saltos de 10 segundos e volume apenas da prévia.", "check"))),
         ReleaseSummary("0.1.401", listOf(ReleaseFeature("narration-planner-401", "Planejar narração", "Estime o tempo de fala por clipe, reserve espaço para o ambiente e copie os trechos sugeridos antes de gerar a voz.", "check"))),

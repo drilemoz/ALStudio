@@ -1,5 +1,4 @@
 package alsistemas.alstudio
-
 import alsistemas.alstudio.EditorDiagnosticPolicy.MediaStage
 import alsistemas.alstudio.EditorDiagnosticPolicy.Result as MediaResult
 import alsistemas.alstudio.EditorDiagnosticPolicy.Target
@@ -493,6 +492,7 @@ class MainActivity : ComponentActivity() {
                 "projects" -> ProjectsScreen(projects, { back() }, { openProject(it.id) },
                     { pendingProjectRename = it; projectRenameInput = it.title },
                     { pendingProjectDelete = it }, onTab = { screen = it })
+                "statistics" -> StatisticsScreen(onTab = { if (it == "settings") previous = "home"; screen = it }, openGemini = { previous = "statistics"; screen = "gemini_settings" })
                 "settings" -> SettingsScreen(::back, { previous = "settings"; screen = it }, { screen = it })
                 "api_center" -> VoiceServicesScreen(::back,
                     { previous = "api_center"; screen = "gemini_settings" },
