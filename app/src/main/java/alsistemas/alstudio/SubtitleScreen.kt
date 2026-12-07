@@ -426,7 +426,8 @@ internal fun SubtitlePositionPreview(p: VideoProject, cue: SubtitleCue?,
 @Composable
 internal fun SubtitleScreen(p:VideoProject,back:()->Unit,update:(VideoProject)->Boolean,
     initialSelectedId: String? = null, initialPositionMs: Long = 0L,
-    onSaveEditor: () -> Unit, onAutoSubtitles: () -> Unit) {
+    onSaveEditor: () -> Unit, onAutoSubtitles: () -> Unit,
+    onOpenNarration: (String?, Long) -> Unit = { _, _ -> }) {
     val context=LocalContext.current
     var selectedId by remember(p.id,initialSelectedId) {
         mutableStateOf(initialSelectedId?.takeIf { id -> p.subtitles.any { it.id==id } }
@@ -616,7 +617,11 @@ internal fun SubtitleScreen(p:VideoProject,back:()->Unit,update:(VideoProject)->
         }
     }
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal=14.dp)) {
-        Heading("Legendas",back)
+        Heading("Legendas",back) {
+            IconButton(onClick = { onOpenNarration(selected?.id, cursorMs) }) {
+                Icon(Icons.Default.RecordVoiceOver, "Estúdio de Narração")
+            }
+        }
         SubtitlePositionPreview(p, selected, editorOpen = editorOpen,
             cursorMs = cursorMs, seekGeneration = seekGeneration, seekTargetMs = seekTargetMs,
             onCursorChange = { cursorMs = it.coerceIn(0L, p.durationMs) },

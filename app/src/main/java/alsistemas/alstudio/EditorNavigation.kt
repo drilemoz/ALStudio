@@ -5,11 +5,11 @@ internal object EditorNavigation {
     private val routes = setOf(
         "home", "quick_split", "quick_audio", "edit_audio", "projects", "api_center", "settings", "gemini_settings", "polly_settings", "elevenlabs_settings", "voice_center", "text_to_voice", "general", "backup_settings", "appearance", "about", "whats_new", "diagnostics", "speech_model",
         "editor", "media_repair", "media", "pip", "audio", "voices", "clip_audio", "trim", "transition", "subtitles",
-        "watermark", "publication", "export", "autosubtitle"
+        "watermark", "publication", "export", "autosubtitle", "narration", "narration_voices", "narration_script"
     )
     private val projectRoutes = setOf(
         "editor", "media_repair", "pip", "audio", "voices", "clip_audio", "trim", "transition", "subtitles", "watermark",
-        "publication", "export", "autosubtitle"
+        "publication", "export", "autosubtitle", "narration", "narration_voices", "narration_script"
     )
 
     private val mediaActions = setOf("new", "append", "image_insert", "audio_extract", "add", "replace")
@@ -33,13 +33,16 @@ internal object EditorNavigation {
         "media" -> knownRoute(mediaOrigin)
         "voice_center" -> if (previous == "settings") "settings" else "home"
         "text_to_voice" -> "home"
-        "gemini_settings" -> if (previous == "audio" || previous == "voices" || previous == "api_center" || previous == "text_to_voice") previous else "settings"
+        "gemini_settings" -> if (previous == "audio" || previous == "voices" || previous == "api_center" || previous == "text_to_voice" || previous == "narration" ||
+            previous == "narration_voices" || previous == "narration_script") previous else "settings"
         "polly_settings", "elevenlabs_settings" -> "api_center"
         "general", "backup_settings", "appearance", "about", "diagnostics" -> "settings"
         "whats_new" -> if (previous == "settings" || previous == "about") previous else "home"
         "speech_model" -> if (previous == "autosubtitle") "autosubtitle" else "settings"
         "media_repair", "pip", "audio", "voices", "clip_audio", "trim", "transition", "subtitles", "watermark", "publication", "export" -> "editor"
         "autosubtitle" -> "subtitles"
+        "narration" -> "subtitles"
+        "narration_voices", "narration_script" -> "narration"
         else -> knownRoute(previous)
     }
 }

@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.385 — Estúdio de Narração
+
+Atalho de narração no cabeçalho de Legendas. Central reúne gerador Gemini sincronizado, Vozes IA por legenda e Estúdio de Voz para roteiro livre. Lotes locais em ordem temporal, até 12 falas e 4.000 caracteres, com prévia e confirmação; falas maiores ficam isoladas e bloqueadas, sem truncamento. Roteiro de projeto em memória, separado do roteiro da Home; gravação em disco e biblioteca de WAV continuam usando os recursos explícitos existentes e compartilhados. A importação posiciona o cursor no primeiro trecho e não chama IA nem altera as legendas. SDK 36, versionCode 386, assinatura e cinco APKs preservados. Próxima etapa: revisão documental de roteiro (0.1.386). Compilação Android pendente.
+
 ## v0.1.47 (versionCode 48) · 28/10/2026
 - **Galeria interna:** corrigida a falha `The coroutine scope left the composition`. Corrotinas canceladas por troca de tela/permissão são propagadas e deixam de aparecer como erro de carregamento da mídia.
 - Indicador de carregamento não é encerrado por consulta antiga cancelada; troca de permissões limpa o estado de erro. Em falhas reais, exibe **Tentar novamente** e **Procurar no Android**, sem mostrar caminhos de mídia ou detalhes internos.

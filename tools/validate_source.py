@@ -327,7 +327,7 @@ print('OK: 0.1.52 / 50, editor modal, rascunho, cópia seletiva e animações no
 # v0.1.78: salvar Legendas retorna ao Editor; visual organizado e áudio existente preservado.
 assert 'onSaveEditor = { if (write(it)) screen = "editor" }' in ui
 assert 'Salvar legendas e voltar ao editor' in ui
-assert 'internal fun SubtitleScreen(p:VideoProject' in ui and 'onSaveEditor: () -> Unit, onAutoSubtitles: () -> Unit)' in ui
+assert 'internal fun SubtitleScreen(p:VideoProject' in ui and 'onSaveEditor: () -> Unit, onAutoSubtitles: () -> Unit,' in ui
 assert 'SubtitleTwoColumnChoices(' in ui and 'LazyRow(' in ui and 'items(options)' in ui
 assert 'Faixas adicionais (${p.audioTracks.count { it.kind != VoiceIaPolicy.KIND }})' in ui
 assert 'if(volumesExpanded)' in ui and 'if(trackVolumeExpandedId==track.id)' in ui

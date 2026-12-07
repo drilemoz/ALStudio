@@ -95,6 +95,7 @@ class MainActivity : ComponentActivity() {
     val project = projectSession.project
     val narrationDraft = remember(project?.id) { GeminiNarrationDraft() }
     val standaloneVoiceDraft = remember { StandaloneVoiceDraft() }
+    val projectNarrationScript = remember(project?.id) { StandaloneVoiceDraft() }
     var resumeVideoPreview by remember { mutableStateOf(false) }
     var protectingMedia by remember { mutableStateOf(false) }
     ProjectBackupLifecycle(backupStore, if (projectSession.isEditingDraft) "" else activeProjectId, screen)
@@ -666,7 +667,12 @@ class MainActivity : ComponentActivity() {
                 }) }
                 "subtitles" -> project?.let { SubtitleScreen(it, ::back, { write(it) }, selectedSubtitleId, initialPositionMs = positionMs,
                     onSaveEditor = { if (write(it)) screen = "editor" },
-                    onAutoSubtitles = { screen = "autosubtitle" }) }
+                    onAutoSubtitles = { screen = "autosubtitle" },
+                    onOpenNarration = { id, cursor ->
+                        selectedSubtitleId = id; positionMs = cursor; navTo("narration") }) }
+                "narration", "narration_voices", "narration_script" -> project?.let { current ->
+                    NarrationRoute(screen, current, workspace, narrationDraft, projectNarrationScript,
+                        ::back, ::navTo, ::write, { project }) }
                 "publication" -> project?.let { current -> ProjectPublicationScreen(current,
                     onSave = { draft -> projectSession.project?.takeIf { it.id == current.id }
                         ?.let { write(it.copy(publicationDraft = draft)) } ?: false }, back = ::back) }
