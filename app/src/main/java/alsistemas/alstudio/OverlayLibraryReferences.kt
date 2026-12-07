@@ -43,6 +43,7 @@ internal class OverlayLibraryReferences(
             val catalog = JSONArray(raw)
             for (i in 0 until catalog.length()) add(catalog.getJSONObject(i), source)
         }
+        EditingModels.readSnapshots(context.getSharedPreferences("editing_models", Context.MODE_PRIVATE).getString("models", null)).forEach { add(it, "Modelo de edição") }
         active.distinct().forEach { add(it.json(), "Em edição") }
         recovery.readForLibraryProtection()?.let { add(it, "Rascunho recuperável") }
         backups.forEachLibraryProtection { add(it, "Backup local") }

@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.384 — Modelos de edição
+
+Modelos locais de PiPs, marca de texto global, formato e transição padrão; aplicação confirmada e proteção de referências da biblioteca. Introduções e encerramentos continuam no seletor existente, não integram os novos modelos. SDK 36, versionCode 385. Compilação Android pendente.
+
 # ALStudio · versão 0.1.383 — Revisão visual de legendas e PiPs
 
 Revisão de legendas com prévia por ícone, menu de edição/divisão/união, texto e horários com espaço próprio e rodapé fixo. PiP abre apenas a ferramenta escolhida (posição, tamanho, duração, opacidade ou som), com cabeçalho e botão Concluído fora da rolagem. Cartões de ferramentas adaptam altura ao conteúdo. Preserva lógica, SDK 36, versionCode 384, cinco APKs e assinatura. Modelos reutilizáveis ficam para a próxima etapa (0.1.384), antes dos presets de legendas.

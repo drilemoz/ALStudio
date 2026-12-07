@@ -73,6 +73,8 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
     // Estado exclusivamente da prévia; não é salvo no projeto nem enviado ao exportador.
     var previewVolume by remember(p.id) { mutableFloatStateOf(1f) }
     var previewVolumeMenu by remember { mutableStateOf(false) }
+    var editingModelsOpen by remember(p.id) { mutableStateOf(false) }
+    if (editingModelsOpen) EditingModelsDialog(p, onUpdate) { editingModelsOpen = false }
     var editorMoreMenu by remember(p.id) { mutableStateOf(false) }
     var outputMenu by remember(p.id) { mutableStateOf(false) }
     val watermarkCue = remember(p.clips, p.textWatermark) { p.textWatermark?.toSubtitle(p.clips) }
@@ -287,6 +289,9 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                         Icon(Icons.Default.MoreVert, "Mais ações do editor")
                     }
                     DropdownMenu(expanded = editorMoreMenu, onDismissRequest = { editorMoreMenu = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Modelos de edição") },
+                            onClick = { editorMoreMenu = false; editingModelsOpen = true })
                         DropdownMenuItem(
                             text = { Text("Reparar arquivos de mídia") },
                             leadingIcon = { Icon(Icons.Default.FolderOpen, null) },
