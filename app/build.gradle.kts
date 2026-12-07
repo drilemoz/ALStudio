@@ -14,8 +14,8 @@ android {
         minSdk = 26
         externalNativeBuild { cmake { arguments += "-DANDROID_STL=c++_shared"; targets += listOf("alstudio_fingerprint", "chromaprint") } }
         targetSdk = 36
-        versionCode = 379
-        versionName = "0.1.378"
+        versionCode = 380
+        versionName = "0.1.379"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Canal oficial fixo, inclusive em builds locais.
         buildConfigField("String", "GITHUB_RELEASE_REPOSITORY", "\"drilemoz/ALStudio\"")

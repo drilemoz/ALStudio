@@ -1,0 +1,3 @@
+# Validação 0.1.379
+
+Auditoria da biblioteca privada: remove somente temporários import-*.partial antes de nova importação, dentro do mutex existente; ignora arquivos vazios e verifica reserva de 32 MiB antes de iniciar. Falhas de abertura de mídia têm mensagem explícita. Não exclui mídias finalizadas nem altera projetos. Validação estrutural, sincronização de versão e contratos de biblioteca, revisão Gemini, divisão e diarização passaram, incluindo o novo contrato 379. A suíte integral excedeu o limite de execução; compilação Android e testes físicos pendentes. SDK 36, versionCode 380, cinco APKs preservados.

@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.379 — Auditoria da biblioteca
+
+Limpeza de importações parciais órfãs sob mutex, reserva de espaço antes de criar temporários, exclusão de arquivos vazios da listagem e mensagens de abertura de mídia. SDK 36, versionCode 380, cinco APKs preservados. Compilação Android pendente.
+
 # ALStudio · versão 0.1.378 — Gemini e correção de compilação
 
 Corrige a montagem do JSON de revisão ortográfica (workflow 18, compileDebugKotlin). Ignora legendas sem letras ou acima do limite de lote na revisão automática, preservando-as no resultado. Mantém horários, fallback, SDK 36, versionCode 379 e cinco APKs. Compilação Android pendente.

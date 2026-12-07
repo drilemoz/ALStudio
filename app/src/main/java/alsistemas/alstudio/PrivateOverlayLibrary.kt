@@ -21,7 +21,7 @@ internal object PrivateOverlayLibrary {
     private val mutex = Mutex()
     private fun directory(context: Context) = File(context.filesDir, "overlay_library_v1").apply { mkdirs() }
     fun entries(context: Context): List<File> = directory(context).listFiles().orEmpty()
-        .filter { it.isFile && it.name.matches(Regex("[a-f0-9]{64}\\.[a-z0-9]{1,8}")) }.sortedByDescending { it.lastModified() }
+        .filter { it.isFile && it.length() > 0 && it.name.matches(Regex("[a-f0-9]{64}\\.[a-z0-9]{1,8}")) }.sortedByDescending { it.lastModified() }
     fun uri(context: Context, file: File): Uri = FileProvider.getUriForFile(context, "${context.packageName}.diagnostics", file)
     suspend fun save(context: Context, source: Uri, trim: Boolean, white: Boolean): File = withContext(Dispatchers.IO) {
         mutex.withLock {
@@ -30,13 +30,16 @@ internal object PrivateOverlayLibrary {
             require(mime.startsWith("image/") || mime.startsWith("video/")) { "Formato não reconhecido" }
             val ext = if (mime.startsWith("image/") && (trim || white)) "png" else
                 android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)?.takeIf { it.matches(Regex("[a-z0-9]{1,8}")) } ?: error("Formato não reconhecido")
+            // Serialized by the mutex: no other import can own these partial files.
+            dir.listFiles()?.filter { it.isFile && it.name.startsWith("import-") && it.name.endsWith(".partial") }?.forEach { it.delete() }
+            check(dir.usableSpace >= 32L * 1024 * 1024) { "Espaço insuficiente" }
             val temp = File.createTempFile("import-", ".partial", dir)
             try {
                 if (mime.startsWith("image/") && (trim || white)) {
                     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    context.contentResolver.openInputStream(source)!!.use { BitmapFactory.decodeStream(it, null, bounds) }
+                    (context.contentResolver.openInputStream(source) ?: error("Não foi possível abrir a mídia")).use { BitmapFactory.decodeStream(it, null, bounds) }
                     require(bounds.outWidth > 0 && bounds.outHeight > 0 && bounds.outWidth.toLong() * bounds.outHeight <= 16_000_000L) { "Imagem grande demais para recorte" }
-                    val bitmap = context.contentResolver.openInputStream(source)!!.use { BitmapFactory.decodeStream(it) } ?: error("Imagem inválida")
+                    val bitmap = (context.contentResolver.openInputStream(source) ?: error("Não foi possível abrir a mídia")).use { BitmapFactory.decodeStream(it) } ?: error("Imagem inválida")
                     try {
                         var left = bitmap.width; var right = -1; var top = bitmap.height; var bottom = -1
                         if (trim) {
@@ -60,7 +63,7 @@ internal object PrivateOverlayLibrary {
                         } finally { if (cropped !== bitmap) cropped.recycle() }
                     } finally { bitmap.recycle() }
                 } else {
-                    context.contentResolver.openInputStream(source)!!.use { input -> temp.outputStream().use { output ->
+                    (context.contentResolver.openInputStream(source) ?: error("Não foi possível abrir a mídia")).use { input -> temp.outputStream().use { output ->
                         val buffer = ByteArray(128 * 1024)
                         while (true) { currentCoroutineContext().ensureActive(); val n = input.read(buffer); if (n < 0) break
                             check(dir.usableSpace > n + 32L*1024*1024) { "Espaço insuficiente" }; output.write(buffer,0,n) }
