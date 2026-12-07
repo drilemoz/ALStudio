@@ -1,0 +1,7 @@
+# Validação 0.1.403 (versionCode 404)
+
+- Base exclusiva: ALStudio-v0.1.402-source.zip. SDK 36, dependências, assinatura, workflow e cinco variantes preservados.
+- Reinício explícito do checklist preserva projeto e modo. Diagnóstico antes da exportação usa metadados das faixas resolvidas e união de intervalos, sem contagem dupla; informa faixas inativas, excesso de duração e quantidade de legendas. Não confirma existência de arquivo, conteúdo acústico, sincronismo nem resultado renderizado; não bloqueia por si só a exportação. A cobertura inclui silêncios internos.
+- Prévia dedicada dispensa leitura de FPS para avanço de quadros, diálogos de edição rápida de áudio e preparação de faixas extras de volume zero. Não altera editor tradicional nem exportador.
+- Teste Kotlin/JVM `narration_stability_smoke.kt` aprovado: 500 casos aleatórios contra referência discreta, limites Long, volume inválido, cobertura, reinício e codec. 22 contratos selecionados de narração e validação estrutural aprovados. Contrato 398 atualizado para verificar a política compartilhada em vez da expressão inline substituída; teste instrumentado 400 atualizado para a nova assinatura do diálogo. Verificação de versão e sete testes negativos aprovados.
+- Execução ampla dos contratos não concluída no limite de tempo. JUnit novo, compilação Android, testes instrumentados, consumo real de memória e exportação física ainda pendentes. Não foi iniciada clonagem de voz offline.

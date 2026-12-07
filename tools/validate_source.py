@@ -831,7 +831,7 @@ assert 'onClipAudio(active.id)' in editor and 'ClipAudioBindings.cloneAttached('
 assert 'clipId: String? = null' in model and 'clipSourceAnchorMs: Long = 0L' in model
 assert '.put("clipId", clipId)' in model and 'j.optString("clipId")' in model
 assert 'ExportAudioPolicy.activeExtraTracks(project)' in source
-assert 'ClipAudioBindings.resolved(p).forEach' in editor
+assert 'ClipAudioBindings.resolved(p)' in editor and 'resolvedTracks.filter' in editor and 'NarrationPreviewPolicy.near' in editor
 assert 'ClipAudioBindings.resolved(p).filter { (it.kind == VoiceIaPolicy.KIND) == voiceTrack }.forEach' in (root/'app/src/main/java/alsistemas/alstudio/EditorTimelineUi.kt').read_text()
 assert 'ClipAudioTiming.resolve(' in binding and 'fun resolve(' in timing
 assert 'Clone only the audio bound' in binding and 'pruneDeleted' in binding

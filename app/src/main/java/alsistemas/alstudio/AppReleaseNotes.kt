@@ -16,11 +16,16 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.398"
-    const val VERSION_CODE = 399
+    const val VERSION_NAME = "0.1.403"
+    const val VERSION_CODE = 404
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.403", listOf(ReleaseFeature("narration-stability-403", "Revisão do Modo Narração", "Confira a cobertura da voz antes de exportar, reinicie o checklist e evite trabalho de edição desnecessário na prévia.", "check"))),
+        ReleaseSummary("0.1.402", listOf(ReleaseFeature("narration-preview-402", "Prévia do vídeo narrado", "Confira vídeo, voz, ambiente e legendas em tela de revisão, com saltos de 10 segundos e volume apenas da prévia.", "check"))),
+        ReleaseSummary("0.1.401", listOf(ReleaseFeature("narration-planner-401", "Planejar narração", "Estime o tempo de fala por clipe, reserve espaço para o ambiente e copie os trechos sugeridos antes de gerar a voz.", "check"))),
+        ReleaseSummary("0.1.400", listOf(ReleaseFeature("narration-compact-400", "Modo Narração compacto", "Acesse o checklist em uma janela, recolha o cursor e use ferramentas compactas com ajuda no cabeçalho.", "check"))),
+        ReleaseSummary("0.1.399", listOf(ReleaseFeature("narration-progress-399", "Retome sua narração", "Salve a etapa, as conferências e as etapas dispensadas por projeto; retome o checklist offline.", "check"))),
         ReleaseSummary("0.1.398", listOf(ReleaseFeature("narration-guide-398", "Produção narrada guiada", "Siga sete etapas de preparação até exportação, volte a qualquer momento e alterne para todas as ferramentas.", "check"))),
         ReleaseSummary("0.1.397", listOf(ReleaseFeature("narration-mode-397", "Modo Narração", "Abra um projeto narrado pela Home e acesse contexto, roteiro, perfis, capítulos, mixagem e legendas em um só lugar.", "check"))),
         ReleaseSummary("0.1.396", listOf(ReleaseFeature("narration-long-video-396", "Narração em vídeos longos", "Agrupe WAVs narrados sem sobreposição na exportação e reduza o trabalho das consultas e listas de narração.", "check"))),

@@ -72,6 +72,45 @@ internal object VoiceStudioPlan {
     data class Scene(val startMs: Long, val windowMs: Long, val text: String)
     const val MAX_SCENES = 160
 
+    /** Advisory distribution by cumulative clip duration, with nearby sentence boundaries. */
+    fun balancedSceneTexts(text: String, windows: List<Long>): List<String> {
+        if (windows.isEmpty()) return emptyList()
+        require(windows.size <= MAX_SCENES && windows.all { it > 0L })
+        val tokens = words.findAll(text).toList()
+        val prefix = DoubleArray(tokens.size + 1)
+        tokens.forEachIndexed { i, token -> prefix[i + 1] = prefix[i] + weight(token.value) }
+        val totalWindow = windows.sumOf { it.toDouble() }
+        var elapsed = 0.0
+        var from = 0
+        var candidate = 0
+        return windows.mapIndexed { index, window ->
+            elapsed += window
+            val goal = prefix.last() * elapsed / totalWindow
+            val tolerance = prefix.last() * window / totalWindow * .18
+            // Cursor only advances: the full source is scanned at most a few times.
+            candidate = maxOf(candidate, from)
+            while (candidate < tokens.size && prefix[candidate + 1] <= goal) candidate++
+            val nearest = if (candidate < tokens.size &&
+                prefix[candidate + 1] - goal < goal - prefix[candidate]) candidate + 1 else candidate
+            var end = nearest.coerceIn(from, tokens.size)
+            if (index == windows.lastIndex) end = tokens.size
+            else if (end > from) {
+                var bestDistance = tolerance
+                // Inspect at most 12 tokens either side; preserve order and avoid splitting words.
+                for (b in maxOf(from + 1, end - 12)..minOf(tokens.size, end + 12)) {
+                    val distance = kotlin.math.abs(prefix[b] - goal)
+                    if (distance <= bestDistance && sentence.containsMatchIn(tokens[b - 1].value)) {
+                        bestDistance = distance
+                        end = b
+                    }
+                }
+            }
+            val fragment = if (end == from) "" else text.substring(tokens[from].range.first, tokens[end - 1].range.last + 1)
+            from = end
+            fragment
+        }
+    }
+
     /** Preserve the source order and split only at a word boundary, favoring sentence endings. */
     fun scenes(text: String, mode: VoiceStudioMode, windows: List<Long>,
         style: String, tone: VoiceStudioTone): List<Scene> {

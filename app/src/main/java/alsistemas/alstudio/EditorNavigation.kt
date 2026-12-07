@@ -5,11 +5,11 @@ internal object EditorNavigation {
     private val routes = setOf(
         "home", "narration_projects", "quick_split", "quick_audio", "edit_audio", "projects", "api_center", "settings", "gemini_settings", "polly_settings", "elevenlabs_settings", "voice_center", "text_to_voice", "general", "backup_settings", "appearance", "about", "whats_new", "diagnostics", "speech_model",
         "editor", "media_repair", "media", "pip", "audio", "voices", "clip_audio", "trim", "transition", "subtitles",
-        "watermark", "publication", "export", "autosubtitle", "narration", "narration_voices", "narration_script", "narration_mode"
+        "watermark", "publication", "export", "autosubtitle", "narration", "narration_voices", "narration_script", "narration_mode", "narration_preview"
     )
     private val projectRoutes = setOf(
         "editor", "media_repair", "pip", "audio", "voices", "clip_audio", "trim", "transition", "subtitles", "watermark",
-        "publication", "export", "autosubtitle", "narration", "narration_voices", "narration_script", "narration_mode"
+        "publication", "export", "autosubtitle", "narration", "narration_voices", "narration_script", "narration_mode", "narration_preview"
     )
 
     private val mediaActions = setOf("new", "append", "image_insert", "audio_extract", "add", "replace")
@@ -27,6 +27,7 @@ internal object EditorNavigation {
     }
 
     fun back(route: String, previous: String, mediaOrigin: String, narrationMode: Boolean = false): String {
+        if (route == "narration_preview") return if (narrationMode) "narration_mode" else "editor"
         if (narrationMode && route in setOf("editor", "audio", "subtitles", "narration", "narration_voices", "narration_script", "export")) return "narration_mode"
         return when (route) {
         "narration_mode", "narration_projects", "editor", "home", "quick_split", "quick_audio", "edit_audio", "projects" -> "home"

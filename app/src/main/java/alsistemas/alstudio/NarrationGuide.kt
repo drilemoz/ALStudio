@@ -10,6 +10,8 @@ internal enum class NarrationGuideStep(val label: String, val hint: String) {
     CAPTIONS("Legendas finais", "Prepare ou confira as legendas, se desejar. Esta etapa é opcional."),
     EXPORT("Conferir e exportar", "Confira o vídeo e escolha as configurações de exportação.");
 
+    val optional: Boolean get() = this in listOf(CONTEXT, SCRIPT, MIX, CAPTIONS)
+
     fun next(): NarrationGuideStep = entries.getOrElse(ordinal + 1) { this }
     fun previous(): NarrationGuideStep = entries.getOrElse(ordinal - 1) { this }
     fun blocker(hasMedia: Boolean, hasActiveNarration: Boolean): String? = when {
@@ -23,7 +25,29 @@ internal enum class NarrationGuideStep(val label: String, val hint: String) {
 internal data class NarrationGuideSession(
     val projectId: String = "",
     val step: NarrationGuideStep = NarrationGuideStep.MEDIA,
-    val guided: Boolean = true
+    val guided: Boolean = true,
+    val reviewed: Set<NarrationGuideStep> = emptySet(),
+    val skipped: Set<NarrationGuideStep> = emptySet()
 ) {
+    /** Confirmar uma etapa anterior invalida as confirmações posteriores. */
+    fun advance(skip: Boolean, hasMedia: Boolean, hasNarration: Boolean): NarrationGuideSession {
+        if (step.blocker(hasMedia, hasNarration) != null || (skip && !step.optional)) return this
+        val earlierReviewed = reviewed.filter { it.ordinal < step.ordinal }.toSet()
+        val earlierSkipped = skipped.filter { it.ordinal < step.ordinal }.toSet()
+        return copy(step = step.next(), reviewed = if (skip) earlierReviewed else earlierReviewed + step,
+            skipped = if (skip) earlierSkipped + step else earlierSkipped)
+    }
+
+    fun reconcileEvidence(hasMedia: Boolean, hasNarration: Boolean): NarrationGuideSession = when {
+        !hasMedia -> copy(step = NarrationGuideStep.MEDIA, reviewed = emptySet(), skipped = emptySet())
+        !hasNarration -> copy(step = if (step.ordinal > NarrationGuideStep.VOICE.ordinal) NarrationGuideStep.VOICE else step,
+            reviewed = reviewed.filter { it.ordinal < NarrationGuideStep.VOICE.ordinal }.toSet(),
+            skipped = skipped.filter { it.ordinal < NarrationGuideStep.VOICE.ordinal }.toSet())
+        else -> this
+    }
+
+    /** Reinicia somente o checklist, preservando o projeto e o modo de navegação. */
+    fun resetReview(): NarrationGuideSession = NarrationGuideSession(projectId, guided = guided)
+
     fun forProject(id: String): NarrationGuideSession = if (id == projectId) this else NarrationGuideSession(id)
 }

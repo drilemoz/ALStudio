@@ -58,7 +58,8 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
     onClipAudio:(String)->Unit, onRepairMedia:()->Unit,
     autoPlayOnReturn: Boolean = false,
     onReturnPlaybackConsumed: () -> Unit = {},
-    suspendPreviewForPanel: Boolean = false) {
+    suspendPreviewForPanel: Boolean = false,
+    narrationPreview: Boolean = false) {
     val context=LocalContext.current
     val captureScope = rememberCoroutineScope()
     var savingFrame by remember { mutableStateOf(false) }
@@ -69,7 +70,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
     }
     val playbackVm: EditorPlaybackViewModel = viewModel()
     LaunchedEffect(p.id) { playbackVm.selectProject(p.id) }
-    val playbackSpeed = playbackVm.speed
+    val playbackSpeed = if (narrationPreview) 1f else playbackVm.speed
     // Estado exclusivamente da prévia; não é salvo no projeto nem enviado ao exportador.
     var previewVolume by remember(p.id) { mutableFloatStateOf(1f) }
     var previewVolumeMenu by remember { mutableStateOf(false) }
@@ -82,7 +83,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
     val positionIndex = remember(playbackDurations) { TimelinePositionIndex(playbackDurations) }
     val activeFrameIndex = AdaptiveVideoLayout.activeClipIndex(playbackDurations, currentMs)
     val activeFrame = p.clips.getOrNull(activeFrameIndex)
-    val activeFrameUri = activeFrame?.takeUnless { it.isImage }?.uri
+    val activeFrameUri = activeFrame?.takeUnless { narrationPreview || it.isImage }?.uri
     // Um clipe novo pode ter FPS diferente. A leitura não bloqueia a interface.
     val frameFps by produceState<Float?>(initialValue = null, activeFrameUri) {
         value = activeFrameUri?.let { uri ->
@@ -113,7 +114,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
             p.audioTracks.map { it.uri }).distinct()
     }
     val sourceDurations by produceState<Map<String,Long>>(emptyMap(),p.id,timelineSources) {
-        value=withContext(Dispatchers.IO) {
+        value=if (narrationPreview) emptyMap() else withContext(Dispatchers.IO) {
             timelineSources.associateWith { source ->
                 runCatching { verifiedMediaDuration(context,android.net.Uri.parse(source)) }.getOrDefault(0L)
             }
@@ -144,7 +145,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
         quickAudioAtMs = currentMs
         quickAudioId = id
     }
-    quickAudioId?.let { id ->
+    if (!narrationPreview) quickAudioId?.let { id ->
         val dismiss = { quickAudioId = null }
         when (id) {
             "" -> QuickAudioDialog(p, quickAudioAtMs, null, dismiss, ::commitWithUndo)
@@ -269,17 +270,18 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
         seekProjectPosition(player, p.clips, target)
         onPosition(target)
     }
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().then(
+        if (narrationPreview) Modifier.navigationBarsPadding() else Modifier)) {
         Row(Modifier.fillMaxWidth().height(66.dp).padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically) {
             IconButton(onClick={ if(imageFrameDraft != null) imageFrameDraft=null else onBack() }){
                 Icon(Icons.Default.ArrowBack,"Voltar")}
             Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
                 Text(p.title,fontWeight=FontWeight.Medium,maxLines=1,overflow=TextOverflow.Ellipsis)
-                Text(if(imageFrameDraft != null) "Enquadrar imagem" else "Projeto em edição",
+                Text(if (narrationPreview) "Prévia da narração" else if(imageFrameDraft != null) "Enquadrar imagem" else "Projeto em edição",
                     style=MaterialTheme.typography.bodySmall,
                     color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (imageFrameDraft == null) {
+            if (!narrationPreview && imageFrameDraft == null) {
                 IconButton(onClick = onSaveHome) {
                     Icon(Icons.Default.Save, "Salvar projeto e sair")
                 }
@@ -298,10 +300,10 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                     }
                 }
             }
-            if (imageFrameDraft == null) BlueButton("Exportar",{ onEdit("export") },
+            if (!narrationPreview && imageFrameDraft == null) BlueButton("Exportar",{ onEdit("export") },
                 Modifier.width(102.dp),enabled=p.clips.isNotEmpty())
         }
-        if (imageFrameDraft == null) {
+        if (!narrationPreview && imageFrameDraft == null) {
             Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
                 TextButton(onClick = { outputMenu = true }) {
                     Text(p.outputDestination.label + if (p.outputDestination.hasFixedFrame) " · ${p.outputFrameMode.label}" else "")
@@ -334,7 +336,9 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
             MusicAudioPreview(music, p.durationMs, EditorPreviewVolume.output(music.volume, previewVolume),
                 currentMs, isPlaying, playbackSpeed)
         }
-        ClipAudioBindings.resolved(p).forEach { audio ->
+        val resolvedTracks = remember(p.clips, p.audioTracks) { ClipAudioBindings.resolved(p) }
+        resolvedTracks.filter { audio -> !narrationPreview ||
+            (audio.volume > 0f && NarrationPreviewPolicy.near(currentMs, audio.startMs, audio.durationMs)) }.forEach { audio ->
             key(audio.id) {
                 TrackAudioPreview(audio.uri, audio.startMs, audio.durationMs,
                     EditorPreviewVolume.output(audio.volume, previewVolume),
@@ -425,7 +429,21 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                 }
             }
         }
-        if (imageFrameDraft != null) {
+        if (narrationPreview) {
+            NarrationPreviewControls(currentMs, p.durationMs, playRequested && playbackState != Player.STATE_ENDED,
+                playbackState == Player.STATE_BUFFERING, previewVolume,
+                resolvedTracks.any { it.narration && it.volume > 0f && NarrationPreviewPolicy.active(currentMs, it.startMs, it.durationMs) },
+                onPause = { player.pause() }, onSeek = ::seekGlobal,
+                onToggle = {
+                    if (player.playWhenReady && player.playbackState != Player.STATE_ENDED) player.pause()
+                    else if (p.durationMs > 0L) {
+                        attemptedRecovery = false
+                        if (player.playbackState == Player.STATE_IDLE) { seekGlobal(currentMs); player.prepare() }
+                        if (player.playbackState == Player.STATE_ENDED) seekGlobal(0L)
+                        player.play()
+                    }
+                }, onVolume = { previewVolume = it.coerceIn(0f, 1f) })
+        } else if (imageFrameDraft != null) {
             val draft=imageFrameDraft!!
             Column(Modifier.fillMaxWidth().padding(horizontal=16.dp, vertical=12.dp),
                 verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -676,6 +694,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
         if (feedback.isNotBlank()) Text(feedback, modifier=Modifier.padding(horizontal=12.dp,vertical=3.dp),
             color=MaterialTheme.colorScheme.primary, style=MaterialTheme.typography.bodySmall)
     }
+    if (narrationPreview) return
     frameOriginalFallback?.let { (source, pngName) ->
         AlertDialog(
             onDismissRequest = { frameOriginalFallback = null }, shape = ALStudioShapes.dialog,

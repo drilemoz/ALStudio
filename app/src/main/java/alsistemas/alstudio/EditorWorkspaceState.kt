@@ -16,7 +16,7 @@ import androidx.compose.runtime.setValue
 @Stable
 internal class EditorWorkspaceState {
     var narrationMode by mutableStateOf(false)
-    // Sessão transitória: não entra no snapshot nem no formato do projeto.
+    // Sessão em memória; checkpoint privado por projeto salvo pela rota de narração.
     var narrationGuide by mutableStateOf(NarrationGuideSession())
     var screen by mutableStateOf("home")
     var previous by mutableStateOf("home")

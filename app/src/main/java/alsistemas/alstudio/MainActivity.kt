@@ -670,7 +670,7 @@ class MainActivity : ComponentActivity() {
                     onAutoSubtitles = { screen = "autosubtitle" },
                     onOpenNarration = { id, cursor ->
                         selectedSubtitleId = id; positionMs = cursor; navTo("narration") }) }
-                "narration_mode", "narration", "narration_voices", "narration_script" -> project?.let { current ->
+                "narration_mode", "narration", "narration_voices", "narration_script", "narration_preview" -> project?.let { current ->
                     NarrationRoute(screen, current, workspace, narrationDraft, projectNarrationScript,
                         ::back, ::navTo, ::write, { project }, protectingMedia) }
                 "publication" -> project?.let { current -> ProjectPublicationScreen(current,
