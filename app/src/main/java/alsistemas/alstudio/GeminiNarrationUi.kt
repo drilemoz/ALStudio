@@ -940,7 +940,7 @@ internal fun GeminiNarrationSection(project: VideoProject, timelinePositionMs: L
                     if (addedUri != uri && project.audioTracks.none { it.uri == uri }) {
                         val track = AudioTrack(uri = uri, title = "Narração Gemini",
                             startMs = timelinePositionMs.coerceIn(0L, project.durationMs),
-                            durationMs = playable, volume = 1f)
+                            durationMs = playable, volume = 1f, narration = true)
                         val changed = project.copy(audioTracks = project.audioTracks + track)
                         // A gravação precisa terminar com sucesso antes de navegar.
                         if (onSaveToAudio(changed)) {
@@ -1036,7 +1036,7 @@ internal fun GeminiNarrationSection(project: VideoProject, timelinePositionMs: L
                     uri = GeminiAudioFiles.uri(result.file),
                     title = "Gemini · ${formatMs(NarrationReferenceAlignment.start(result.segment, referenceStarts))}",
                     startMs = NarrationReferenceAlignment.start(result.segment, referenceStarts),
-                    durationMs = result.durationMs, volume = 1f) }
+                    durationMs = result.durationMs, volume = 1f, narration = true) }
                 val changed = current.copy(audioTracks = current.audioTracks + tracks)
                 if (runCatching { onSaveToAudio(changed) }.getOrDefault(false)) {
                     timedReview = false; expanded = false
@@ -1243,7 +1243,7 @@ internal fun GeminiNarrationSection(project: VideoProject, timelinePositionMs: L
                             } else {
                                 val changed = fresh.copy(audioTracks = fresh.audioTracks +
                                     AudioTrack(uri = uri, title = "Narração Gemini",
-                                        startMs = position, durationMs = playable, volume = 1f))
+                                        startMs = position, durationMs = playable, volume = 1f, narration = true))
                                 if (onSaveToAudio(changed)) {
                                     addedUri = uri
                                     player.pause()

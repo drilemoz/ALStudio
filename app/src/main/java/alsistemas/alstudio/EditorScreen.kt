@@ -156,16 +156,15 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
             }
         }
     }
-    LaunchedEffect(player, p.clips, p.audioTracks, previewVolume) {
+    val narrationMix = remember(p.clips, p.audioTracks, p.narrationDuckingPercent) { ProjectNarrationMix(p) }
+    LaunchedEffect(player, p.clips, narrationMix, previewVolume) {
         while (true) {
             val clip = p.clips.getOrNull(player.currentMediaItemIndex)
-            val current = latestPosition
-            val dubbed = clip?.preDubVolume != null && p.audioTracks.any { it.kind == VoiceIaPolicy.KIND &&
-                current >= it.startMs && current < it.startMs + it.durationMs }
+            val current = positionIndex.projectPosition(player.currentMediaItemIndex, player.currentPosition)
             val base = clip?.let(GeneratedVoiceMix::baseVolume) ?: 1f
-            val clipGain = if (dubbed) minOf(base, GeneratedVoiceMix.ORIGINAL_GAIN_LIMIT) else base
+            val clipGain = narrationMix.gain(base, clip?.preDubVolume != null, current)
             player.volume = EditorPreviewVolume.output(clipGain, previewVolume)
-            delay(120)
+            delay(if (player.isPlaying) 40L else 120L)
         }
     }
     LaunchedEffect(player, playbackSpeed) { player.setPlaybackParameters(PlaybackParameters(playbackSpeed)) }

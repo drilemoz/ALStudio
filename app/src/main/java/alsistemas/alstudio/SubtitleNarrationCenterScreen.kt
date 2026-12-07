@@ -18,7 +18,9 @@ internal fun SubtitleNarrationCenterScreen(project: VideoProject, cursorMs: Long
     selectedId: String?, draft: GeminiNarrationDraft, scriptHasDraft: Boolean,
     onBack: () -> Unit, onOpenVoices: () -> Unit, onOpenScript: () -> Unit,
     onImportScript: (String, Long) -> Unit, onOpenGeminiSettings: () -> Unit,
-    onSave: (VideoProject) -> Boolean) {
+    onSave: (VideoProject) -> Boolean, visualOptions: DocumentaryOptions = DocumentaryOptions(),
+    onImportVisual: (String, Long) -> Unit = onImportScript) {
+    var showVisual by remember(project.id, project.clips, project.subtitles) { mutableStateOf(false) }
     val batches = remember(project.subtitles, project.durationMs) {
         SubtitleNarrationCenterPolicy.batches(project.subtitles.map {
             NarrationSubtitleLine(it.id, it.text, it.startMs, it.endMs)
@@ -51,9 +53,12 @@ internal fun SubtitleNarrationCenterScreen(project: VideoProject, cursorMs: Long
             ItemCard(Icons.Default.RecordVoiceOver, "Vozes por legenda",
                 "Dublagem por fala, personagens, vozes e sincronização individuais.",
                 enabled = batches.isNotEmpty(), onClick = onOpenVoices)
+            ItemCard(Icons.Default.Movie, "Narrar pelas imagens",
+                "Selecione quadros do vídeo e contexto das legendas para criar um roteiro com Gemini.",
+                enabled = project.clips.any { !it.isImage }, onClick = { showVisual = true })
             AudioPanelCard {
                 Text("Roteiro livre / documental", style = MaterialTheme.typography.titleMedium)
-                Text("Copie um lote para o Estúdio de Voz e use as ferramentas de revisão e geração de roteiro existentes. O texto ficará separado das legendas.",
+                Text("Copie um lote para o Estúdio de Voz e escolha IA do roteiro → Revisão documental para melhorar a narração. O texto ficará separado das legendas. Para vídeos longos, abra o roteiro livre e escolha Narração por capítulos.",
                     style = MaterialTheme.typography.bodySmall)
                 if (batch == null) {
                     Text("Nenhuma legenda válida. Você ainda pode escrever seu próprio roteiro.")
@@ -87,6 +92,9 @@ internal fun SubtitleNarrationCenterScreen(project: VideoProject, cursorMs: Long
             }
             Spacer(Modifier.height(8.dp))
         }
+    }
+    if (showVisual) key(project.id, project.clips, project.subtitles, cursorMs) {
+        VisualNarrationDialog(project, cursorMs, visualOptions, scriptHasDraft, { showVisual = false }, onImportVisual)
     }
     pending?.let { chosen ->
         AlertDialog(onDismissRequest = { pending = null },

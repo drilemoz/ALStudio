@@ -216,7 +216,8 @@ data class AudioTrack(
     val ttsStyle: String? = null,
     val subtitleFingerprint: String? = null,
     /** Tratamento de voz opcional, sem modificar o arquivo original. */
-    val voiceTone: VoiceTone = VoiceTone()
+    val voiceTone: VoiceTone = VoiceTone(),
+    val narration: Boolean = false
 ) {
     fun json() = JSONObject().put("uri", uri).put("title", title)
         .put("startMs", startMs).put("durationMs", durationMs)
@@ -226,6 +227,7 @@ data class AudioTrack(
         .put("kind", kind).put("subtitleId", subtitleId).put("voiceId", voiceId)
         .put("ttsModel", ttsModel).put("ttsStyle", ttsStyle)
         .put("subtitleFingerprint", subtitleFingerprint)
+        .put("narration", narration)
         .put("voiceTone", voiceTone.json())
     companion object { fun read(j: JSONObject) = AudioTrack(j.getString("uri"),
         j.optString("title"), j.optLong("startMs"), j.optLong("durationMs"),
@@ -240,7 +242,7 @@ data class AudioTrack(
         j.optString("ttsModel").takeIf { it.isNotBlank() && it != "null" },
         j.optString("ttsStyle").takeIf { it.isNotBlank() && it != "null" },
         j.optString("subtitleFingerprint").takeIf { it.isNotBlank() && it != "null" },
-        VoiceTone.read(j.optJSONObject("voiceTone"))) }
+        VoiceTone.read(j.optJSONObject("voiceTone")), j.optBoolean("narration", false)) }
 }
 
 /** Rascunho de publicação vinculado ao ID do projeto (nenhuma mídia ou chave de API).
@@ -279,7 +281,8 @@ data class VideoProject(
     val originalVoiceCues: Set<String> = emptySet(),
     val compilation: Boolean = false,
     val outputDestinationId: String? = null,
-    val outputFrameModeId: String? = null
+    val outputFrameModeId: String? = null,
+    val narrationDuckingPercent: Int = NarrationDucking.DEFAULT_PERCENT
 ) {
     val durationMs get() = clips.sumOf { it.durationMs }
     val pip: Overlay? get() = overlays.firstOrNull() // acesso legado somente leitura
@@ -289,6 +292,7 @@ data class VideoProject(
         .put("compilation", compilation)
         .put("outputDestinationId", outputDestinationId)
         .put("outputFrameModeId", outputFrameModeId)
+        .put("narrationDuckingPercent", narrationDuckingPercent)
         .put("overlays", JSONArray().also { a -> overlays.take(4).forEach { a.put(it.json()) } })
         .put("music", music?.json()).put("transition", transition)
         .put("subtitles", JSONArray().also { a -> subtitles.forEach { a.put(it.json()) } })
@@ -348,7 +352,8 @@ data class VideoProject(
                 } ?: emptySet(),
                 j.optBoolean("compilation", false),
                 j.optString("outputDestinationId").takeIf { it.isNotBlank() && it != "null" },
-                j.optString("outputFrameModeId").takeIf { it.isNotBlank() && it != "null" })
+                j.optString("outputFrameModeId").takeIf { it.isNotBlank() && it != "null" },
+                j.optInt("narrationDuckingPercent", NarrationDucking.DEFAULT_PERCENT).coerceIn(0, 100))
         }
     }
 }

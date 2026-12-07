@@ -17,7 +17,7 @@ import java.net.UnknownHostException
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.coroutineContext
 
-/** Somente texto autorizado é usado em generateContent. A listagem de modelos não envia contexto. */
+/** Texto autorizado e, somente no fluxo visual explícito, quadros selecionados. */
 internal class GeminiVideoCaptionClient(context: Context? = null) {
     private val failover = context?.let { GeminiKeyFailover(it) }
     private val usage = context?.let { GeminiUsageLedger(it) }
@@ -118,23 +118,36 @@ CONTEXTO:\n${contextText.take(1200)}"""
         }
     }
 
-    /** Estúdio de Voz: somente JSON textual, reaproveitando credenciais, transporte e registro de uso. */
+    /** Estúdio de Voz: resposta JSON textual; imagens exclusivamente na operação visual autorizada. */
     suspend fun generateStudioJson(key: String, instruction: String, model: String,
         operation: String): JSONObject = generateStudioValidated(key, instruction, model, operation) { it }
 
     suspend fun <T> generateStudioValidated(key: String, instruction: String, model: String,
-        operation: String, validate: (JSONObject) -> T): T = withContext(Dispatchers.IO) {
+        operation: String, visualFrames: List<VisualNarrationPolicy.Frame> = emptyList(),
+        validate: (JSONObject) -> T): T = withContext(Dispatchers.IO) {
         require(GeminiCaptionModelPolicy.validId(model)) { "Selecione um modelo de texto válido." }
-        require(operation in setOf("voice_studio_tone", "voice_studio_text", "subtitle_proofread"))
+        require(operation in setOf("voice_studio_tone", "voice_studio_text", "subtitle_proofread", "narracao_visual"))
+        require(if (operation == "narracao_visual") VisualNarrationPolicy.validFrames(visualFrames) else visualFrames.isEmpty())
         require(instruction.length in 10..45000) { "O roteiro excede o limite desta operação." }
+        val requestParts = JSONArray().put(JSONObject().put("text", instruction))
+        visualFrames.forEach { frame ->
+            coroutineContext.ensureActive()
+            requestParts.put(JSONObject().put("text", "Quadro no tempo ${frame.sample.timelineMs} ms do projeto (amostra isolada)."))
+            requestParts.put(JSONObject().put("inlineData", JSONObject().put("mimeType", "image/jpeg")
+                .put("data", android.util.Base64.encodeToString(frame.jpeg, android.util.Base64.NO_WRAP))))
+        }
         val payload = JSONObject().put("contents", JSONArray().put(JSONObject()
-            .put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", instruction)))))
+            .put("role", "user").put("parts", requestParts)))
             .put("generationConfig", JSONObject().put("responseMimeType", "application/json")
                 .put("maxOutputTokens", 4500))
         val route = if (operation == "subtitle_proofread") GeminiRecoveryRoute.PROOFREAD
+            else if (operation == "narracao_visual") GeminiRecoveryRoute.VISUAL
             else GeminiRecoveryRoute.SCRIPT
         generateRecovering(GeminiKeyParser.validate(key), model, payload, operation, route) { response ->
-        val parts = response.optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")
+        val candidate = response.optJSONArray("candidates")?.optJSONObject(0)
+        if (operation == "narracao_visual" && candidate?.optString("finishReason") != "STOP")
+            throw GeminiInvalidResult("Análise visual incompleta.")
+        val parts = candidate?.optJSONObject("content")
             ?.optJSONArray("parts") ?: throw GeminiInvalidResult("Gemini não retornou dados estruturados.")
         val answer = (0 until parts.length()).joinToString("\n") {
             parts.optJSONObject(it)?.takeUnless { part -> part.optBoolean("thought") }?.optString("text").orEmpty()

@@ -36,6 +36,9 @@ import java.util.Date
 /** Rascunho apenas em memória, preservado ao visitar Ajustes sem gravar texto em disco. */
 internal class StandaloneVoiceDraft {
     val text = mutableStateOf("")
+    val documentary = mutableStateOf(DocumentaryOptions())
+    val chapters = mutableStateOf<List<NarrationChapters.Chapter>>(emptyList())
+    val activeChapter = mutableStateOf<Int?>(null)
     val model = mutableStateOf(GeminiModels.LITE)
     val voice = mutableStateOf<GeminiVoice?>(null)
     val style = mutableStateOf(VoiceStudioPlan.AUTO)
@@ -51,7 +54,9 @@ internal class StandaloneVoiceDraft {
 /** Estúdio autônomo: só insere na timeline após confirmação explícita do usuário. */
 @Composable
 internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSettings: () -> Unit,
-    draft: StandaloneVoiceDraft, projectClipWindows: List<Long> = emptyList(), onAddToEditor: (suspend (File) -> Boolean)? = null) {
+    draft: StandaloneVoiceDraft, projectClipWindows: List<Long> = emptyList(), onAddToEditor: (suspend (File) -> Boolean)? = null,
+    chapterScope: String = "home", chapterSubtitleSource: String = "",
+    chapterImporter: ChapterSceneImport? = null) {
     val ctx = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
@@ -67,6 +72,7 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
     var modelChooser by remember { mutableStateOf(false) }
     var scriptAction by remember { mutableStateOf<VoiceStudioTextAction?>(null) }
     var proposedText by remember { mutableStateOf<String?>(null) }
+    var documentaryProposal by remember { mutableStateOf<DocumentaryNarrationPolicy.Proposal?>(null) }
     var proposedTone by remember { mutableStateOf<VoiceStudioTone?>(null) }
     var configured by remember { mutableStateOf(false) }
     var storedBatchAvailable by remember { mutableStateOf(false) }
@@ -88,6 +94,14 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
     var busy by remember { mutableStateOf(false) }
     var stage by remember { mutableStateOf("") }
     var text by draft.text
+    var documentaryOptions by draft.documentary
+    val profileStore = remember(ctx) { NarrationProfileStore(ctx.filesDir) }
+    var showProfiles by remember { mutableStateOf(false) }
+    val chapterStore = remember(ctx, chapterScope) { NarrationChapterStore(ctx.filesDir, chapterScope) }
+    var chapters by draft.chapters
+    var activeChapter by draft.activeChapter
+    var showChapters by remember { mutableStateOf(false) }
+    var showChapterSync by remember { mutableStateOf(false) }
     var model by draft.model
     var modelMenu by remember { mutableStateOf(false) }
     var voice by draft.voice
@@ -202,6 +216,7 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
         tone.preset, if (mode == VoiceStudioMode.PROJECT) projectWindows.take(VoiceStudioPlan.MAX_SCENES) else emptyList())
 
     fun restore(value: StandaloneVoiceDraftStore.Snapshot) {
+        activeChapter = null
         text = value.text; model = value.model; voice = value.voice
         style = value.style; language = value.language; mode = value.mode
         selectedTone = value.text to value.tonePreset
@@ -227,7 +242,8 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
         }
     }
 
-    fun runScriptAction(action: VoiceStudioTextAction, brief: String) {
+    fun runScriptAction(action: VoiceStudioTextAction, brief: String, documentary: DocumentaryOptions = DocumentaryOptions()) {
+        if (busy || (action == VoiceStudioTextAction.DOCUMENTARY && !DocumentaryNarrationPolicy.valid(text))) return
         val original = text
         val input = if (action == VoiceStudioTextAction.WRITE) brief else original
         val requested = textModel
@@ -251,15 +267,19 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
                     VoiceStudioTextAction.WRITE -> "Escreva um roteiro pronto para narrar, em português brasileiro, " +
                         "a partir do pedido fornecido. Não adicione informações factuais não fornecidas. " +
                         "Retorne apenas JSON com o campo text, até 4000 caracteres, sem instruções de leitura."
+                    VoiceStudioTextAction.DOCUMENTARY -> DocumentaryNarrationPolicy.instruction(documentary)
                     VoiceStudioTextAction.REVISE -> "Revise o texto em português brasileiro para leitura em voz alta. " +
                         "Preserve história, personagens e sentido; ajuste fluidez, pontuação e pausas. " +
                         "Retorne apenas JSON com o campo text, até 4000 caracteres, sem instruções de leitura."
                 }
                 val answer = recovery.track {
-                    textClient.generateStudioValidated(key, "$prompt\nConteúdo de referência:\n$input", resolvedModel,
+                    val reference = if (action == VoiceStudioTextAction.DOCUMENTARY) org.json.JSONObject.quote(input) else input
+                    textClient.generateStudioValidated(key, "$prompt\nConteúdo de referência:\n$reference", resolvedModel,
                         if (action == VoiceStudioTextAction.TONE) "voice_studio_tone" else "voice_studio_text") { json ->
                         val valid = if (action == VoiceStudioTextAction.TONE)
                             VoiceStudioPlan.tones.any { it.preset.equals(json.optString("tone").trim(), true) }
+                        else if (action == VoiceStudioTextAction.DOCUMENTARY)
+                            (json.opt("text") as? String)?.let { DocumentaryNarrationPolicy.valid(it.trim()) } == true
                         else json.optString("text").trim().length in 1..StandaloneVoiceTextPolicy.MAX_CHARS
                         if (!valid) throw GeminiInvalidResult("Sugestão incompatível com o roteiro.")
                         json
@@ -268,6 +288,8 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
                 if (action == VoiceStudioTextAction.TONE) {
                     proposedTone = VoiceStudioPlan.tones.firstOrNull { it.preset.equals(answer.optString("tone").trim(), true) }
                         ?: throw IOException("Tom não reconhecido.")
+                } else if (action == VoiceStudioTextAction.DOCUMENTARY) {
+                    documentaryProposal = DocumentaryNarrationPolicy.Proposal(original, answer.getString("text").trim())
                 } else {
                     proposedText = answer.optString("text").trim().takeIf { it.isNotBlank() &&
                         it.length <= StandaloneVoiceTextPolicy.MAX_CHARS } ?: throw IOException("Roteiro vazio ou longo.")
@@ -405,6 +427,17 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
                 IconButton(onClick = onOpenGeminiSettings, enabled = !busy) {
                     Icon(Icons.Default.Settings, "Configurar chave Gemini")
                 }
+            }
+            OutlinedButton(onClick = { showProfiles = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.Bookmark, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp)); Text("Perfis de narração")
+            }
+            OutlinedButton(onClick = { showChapters = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(if (chapters.isEmpty()) "Narração por capítulos" else "Capítulos · ${chapters.size} trechos")
+            }
+            activeChapter?.let { index ->
+                Text("Capítulo ${index + 1} de ${chapters.size} · gere em Áudio contínuo para registrar o WAV. Salve o plano para retomá-lo depois.",
+                    style = MaterialTheme.typography.labelSmall)
             }
             Surface(shape = ALStudioShapes.card,
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .48f)) {
@@ -783,8 +816,52 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
             }
         },
         confirmButton = { TextButton(onClick = { modelChooser = false }) { Text("Fechar") } })
+    if (showChapters) NarrationChaptersDialog(chapters, activeChapter, text, chapterSubtitleSource,
+        chapterStore, library, onPlan = { next, reset ->
+            chapters = next
+            if (reset) activeChapter = null
+        }, onOpen = { index ->
+            chapters.getOrNull(index)?.let { chapter ->
+                activeChapter = index; text = chapter.text; generated = null; selectedTone = null
+                frozenWindows = emptyList(); mode = VoiceStudioMode.CONTINUOUS
+                player.stop(); shortPreview?.delete(); shortPreview = null
+                playedFile = null; apiUsage = ""; feedback = "Capítulo aberto. Revise o texto ou gere a voz."
+            }
+            showChapters = false
+        }, onPlay = { file -> playFile(file); showChapters = false }, onClose = { showChapters = false },
+        onSync = if (chapterImporter != null) ({ player.stop(); showChapters = false; showChapterSync = true }) else null)
+    if (showChapterSync && chapterImporter != null) ChapterSceneDialog(chapters, chapterImporter) { showChapterSync = false }
+    if (showProfiles) NarrationProfilesDialog(profileStore, voice, model, style, language, documentaryOptions,
+        { showProfiles = false }) { profile ->
+        player.stop()
+        shortPreview?.delete(); shortPreview = null; playedFile = null
+        generated = null; selectedTone = null
+        voice = GeminiVoice(profile.voiceId, profile.voiceName.ifBlank { profile.voiceId }, "")
+        model = profile.model; style = profile.interpretation; language = profile.language
+        documentaryOptions = profile.documentary
+        feedback = "Perfil ${profile.name} aplicado. Roteiro e arquivos salvos preservados."
+        showProfiles = false
+    }
     scriptAction?.let { action ->
-        VoiceStudioTextRequest(action, textModel, { scriptAction = null }) { brief -> runScriptAction(action, brief) }
+        if (action == VoiceStudioTextAction.DOCUMENTARY)
+            DocumentaryNarrationRequest(textModel, documentaryOptions, { scriptAction = null }) { options ->
+                documentaryOptions = options
+                runScriptAction(action, "", options)
+            }
+        else VoiceStudioTextRequest(action, textModel, { scriptAction = null }) { brief -> runScriptAction(action, brief) }
+    }
+    documentaryProposal?.let { proposal ->
+        DocumentaryNarrationComparison(proposal, text, { documentaryProposal = null }) {
+            if (proposal.canApply(text) && text != proposal.revised) {
+                player.stop()
+                text = proposal.revised
+                generated = null
+                selectedTone = null
+                frozenWindows = emptyList()
+                feedback = "Revisão documental aplicada ao roteiro. Legendas e arquivos salvos preservados."
+            }
+            documentaryProposal = null
+        }
     }
     proposedText?.let { proposal ->
         AlertDialog(onDismissRequest = { proposedText = null }, title = { Text("Sugestão de roteiro") },
@@ -849,6 +926,7 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
             val requestedText = if (sample)
                 VoiceStudioPlan.scenes(text, VoiceStudioMode.SEVEN, emptyList(), style, tone).first().text
                 else text
+            val requestedChapter = activeChapter
             val requestedVoice = voice!!.id
             val requestedModel = model
             val requestedStyle = interpretation
@@ -883,6 +961,11 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
                         stage = "Salvando WAV no armazenamento privado..."
                         val info = infoFor(wave, false)
                         val file = withContext(Dispatchers.IO) { library.save(wave, info) }
+                        val chapterRecorded = requestedChapter?.takeIf { it == activeChapter }?.let { index ->
+                            NarrationChapters.edit(chapters, index, requestedText, file.name)?.let { next ->
+                                chapters = next; true
+                            }
+                        } == true
                         reloadLibrary()
                         val recorded = withContext(Dispatchers.IO) {
                             ledger.events().lastOrNull { it.at >= started && it.operation == "narracao" &&
@@ -890,7 +973,8 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
                         }
                         apiUsage = recorded?.tokens?.total?.let { "$it tokens informados pelo Gemini." }
                             ?: "Consumo real de tokens não informado pela API."
-                        feedback = "Áudio gerado e salvo no aplicativo."
+                        feedback = if (chapterRecorded) "WAV do capítulo salvo. Salve o plano em Capítulos para manter a associação."
+                            else "Áudio gerado e salvo no aplicativo."
                         playFile(file)
                     }
                 } catch (e: CancellationException) {

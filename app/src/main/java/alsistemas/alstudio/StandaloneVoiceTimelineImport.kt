@@ -33,6 +33,6 @@ internal object StandaloneVoiceTimelineImport {
             project.audioTracks.any { it.uri == copy.toString() }) return false
         return persist(project.copy(audioTracks = project.audioTracks + AudioTrack(
             uri = copy.toString(), title = "Narração Gemini",
-            startMs = cursor, durationMs = duration, volume = 1f)))
+            startMs = cursor, durationMs = duration, volume = 1f, narration = true)))
     }
 }

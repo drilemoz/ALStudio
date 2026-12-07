@@ -52,6 +52,26 @@ internal object SubtitleLipSyncFrames {
         }
     }
 
+    /** Isolated samples for documentary narration; unlike lip sync, still frames are valid. */
+    suspend fun extractNarration(context: Context, samples: List<VisualNarrationPolicy.Sample>): List<VisualNarrationPolicy.Frame> =
+        withContext(Dispatchers.IO) {
+            require(samples.size <= VisualNarrationPolicy.MAX_FRAMES)
+            val cancel = currentCoroutineContext()
+            val result = mutableListOf<VisualNarrationPolicy.Frame>()
+            for ((uri, group) in samples.groupBy { it.uri }) {
+                cancel.ensureActive()
+                val source = openSource(context, uri) ?: continue
+                try {
+                    for (sample in group) {
+                        cancel.ensureActive()
+                        frame(source, sample.sourceMs)?.let { result += VisualNarrationPolicy.Frame(sample, it) }
+                    }
+                } finally { runCatching { source.retriever.release() } }
+            }
+            cancel.ensureActive()
+            result.sortedBy { it.sample.timelineMs }
+        }
+
     private data class Source(val retriever: MediaMetadataRetriever, val width: Int, val height: Int)
 
     private fun openSource(context: Context, uri: String): Source? {

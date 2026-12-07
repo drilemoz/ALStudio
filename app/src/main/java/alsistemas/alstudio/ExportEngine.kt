@@ -89,23 +89,21 @@ class GainProcessor(private val gain: Float) : BaseAudioProcessor() {
 }
 
 @OptIn(UnstableApi::class)
-private class DubGainProcessor(private val base: Float, private val windows: List<LongRange>) : BaseAudioProcessor() {
+private class DubGainProcessor(private val base: Float, private val mix: ProjectNarrationMix,
+    private val clipStart: Long, private val legacyDub: Boolean) : BaseAudioProcessor() {
     private var frames = 0L
-    private var window = 0
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT)
             throw AudioProcessor.UnhandledAudioFormatException(inputAudioFormat)
         return inputAudioFormat
     }
-    override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) { frames = 0L; window = 0 }
+    override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) { frames = 0L }
     override fun queueInput(inputBuffer: ByteBuffer) {
         inputBuffer.order(ByteOrder.nativeOrder())
         val out = replaceOutputBuffer(inputBuffer.remaining()).order(ByteOrder.nativeOrder())
         while (inputBuffer.remaining() >= inputAudioFormat.channelCount * 2) {
-            val ms = frames * 1000L / inputAudioFormat.sampleRate
-            while (window < windows.size && windows[window].last < ms) window++
-            val gain = if (window < windows.size && ms >= windows[window].first)
-                minOf(base, GeneratedVoiceMix.ORIGINAL_GAIN_LIMIT) else base
+            val ms = clipStart + frames * 1000L / inputAudioFormat.sampleRate
+            val gain = mix.gain(base, legacyDub, ms)
             repeat(inputAudioFormat.channelCount) { out.putShort((inputBuffer.short * gain).roundToInt().toShort()) }
             frames++
         }
@@ -448,6 +446,7 @@ class ExportEngine(private val context: Context) {
             }
             return effects
         }
+        val narrationMix = ProjectNarrationMix(project)
         var globalStartMs = 0L
         val mainItems = project.clips.mapIndexed { index, clip ->
             val item = ClipMediaItems.playback(clip)
@@ -492,11 +491,7 @@ class ExportEngine(private val context: Context) {
                 if (textLayers.isNotEmpty()) videoEffects += OverlayEffect(textLayers)
             }
             val clipStart = globalStartMs
-            val gainWindows = if (clip.preDubVolume == null) emptyList() else project.audioTracks
-                .filter { it.kind == VoiceIaPolicy.KIND && it.startMs < clipStart + clip.durationMs &&
-                    it.startMs + it.durationMs > clipStart }
-                .map { (it.startMs - clipStart).coerceAtLeast(0L) until (it.startMs + it.durationMs - clipStart) }
-                .sortedBy { it.first }
+            val dynamicGain = narrationMix.active(clip, clipStart)
             globalStartMs += clip.durationMs
             // Media3: duração de EditedMediaItem é a duração ORIGINAL, não do recorte.
             // Para vídeo com duração intrínseca, Transformer a descobre; omitir evita
@@ -507,11 +502,11 @@ class ExportEngine(private val context: Context) {
                     if (onRenderedFrame != null) setRemoveAudio(true)
                 }
                 .setEffects(Effects(if (onRenderedFrame != null || clip.isImage ||
-                    (clip.volume == 1f && !clip.voiceTone.safe().enabled && gainWindows.isEmpty() && index !in clipGains)) emptyList()
-                    else if (clip.preDubVolume != null) buildList {
-                        val base = GeneratedVoiceMix.baseVolume(clip)
+                    (clip.volume == 1f && !clip.voiceTone.safe().enabled && !dynamicGain && index !in clipGains)) emptyList()
+                    else if (clip.preDubVolume != null || dynamicGain) buildList {
+                        val base = clipGains[index] ?: GeneratedVoiceMix.baseVolume(clip)
                         if (clip.voiceTone.safe().enabled) add(voiceProcessors(1f, clip.voiceTone))
-                        add(DubGainProcessor(base, gainWindows))
+                        add(DubGainProcessor(base, narrationMix, clipStart, clip.preDubVolume != null))
                     }
                     else if (index in clipGains) listOf(GainProcessor(clipGains.getValue(index)))
                     else listOf(voiceProcessors(clip.volume, clip.voiceTone)), videoEffects)).build()

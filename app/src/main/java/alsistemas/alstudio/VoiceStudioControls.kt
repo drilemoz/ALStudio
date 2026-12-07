@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 import java.io.File
 
 internal enum class VoiceStudioTextAction(val label: String) {
-    TONE("Sugerir tom"), WRITE("Gerar roteiro"), REVISE("Revisar roteiro")
+    TONE("Sugerir tom"), WRITE("Gerar roteiro"), REVISE("Revisar roteiro"), DOCUMENTARY("Revisão documental")
 }
 
 @Composable

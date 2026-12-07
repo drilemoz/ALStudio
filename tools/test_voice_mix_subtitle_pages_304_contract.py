@@ -33,6 +33,6 @@ assert 'GeneratedVoiceMix.lowerOriginal(project.clips, start, take.durationMs)' 
 assert 'GeneratedVoiceMix.lowerOriginal(current.clips, audio.startMs, audio.durationMs)' in read('VoiceCloneStudioDialog')
 assert 'GeneratedVoiceMix' not in read('VoiceIaExternalAudio')
 assert 'voiceProcessors(clip.volume, clip.voiceTone)' in read('ExportEngine')
-assert 'GeneratedVoiceMix::baseVolume' in read('EditorScreen') and 'DubGainProcessor(base, gainWindows)' in read('ExportEngine')
+assert 'GeneratedVoiceMix::baseVolume' in read('EditorScreen') and 'DubGainProcessor(base, narrationMix, clipStart, clip.preDubVolume != null)' in read('ExportEngine')
 assert 'GeneratedVoiceMix.useOriginal(current, cue)' in v
 print('OK: lista de legendas, ícones acessíveis, confirmações opcionais e volume aplicado a clipes afetados')

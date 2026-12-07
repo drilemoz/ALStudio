@@ -24,6 +24,8 @@ internal class StandaloneVoiceLibrary(private val root: File) {
     }.getOrDefault(false)
     private fun infoFile(file: File) = File(root, file.name.removeSuffix(".wav") + ".info")
 
+    fun resolve(name: String): File? = if (name.matches(validName)) File(root, name).takeIf(::valid) else null
+
     fun list(): List<File> = root.listFiles()?.asSequence()
         ?.filter(::valid)?.sortedByDescending { it.lastModified() }?.take(100)?.toList().orEmpty()
 

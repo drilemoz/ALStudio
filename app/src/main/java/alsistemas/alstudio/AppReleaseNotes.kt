@@ -16,11 +16,18 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.385"
-    const val VERSION_CODE = 386
+    const val VERSION_NAME = "0.1.392"
+    const val VERSION_CODE = 393
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.392", listOf(ReleaseFeature("visual-narration-392", "Narração pelas imagens", "Confira quadros selecionados do vídeo e crie um roteiro com Gemini e contexto opcional das legendas.", "check"))),
+        ReleaseSummary("0.1.391", listOf(ReleaseFeature("narration-level-391", "Normalização da narração", "Analise WAVs localmente, compare volumes e aplique ajustes sem modificar os originais.", "check"))),
+        ReleaseSummary("0.1.390", listOf(ReleaseFeature("narration-ducking-390", "Som ambiente durante narração", "Atenue suavemente o áudio original durante a narração e recupere o volume nas pausas.", "check"))),
+        ReleaseSummary("0.1.389", listOf(ReleaseFeature("chapter-scenes-389", "Sincronização por cenas", "Calcule horários dos capítulos com WAV salvo, confira o encaixe e insira o conjunto sem cortar falas.", "check"))),
+        ReleaseSummary("0.1.388", listOf(ReleaseFeature("narration-chapters-388", "Narração por capítulos", "Divida roteiros longos, revise e gere cada capítulo e salve o plano privado com referências aos WAVs.", "check"))),
+        ReleaseSummary("0.1.387", listOf(ReleaseFeature("narration-profiles-387", "Perfis de narração", "Salve voz, interpretação, idioma e preferências documentais para reutilizar entre vídeos.", "check"))),
+        ReleaseSummary("0.1.386", listOf(ReleaseFeature("documentary-review-386", "Revisão documental", "Escolha documentário, vlog ou cicloviagem, compare a sugestão com o original e aplique apenas ao roteiro.", "check"))),
         ReleaseSummary("0.1.385", listOf(ReleaseFeature("narration-center-385", "Estúdio de Narração", "Abra a narração pelas legendas e copie lotes para um roteiro independente, sem alterar as falas originais.", "check"))),
         ReleaseSummary("0.1.384", listOf(ReleaseFeature("editing-models-384", "Modelos de edição", "Reutilize PiPs, marca de texto e formato entre projetos.", "check"))),
         ReleaseSummary("0.1.383", listOf(ReleaseFeature("compact-review-383", "Revisão e ajustes compactos", "Legendas com ações compactas e janelas individuais para posição, tamanho, duração e opacidade do PiP.", "check"))),

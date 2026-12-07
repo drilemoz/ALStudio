@@ -50,11 +50,15 @@ internal fun AudioScreen(p:VideoProject,back:()->Unit,update:(VideoProject)->Uni
             seekProjectPosition(mixPlayer, p.clips, mixMs)
         }
     }
-    LaunchedEffect(mixPlayer, p.clips.map { it.id to it.volume }) {
+    val narrationMix = remember(p.clips, p.audioTracks, p.narrationDuckingPercent) { ProjectNarrationMix(p) }
+    val mixIndex = remember(p.clips) { TimelinePositionIndex(p.clips.map { it.durationMs }) }
+    LaunchedEffect(mixPlayer, p.clips, narrationMix) {
         while (true) {
-            mixPlayer.volume = p.clips.getOrNull(mixPlayer.currentMediaItemIndex)
-                ?.volume?.coerceIn(0f, 1f) ?: 1f
-            delay(150)
+            val clip = p.clips.getOrNull(mixPlayer.currentMediaItemIndex)
+            val position = mixIndex.projectPosition(mixPlayer.currentMediaItemIndex, mixPlayer.currentPosition)
+            mixPlayer.volume = narrationMix.gain(clip?.let(GeneratedVoiceMix::baseVolume) ?: 1f,
+                clip?.preDubVolume != null, position)
+            delay(if (mixPlayer.isPlaying) 40L else 120L)
         }
     }
     LaunchedEffect(mixPlayer, mixPlaying) {
@@ -391,6 +395,8 @@ internal fun AudioScreen(p:VideoProject,back:()->Unit,update:(VideoProject)->Uni
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
+            NarrationDuckingControls(p, update)
+            NarrationLevelControls(p, update)
             if(volumesExpanded) {
                 p.clips.forEachIndexed { index,clip ->
                     AudioTrackCard {
@@ -477,6 +483,9 @@ internal fun AudioScreen(p:VideoProject,back:()->Unit,update:(VideoProject)->Uni
                         }
                     }
                     if(trackVolumeExpandedId==track.id) {
+                        NarrationTrackControl(track) { enabled ->
+                            update(p.copy(audioTracks=p.audioTracks.map { if(it.id==track.id) it.copy(narration=enabled) else it }))
+                        }
                         Slider(value=track.volume.coerceIn(0f,1f),onValueChange={v->
                             update(p.copy(audioTracks=p.audioTracks.map { if(it.id==track.id) it.copy(volume=v) else it }))
                         },modifier=Modifier.height(28.dp))
