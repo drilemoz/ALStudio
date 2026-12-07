@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.411"
-    const val VERSION_CODE = 412
+    const val VERSION_NAME = "0.1.412"
+    const val VERSION_CODE = 413
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.412", listOf(ReleaseFeature("statistics-facebook-412", "Facebook Insights", "Configure o token da Página, confirme a identidade e consulte seguidores e visualizações de conteúdo pela Meta Graph API.", "check"))),
         ReleaseSummary("0.1.411", listOf(ReleaseFeature("statistics-analytics-411", "YouTube Analytics e CI", "Autorize a conta proprietária para consultar relatórios diários e corrija as validações do workflow.", "check"))),
         ReleaseSummary("0.1.410", listOf(ReleaseFeature("statistics-videos-410", "Vídeos do YouTube", "Consulte vídeos públicos pela API, ordene por métricas e veja detalhes e coletas anteriores por vídeo.", "check"))),
         ReleaseSummary("0.1.409", listOf(ReleaseFeature("statistics-youtube-409", "Estatísticas oficiais do YouTube", "Consulte inscritos públicos, views e vídeos pela API, confirme o canal e acompanhe seu histórico temporário separado dos registros manuais.", "check"))),

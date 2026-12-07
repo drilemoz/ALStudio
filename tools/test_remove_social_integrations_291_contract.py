@@ -9,7 +9,7 @@ manifest = (root / 'app/src/main/AndroidManifest.xml').read_text(encoding='utf-8
 gradle = (root / 'app/build.gradle.kts').read_text(encoding='utf-8')
 ci = (root / '.github/workflows/android-apk.yml').read_text(encoding='utf-8')
 for token in ('SocialDashboardScreen', 'SocialStore', 'onSocialPublish', '"social_publish"',
-              '"social_accounts"', 'CloudUpload', 'graph.facebook.com',
+              '"social_accounts"', 'CloudUpload',
               'www.googleapis.com/upload/youtube', 'open.tiktokapis.com'):
     assert token not in prod, token
 # Version 408+ explicitly reintroduced read-only statistics, not publication.
@@ -20,6 +20,11 @@ allowed = {'YouTubeChapters.kt', 'YouTubeApiClient.kt', 'YouTubeApiRules.kt',
     'YouTubeAnalyticsClient.kt', 'YouTubeAnalyticsDialog.kt'}
 assert all(p.name in allowed for p in app.glob('YouTube*.kt'))
 assert not any(app.glob('Social*.kt'))
+for p in app.glob('*.kt'):
+    if p.name != 'FacebookGraphClient.kt':
+        assert 'graph.facebook.com' not in p.read_text(), p.name
+assert 'requestMethod = "GET"' in read('FacebookGraphClient')
+assert all(x not in read('FacebookGraphClient') for x in ('requestMethod = "POST"', 'requestMethod = "DELETE"', 'doOutput = true'))
 for p in app.glob('*.kt'):
     if p.name not in {'StatisticsApiSettings.kt', 'YouTubeAnalyticsDialog.kt', 'YouTubeAnalyticsClient.kt', 'StatisticsApiGuide.kt'}:
         assert 'youtube.googleapis.com' not in p.read_text(), p.name

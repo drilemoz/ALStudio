@@ -42,8 +42,9 @@ import androidx.compose.ui.unit.dp
             TextButton(onClick = { open("https://developers.google.com/youtube/reporting/guides/authorization") }) { Text("Documentação Analytics / OAuth") }
             HorizontalDivider()
             Text("3. Facebook / Instagram", fontWeight = FontWeight.Bold)
-            Text("Crie um aplicativo no Meta for Developers. Para Facebook, autorize uma página que você administra e obtenha um token de página com as permissões necessárias para Insights. Para Instagram, consulte os requisitos de conta profissional e permissões da integração escolhida. A aprovação da Meta pode ser necessária.")
+            Text("Crie um aplicativo no Meta for Developers. Para Facebook, abra Estatísticas → Facebook • estatísticas pela API (ou Conexões de APIs). Crie um app Meta e gere um token de usuário no Graph API Explorer com pages_show_list, pages_read_engagement e read_insights. Consulte /me/accounts?fields=id,name,access_token e copie o ID e token da Página administrada. Teste, confira o nome e confirme o salvamento. Consulte seguidores e visualizações de conteúdo/visualizadores únicos em períodos de 7 ou 28 dias. Os relatórios ficam em memória, sem somar aos totais manuais. O token pode expirar. Não use token de app nem App Secret. Para Instagram, consulte os requisitos de conta profissional e permissões da integração escolhida. A aprovação da Meta pode ser necessária.")
             OutlinedButton(onClick = { open("https://developers.facebook.com/apps/") }, modifier = Modifier.fillMaxWidth()) { Text("Meta for Developers") }
+            OutlinedButton(onClick = { open("https://developers.facebook.com/tools/explorer/") }, modifier = Modifier.fillMaxWidth()) { Text("Graph API Explorer") }
             TextButton(onClick = { open("https://developers.facebook.com/docs/insights/overview") }) { Text("Documentação Insights") }
             HorizontalDivider()
             Text("4. TikTok", fontWeight = FontWeight.Bold)

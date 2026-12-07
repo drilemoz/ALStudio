@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
 
-@Composable internal fun StatisticsApiSettings(profile: StatsProfile?, onDismiss: () -> Unit, openGemini: () -> Unit, openGuide: () -> Unit) {
+@Composable internal fun StatisticsApiSettings(profile: StatsProfile?, onDismiss: () -> Unit, openGemini: () -> Unit, openGuide: () -> Unit, openFacebook: () -> Unit) {
     val context = LocalContext.current
     val store = remember(context) { YouTubeCredentialStore(context) }
     val client = remember(context) { YouTubeApiClient(context) }
@@ -85,7 +85,8 @@ import kotlinx.coroutines.CancellationException
             if (saved) TextButton(onClick = { removeConfirm = true }, enabled = !busy) { Text("Remover chave") }
             HorizontalDivider()
             Text("YouTube Analytics • autorização Google no painel após vincular o canal")
-            Text("Facebook / Instagram • Meta Graph API (planejada)")
+            OutlinedButton(onClick = openFacebook, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Facebook • configurar Meta Graph API") }
+            Text("Instagram • API planejada")
             Text("TikTok • Display API (planejada)")
             Text("Kwai / Clapper • coleta complementar")
             HorizontalDivider()

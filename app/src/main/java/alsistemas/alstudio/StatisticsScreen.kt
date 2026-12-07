@@ -37,6 +37,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     val youtubeStore = remember(context) { YouTubeMetricsStore(context) }
     var youtubeRows by remember { mutableStateOf(emptyList<YouTubeMetrics>()) }
     var youtubeDialog by remember { mutableStateOf(false) }
+    var facebookDialog by remember { mutableStateOf(false) }
     var analyticsDialog by remember { mutableStateOf(false) }
     var videosDialog by remember { mutableStateOf(false) }
     var clearYouTube by remember { mutableStateOf(false) }
@@ -71,6 +72,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     }
     val brand = brands.firstOrNull { it.id == brandId }
     val youtubeProfile = brand?.profiles?.get(StatsPlatform.YOUTUBE)
+    val facebookProfile = brand?.profiles?.get(StatsPlatform.FACEBOOK)
     LaunchedEffect(brandId, youtubeProfile?.youtubeChannelId) {
         youtubeRows = emptyList(); youtubeError = null
         try { youtubeRows = withContext(Dispatchers.IO) { youtubeStore.load(brandId, youtubeProfile?.youtubeChannelId) } }
@@ -115,7 +117,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             }
             Text("Central de monitoramento • ${brand?.profiles?.size ?: 0}/5 perfis cadastrados", style = MaterialTheme.typography.bodySmall)
 
-            Text("YouTube Data API • pesquisa Gemini complementar", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("YouTube e Facebook • APIs oficiais • Gemini complementar", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Button(onClick = {
                 if (youtubeProfile == null) { dialogError = null; profileDialog = StatsPlatform.YOUTUBE.name }
@@ -123,6 +125,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             }, enabled = ready && !busy && brand != null, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = ALStudioShapes.card) {
                 Icon(Icons.Default.Refresh, null); Spacer(Modifier.width(8.dp)); Text(if (youtubeProfile == null) "Cadastrar canal YouTube" else "Atualizar YouTube pela API")
             }
+            OutlinedButton(onClick = { if (facebookProfile == null) { dialogError = null; profileDialog = StatsPlatform.FACEBOOK.name } else facebookDialog = true }, enabled = ready && !busy && brand != null, modifier = Modifier.fillMaxWidth()) { Text(if (facebookProfile == null) "Cadastrar Página Facebook" else "Facebook • estatísticas pela API") }
             OutlinedButton(onClick = { search = true }, enabled = ready && !busy && brand?.profiles?.isNotEmpty() == true, modifier = Modifier.fillMaxWidth()) { Text("Pesquisar canais com Gemini") }
             OutlinedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -211,6 +214,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
         }
         MainNav("statistics", onTab)
     }
+    if (facebookDialog && brand != null && facebookProfile != null) FacebookStatisticsDialog(brand.id, facebookProfile, onDismiss = { facebookDialog = false })
     if (analyticsDialog && youtubeProfile?.youtubeChannelId != null) {
         YouTubeAnalyticsDialog(youtubeProfile.youtubeChannelId, onDismiss = { analyticsDialog = false })
     }
@@ -237,7 +241,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
         }, enabled = !busy) { Text("Apagar") } }, dismissButton = { TextButton(onClick = { clearYouTube = false }, enabled = !busy) { Text("Cancelar") } })
     if (search && brand != null && brand.profiles.isNotEmpty()) StatsSearchDialog(brand.profiles.values.toList(),
         onDismiss = { search = false }, onManual = { platform -> search = false; error = null; selectedName = platform.name })
-    if (apiSettings) StatisticsApiSettings(brand?.profiles?.get(StatsPlatform.YOUTUBE), onDismiss = { apiSettings = false }, openGemini = { apiSettings = false; openGemini() }, openGuide = { apiSettings = false; tutorial = true })
+    if (apiSettings) StatisticsApiSettings(brand?.profiles?.get(StatsPlatform.YOUTUBE), onDismiss = { apiSettings = false }, openGemini = { apiSettings = false; openGemini() }, openGuide = { apiSettings = false; tutorial = true }, openFacebook = { apiSettings = false; if (facebookProfile == null) { dialogError = null; profileDialog = StatsPlatform.FACEBOOK.name } else facebookDialog = true })
     if (tutorial) StatisticsApiGuide(onDismiss = { tutorial = false }, openGemini = { tutorial = false; openGemini() })
     if (ready && brand != null) selectedName?.let { name ->
         val platform = StatsPlatform.valueOf(name)
