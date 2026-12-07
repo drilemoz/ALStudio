@@ -8,7 +8,7 @@ import kotlinx.coroutines.ensureActive
 
 internal object ClipLevelBalance {
     suspend fun analyze(context: Context, clips: List<Clip>): Map<Int, Float> {
-        val result = mutableMapOf<Int, Float>()
+        val measured = mutableMapOf<Int, Double>()
         for ((index, clip) in clips.withIndex()) {
             currentCoroutineContext().ensureActive()
             if (clip.isImage || clip.volume != 1f || clip.preDubVolume != null ||
@@ -24,14 +24,13 @@ internal object ClipLevelBalance {
                     val slice = ReferenceAudioProbe.Slice(Uri.parse(clip.uri), start, start + length, 0L)
                     levels += ReferenceAudioProbe.analyze(context, listOf(slice), window, start).levels
                 }
-                val gain = ClipLevelPolicy.gain(levels)
-                if (gain < 1f) result[index] = gain
+                ClipLevelPolicy.activeRms(levels)?.let { measured[index] = it }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 // Unsupported or missing audio: preserve original gain. Source validation remains separate.
             }
         }
-        return result
+        return ClipLevelPolicy.projectGains(measured)
     }
 }

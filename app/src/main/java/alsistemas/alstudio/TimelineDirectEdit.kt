@@ -25,7 +25,13 @@ internal object TimelineDirectEdit {
             if (midpoint < position + candidate.durationMs / 2) { destination = i; break }
             position += candidate.durationMs
         }
-        val changed = other.toMutableList().apply { add(destination, clip) }
+        return reorderToIndex(project, id, destination)
+    }
+
+    fun reorderToIndex(project: VideoProject, id: String, destination: Int): TimelineEditResult {
+        val origin = project.clips.indexOfFirst { it.id == id }
+        if (origin < 0 || destination !in project.clips.indices || origin == destination) return TimelineEditResult(project)
+        val changed = project.clips.toMutableList().apply { add(destination, removeAt(origin)) }
         if (changed.map { it.id } == project.clips.map { it.id }) return TimelineEditResult(project)
         // Elementos totalmente contidos no clipe acompanham a nova posição.
         // Elementos que atravessam cortes não são deslocados silenciosamente.

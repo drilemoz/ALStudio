@@ -435,7 +435,7 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Equilibrar volume dos clipes")
-                    Text("Reduz clipes altos; preserva ajustes manuais, silêncio, música e dublagem. A análise local pode demorar.",
+                    Text("Adapta o volume ao nível típico dos clipes, reduzindo apenas os mais altos. Preserva ajustes manuais, silêncio, música e dublagem. A análise local pode demorar.",
                         style = MaterialTheme.typography.bodySmall)
                 }
                 Switch(checked = balanceClipAudio, onCheckedChange = { balanceClipAudio = it }, enabled = !working)

@@ -57,6 +57,19 @@ class TimelineDirectEditTest {
         assertEquals(12_000L,moved.project.overlays.single().startAtMs)
     }
 
+    @Test fun exactIndexReorderingHandlesUnequalDurationsAndBounds() {
+        val p=VideoProject(clips=listOf(video("a", 90_000),video("b", 1_000),video("c", 2_000)),
+            subtitles=listOf(SubtitleCue(text="Oi",startMs=500,endMs=900)))
+        val moved=TimelineDirectEdit.reorderToIndex(p,"a",2)
+        assertEquals(listOf("b","c","a"),moved.project.clips.map { it.id })
+        assertEquals(3_500L,moved.project.subtitles.single().startMs)
+        assertEquals(p.durationMs,moved.project.durationMs)
+        assertFalse(TimelineDirectEdit.reorderToIndex(p,"a",-1).changed)
+        assertFalse(TimelineDirectEdit.reorderToIndex(p,"a",3).changed)
+        assertFalse(TimelineDirectEdit.reorderToIndex(p,"a",0).changed)
+        assertEquals(p.clips,TimelineDirectEdit.reorderToIndex(moved.project,"a",0).project.clips)
+    }
+
     @Test fun trimPipVideoTracksSourceOffsetAndRespectsDuration() {
         val p=VideoProject(clips=listOf(video("v",20_000)),overlays=listOf(
             Overlay("content://demo/pip",false,8_000,startAtMs=2_000)))

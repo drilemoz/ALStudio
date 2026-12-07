@@ -1,3 +1,11 @@
+# ALStudio · versão 0.1.365 — Equilíbrio adaptativo de áudio
+
+O equilíbrio de exportação calcula a mediana RMS dos clipes elegíveis e limita o alvo entre 0,08 e 0,14; reduz somente clipes altos, com ganho mínimo 0,25. Mantém ajustes manuais, dublagem, silêncio e análise local. Não mede LUFS nem picos reais. SDK 36, versionCode 366 e cinco APKs preservados. Compilação Android pendente.
+
+# ALStudio · versão 0.1.364 — Reorganização de clipes
+
+Navegador de clipes permite mover diretamente para uma posição final numerada, inclusive com pesquisa ativa. Reutiliza a edição não destrutiva e histórico de desfazer; elementos que cruzam cortes mantêm seus horários e exigem revisão. SDK 36, versionCode 365 e cinco APKs mantidos. Compilação Android pendente.
+
 # ALStudio · versão 0.1.363 — Transições em lote
 
 Seleção de todas as junções ou apenas junções compatíveis sem efeito, com contador antes de aplicar. Preserva efeitos existentes no modo seletivo e relógio do projeto. SDK 36, versionCode 364 e cinco APKs mantidos. Compilação Android pendente.

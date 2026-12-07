@@ -1,0 +1,3 @@
+# Validação 0.1.365
+Base: 0.1.364. O alvo RMS passa a ser a mediana dos clipes elegíveis, limitada entre 0,08 e 0,14. Ganho de 0,25 a 1, sem amplificação; ajustes manuais e dublagens continuam excluídos. Não é medição LUFS, limitador de pico real ou ajuste dinâmico dentro de cada clipe. A prévia rápida permanece inalterada.
+Executados com sucesso: check_version_sync.py, validate_source.py, test_clip_level_balance_346.py, test_adaptive_audio_365.py e clip_level_adaptive_smoke.kt (10.000 pares mais casos limites). Suíte completa e compilação Android não executadas; testes em dispositivo pendentes.

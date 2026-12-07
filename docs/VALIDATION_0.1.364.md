@@ -1,0 +1,2 @@
+# Validação 0.1.364
+Base 0.1.363. Movimento por posição final absoluta no navegador; usa a mesma lógica de sincronização da edição direta e histórico. Elementos que atravessam cortes mantêm horários. Testes estruturais executados: validate_source.py, test_timeline_direct_174_contract.py, test_clip_index_reorder_364.py, check_version_sync.py. JUnit de durações desiguais e limites acrescentado, não executado. Compilação Android e interação real pendentes.

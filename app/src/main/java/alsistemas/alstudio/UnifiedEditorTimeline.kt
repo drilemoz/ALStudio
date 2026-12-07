@@ -356,6 +356,7 @@ internal fun UnifiedEditorTimeline(
     onTimelineEdit:(TimelineKind,String,TimelineHandle,Long,Long)->Unit,
     onGestureStart:()->Unit,onGestureEnd:()->Unit,
     onUndo:()->Unit,onRedo:()->Unit,canUndo:Boolean,canRedo:Boolean,
+    onMoveClip:(String,Int)->Unit,
     isEditable:(TimelineKind,String)->Boolean={_,_->true}
 ) {
     val total=project.durationMs.coerceAtLeast(1L)
@@ -458,7 +459,7 @@ internal fun UnifiedEditorTimeline(
             }
         }
         if (navigatorOpen) LongTimelineClipSheet(project.clips, positionMs, onDismiss = { navigatorOpen = false },
-            onChoose = { id, start ->
+            onMove = onMoveClip, onChoose = { id, start ->
                 selected = TimelineSelection(if (project.clips.firstOrNull { it.id == id }?.isImage == true) TimelineKind.MAIN_IMAGE else TimelineKind.MAIN_VIDEO, id)
                 onSelectClip(id)
                 navigateTo(start)

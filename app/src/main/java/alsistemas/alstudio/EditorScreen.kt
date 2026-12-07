@@ -610,6 +610,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                     timelineUndo.add(p);onUpdate(after);feedback="Edição refeita"
                 }
             },canUndo=timelineUndo.isNotEmpty(),canRedo=timelineRedo.isNotEmpty(),
+            onMoveClip={id,destination -> player.pause(); timelineCommit(TimelineDirectEdit.reorderToIndex(p,id,destination)) },
             isEditable={kind,id ->
                 when (kind) {
                     TimelineKind.MUSIC -> false // início e volume são ajustados pelo pop-up.
