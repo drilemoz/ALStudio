@@ -16,11 +16,17 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.358"
-    const val VERSION_CODE = 359
+    const val VERSION_NAME = "0.1.360"
+    const val VERSION_CODE = 361
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.360", listOf(
+            ReleaseFeature("draft-recovery-360", "Recuperação de projetos", "Recupera cópias atômicas legadas e invalida gravações antigas antes do atraso de salvamento.", "film")
+        )),
+        ReleaseSummary("0.1.359", listOf(
+            ReleaseFeature("media-space-359", "Proteção de armazenamento", "Verifica espaço para cópias privadas e serializa importações para evitar duplicações concorrentes.", "film")
+        )),
         ReleaseSummary("0.1.358", listOf(
             ReleaseFeature("import-ci-358", "Importação e validação", "Verifica cancelamento entre clipes e corrige o contrato dos capítulos locais.", "film")
         )),

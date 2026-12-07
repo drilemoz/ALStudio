@@ -158,8 +158,8 @@ internal fun ProjectDraftRecoveryLifecycle(recovery: ProjectDraftRecoveryStore,
     val scope = rememberCoroutineScope()
     LaunchedEffect(recovery, project, baseline, pending) {
         val snapshot = project?.takeIf { pending } ?: return@LaunchedEffect
-        delay(650)
         val version = recovery.requestVersion()
+        delay(650)
         withContext(Dispatchers.IO) {
             runCatching { recovery.saveIfCurrent(version, snapshot, baseline) }
                 .onFailure { DiagnosticRecorder.exception("draft_recovery_save", it) }

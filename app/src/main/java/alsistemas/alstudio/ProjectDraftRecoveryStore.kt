@@ -12,7 +12,9 @@ internal data class DraftRecovery(val project: VideoProject, val baselineHash: S
 internal class ProjectDraftRecoveryStore(context: Context,
     fileName: String = "editor_draft_recovery.json") {
     init { require(Regex("editor_draft_[a-zA-Z0-9_-]+\\.json").matches(fileName)) }
-    private val file = AtomicFile(File(context.filesDir, fileName))
+    private val base = File(context.filesDir, fileName)
+    private val file = AtomicFile(base)
+    private val legacyBackup = File(base.path + ".bak")
     private val lock = Any()
     private val generation = AtomicLong(0)
 
@@ -38,10 +40,15 @@ internal class ProjectDraftRecoveryStore(context: Context,
     }
 
     fun load(savedProjects: List<VideoProject>): DraftRecovery? = synchronized(lock) {
-        if (!file.baseFile.exists()) return@synchronized null
+        if (!hasStoredDraft()) return@synchronized null
         runCatching {
-            require(file.baseFile.length() in 1..ProjectBackupCodec.MAX_BYTES.toLong())
-            val json = JSONObject(file.openRead().use { it.readBytes().toString(Charsets.UTF_8) })
+            val json = JSONObject(file.openRead().use { input ->
+                // openRead restaura o .bak legado antes de consultar o tamanho.
+                require(input.channel.size() in 1..ProjectBackupCodec.MAX_BYTES.toLong())
+                val bytes = input.readBytes()
+                require(bytes.size in 1..ProjectBackupCodec.MAX_BYTES)
+                bytes.toString(Charsets.UTF_8)
+            })
             require(json.getString("format") == "alstudio-edit-draft-v1")
             val raw = json.getString("project")
             require(ProjectBackupPolicy.hash(raw) == json.getString("sha256"))
@@ -57,7 +64,7 @@ internal class ProjectDraftRecoveryStore(context: Context,
         }.getOrNull()
     }
 
-    fun hasStoredDraft(): Boolean = synchronized(lock) { file.baseFile.exists() }
+    fun hasStoredDraft(): Boolean = synchronized(lock) { base.exists() || legacyBackup.exists() }
 
     fun clear() {
         generation.incrementAndGet()

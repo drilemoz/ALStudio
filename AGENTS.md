@@ -1,3 +1,11 @@
+# ALStudio · versão 0.1.360 — Recuperação de projetos
+
+Rascunhos reconhecem a cópia .bak do AtomicFile mesmo sem arquivo principal; leitura após restauração valida tamanho e checksum existentes. Geração de gravação reservada antes do atraso de 650 ms, invalidando gravações anteriores quando uma nova edição inicia. Não altera o cadastro de projetos ou o formato de rascunho. SDK 36, versionCode 361 e cinco APKs mantidos. Testes Android pendentes.
+
+# ALStudio · versão 0.1.359 — Armazenamento de mídias
+
+Cópias privadas serializadas para evitar duplicações concorrentes da mesma referência. Reserva de 32 MiB no volume privado antes de copiar; fontes de tamanho desconhecido verificadas durante a escrita. Preserva mídias confirmadas e originais; não exclui duplicatas antigas. SDK 36, versionCode 360 e cinco APKs mantidos. Compilação Android pendente.
+
 # ALStudio · versão 0.1.358 — Importação e correção do CI
 
 Workflow 10: contrato de remoção de integrações sociais permite exclusivamente o helper local YouTubeChapters.kt, mantendo bloqueios de rede e SDKs. Importação verifica cancelamento entre operações e evita consultar nome de mídia inválida. Mantidos SDK 36, versionCode 359 e cinco APKs. Build Android pendente.

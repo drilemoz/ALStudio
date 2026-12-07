@@ -11,6 +11,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.security.MessageDigest
 
@@ -26,6 +28,7 @@ import java.security.MessageDigest
  * Cópias já confirmadas nunca são apagadas automaticamente ao remover um projeto.
  */
 internal object ProjectMediaCopies {
+    private val copyMutex = Mutex()
     internal enum class Kind(val prefix: String, val fallbackMime: String, val directory: String) {
         VIDEO("video/", "video/mp4", Environment.DIRECTORY_MOVIES),
         AUDIO("audio/", "audio/mp4", Environment.DIRECTORY_MUSIC),
@@ -98,9 +101,10 @@ internal object ProjectMediaCopies {
 
     suspend fun copy(context: Context, source: Uri, projectId: String, kind: Kind): Uri =
         withContext(Dispatchers.IO) {
+          copyMutex.withLock {
             require(source.scheme == "content" || source.scheme == "file") { "Selecione um arquivo local do Android." }
             folder(projectId, kind) // validate before any write
-            if (alreadyProtected(context, source, projectId, kind)) return@withContext source
+            if (alreadyProtected(context, source, projectId, kind)) return@withLock source
             val resolver = context.contentResolver
             val actualMime = resolver.getType(source)?.lowercase().orEmpty()
             require(actualMime.isBlank() || actualMime.startsWith(kind.prefix)) {
@@ -110,7 +114,7 @@ internal object ProjectMediaCopies {
             val prefs = context.getSharedPreferences("project_media_copies_v1", Context.MODE_PRIVATE)
             val saved = prefs.getString(key, null)?.let(Uri::parse)
             if (saved != null && ProjectMediaAvailability.canOpen(context, saved.toString()))
-                return@withContext saved
+                return@withLock saved
 
             val expectedSize = runCatching {
                 resolver.query(source, arrayOf(OpenableColumns.SIZE), null, null, null)?.use {
@@ -123,6 +127,9 @@ internal object ProjectMediaCopies {
             // A pasta é específica do projeto para evitar conflitos entre projetos.
             val dir = File(context.filesDir, "project_media_v1/$projectId/${kind.name.lowercase()}")
             require(dir.isDirectory || dir.mkdirs()) { "Não foi possível criar a pasta privada de mídias." }
+            require(ProjectMediaSpace.canCopy(expectedSize, dir.usableSpace)) {
+                "Espaço insuficiente para proteger a mídia. Libere armazenamento e tente novamente."
+            }
             var privateFile = File(dir, name)
             if (privateFile.exists()) {
                 // Nunca sobrescrever uma cópia anterior mesmo se o mapeamento local sumiu.
@@ -139,6 +146,8 @@ internal object ProjectMediaCopies {
                             currentCoroutineContext().ensureActive()
                             val read = input.read(buffer)
                             if (read < 0) break
+                            if (expectedSize < 0 && !ProjectMediaSpace.canCopy(read.toLong(), dir.usableSpace))
+                                error("Espaço insuficiente durante a cópia da mídia.")
                             output.write(buffer, 0, read)
                             total += read
                         }
@@ -163,4 +172,5 @@ internal object ProjectMediaCopies {
                 throw failure
             }
         }
+    }
 }

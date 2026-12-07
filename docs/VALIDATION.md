@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.359 — Armazenamento de mídias
+
+Cópias privadas serializadas para evitar duplicações concorrentes da mesma referência. Reserva de 32 MiB no volume privado antes de copiar; fontes de tamanho desconhecido verificadas durante a escrita. Preserva mídias confirmadas e originais; não exclui duplicatas antigas. SDK 36, versionCode 360 e cinco APKs mantidos. Compilação Android pendente.
+
 # Validação v0.1.258 / versionCode 259 — CI 215
 
 - Causa comprovada: Kotlin `Unresolved reference 'last'` em `GeminiVoiceCenterScreen.kt:519:94`, compilação Release e Debug do workflow 215.
