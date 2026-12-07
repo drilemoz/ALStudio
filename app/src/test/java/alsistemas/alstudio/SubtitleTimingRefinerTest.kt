@@ -57,6 +57,25 @@ class SubtitleTimingRefinerTest {
         assertEquals(cue.text, refined.text)
     }
 
+    @Test fun refinementRejectsNewWordOverlap() {
+        val active = BooleanArray(100) { it in 20 until 70 }
+        val cue = SubtitleCue(text = "um dois", startMs = 100, endMs = 900,
+            wordTimings = listOf(SubtitleWordTiming(250, 400), SubtitleWordTiming(410, 650)))
+        // The first onset can move; a second word cannot overlap its predecessor.
+        val overlapping = cue.copy(wordTimings = listOf(SubtitleWordTiming(250, 390), SubtitleWordTiming(300, 650)))
+        assertEquals(overlapping to 0, SubtitleTimingRefiner.refineWords(overlapping, active))
+    }
+
+    @Test fun refinementDoesNotClipGlobalShiftAtVideoEnd() {
+        val cues = listOf(SubtitleCue(text = "um", startMs = 800, endMs = 1800),
+            SubtitleCue(text = "dois", startMs = 2800, endMs = 3800),
+            SubtitleCue(text = "fim", startMs = 9800, endMs = 10000,
+                wordTimings = listOf(SubtitleWordTiming(9800, 10000))))
+        val result = SubtitleTimingRefiner.refine(cues, envelope(), 10000)
+        assertEquals(0L, result.globalShiftMs)
+        assertEquals(cues.last(), result.cues.last())
+    }
+
     @Test fun globalShiftKeepsEverythingInsideTheVideo() {
         val cues = listOf(SubtitleCue(id = "a", text = "x", startMs = 200, endMs = 900,
             wordTimings = listOf(SubtitleWordTiming(200, 900))))

@@ -1,0 +1,3 @@
+# Validação 0.1.378
+
+Workflow 18: compileDebugKotlin falhou em GeminiSubtitleClient.kt:271–281 por fechamento ausente na montagem do JSON. A montagem foi separada em objetos de parte, conteúdo, configuração e payload. O filtro automático evita chamadas para legendas sem letras ou acima de 9000 caracteres, mantendo os textos originais. O contrato de requisição, os dois contratos de revisão anteriores e a sincronização de versão passaram. Dez verificações do filtro foram executadas em Kotlin isolado. A suíte integral não teve conclusão confirmada; compilação Android, JUnit e chamadas reais à API pendentes.

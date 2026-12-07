@@ -259,17 +259,21 @@ internal class GeminiSubtitleClient(context: Context? = null) {
         val model = GeminiLiteTranscription.MODEL
         var offset = 0
         val acceptedChanges = mutableListOf<SubtitleProofreadPolicy.Change>()
-        val eligible = cues.filter { it.text.isNotBlank() }
+        val eligible = cues.filter { SubtitleProofreadPolicy.isAutomaticCandidate(it.text) }
+        if (eligible.isEmpty()) return@withContext cues
         while (offset < eligible.size) {
             currentCoroutineContext().ensureActive()
             val group = SubtitleProofreadPolicy.batch(eligible, offset)
             if (group.isEmpty()) { offset++; continue }
             onProgress(null, "Corrigindo ortografia (${offset + 1}/${eligible.size})…")
-            val payload = JSONObject().put("contents", org.json.JSONArray().put(JSONObject()
-                .put("role", "user").put("parts", org.json.JSONArray().put(JSONObject()
-                    .put("text", SubtitleProofreadPolicy.prompt(group)))))
-                .put("generationConfig", JSONObject().put("responseMimeType", "application/json")
-                    .put("maxOutputTokens", 8192).put("thinkingConfig", JSONObject().put("thinkingLevel", "MINIMAL")))
+            val promptPart = JSONObject().put("text", SubtitleProofreadPolicy.prompt(group))
+            val content = JSONObject().put("role", "user")
+                .put("parts", org.json.JSONArray().put(promptPart))
+            val config = JSONObject().put("responseMimeType", "application/json")
+                .put("maxOutputTokens", 8192)
+                .put("thinkingConfig", JSONObject().put("thinkingLevel", "MINIMAL"))
+            val payload = JSONObject().put("contents", org.json.JSONArray().put(content))
+                .put("generationConfig", config)
             val started = System.nanoTime()
             val response = try { post("models/$model:generateContent", payload, valid) }
             catch (failure: GeminiHttpException) {

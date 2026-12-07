@@ -100,6 +100,8 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
     onNew: () -> Unit, onRedo: () -> Unit, onEdit: (SubtitleCue) -> Unit,
     onMerge: (SubtitleCue) -> Unit = {}, onSplit: (SubtitleCue, Int) -> Unit = { _, _ -> }) {
     var appearanceOpen by remember { mutableStateOf(false) }
+    var previewCueId by remember { mutableStateOf<String?>(null) }
+    val previewCue = remember(results, previewCueId) { results.firstOrNull { it.id == previewCueId } }
     var splitCue by remember { mutableStateOf<SubtitleCue?>(null) }
     splitCue?.let { cue ->
         val words = SubtitleWordEffects.wordRanges(cue.text)
@@ -162,6 +164,17 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
                     Text("${formatPipMs(cue.startMs)} – ${formatPipMs(cue.endMs)}" +
                         if (cue.id in review) " · Confira o karaokê" else "",
                         style = MaterialTheme.typography.labelSmall)
+                    if (cue.endMs > cue.startMs) {
+                        TextButton(onClick = { previewCueId = if (previewCueId == cue.id) null else cue.id }) {
+                            Text(if (previewCueId == cue.id) "Fechar prévia" else "Ver trecho")
+                        }
+                    }
+                    if (previewCue?.id == cue.id) {
+                        key(cue.id, cue.startMs, cue.endMs) {
+                            AutoSubtitlePlayback(project, cue, cue.text,
+                                SubtitleSpeechRange(cue.startMs, cue.endMs), null, true)
+                        }
+                    }
                     if (SubtitleWordEffects.wordRanges(cue.text).size >= 2 && cue.endMs - cue.startMs >= 2)
                         TextButton(onClick = { splitCue = cue }) { Text("Dividir legenda") }
                     val next = results.getOrNull(index + 1)
@@ -291,6 +304,6 @@ private fun AutoSubtitlePlayback(project: VideoProject, cue: SubtitleCue, text: 
     else if (video) InlineVideoPreview(aspect, maxHeightDp = 220f) {
         AndroidView(factory = { host -> previewPlayer(host).apply { useController = false; player = engine } },
             modifier = Modifier.fillMaxSize(), update = { it.player = engine })
-        if (playAt < cue.endMs) SubtitleOverlayOnFrame(cue.copy(text = text), editable = false, playbackMs = playAt)
+        if (playAt >= cue.startMs && playAt < cue.endMs) SubtitleOverlayOnFrame(cue.copy(text = text), editable = false, playbackMs = playAt)
     } else Text("Reproduzindo a fonte escolhida…", style = MaterialTheme.typography.labelSmall)
 }

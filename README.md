@@ -1,3 +1,15 @@
+# ALStudio · versão 0.1.378 — Gemini e correção de compilação
+
+Corrige a montagem do JSON de revisão ortográfica (workflow 18, compileDebugKotlin). Ignora legendas sem letras ou acima do limite de lote na revisão automática, preservando-as no resultado. Mantém horários, fallback, SDK 36, versionCode 379 e cinco APKs. Compilação Android pendente.
+
+# ALStudio · versão 0.1.377 — Prévia na revisão de legendas
+
+Prévia individual na lista de revisão, com apenas um trecho selecionado, usando o reprodutor existente e o áudio dos clipes. Fecha ao sair da composição; sem novas chamadas Gemini. SDK 36, versionCode 378. Compilação Android pendente.
+
+# ALStudio · versão 0.1.376 — Sincronização de legendas
+
+Refinamento limita o deslocamento global sem comprimir palavras nas bordas do vídeo e rejeita ajustes locais com sobreposição de palavras. SDK 36, versionCode 377, cinco APKs preservados. Compilação Android pendente.
+
 # ALStudio · versão 0.1.375 — Revisão de locutores e CI
 
 Corrige contrato de diarização do workflow 17 sem alterar a separação por locutor. Rótulo de voz em cada legenda de revisão, acompanha decisões de nome e associação; navegação por índice evita buscas repetidas. SDK 36, versionCode 376, cinco APKs preservados. Compilação Android pendente.

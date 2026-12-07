@@ -6,6 +6,10 @@ import org.json.JSONObject
 internal object SubtitleProofreadPolicy {
     const val MAX_CUES = 48
     private const val MAX_TEXT = 9000
+    // Números e símbolos isolados não precisam de revisão ortográfica.
+    fun isAutomaticCandidate(text: String): Boolean =
+        text.length <= MAX_TEXT && text.any { it.isLetter() }
+
     enum class Model(val id: String, val label: String) {
         FLASH("gemini-3.5-flash", "Flash"),
         LITE("gemini-3.5-flash-lite", "Flash-Lite");

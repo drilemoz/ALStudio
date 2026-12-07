@@ -125,17 +125,6 @@ internal object SubtitleTimingRefiner {
         return if (bestLag != 0 && best - base >= n * 15 / 1000) bestLag.toLong() * FRAME else 0L
     }
 
-    private fun shift(cue: SubtitleCue, delta: Long, total: Long): SubtitleCue {
-        if (delta == 0L) return cue
-        val start = (cue.startMs + delta).coerceIn(0L, total - 1)
-        val end = (cue.endMs + delta).coerceIn(start + 1, total)
-        val timings = cue.wordTimings.map {
-            val s = (it.startMs + delta).coerceIn(start, end - 1)
-            SubtitleWordTiming(s, (it.endMs + delta).coerceIn(s + 1, end))
-        }
-        return cue.copy(startMs = start, endMs = end, wordTimings = timings)
-    }
-
     internal fun retime(cue: SubtitleCue, start: Long, end: Long): SubtitleCue {
         // Reject a trim that would swallow a word or leave an unreadably short fragment.
         val timings = cue.wordTimings.map { word ->
@@ -208,7 +197,7 @@ internal object SubtitleTimingRefiner {
         if (changed == 0) return cue to 0
         for (i in t.indices) {
             if (e[i] - s[i] < MIN_WORD_MS) return cue to 0
-            if (i > 0 && s[i] < s[i - 1] + MIN_WORD_MS) return cue to 0
+            if (i > 0 && (s[i] < s[i - 1] + MIN_WORD_MS || s[i] < e[i - 1])) return cue to 0
         }
         return cue.copy(wordTimings = t.indices.map { SubtitleWordTiming(s[it], e[it]) }) to changed
     }
@@ -217,8 +206,8 @@ internal object SubtitleTimingRefiner {
         if (cues.isEmpty() || totalMs <= 0L) return Result(cues, 0L, 0)
         val active = activity(envelope.levels)
         if (active.none { it }) return Result(cues, 0L, 0)
-        val globalShift = estimateShift(cues, active)
-        val shifted = cues.sortedBy { it.startMs }.map { shift(it, globalShift, totalMs) }
+        val (moved, globalShift) = SubtitleGlobalShift.apply(cues, estimateShift(cues, active), totalMs)
+        val shifted = moved.sortedBy { it.startMs }
         val out = ArrayList<SubtitleCue>(shifted.size)
         var snapped = 0
         var words = 0
