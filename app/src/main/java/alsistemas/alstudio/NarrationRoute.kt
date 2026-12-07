@@ -26,6 +26,8 @@ internal fun NarrationRoute(route: String, project: VideoProject, workspace: Edi
     }
     when (route) {
         "narration_mode" -> NarrationModeScreen(project, workspace.positionMs, script,
+            guide = workspace.narrationGuide.forProject(project.id),
+            onGuideChange = { workspace.narrationGuide = it },
             onBack = back, onNavigate = navigate, onSave = save,
             onPosition = { workspace.positionMs = it }, protectingMedia = protectingMedia,
             onImportVisual = { text, start -> importText(text, start, "Roteiro visual aplicado. Legendas e arquivos preservados.") },

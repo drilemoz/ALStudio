@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.397"
-    const val VERSION_CODE = 398
+    const val VERSION_NAME = "0.1.398"
+    const val VERSION_CODE = 399
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.398", listOf(ReleaseFeature("narration-guide-398", "Produção narrada guiada", "Siga sete etapas de preparação até exportação, volte a qualquer momento e alterne para todas as ferramentas.", "check"))),
         ReleaseSummary("0.1.397", listOf(ReleaseFeature("narration-mode-397", "Modo Narração", "Abra um projeto narrado pela Home e acesse contexto, roteiro, perfis, capítulos, mixagem e legendas em um só lugar.", "check"))),
         ReleaseSummary("0.1.396", listOf(ReleaseFeature("narration-long-video-396", "Narração em vídeos longos", "Agrupe WAVs narrados sem sobreposição na exportação e reduza o trabalho das consultas e listas de narração.", "check"))),
         ReleaseSummary("0.1.395", listOf(ReleaseFeature("narration-recovery-395", "Recuperação e economia de dados", "Salve capítulos antes e depois da geração, retome os pendentes e escolha até três quadros no modo econômico.", "check"))),
