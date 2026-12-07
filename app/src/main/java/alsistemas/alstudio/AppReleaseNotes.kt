@@ -16,11 +16,13 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.407"
-    const val VERSION_CODE = 408
+    const val VERSION_NAME = "0.1.409"
+    const val VERSION_CODE = 410
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.409", listOf(ReleaseFeature("statistics-youtube-409", "Estatísticas oficiais do YouTube", "Consulte inscritos públicos, views e vídeos pela API, confirme o canal e acompanhe seu histórico temporário separado dos registros manuais.", "check"))),
+        ReleaseSummary("0.1.408", listOf(ReleaseFeature("statistics-api-408", "Conexões de APIs", "Configure a chave oficial do YouTube, teste a identidade do canal e confira o tutorial sem usar Gemini.", "check"))),
         ReleaseSummary("0.1.407", listOf(ReleaseFeature("statistics-url-407", "Consulta pelo link", "Consulte o perfil com URL Context, verifique a leitura e escolha Google Search como alternativa manual.", "check"))),
         ReleaseSummary("0.1.406", listOf(ReleaseFeature("statistics-search-406", "Pesquisa pública Gemini", "Pesquise perfis cadastrados, confira métricas públicas, fontes e consumo antes de registrar números manualmente.", "check"))),
         ReleaseSummary("0.1.405", listOf(ReleaseFeature("statistics-profiles-405", "Marcas e canais", "Cadastre marcas e links públicos, alterne entre painéis e mantenha o histórico de cada canal separado.", "check"))),

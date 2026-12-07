@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
     }
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Como obter as APIs") }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Prepare as credenciais nos portais oficiais. A pesquisa pública e a consulta por URL com Gemini já estão disponíveis. As APIs diretas de estatísticas serão integradas nas próximas etapas.")
+            Text("Prepare as credenciais nos portais oficiais. A pesquisa pública e a consulta por URL com Gemini já estão disponíveis. A configuração e o teste da API oficial do YouTube já estão disponíveis em Estatísticas → Conexões de APIs. A coleta oficial do canal já está disponível.")
             Text("1. Google Gemini", fontWeight = FontWeight.Bold)
             Text("Entre no Google AI Studio com sua conta Google, abra a seção de chaves de API, selecione/crie um projeto e gere ou copie sua chave. Volte ao ALStudio e abra Configurar Gemini para adicionar e testar a chave. Confira cotas e cobrança antes de usar. Em Estatísticas, cadastre o link do canal, toque em Pesquisar canais, escolha o modelo e confirme. Google Search pode exigir faturamento ativo e cobrar por consultas além dos tokens. Não compartilhe a chave.")
             OutlinedButton(onClick = { open("https://aistudio.google.com/apikey") }, modifier = Modifier.fillMaxWidth()) { Text("Google AI Studio") }
@@ -32,8 +32,9 @@ import androidx.compose.ui.unit.dp
             TextButton(onClick = { open("https://ai.google.dev/gemini-api/docs/pricing") }) { Text("Preços e cotas Gemini") }
             HorizontalDivider()
             Text("2. YouTube", fontWeight = FontWeight.Bold)
-            Text("No Google Cloud Console, crie ou selecione um projeto. Em APIs e serviços → Biblioteca, ative YouTube Data API v3. Em Credenciais, crie uma chave de API restrita a esse serviço para dados públicos. Para métricas privadas, habilite YouTube Analytics API e prepare a autorização OAuth 2.0. A chave pública não libera receitas nem retenção.")
+            Text("No Google Cloud Console, crie ou selecione um projeto. Em APIs e serviços → Biblioteca, ative YouTube Data API v3. Em Credenciais, crie uma chave de API restrita a esse serviço para dados públicos. Para métricas privadas, habilite YouTube Analytics API e prepare a autorização OAuth 2.0. A chave pública não libera receitas nem retenção. No ALStudio, abra Estatísticas → engrenagem → Conexões de APIs, cole a chave, informe @canal ou ID, toque em Testar conexão e confira o nome retornado. Salve a chave separadamente. Para restringir ao Android, confira o pacote e SHA-1 exibidos. Cadastre o endereço /@canal ou /channel/UC… no perfil YouTube. No painel, toque Atualizar YouTube pela API, consulte, confira o ID e confirme o salvamento. Inscritos públicos são arredondados; vídeos privados e não listados não entram na contagem. Histórico oficial temporário de até 30 dias, separado dos registros manuais.")
             OutlinedButton(onClick = { open("https://console.cloud.google.com/apis/library") }, modifier = Modifier.fillMaxWidth()) { Text("Google Cloud Console") }
+            OutlinedButton(onClick = { open("https://console.cloud.google.com/apis/credentials") }, modifier = Modifier.fillMaxWidth()) { Text("Criar chave no Google Cloud") }
             TextButton(onClick = { open("https://developers.google.com/youtube/data/guides/authentication?hl=pt-br") }) { Text("Documentação Data API") }
             TextButton(onClick = { open("https://developers.google.com/youtube/reporting/guides/authorization") }) { Text("Documentação Analytics / OAuth") }
             HorizontalDivider()

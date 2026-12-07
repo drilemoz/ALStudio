@@ -43,11 +43,11 @@ internal class StatisticsStore(context: Context) {
             val profiles = row.getJSONArray("profiles")
             StatsBrand(row.getString("id"), row.getString("name"), List(profiles.length()) { i ->
                 val p = profiles.getJSONObject(i)
-                StatsProfile(StatsPlatform.valueOf(p.getString("platform")), p.getString("name"), p.getString("url"))
+                StatsProfile(StatsPlatform.valueOf(p.getString("platform")), p.getString("name"), p.getString("url"), p.optString("youtubeChannelId").takeIf { it.isNotBlank() })
             }.associateBy { it.platform })
         }.also { brands ->
             require(brands.any { it.id == StatsBrand.LEGACY_ID } && brands.map { it.id }.distinct().size == brands.size)
-            require(brands.all { b -> b.name.isNotBlank() && b.profiles.values.all { it.name.isNotBlank() && StatsProfileRules.validUrl(it.platform, it.url) } })
+            require(brands.all { b -> b.name.isNotBlank() && b.profiles.values.all { it.name.isNotBlank() && StatsProfileRules.validUrl(it.platform, it.url) && (it.youtubeChannelId == null || (it.platform == StatsPlatform.YOUTUBE && YouTubeApiRules.channel(it.youtubeChannelId)?.parameter == "id")) } })
         }
     }
 
@@ -69,19 +69,36 @@ internal class StatisticsStore(context: Context) {
     fun saveProfile(brandId: String, profile: StatsProfile): List<StatsBrand> {
         val brands = loadBrands()
         val brand = brands.first { it.id == brandId }
-        val clean = profile.copy(name = profile.name.trim(), url = profile.url.trim().trimEnd('/'))
+        val trimmed = profile.url.trim().trimEnd('/')
+        val prior = brand.profiles[profile.platform]
+        val clean = profile.copy(name = profile.name.trim(), url = trimmed,
+            youtubeChannelId = prior?.takeIf { it.url == trimmed }?.youtubeChannelId)
         require(clean.name.isNotBlank() && clean.name.length <= 100 && StatsProfileRules.validUrl(clean.platform, clean.url)) { "Confira o nome e o link público da plataforma." }
         val old = brand.profiles[clean.platform]
-        require(old == null || old.url == clean.url || load().none { it.brandId == brandId && it.platform == clean.platform }) { "Este perfil tem histórico. Cadastre outra marca para não misturar contas." }
+        require(old == null || old.url == clean.url || (old.youtubeChannelId == null && load().none { it.brandId == brandId && it.platform == clean.platform }) ) { "Este perfil tem histórico. Cadastre outra marca para não misturar contas." }
         require(brands.none { it.id != brandId && it.profiles[clean.platform]?.url == clean.url }) { "Este link já está cadastrado em outra marca." }
         return writeBrands(brands.map { if (it.id == brandId) it.copy(profiles = it.profiles + (clean.platform to clean)) else it })
+    }
+
+    // User explicitly confirms the resolved channel ID. Preserve the original public URL.
+    fun bindYouTube(brandId: String, expected: StatsProfile, channelId: String): List<StatsBrand> {
+        require(YouTubeApiRules.channel(channelId)?.parameter == "id")
+        val brands = loadBrands()
+        val current = brands.first { it.id == brandId }.profiles[StatsPlatform.YOUTUBE]
+        require(current == expected && expected.platform == StatsPlatform.YOUTUBE) { "Perfil alterado. Faça uma nova consulta." }
+        require(expected.youtubeChannelId == null || expected.youtubeChannelId == channelId) { "Canal diferente do vínculo anterior." }
+        require(brands.none { it.id != brandId && it.profiles[StatsPlatform.YOUTUBE]?.let { p ->
+            p.youtubeChannelId == channelId || YouTubeApiRules.channel(p.url)?.let { it.parameter == "id" && it.value == channelId } == true
+        } == true }) { "Este canal já está cadastrado em outra marca." }
+        return writeBrands(brands.map { b -> if (b.id == brandId) b.copy(profiles = b.profiles +
+            (StatsPlatform.YOUTUBE to expected.copy(youtubeChannelId = channelId))) else b })
     }
 
     private fun writeBrands(brands: List<StatsBrand>): List<StatsBrand> {
         val array = JSONArray()
         brands.forEach { b ->
             val profiles = JSONArray()
-            b.profiles.values.forEach { p -> profiles.put(JSONObject().put("platform", p.platform.name).put("name", p.name).put("url", p.url)) }
+            b.profiles.values.forEach { p -> profiles.put(JSONObject().put("platform", p.platform.name).put("name", p.name).put("url", p.url).put("youtubeChannelId", p.youtubeChannelId ?: "")) }
             array.put(JSONObject().put("id", b.id).put("name", b.name).put("profiles", profiles))
         }
         check(prefs.edit().putString("brands", array.toString()).commit())

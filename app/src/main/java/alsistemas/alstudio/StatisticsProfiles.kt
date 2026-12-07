@@ -10,7 +10,7 @@ internal enum class StatsPlatform(val label: String, val symbol: String, val col
     val audienceLabel get() = if (this == YOUTUBE) "inscritos" else "seguidores"
 }
 
-internal data class StatsProfile(val platform: StatsPlatform, val name: String, val url: String)
+internal data class StatsProfile(val platform: StatsPlatform, val name: String, val url: String, val youtubeChannelId: String? = null)
 internal data class StatsBrand(val id: String, val name: String, val profiles: Map<StatsPlatform, StatsProfile> = emptyMap()) {
     companion object { const val LEGACY_ID = "legacy" }
 }

@@ -59,7 +59,10 @@ class MainActivity : ComponentActivity() {
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, githubUpdates, importScope) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_START) importScope.launch { githubUpdates.checkOnForeground() }
+            if (event == Lifecycle.Event.ON_START) {
+                importScope.launch { githubUpdates.checkOnForeground() }
+                importScope.launch(Dispatchers.IO) { runCatching { YouTubeMetricsStore(context).pruneExpired() } }
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }

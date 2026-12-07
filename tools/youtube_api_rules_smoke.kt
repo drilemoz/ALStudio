@@ -1,0 +1,26 @@
+package alsistemas.alstudio
+
+fun main() {
+    val id = "UC" + "a".repeat(22)
+    check(YouTubeApiRules.channel(id) == YouTubeChannelFilter("id", id))
+    check(YouTubeApiRules.channel("@UaiNaoPareceReal") == YouTubeChannelFilter("forHandle", "@UaiNaoPareceReal"))
+    check(YouTubeApiRules.channel("https://www.youtube.com/@UaiNaoPareceReal/")?.parameter == "forHandle")
+    check(YouTubeApiRules.channel("https://youtube.com/channel/$id")?.value == id)
+    check(YouTubeApiRules.channel("https://youtube.com/user/example")?.parameter == "forUsername")
+    check(YouTubeApiRules.channel("https://youtube.com/watch?v=abc") == null)
+    check(YouTubeApiRules.channel("https://youtube.com.evil.example/@example") == null)
+    check(YouTubeApiRules.channel("https://evil.youtube.com/@example") == null)
+    check(YouTubeApiRules.channel("https://youtube.com/@example/videos") == null)
+    check(YouTubeApiRules.channel("https://user:pass@youtube.com/@example") == null)
+    check(YouTubeApiRules.channel("@example&key=secret") == null)
+    check(YouTubeApiRules.channel("UCabc") == null)
+    check(runCatching { YouTubeApiRules.key("abc") }.isFailure)
+    check(runCatching { YouTubeApiRules.key("A".repeat(20)+"\nB") }.isFailure)
+    val valid = "A".repeat(39)
+    check(YouTubeApiRules.key(" $valid ") == valid)
+    val url = YouTubeApiRules.requestUrl(YouTubeChannelFilter("forHandle", "@example"))
+    check(url.startsWith("https://www.googleapis.com/youtube/v3/channels?"))
+    check(url.contains("forHandle=%40example") && !url.contains("key="))
+    check(runCatching { YouTubeApiRules.requestUrl(YouTubeChannelFilter("key", valid)) }.isFailure)
+    println("OK: 18 verificações de identificador, chave e URL")
+}
