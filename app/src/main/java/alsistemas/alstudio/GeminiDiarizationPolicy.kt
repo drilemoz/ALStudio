@@ -23,6 +23,19 @@ internal object GeminiDiarizationPolicy {
     fun suggestions(cues: List<SubtitleCue>): List<String> =
         cues.mapNotNull { it.speakerId?.takeIf { id -> label(id) != null } }.distinct()
 
+    /** Rótulo de revisão; não atribui identidade nem modifica o projeto. */
+    fun reviewLabel(id: String?, existing: List<SubtitleSpeaker>,
+        decisions: Map<String,String>, names: Map<String,String>): String {
+        if (id == null) return "Locutor não identificado"
+        val anonymous = label(id) ?: return existing.firstOrNull { it.id == id }?.name
+            ?: "Locutor não identificado"
+        return when (val selected = decisions[id] ?: CREATE) {
+            IGNORE -> "$anonymous · sem personagem"
+            CREATE -> names[id]?.trim()?.takeIf { it.isNotEmpty() } ?: anonymous
+            else -> existing.firstOrNull { it.id == selected }?.name ?: anonymous
+        }
+    }
+
     /** Retorna null se seleção/nome inválido ou capacidade excedida: nenhuma edição parcial. */
     fun prepare(project: VideoProject, generated: List<SubtitleCue>, replace: Boolean,
         decisions: Map<String,String>, names: Map<String,String>): VideoProject? {

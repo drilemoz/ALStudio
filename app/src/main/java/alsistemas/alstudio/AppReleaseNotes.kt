@@ -16,11 +16,13 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.373"
-    const val VERSION_CODE = 374
+    const val VERSION_NAME = "0.1.375"
+    const val VERSION_CODE = 376
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.375", listOf(ReleaseFeature("speakers-375", "Locutores na revisão", "Mostra a voz ou personagem de cada legenda e corrige a validação de diarização.", "check"))),
+        ReleaseSummary("0.1.374", listOf(ReleaseFeature("split-374", "Divisão de legendas e biblioteca", "Divide frases por palavra e permite buscar mídias privadas com miniaturas.", "check"))),
         ReleaseSummary("0.1.373", listOf(ReleaseFeature("library-373", "Biblioteca privada de PiPs", "Guarda mídias reutilizáveis, recorta margens e oferece tamanhos predefinidos.", "check"))),
         ReleaseSummary("0.1.372", listOf(
             ReleaseFeature("proofread-batches-372", "Revisão de legendas otimizada", "Limita a seleção de cada lote e aplica as correções em uma única passagem.", "check")

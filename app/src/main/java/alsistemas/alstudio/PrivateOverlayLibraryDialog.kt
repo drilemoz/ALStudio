@@ -4,6 +4,18 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.Alignment
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.media.ThumbnailUtils
+import android.util.Size
+import android.os.Build
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -20,6 +32,7 @@ internal fun PrivateOverlayLibraryDialog(onDismiss: () -> Unit, onUse: (Uri) -> 
     val prefs = remember { context.getSharedPreferences("overlay_library_names", 0) }
     val scope = rememberCoroutineScope()
     var entries by remember { mutableStateOf(PrivateOverlayLibrary.entries(context)) }
+    var search by remember { mutableStateOf("") }
     var trim by remember { mutableStateOf(true) }
     var white by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
@@ -56,13 +69,46 @@ internal fun PrivateOverlayLibraryDialog(onDismiss: () -> Unit, onUse: (Uri) -> 
             OutlinedButton(onClick={picker.launch(arrayOf("image/*","video/*"))},enabled=!busy) { Text("Importar para biblioteca") }
             if(busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             if(message.isNotBlank()) Text(message)
+            OutlinedTextField(value = search, onValueChange = { search = it }, label = { Text("Buscar mídia") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            val filtered = entries.filter { (prefs.getString(it.name,null) ?: it.name).contains(search, ignoreCase = true) }
+            Text("${filtered.size} de ${entries.size} mídias", style = MaterialTheme.typography.labelSmall)
             LazyColumn(Modifier.fillMaxWidth().heightIn(max=240.dp)) {
-                items(entries,key={it.name}) { file ->
+                items(filtered,key={it.name}) { file ->
                     TextButton(onClick={onUse(PrivateOverlayLibrary.uri(context,file))},enabled=!busy) {
-                        Text(prefs.getString(file.name,null) ?: file.name.take(12))
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            PrivateOverlayThumbnail(file)
+                            Column(Modifier.weight(1f)) {
+                                Text(prefs.getString(file.name,null) ?: file.name.take(12))
+                                Text("${file.extension.uppercase()} · ${android.text.format.Formatter.formatFileSize(context, file.length())}", style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
                     }
                 }
             }
         }
     }, confirmButton={TextButton(onClick=onDismiss,enabled=!busy){Text("Fechar")}})
+}
+
+@Composable
+private fun PrivateOverlayThumbnail(file: File) {
+    val bitmap by produceState<Bitmap?>(null, file.name) {
+        value = withContext(Dispatchers.IO) {
+            try {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(file.path, bounds)
+                if (bounds.outWidth > 0 && bounds.outHeight > 0) {
+                    var sample = 1
+                    while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 160) sample *= 2
+                    BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
+                } else if (Build.VERSION.SDK_INT >= 29) {
+                    ThumbnailUtils.createVideoThumbnail(file, Size(96, 96), null)
+                } else null
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { null }
+        }
+    }
+    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+        bitmap?.let { Image(it.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+            ?: Text(file.extension.uppercase(), style = MaterialTheme.typography.labelSmall)
+    }
 }

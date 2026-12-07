@@ -12,7 +12,9 @@ main=(src/'MainActivity.kt').read_text()
 assert 'put("diarization_mode", "speaker")' in request
 assert 'timestamp_granularities' in request and 'gemini-3.5-transcribe' in request
 assert 'GeminiTranscriptionRequest.body(input, withSpeakerLabels)' in client
-assert 'item.optString("speaker")' in parser and 'word.speakerId != buffer.last().speakerId' in parser
+assert 'item.optString("speaker")' in parser
+assert 'val previous = buffer.last()' in parser and 'if (word.speakerId != previous.speakerId ||' in parser
+assert 'diarizationSplitsAtSpeakerChangeWithoutChangingWordTimes' in (root/'app/src/test/java/alsistemas/alstudio/GeminiSubtitleParserTest.kt').read_text()
 assert 'UUID.randomUUID()' in parser and 'provisionalId(sessionId, raw)' in parser
 assert 'spk_[1-8]' in policy and 'SubtitleSpeakerPolicy.MAX_SPEAKERS' in policy
 assert 'fun prepare(' in policy and 'project.copy(subtitles' in policy

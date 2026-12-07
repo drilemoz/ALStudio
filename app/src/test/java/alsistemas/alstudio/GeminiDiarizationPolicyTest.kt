@@ -11,6 +11,16 @@ class GeminiDiarizationPolicyTest {
     private fun cue(text: String, id: String?) = SubtitleCue(
         text=text,startMs=100,endMs=700,color=-1,speakerId=id)
 
+    @Test fun reviewLabelsReflectDecisionsWithoutChangingIdentity() {
+        val id = suggested(session1,"spk_1")
+        val existing = listOf(SubtitleSpeaker("stored","Repórter",123))
+        assertEquals("Voz 1", GeminiDiarizationPolicy.reviewLabel(id,existing,emptyMap(),emptyMap()))
+        assertEquals("Entrevistado", GeminiDiarizationPolicy.reviewLabel(id,existing,emptyMap(),mapOf(id to "Entrevistado")))
+        assertEquals("Repórter", GeminiDiarizationPolicy.reviewLabel(id,existing,mapOf(id to "stored"),emptyMap()))
+        assertEquals("Voz 1 · sem personagem", GeminiDiarizationPolicy.reviewLabel(id,existing,mapOf(id to GeminiDiarizationPolicy.IGNORE),emptyMap()))
+        assertEquals("Locutor não identificado", GeminiDiarizationPolicy.reviewLabel(null,existing,emptyMap(),emptyMap()))
+    }
+
     @Test fun provisionalIdsAreScopedToAudioAndNeverGuessPersonName() {
         val first=suggested(session1,"spk_1")
         val second=suggested(session2,"spk_1")

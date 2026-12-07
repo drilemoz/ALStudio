@@ -1,3 +1,11 @@
+# ALStudio · versão 0.1.375 — Revisão de locutores e CI
+
+Corrige contrato de diarização do workflow 17 sem alterar a separação por locutor. Rótulo de voz em cada legenda de revisão, acompanha decisões de nome e associação; navegação por índice evita buscas repetidas. SDK 36, versionCode 376, cinco APKs preservados. Compilação Android pendente.
+
+# ALStudio · versão 0.1.374 — Divisão de legendas e biblioteca
+
+Divisão manual por palavra com horários medidos preservados quando válidos; caso contrário, corte estimado sinalizado para revisão. Biblioteca privada com busca, tamanho, formato e miniaturas carregadas sob demanda. Miniatura de vídeo em API 29+. SDK 36, versionCode 375, cinco APKs preservados. Compilação Android pendente.
+
 # ALStudio · versão 0.1.373 — Biblioteca privada e união de legendas
 
 Biblioteca privada de imagens e vídeos com deduplicação SHA-256, recorte de transparência e fundo branco opcionais, tamanhos em lista. União manual de legendas adjacentes do mesmo locutor; revisão de karaokê necessária. SDK 36, versionCode 374. Compilação Android pendente.

@@ -2,7 +2,7 @@ package alsistemas.alstudio
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -98,8 +98,27 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
     project: VideoProject, range: SubtitleSpeechRange, decisions: Map<String, String>, names: Map<String, String>,
     onDecision: (String, String) -> Unit, onName: (String, String) -> Unit,
     onNew: () -> Unit, onRedo: () -> Unit, onEdit: (SubtitleCue) -> Unit,
-    onMerge: (SubtitleCue) -> Unit = {}) {
+    onMerge: (SubtitleCue) -> Unit = {}, onSplit: (SubtitleCue, Int) -> Unit = { _, _ -> }) {
     var appearanceOpen by remember { mutableStateOf(false) }
+    var splitCue by remember { mutableStateOf<SubtitleCue?>(null) }
+    splitCue?.let { cue ->
+        val words = SubtitleWordEffects.wordRanges(cue.text)
+        var boundary by remember(cue.id) { mutableStateOf(words.size / 2) }
+        AlertDialog(onDismissRequest = { splitCue = null }, title = { Text("Dividir legenda") }, text = {
+            Column {
+                Text("Escolha a última palavra da primeira parte")
+                Slider(value = boundary.toFloat(), onValueChange = { boundary = it.toInt().coerceIn(1, words.size - 1) },
+                    valueRange = 1f..maxOf(2, words.size - 1).toFloat(), enabled = words.size > 2,
+                    steps = (words.size - 3).coerceAtLeast(0))
+                Text(cue.text.substring(0, words[boundary - 1].last + 1).trim())
+                HorizontalDivider()
+                Text(cue.text.substring(words[boundary].first).trim())
+                if (!SubtitleWordEffects.hasIndividualTimes(cue)) Text("Horário estimado; confira pelo áudio.")
+            }
+        }, confirmButton = { TextButton(onClick = { onSplit(cue, boundary); splitCue = null }) { Text("Dividir") } },
+            dismissButton = { TextButton(onClick = { splitCue = null }) { Text("Cancelar") } })
+    }
+    val hasSpeakers = remember(results) { results.any { it.speakerId != null } }
     LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Text("Revisar ${results.size} legendas", style = MaterialTheme.typography.titleMedium)
@@ -130,15 +149,22 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
                     style = MaterialTheme.typography.bodySmall)
             }
         }
-        items(results, key = { it.id }) { cue ->
+        itemsIndexed(results, key = { _, cue -> cue.id }) { index, cue ->
             Surface(onClick = { onEdit(cue) }, shape = ALStudioShapes.card,
                 color = MaterialTheme.colorScheme.surfaceVariant) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (hasSpeakers) {
+                        Text(GeminiDiarizationPolicy.reviewLabel(cue.speakerId, project.subtitleSpeakers,
+                            decisions, names), color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelMedium)
+                    }
                     Text(cue.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text("${formatPipMs(cue.startMs)} – ${formatPipMs(cue.endMs)}" +
                         if (cue.id in review) " · Confira o karaokê" else "",
                         style = MaterialTheme.typography.labelSmall)
-                    val next = results.getOrNull(results.indexOf(cue) + 1)
+                    if (SubtitleWordEffects.wordRanges(cue.text).size >= 2 && cue.endMs - cue.startMs >= 2)
+                        TextButton(onClick = { splitCue = cue }) { Text("Dividir legenda") }
+                    val next = results.getOrNull(index + 1)
                     if (next != null && cue.speakerId == next.speakerId && cue.endMs <= next.startMs)
                         TextButton(onClick = { onMerge(cue) }) { Text("Unir à próxima") }
                 }

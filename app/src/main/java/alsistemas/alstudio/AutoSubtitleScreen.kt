@@ -463,6 +463,15 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
                                     val reviewMerged = !complete || cue.id in needsReview || next.id in needsReview
                                     needsReview = (needsReview - next.id - cue.id) + (if (reviewMerged) setOf(cue.id) else emptySet())
                                 }
+                            }, onSplit = { cue, boundary ->
+                                val index = results.indexOfFirst { it.id == cue.id }
+                                if (index >= 0 && results[index] == cue) {
+                                    SubtitleManualSplit.split(cue, boundary)?.let { split ->
+                                        results = results.toMutableList().apply { set(index, split.first); add(index + 1, split.second) }
+                                        if (split.estimated || cue.id in needsReview)
+                                            needsReview = needsReview + setOf(split.first.id, split.second.id)
+                                    }
+                                }
                             })
                         AutoSubtitleRoute.CUE -> activeCue?.let { cue ->
                             AutoSubtitleCueReview(project, cue, cueText, { cueText = it },
