@@ -9,6 +9,7 @@ import androidx.media3.common.Player
 internal fun rememberSubtitleLiveClock(player: Player, clips: List<Clip>, totalMs: Long,
     fallbackMs: Long, active: Boolean, route: String): State<Long> {
     val durations = remember(clips) { clips.map { it.durationMs } }
+    val positionIndex = remember(durations) { TimelinePositionIndex(durations) }
     val fallback by rememberUpdatedState(fallbackMs)
     return produceState(fallbackMs, player, durations, totalMs, active, route) {
         value = fallback
@@ -17,8 +18,8 @@ internal fun rememberSubtitleLiveClock(player: Player, clips: List<Clip>, totalM
             var frames = 0L
             try {
                 while (true) withFrameNanos {
-                    val position = TimelinePlaybackCoordinator.projectPosition(
-                        durations, player.currentMediaItemIndex, player.currentPosition
+                    val position = positionIndex.projectPosition(
+                        player.currentMediaItemIndex, player.currentPosition
                     ).coerceIn(0L, totalMs.coerceAtLeast(0L))
                     maxClockDelta = maxOf(maxClockDelta, kotlin.math.abs(position - fallback))
                     frames++

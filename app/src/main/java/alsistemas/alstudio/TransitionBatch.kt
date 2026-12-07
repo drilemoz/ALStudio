@@ -4,6 +4,27 @@ package alsistemas.alstudio
  * A opção "todos" afeta todas as junções entre vídeos, nunca cada arquivo de origem.
  */
 object TransitionBatch {
+    /** Apply only to unconfigured, compatible junctions; existing effects stay intact. */
+    fun unconfiguredBoundaries(project: VideoProject, kind: String, durationMs: Long): List<Int> {
+        if (kind == TransitionEffects.CUT || !TransitionEffects.supported(kind)) return emptyList()
+        val configured = project.transitions.map { it.fromId to it.toId }.toSet()
+        return project.clips.zipWithNext().mapIndexedNotNull { index, (a, b) ->
+            index.takeIf { (a.id to b.id) !in configured &&
+                (!JunctionTransitionPlan.contains(kind) ||
+                    JunctionTransitionPlan.boundary(a, b, a.durationMs, kind, durationMs) != null) }
+        }
+    }
+
+    fun applyUnconfigured(project: VideoProject, kind: String, durationMs: Long): VideoProject {
+        val indices = unconfiguredBoundaries(project, kind, durationMs)
+        if (indices.isEmpty()) return project
+        val ms = if (JunctionTransitionPlan.contains(kind)) JunctionTransitionPlan.duration(durationMs)
+            else durationMs.coerceIn(250L, 1000L)
+        return project.copy(transitions = project.transitions + indices.map { index ->
+            ClipTransition(project.clips[index].id, project.clips[index + 1].id, kind, ms)
+        })
+    }
+
     fun apply(
         project: VideoProject, boundary: Int,
         kind: String, durationMs: Long, applyAll: Boolean

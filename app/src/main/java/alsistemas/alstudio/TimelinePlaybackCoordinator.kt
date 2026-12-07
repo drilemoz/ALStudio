@@ -41,3 +41,21 @@ internal object TimelinePlaybackCoordinator {
     fun step(durationsMs: List<Long>, projectMs: Long, deltaMs: Long): TimelineSeekTarget? =
         target(durationsMs, TimelinePrecision.step(projectMs, deltaMs, total(durationsMs)))
 }
+
+/** Immutable cumulative index, rebuilt only when clip durations change. */
+internal class TimelinePositionIndex(durationsMs: List<Long>) {
+    private val durations = LongArray(durationsMs.size) { durationsMs[it].coerceAtLeast(0L) }
+    private val starts = LongArray(durations.size + 1)
+    init {
+        for (i in durations.indices) {
+            val start = starts[i]
+            starts[i + 1] = start + durations[i].coerceAtMost(Long.MAX_VALUE - start)
+        }
+    }
+    fun projectPosition(clipIndex: Int, localMs: Long): Long {
+        if (durations.isEmpty()) return 0L
+        val index = clipIndex.coerceIn(0, durations.lastIndex)
+        return starts[index] + localMs.coerceIn(0L, durations[index])
+            .coerceAtMost(Long.MAX_VALUE - starts[index])
+    }
+}

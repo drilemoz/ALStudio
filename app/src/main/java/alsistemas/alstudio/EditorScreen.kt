@@ -76,7 +76,9 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
     var editorMoreMenu by remember(p.id) { mutableStateOf(false) }
     var outputMenu by remember(p.id) { mutableStateOf(false) }
     val watermarkCue = remember(p.clips, p.textWatermark) { p.textWatermark?.toSubtitle(p.clips) }
-    val activeFrameIndex = AdaptiveVideoLayout.activeClipIndex(p.clips.map { it.durationMs }, currentMs)
+    val playbackDurations = remember(p.clips) { p.clips.map { it.durationMs } }
+    val positionIndex = remember(playbackDurations) { TimelinePositionIndex(playbackDurations) }
+    val activeFrameIndex = AdaptiveVideoLayout.activeClipIndex(playbackDurations, currentMs)
     val activeFrame = p.clips.getOrNull(activeFrameIndex)
     val activeFrameUri = activeFrame?.takeUnless { it.isImage }?.uri
     // Um clipe novo pode ter FPS diferente. A leitura não bloqueia a interface.
@@ -223,7 +225,8 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
         while (true) {
             if (!restoringMedia && !scrubbing && p.clips.isNotEmpty() &&
                 (player.playbackState == Player.STATE_READY || player.playbackState == Player.STATE_ENDED)) {
-                val next = projectPosition(player, p.clips, p.durationMs)
+                val next = positionIndex.projectPosition(player.currentMediaItemIndex, player.currentPosition)
+                    .coerceIn(0L, p.durationMs.coerceAtLeast(0L))
                 if (next != latestPosition) onPosition(next)
             }
             delay(200)
@@ -336,7 +339,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
         }
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)
             .background(Color(0xFF101014)).padding(10.dp), contentAlignment = Alignment.Center) {
-            val activeIndex=AdaptiveVideoLayout.activeClipIndex(p.clips.map { it.durationMs },currentMs)
+            val activeIndex=AdaptiveVideoLayout.activeClipIndex(playbackDurations,currentMs)
             val previewClip = p.clips.getOrNull(activeIndex)
             val actualAspect=remember(previewClip?.uri, previewClip?.isImage) {
                 previewClip?.let { mediaAspect(context,it.uri,it.isImage) } ?: 16f/9f

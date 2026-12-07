@@ -66,6 +66,7 @@ internal fun TransitionScreen(p: VideoProject, back: () -> Unit, update: (VideoP
                 mutableLongStateOf(stored?.durationMs ?: 300L)
             }
             var applyAll by remember { mutableStateOf(false) }
+            var onlyUnconfigured by remember { mutableStateOf(false) }
             var audioOn by remember { mutableStateOf(false) }
             var outputMode by remember { mutableStateOf(PreviewOutputMode.ORIGINAL) }
             var saveFailed by remember { mutableStateOf(false) }
@@ -79,10 +80,14 @@ internal fun TransitionScreen(p: VideoProject, back: () -> Unit, update: (VideoP
             val selectable = modern || kind == TransitionEffects.CUT || kind == TransitionEffects.BLACK
             val useAll = applyAll && selectable
             val join = JunctionTransitionPlan.boundary(from, to, from.durationMs, kind, durationMs)
-            val allValid = !modern || !useAll || p.clips.zipWithNext().all { (a, b) ->
+            val useUnconfigured = useAll && onlyUnconfigured && kind != TransitionEffects.CUT
+            val unconfiguredCount = remember(p.clips, p.transitions, kind, durationMs, useUnconfigured) {
+                if (useUnconfigured) TransitionBatch.unconfiguredBoundaries(p, kind, durationMs).size else 0
+            }
+            val allValid = !modern || !useAll || useUnconfigured || p.clips.zipWithNext().all { (a, b) ->
                 JunctionTransitionPlan.boundary(a, b, a.durationMs, kind, durationMs) != null
             }
-            val valid = (!modern || join != null) && allValid
+            val valid = if (useUnconfigured) unconfiguredCount > 0 else (!modern || join != null) && allValid
             Column(Modifier.fillMaxWidth().heightIn(max = 680.dp).padding(horizontal = 16.dp)) {
                 Text("Transição", style = MaterialTheme.typography.titleLarge)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -174,18 +179,34 @@ internal fun TransitionScreen(p: VideoProject, back: () -> Unit, update: (VideoP
                     if (modern) Text("As transições combinadas são exportadas em SDR.",
                         style = MaterialTheme.typography.bodySmall)
                 }
+                if (selectable) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        FilterChip(useAll, { applyAll = !useAll }, label = { Text("Todas (${p.clips.lastIndex})") })
+                        if (useAll && kind != TransitionEffects.CUT) {
+                            Spacer(Modifier.width(6.dp))
+                            FilterChip(useUnconfigured, { onlyUnconfigured = !onlyUnconfigured },
+                                label = { Text("Só sem efeito") })
+                        }
+                    }
+                    if (useUnconfigured) Text("$unconfiguredCount junções compatíveis sem efeito. As demais serão mantidas.",
+                        style = MaterialTheme.typography.bodySmall)
+                    else if (useAll) Text("Todas as ${p.clips.lastIndex} junções serão alteradas.",
+                        style = MaterialTheme.typography.bodySmall)
+                }
                 if (!allValid) Text("Há junções curtas demais. Aplique somente nesta junção.",
                     color = MaterialTheme.colorScheme.error)
                 if (saveFailed) Text("Não foi possível salvar. Tente novamente.",
                     color = MaterialTheme.colorScheme.error)
                 Button(onClick = {
                     val amended = if (!selectable) p
+                        else if (useUnconfigured) TransitionBatch.applyUnconfigured(p, kind, durationMs)
                         else TransitionBatch.apply(p, safeBoundary, kind, durationMs, useAll)
                     if (amended == p || update(amended)) back() else saveFailed = true
                 }, enabled = valid, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
                     Icon(Icons.Default.Check, null)
                     Spacer(Modifier.width(8.dp))
-                    Text(if (useAll) "Aplicar a todas as junções" else "Aplicar nesta junção")
+                    Text(if (useUnconfigured) "Aplicar a $unconfiguredCount junções"
+                        else if (useAll) "Aplicar a todas as junções" else "Aplicar nesta junção")
                 }
             }
         }

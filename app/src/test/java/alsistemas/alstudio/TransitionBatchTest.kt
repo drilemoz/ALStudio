@@ -34,6 +34,16 @@ class TransitionBatchTest {
         val all=TransitionBatch.apply(source,0,TransitionEffects.CUT,500,true)
         assertTrue(all.transitions.isEmpty())
     }
+    @Test fun unconfiguredPreservesExistingEffects() {
+        val source = project()
+        val changed = TransitionBatch.applyUnconfigured(source, JunctionTransitionPlan.DISSOLVE, 300L)
+        assertEquals(listOf(2), TransitionBatch.unconfiguredBoundaries(source, JunctionTransitionPlan.DISSOLVE, 300L))
+        assertEquals(source.transitions, changed.transitions.take(2))
+        assertEquals(JunctionTransitionPlan.DISSOLVE, changed.transitions.last().kind)
+        assertEquals(changed, TransitionBatch.applyUnconfigured(changed, JunctionTransitionPlan.DISSOLVE, 300L))
+        assertEquals(source.clips, changed.clips)
+        assertEquals(source, TransitionBatch.applyUnconfigured(source, TransitionEffects.CUT, 300L))
+    }
     @Test fun invalidInputCannotModifyProject() {
         val source=project()
         assertEquals(source,TransitionBatch.apply(source,-1,TransitionEffects.WHITE,500,false))

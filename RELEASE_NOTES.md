@@ -1,3 +1,15 @@
+# ALStudio · versão 0.1.363 — Transições em lote
+
+Seleção de todas as junções ou apenas junções compatíveis sem efeito, com contador antes de aplicar. Preserva efeitos existentes no modo seletivo e relógio do projeto. SDK 36, versionCode 364 e cinco APKs mantidos. Compilação Android pendente.
+
+# ALStudio · versão 0.1.362 — Auditoria do CI
+
+O executor de regressões registra todos os resultados antes de bloquear o build se houver falhas. Mantém os testes existentes, SDK 36, assinatura e cinco APKs. VersionCode 363. Compilação Android pendente.
+
+# ALStudio · versão 0.1.361 — Otimização da reprodução
+
+Índice de tempos acumulados reutilizado pelo relógio de legendas e pelo cursor do editor; consulta O(1), com reconstrução quando as durações mudam. Lista de durações reutilizada nas consultas de clipe ativo. Preserva regras de seek, exportação, SDK 36 e cinco APKs. VersionCode 362. Compilação e desempenho Android pendentes.
+
 # ALStudio · versão 0.1.360 — Recuperação de projetos
 
 Rascunhos reconhecem a cópia .bak do AtomicFile mesmo sem arquivo principal; leitura após restauração valida tamanho e checksum existentes. Geração de gravação reservada antes do atraso de 650 ms, invalidando gravações anteriores quando uma nova edição inicia. Não altera o cadastro de projetos ou o formato de rascunho. SDK 36, versionCode 361 e cinco APKs mantidos. Testes Android pendentes.

@@ -15,8 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      VERSION: '0.1.360'
-      VERSION_CODE: '361'
+      VERSION: '0.1.363'
+      VERSION_CODE: '364'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -86,12 +86,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/validate_source.py
-          for test_script in tools/test_*.py; do
-            python3 "$test_script"
-          done
-          python3 tools/ci70_kotlin_visibility_test.py
-          python3 tools/ci72_media3_optin_test.py
+          python3 tools/run_source_regressions.py
       - name: Preparar Chromaprint
         run: bash tools/prepare_chromaprint.sh
       - name: Testes, Lint e compilar Release
