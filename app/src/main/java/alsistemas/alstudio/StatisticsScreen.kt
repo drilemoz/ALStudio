@@ -37,6 +37,8 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     val youtubeStore = remember(context) { YouTubeMetricsStore(context) }
     var youtubeRows by remember { mutableStateOf(emptyList<YouTubeMetrics>()) }
     var youtubeDialog by remember { mutableStateOf(false) }
+    var analyticsDialog by remember { mutableStateOf(false) }
+    var videosDialog by remember { mutableStateOf(false) }
     var clearYouTube by remember { mutableStateOf(false) }
     var youtubeError by remember { mutableStateOf<String?>(null) }
     var apiHistory by rememberSaveable { mutableStateOf(true) }
@@ -139,6 +141,9 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                     youtubeError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
             }
+            OutlinedButton(onClick = { videosDialog = true }, enabled = ready && !busy && youtubeProfile?.youtubeChannelId != null, modifier = Modifier.fillMaxWidth()) { Text("Vídeos do YouTube") }
+            OutlinedButton(onClick = { analyticsDialog = true }, enabled = ready && !busy && youtubeProfile?.youtubeChannelId != null, modifier = Modifier.fillMaxWidth()) { Text("YouTube Analytics • dados privados") }
+            if (youtubeProfile?.youtubeChannelId == null) Text("Confirme uma coleta oficial do canal antes de consultar seus vídeos.", style = MaterialTheme.typography.bodySmall)
             OutlinedButton(onClick = { apiSettings = true }, modifier = Modifier.fillMaxWidth()) { Text("Configurar APIs oficiais") }
             Text("Registros manuais (separados da API)", fontWeight = FontWeight.SemiBold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -205,6 +210,12 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             Spacer(Modifier.height(8.dp))
         }
         MainNav("statistics", onTab)
+    }
+    if (analyticsDialog && youtubeProfile?.youtubeChannelId != null) {
+        YouTubeAnalyticsDialog(youtubeProfile.youtubeChannelId, onDismiss = { analyticsDialog = false })
+    }
+    if (videosDialog && brand != null && youtubeProfile?.youtubeChannelId != null) {
+        YouTubeVideosDialog(brand.id, youtubeProfile.youtubeChannelId, onDismiss = { videosDialog = false })
     }
     if (youtubeDialog && brand != null && youtubeProfile != null) YouTubeMetricsDialog(youtubeProfile,
         onDismiss = { youtubeDialog = false }, onSettings = { youtubeDialog = false; apiSettings = true }, onSave = { metric ->

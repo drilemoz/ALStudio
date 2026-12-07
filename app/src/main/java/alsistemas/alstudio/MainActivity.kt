@@ -32,12 +32,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.*
-internal val Blue = Color(0xFF0866FF); internal val Purple = Color(0xFF6954B5)
-internal val Green = Color(0xFF16866E)
-internal val Ink = Color(0xFF151515); internal val LightBg = Color(0xFFF7F8FA)
-internal data class OverlapConfirmation(val project: VideoProject, val requested: List<Overlay>,
-    val preferredId: String, val conflicts: Set<Pair<String, String>>)
-internal data class SequentialConfirmation(val uri: Uri, val isImage: Boolean, val mediaMs: Long)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,7 +55,7 @@ class MainActivity : ComponentActivity() {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_START) {
                 importScope.launch { githubUpdates.checkOnForeground() }
-                importScope.launch(Dispatchers.IO) { runCatching { YouTubeMetricsStore(context).pruneExpired() } }
+                importScope.launch(Dispatchers.IO) { runCatching { YouTubeMetricsStore(context).pruneExpired() }; runCatching { YouTubeVideosStore(context).pruneExpired() } }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

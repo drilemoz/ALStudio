@@ -9,15 +9,29 @@ manifest = (root / 'app/src/main/AndroidManifest.xml').read_text(encoding='utf-8
 gradle = (root / 'app/build.gradle.kts').read_text(encoding='utf-8')
 ci = (root / '.github/workflows/android-apk.yml').read_text(encoding='utf-8')
 for token in ('SocialDashboardScreen', 'SocialStore', 'onSocialPublish', '"social_publish"',
-              '"social_accounts"', 'CloudUpload', 'graph.facebook.com', 'youtube.googleapis.com',
+              '"social_accounts"', 'CloudUpload', 'graph.facebook.com',
               'www.googleapis.com/upload/youtube', 'open.tiktokapis.com'):
     assert token not in prod, token
-# Local chapter formatting is not a social integration. All other social files remain prohibited.
-assert not any(p.name.startswith(('Social', 'YouTube')) and p.name != 'YouTubeChapters.kt' for p in app.glob('*.kt'))
+# Version 408+ explicitly reintroduced read-only statistics, not publication.
+allowed = {'YouTubeChapters.kt', 'YouTubeApiClient.kt', 'YouTubeApiRules.kt',
+    'YouTubeCredentialStore.kt', 'YouTubeHistoryRules.kt', 'YouTubeMetrics.kt',
+    'YouTubeMetricsDialog.kt', 'YouTubeMetricsStore.kt', 'YouTubeVideoRules.kt',
+    'YouTubeVideos.kt', 'YouTubeVideosDialog.kt', 'YouTubeVideosStore.kt',
+    'YouTubeAnalyticsClient.kt', 'YouTubeAnalyticsDialog.kt'}
+assert all(p.name in allowed for p in app.glob('YouTube*.kt'))
+assert not any(app.glob('Social*.kt'))
+for p in app.glob('*.kt'):
+    if p.name not in {'StatisticsApiSettings.kt', 'YouTubeAnalyticsDialog.kt', 'YouTubeAnalyticsClient.kt', 'StatisticsApiGuide.kt'}:
+        assert 'youtube.googleapis.com' not in p.read_text(), p.name
+        assert 'youtubeanalytics.googleapis.com' not in p.read_text(), p.name
+assert 'requestMethod = "GET"' in read('YouTubeApiClient')
+assert 'requestMethod = "GET"' in read('YouTubeAnalyticsClient')
+assert 'auth/youtube.readonly' in read('YouTubeAnalyticsClient')
+assert 'auth/yt-analytics.readonly' in read('YouTubeAnalyticsClient')
 chapters = read('YouTubeChapters')
 assert not any(token in chapters for token in ('android.', 'java.net.', 'okhttp', 'retrofit', 'HttpURLConnection', 'https://'))
 for token in ('facebook_app_id', 'fb_login_protocol_scheme', 'facebook-login', 'com.facebook.',
-              'play-services-auth', 'META_APP_ID', 'META_CLIENT_TOKEN', 'TIKTOK_CLIENT_KEY'):
+              'META_APP_ID', 'META_CLIENT_TOKEN', 'TIKTOK_CLIENT_KEY'):
     assert token not in gradle + ci + manifest, token
 assert 'android.permission.INTERNET' in manifest and 'FileProvider' in manifest
 main = read('MainActivity')
@@ -33,4 +47,4 @@ assert 'publicationDraft' in read('ProjectStore') and 'VideoPublicationDraft.rea
 assert 'ExportDestination.VERTICAL' in read('ExportScreen') and 'outputMode.destination' in read('SubtitleExportPreview')
 assert 'ExportDestination.VERTICAL' in read('PreviewOutputMode')
 assert 'VideoExportFormatPolicy.dimensions(' in read('ExportEngine')
-print('OK: integração social removida; voz, legendas, dados antigos e exportação local preservados')
+print('OK: publicação social proibida; estatísticas somente leitura permitidas; voz, legendas, dados antigos e exportação local preservados')

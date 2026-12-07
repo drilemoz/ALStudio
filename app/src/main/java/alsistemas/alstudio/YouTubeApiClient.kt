@@ -24,7 +24,19 @@ internal class YouTubeApiClient(context: Context) {
         return YouTubeMetricsParser.parse(channel, item, System.currentTimeMillis())
     }
     private fun request(key: String, filter: YouTubeChannelFilter, metrics: Boolean): Pair<YouTubeConnection, JSONObject> {
-        val conn = URL(YouTubeApiRules.requestUrl(filter, metrics)).openConnection() as HttpsURLConnection
+        val response = get(key, YouTubeApiRules.requestUrl(filter, metrics))
+        val items = response.optJSONArray("items")
+        check(items != null && items.length() == 1) { "Canal não encontrado. Confira o @identificador ou ID." }
+        val item = items.getJSONObject(0)
+        val id = item.optString("id")
+        val title = item.optJSONObject("snippet")?.optString("title").orEmpty()
+        check(YouTubeApiRules.channel(id)?.parameter == "id" && title.isNotBlank()) { "Resposta do canal incompleta." }
+        check(filter.parameter != "id" || filter.value == id) { "O canal retornado não corresponde ao ID solicitado." }
+        return YouTubeConnection(id, title.take(200)) to item
+    }
+    internal fun get(key: String, url: String): JSONObject {
+        require(url.startsWith("https://www.googleapis.com/youtube/v3/"))
+        val conn = URL(url).openConnection() as HttpsURLConnection
         try {
             conn.instanceFollowRedirects = false
             conn.connectTimeout = 15_000; conn.readTimeout = 20_000
@@ -45,19 +57,12 @@ internal class YouTubeApiClient(context: Context) {
                 val buffer = ByteArray(4096)
                 while (true) {
                     val n = input.read(buffer); if (n < 0) break
-                    check(result.size() + n <= 256 * 1024) { "Resposta muito grande." }
+                    check(result.size() + n <= 1024 * 1024) { "Resposta muito grande." }
                     result.write(buffer, 0, n)
                 }
                 result.toByteArray()
             }
-            val items = JSONObject(String(bytes, Charsets.UTF_8)).optJSONArray("items")
-            check(items != null && items.length() == 1) { "Canal não encontrado. Confira o @identificador ou ID." }
-            val item = items.getJSONObject(0)
-            val id = item.optString("id")
-            val title = item.optJSONObject("snippet")?.optString("title").orEmpty()
-            check(YouTubeApiRules.channel(id)?.parameter == "id" && title.isNotBlank()) { "Resposta do canal incompleta." }
-            check(filter.parameter != "id" || filter.value == id) { "O canal retornado não corresponde ao ID solicitado." }
-            return YouTubeConnection(id, title.take(200)) to item
+            return JSONObject(String(bytes, Charsets.UTF_8))
         } catch (e: IllegalStateException) { throw e }
         catch (_: Exception) { throw IllegalStateException("Não foi possível consultar o YouTube. Confira a conexão e a configuração.") }
         finally { conn.disconnect() }

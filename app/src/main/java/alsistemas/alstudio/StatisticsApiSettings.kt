@@ -84,7 +84,7 @@ import kotlinx.coroutines.CancellationException
             OutlinedButton(onClick = { val typed = key; action { withContext(Dispatchers.IO) { store.save(typed) }; key = ""; saved = true; message = "Chave salva. Teste a conexão para conferir." } }, enabled = loaded && !busy && keyValid, modifier = Modifier.fillMaxWidth()) { Text("Salvar chave") }
             if (saved) TextButton(onClick = { removeConfirm = true }, enabled = !busy) { Text("Remover chave") }
             HorizontalDivider()
-            Text("YouTube Analytics • autorização Google (planejada)")
+            Text("YouTube Analytics • autorização Google no painel após vincular o canal")
             Text("Facebook / Instagram • Meta Graph API (planejada)")
             Text("TikTok • Display API (planejada)")
             Text("Kwai / Clapper • coleta complementar")
