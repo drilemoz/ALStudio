@@ -1,0 +1,35 @@
+package alsistemas.alstudio
+
+import java.net.URI
+import java.util.Locale
+
+internal enum class StatsPlatform(val label: String, val symbol: String, val color: Long) {
+    YOUTUBE("YouTube", "▶", 0xFFFF3030), FACEBOOK("Facebook", "f", 0xFF1877F2),
+    KWAI("Kwai", "K", 0xFFFF781B), CLAPPER("Clapper", "C", 0xFFED792B),
+    TIKTOK("TikTok", "♪", 0xFF242424);
+    val audienceLabel get() = if (this == YOUTUBE) "inscritos" else "seguidores"
+}
+
+internal data class StatsProfile(val platform: StatsPlatform, val name: String, val url: String)
+internal data class StatsBrand(val id: String, val name: String, val profiles: Map<StatsPlatform, StatsProfile> = emptyMap()) {
+    companion object { const val LEGACY_ID = "legacy" }
+}
+
+internal object StatsProfileRules {
+    fun validUrl(platform: StatsPlatform, value: String): Boolean {
+        val clean = value.trim()
+        if (clean.length > 500) return false
+        val uri = runCatching { URI(clean) }.getOrNull() ?: return false
+        val host = uri.host?.lowercase(Locale.ROOT) ?: return false
+        val domains = when (platform) {
+            StatsPlatform.YOUTUBE -> listOf("youtube.com")
+            StatsPlatform.FACEBOOK -> listOf("facebook.com", "fb.com")
+            StatsPlatform.KWAI -> listOf("kwai.com", "kwai.net")
+            StatsPlatform.CLAPPER -> listOf("clapperapp.com", "clapper.com")
+            StatsPlatform.TIKTOK -> listOf("tiktok.com")
+        }
+        return uri.scheme.equals("https", ignoreCase = true) && uri.userInfo == null && uri.port == -1 &&
+            (uri.rawQuery == null || (platform == StatsPlatform.FACEBOOK && uri.path == "/profile.php" && uri.rawQuery.matches(Regex("id=[0-9]+")))) && uri.rawFragment == null && !uri.path.isNullOrBlank() && uri.path != "/" &&
+            domains.any { host == it || host.endsWith(".$it") }
+    }
+}

@@ -4,16 +4,9 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
-internal enum class StatsPlatform(val label: String, val symbol: String, val color: Long) {
-    YOUTUBE("YouTube", "▶", 0xFFFF3030), FACEBOOK("Facebook", "f", 0xFF1877F2),
-    KWAI("Kwai", "K", 0xFFFF781B), CLAPPER("Clapper", "C", 0xFFED792B),
-    TIKTOK("TikTok", "♪", 0xFF242424);
-    val audienceLabel get() = if (this == YOUTUBE) "inscritos" else "seguidores"
-}
-
 /** Entrada manual cumulativa, não representa dado coletado por API. */
 internal data class StatsSnapshot(val platform: StatsPlatform, val recordedAt: Long,
-    val audience: Long?, val views: Long?)
+    val audience: Long?, val views: Long?, val brandId: String = StatsBrand.LEGACY_ID)
 
 internal class StatisticsStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("statistics_manual_v1", Context.MODE_PRIVATE)
@@ -23,21 +16,75 @@ internal class StatisticsStore(context: Context) {
             val row = array.getJSONObject(index)
             StatsSnapshot(StatsPlatform.valueOf(row.getString("platform")), row.getLong("recordedAt"),
                 if (row.isNull("audience")) null else row.getLong("audience"),
-                if (row.isNull("views")) null else row.getLong("views"))
+                if (row.isNull("views")) null else row.getLong("views"),
+                row.optString("brandId", StatsBrand.LEGACY_ID))
         }.also { rows -> require(rows.all { it.recordedAt > 0 && (it.audience ?: 0) >= 0 &&
             (it.views ?: 0) >= 0 && (it.audience != null || it.views != null) }) }
     }
     fun append(snapshot: StatsSnapshot): List<StatsSnapshot> {
         require(snapshot.recordedAt > 0 && (snapshot.audience ?: 0) >= 0 && (snapshot.views ?: 0) >= 0 &&
             (snapshot.audience != null || snapshot.views != null))
-        val rows = (load() + snapshot).groupBy { it.platform }.values.flatMap { list ->
+        require(loadBrands().any { it.id == snapshot.brandId })
+        val rows = (load() + snapshot).groupBy { it.brandId to it.platform }.values.flatMap { list ->
             list.sortedBy { it.recordedAt }.takeLast(60)
         }.sortedBy { it.recordedAt }
         val array = JSONArray()
         rows.forEach { row -> array.put(JSONObject().put("platform", row.platform.name)
-            .put("recordedAt", row.recordedAt).put("audience", row.audience ?: JSONObject.NULL)
+            .put("brandId", row.brandId).put("recordedAt", row.recordedAt).put("audience", row.audience ?: JSONObject.NULL)
             .put("views", row.views ?: JSONObject.NULL)) }
         check(prefs.edit().putString("snapshots", array.toString()).commit())
         return rows
+    }
+    fun loadBrands(): List<StatsBrand> {
+        val raw = prefs.getString("brands", null) ?: return listOf(StatsBrand(StatsBrand.LEGACY_ID, "Meus canais"))
+        val array = JSONArray(raw)
+        return List(array.length()) { index ->
+            val row = array.getJSONObject(index)
+            val profiles = row.getJSONArray("profiles")
+            StatsBrand(row.getString("id"), row.getString("name"), List(profiles.length()) { i ->
+                val p = profiles.getJSONObject(i)
+                StatsProfile(StatsPlatform.valueOf(p.getString("platform")), p.getString("name"), p.getString("url"))
+            }.associateBy { it.platform })
+        }.also { brands ->
+            require(brands.any { it.id == StatsBrand.LEGACY_ID } && brands.map { it.id }.distinct().size == brands.size)
+            require(brands.all { b -> b.name.isNotBlank() && b.profiles.values.all { it.name.isNotBlank() && StatsProfileRules.validUrl(it.platform, it.url) } })
+        }
+    }
+
+    fun saveBrand(id: String?, name: String): List<StatsBrand> {
+        val brands = loadBrands()
+        val clean = name.trim()
+        require(clean.isNotEmpty() && clean.length <= 80)
+        require(brands.none { it.id != id && it.name.equals(clean, ignoreCase = true) }) { "Já existe uma marca com esse nome." }
+        val updated = if (id == null) {
+            require(brands.size < 50) { "Limite de 50 marcas atingido." }
+            brands + StatsBrand(java.util.UUID.randomUUID().toString(), clean)
+        } else {
+            require(brands.any { it.id == id })
+            brands.map { if (it.id == id) it.copy(name = clean) else it }
+        }
+        return writeBrands(updated)
+    }
+
+    fun saveProfile(brandId: String, profile: StatsProfile): List<StatsBrand> {
+        val brands = loadBrands()
+        val brand = brands.first { it.id == brandId }
+        val clean = profile.copy(name = profile.name.trim(), url = profile.url.trim().trimEnd('/'))
+        require(clean.name.isNotBlank() && clean.name.length <= 100 && StatsProfileRules.validUrl(clean.platform, clean.url)) { "Confira o nome e o link público da plataforma." }
+        val old = brand.profiles[clean.platform]
+        require(old == null || old.url == clean.url || load().none { it.brandId == brandId && it.platform == clean.platform }) { "Este perfil tem histórico. Cadastre outra marca para não misturar contas." }
+        require(brands.none { it.id != brandId && it.profiles[clean.platform]?.url == clean.url }) { "Este link já está cadastrado em outra marca." }
+        return writeBrands(brands.map { if (it.id == brandId) it.copy(profiles = it.profiles + (clean.platform to clean)) else it })
+    }
+
+    private fun writeBrands(brands: List<StatsBrand>): List<StatsBrand> {
+        val array = JSONArray()
+        brands.forEach { b ->
+            val profiles = JSONArray()
+            b.profiles.values.forEach { p -> profiles.put(JSONObject().put("platform", p.platform.name).put("name", p.name).put("url", p.url)) }
+            array.put(JSONObject().put("id", b.id).put("name", b.name).put("profiles", profiles))
+        }
+        check(prefs.edit().putString("brands", array.toString()).commit())
+        return brands
     }
 }

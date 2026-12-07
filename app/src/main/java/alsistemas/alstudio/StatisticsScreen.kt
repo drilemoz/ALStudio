@@ -36,6 +36,12 @@ private fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(DateF
     val store = remember(context) { StatisticsStore(context) }
     val scope = rememberCoroutineScope()
     var rows by remember { mutableStateOf(emptyList<StatsSnapshot>()) }
+    var brands by remember { mutableStateOf(emptyList<StatsBrand>()) }
+    var brandId by rememberSaveable { mutableStateOf(StatsBrand.LEGACY_ID) }
+    var brandMenu by remember { mutableStateOf(false) }
+    var brandDialog by rememberSaveable { mutableStateOf<String?>(null) }
+    var profileDialog by rememberSaveable { mutableStateOf<String?>(null) }
+    var dialogError by remember { mutableStateOf<String?>(null) }
     var ready by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var tutorial by rememberSaveable { mutableStateOf(false) }
@@ -44,18 +50,25 @@ private fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(DateF
     var busy by remember { mutableStateOf(false) }
     var chartMenu by remember { mutableStateOf(false) }
     LaunchedEffect(store) {
-        try { rows = withContext(Dispatchers.IO) { store.load() }; ready = true }
+        try {
+            val loaded = withContext(Dispatchers.IO) { store.loadBrands() to store.load() }
+            brands = loaded.first; rows = loaded.second
+            if (brands.none { it.id == brandId }) brandId = StatsBrand.LEGACY_ID
+            ready = true
+        }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (_: Exception) { error = "Não foi possível ler os registros. Nenhum dado será sobrescrito." }
     }
-    val latest = rows.groupBy { it.platform }.mapValues { (_, list) -> list.maxByOrNull { it.recordedAt }!! }
+    val brand = brands.firstOrNull { it.id == brandId }
+    val brandRows = rows.filter { it.brandId == brandId }
+    val latest = brandRows.groupBy { it.platform }.mapValues { (_, list) -> list.maxByOrNull { it.recordedAt }!! }
     val audiences = latest.values.mapNotNull { it.audience }
     val views = latest.values.mapNotNull { it.views }
     // Soma apenas números informados, com cobertura explícita. Não equivale a público único.
     fun total(values: List<Long>): String = if (values.isEmpty()) "—" else
         NumberFormat.getIntegerInstance(Locale("pt", "BR")).format(values.fold(java.math.BigInteger.ZERO) { acc, n -> acc + java.math.BigInteger.valueOf(n) })
     val chartPlatform = StatsPlatform.valueOf(chartName)
-    val points = rows.filter { it.platform == chartPlatform && it.views != null }.sortedBy { it.recordedAt }.takeLast(14)
+    val points = brandRows.filter { it.platform == chartPlatform && it.views != null }.sortedBy { it.recordedAt }.takeLast(14)
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -64,13 +77,29 @@ private fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(DateF
                 IconButton(onClick = { tutorial = true }) { Icon(Icons.Default.HelpOutline, "Tutorial de APIs") }
                 IconButton(onClick = openGemini) { Icon(Icons.Default.Settings, "Configurar Gemini") }
             }
-            Text("Central de monitoramento", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    TextButton(onClick = { brandMenu = true }, enabled = ready && !busy) {
+                        Text(brand?.name ?: "Meus canais", modifier = Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Icon(Icons.Default.ExpandMore, "Selecionar marca")
+                    }
+                    DropdownMenu(expanded = brandMenu, onDismissRequest = { brandMenu = false }) {
+                        brands.forEach { b -> DropdownMenuItem(text = { Text(b.name) }, onClick = { brandId = b.id; brandMenu = false; selectedName = null; profileDialog = null; dialogError = null }) }
+                        HorizontalDivider()
+                        DropdownMenuItem(text = { Text("Nova marca") }, onClick = { brandMenu = false; dialogError = null; brandDialog = "new" })
+                    }
+                }
+                IconButton(onClick = { dialogError = null; brandDialog = "rename" }, enabled = ready && !busy) { Icon(Icons.Default.Edit, "Renomear marca") }
+                IconButton(onClick = { dialogError = null; brandDialog = "new" }, enabled = ready && !busy) { Icon(Icons.Default.Add, "Adicionar marca") }
+            }
+            Text("Central de monitoramento • ${brand?.profiles?.size ?: 0}/5 perfis cadastrados", style = MaterialTheme.typography.bodySmall)
+
             Text("Dados manuais • coleta online em preparação", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = ALStudioShapes.card) {
                 Icon(Icons.Default.Refresh, null); Spacer(Modifier.width(8.dp)); Text("Atualizar todos os canais")
             }
-            Text("A atualização por API será liberada após o cadastro e a integração dos canais. Toque numa plataforma para registrar dados manualmente.", style = MaterialTheme.typography.bodySmall)
+            Text("Toque numa plataforma para cadastrar seu perfil ou registrar dados. A atualização por API será liberada nas próximas etapas.", style = MaterialTheme.typography.bodySmall)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatsMetricCard("Seguidores e inscritos", total(audiences), "${audiences.size}/5 plataformas", Modifier.weight(1f))
                 StatsMetricCard("Visualizações", total(views), "${views.size}/5 plataformas", Modifier.weight(1f))
@@ -96,13 +125,14 @@ private fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(DateF
             Text("Minhas plataformas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             StatsPlatform.entries.forEach { platform ->
                 val snapshot = latest[platform]
-                Surface(onClick = { selectedName = platform.name }, color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+                Surface(onClick = { error = null; selectedName = platform.name }, enabled = ready && !busy, color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Box(Modifier.size(43.dp).background(Color(platform.color), ALStudioShapes.card), contentAlignment = Alignment.Center) {
                             Text(platform.symbol, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 24.sp)
                         }
                         Column(Modifier.weight(1f)) {
                             Text(platform.label, fontWeight = FontWeight.SemiBold)
+                            Text(brand?.profiles?.get(platform)?.name ?: "Perfil não cadastrado", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text("${statsNumber(snapshot?.audience)} ${platform.audienceLabel}", style = MaterialTheme.typography.bodySmall)
                         }
                         Column(horizontalAlignment = Alignment.End) {
@@ -131,18 +161,55 @@ private fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(DateF
         MainNav("statistics", onTab)
     }
     if (tutorial) StatisticsApiGuide(onDismiss = { tutorial = false }, openGemini = { tutorial = false; openGemini() })
-    selectedName?.let { name ->
+    if (ready && brand != null) selectedName?.let { name ->
         val platform = StatsPlatform.valueOf(name)
-        StatsEntryDialog(platform, latest[platform], ready && !busy, busy, error,
+        StatsEntryDialog(platform, latest[platform], brand.profiles[platform], ready && !busy, busy, error,
+            onProfile = { selectedName = null; dialogError = null; profileDialog = platform.name },
             onDismiss = { if (!busy) selectedName = null }, onSave = { audience, count ->
                 if (ready && !busy) {
                     busy = true
                     scope.launch {
                         try {
-                            rows = withContext(Dispatchers.IO) { store.append(StatsSnapshot(platform, System.currentTimeMillis(), audience, count)) }
+                            rows = withContext(Dispatchers.IO) { store.append(StatsSnapshot(platform, System.currentTimeMillis(), audience, count, brandId)) }
                             chartName = platform.name; selectedName = null; error = null
                         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                         catch (_: Exception) { error = "Não foi possível salvar o registro. Tente novamente." }
+                        finally { busy = false }
+                    }
+                }
+            })
+    }
+    if (ready && brand != null && brandDialog != null) {
+        val editing = if (brandDialog == "rename") brand else null
+        StatsBrandDialog(editing, busy, dialogError, onDismiss = { if (!busy) brandDialog = null }, onSave = { name ->
+            if (!busy) {
+                busy = true; dialogError = null
+                scope.launch {
+                    try {
+                        val updated = withContext(Dispatchers.IO) { store.saveBrand(editing?.id, name) }
+                        if (editing == null) brandId = updated.last().id
+                        brands = updated; brandDialog = null
+                    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (e: IllegalArgumentException) { dialogError = e.message ?: "Nome inválido." }
+                    catch (_: Exception) { dialogError = "Não foi possível salvar a marca." }
+                    finally { busy = false }
+                }
+            }
+        })
+    }
+    if (ready && brand != null) profileDialog?.let { name ->
+        val platform = StatsPlatform.valueOf(name)
+        StatsProfileDialog(brand, platform, brandRows.any { it.platform == platform }, busy, dialogError,
+            onDismiss = { if (!busy) profileDialog = null }, onSave = { profile ->
+                if (!busy) {
+                    busy = true; dialogError = null
+                    scope.launch {
+                        try {
+                            brands = withContext(Dispatchers.IO) { store.saveProfile(brand.id, profile) }
+                            profileDialog = null; selectedName = platform.name
+                        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                        catch (e: IllegalArgumentException) { dialogError = e.message ?: "Perfil inválido." }
+                        catch (_: Exception) { dialogError = "Não foi possível salvar o perfil." }
                         finally { busy = false }
                     }
                 }
@@ -177,14 +244,17 @@ private fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(DateF
     Text("Mín.: ${statsNumber(min)} • Máx.: ${statsNumber(max)}", style = MaterialTheme.typography.labelSmall)
 }
 
-@Composable private fun StatsEntryDialog(platform: StatsPlatform, last: StatsSnapshot?, enabled: Boolean, busy: Boolean,
-    error: String?, onDismiss: () -> Unit, onSave: (Long?, Long?) -> Unit) {
+@Composable private fun StatsEntryDialog(platform: StatsPlatform, last: StatsSnapshot?, profile: StatsProfile?, enabled: Boolean, busy: Boolean,
+    error: String?, onProfile: () -> Unit, onDismiss: () -> Unit, onSave: (Long?, Long?) -> Unit) {
     var audience by rememberSaveable(platform.name) { mutableStateOf("") }
     var views by rememberSaveable(platform.name) { mutableStateOf("") }
     val a = audience.toLongOrNull(); val v = views.toLongOrNull()
     val valid = (audience.isEmpty() || a != null) && (views.isEmpty() || v != null) && (a != null || v != null)
     AlertDialog(onDismissRequest = onDismiss, title = { Text(platform.label) }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(profile?.name ?: "Perfil ainda não cadastrado", fontWeight = FontWeight.SemiBold)
+            profile?.let { Text(it.url, style = MaterialTheme.typography.bodySmall) }
+            OutlinedButton(onClick = onProfile, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text(if (profile == null) "Cadastrar perfil" else "Editar perfil") }
             last?.let { Text("Último registro manual: ${statsDate(it.recordedAt)}\n${statsNumber(it.audience)} ${platform.audienceLabel} • ${statsNumber(it.views)} views") }
             Text("Informe apenas totais cumulativos do canal, sem abreviações nem períodos de 7/28 dias. Deixe vazio quando não souber. O horário salvo será o do registro.")
             OutlinedTextField(audience, { if (it.length <= 19 && it.all { c -> c in '0'..'9' }) audience = it }, label = { Text(if (platform == StatsPlatform.YOUTUBE) "Inscritos" else "Seguidores") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), enabled = !busy)
