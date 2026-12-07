@@ -1,5 +1,10 @@
 package alsistemas.alstudio
 
+import alsistemas.alstudio.EditorDiagnosticPolicy.MediaStage
+import alsistemas.alstudio.EditorDiagnosticPolicy.Result as MediaResult
+import alsistemas.alstudio.EditorDiagnosticPolicy.Target
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
 import android.net.Uri
 import android.media.MediaMetadataRetriever
 import androidx.compose.foundation.*
@@ -19,6 +24,18 @@ import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 
 // Extraído da MainActivity na v0.1.53 para reutilização de componentes.
+
+/** Observa falhas de reprodução em todos os players sem capturar caminhos de mídia. */
+internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolean = false): ExoPlayer =
+    ExoPlayer.Builder(context).build().apply {
+        addListener(object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) {
+                if (pipVideo) DiagnosticRecorder.editorMedia(Target.PIP_VIDEO,
+                    MediaStage.PREVIEW_PLAYBACK, MediaResult.FAILED, error.errorCode)
+                DiagnosticRecorder.exception("media3_player", error)
+            }
+        })
+    }
 
 /** Calcula proporção sem carregar um bitmap integral em memória. */
 internal fun mediaAspect(context: android.content.Context, uri: String, isImage: Boolean): Float {

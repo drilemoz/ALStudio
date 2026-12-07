@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.380 — Gerenciamento da biblioteca privada
+
+Renomeação por nome de exibição (URI e SHA-256 intactos), tamanho total das mídias, detalhes de projetos, rascunhos e backups locais, e exclusão confirmada com nova verificação de referências. Catálogo ou backup ilegível bloqueia exclusão. Mídias e nomes permanecem no armazenamento privado; atualizações não migram nem apagam arquivos. Backups externos exportados manualmente não são indexados. SDK 36, versionCode 381, cinco APKs e assinatura preservados. Próxima etapa: favoritos e organização (0.1.381).
+
 # ALStudio · versão 0.1.379 — Auditoria da biblioteca
 
 Limpeza de importações parciais órfãs sob mutex, reserva de espaço antes de criar temporários, exclusão de arquivos vazios da listagem e mensagens de abertura de mídia. SDK 36, versionCode 380, cinco APKs preservados. Compilação Android pendente.

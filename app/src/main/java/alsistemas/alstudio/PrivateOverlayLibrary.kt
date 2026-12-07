@@ -23,6 +23,36 @@ internal object PrivateOverlayLibrary {
     fun entries(context: Context): List<File> = directory(context).listFiles().orEmpty()
         .filter { it.isFile && it.length() > 0 && it.name.matches(Regex("[a-f0-9]{64}\\.[a-z0-9]{1,8}")) }.sortedByDescending { it.lastModified() }
     fun uri(context: Context, file: File): Uri = FileProvider.getUriForFile(context, "${context.packageName}.diagnostics", file)
+    private fun names(context: Context) = context.getSharedPreferences("overlay_library_names", Context.MODE_PRIVATE)
+    fun displayName(context: Context, file: File): String =
+        names(context).getString(file.name, null) ?: file.name.take(12)
+
+    private fun requireEntry(context: Context, id: String): File =
+        entries(context).firstOrNull { it.name == id } ?: error("Mídia não encontrada na biblioteca")
+
+    suspend fun rename(context: Context, id: String, name: String) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val file = requireEntry(context, id)
+            val clean = name.trim()
+            require(clean.isNotBlank() && clean.length <= 120 && clean.none { it.isISOControl() }) {
+                "Informe um nome válido (até 120 caracteres)"
+            }
+            check(names(context).edit().putString(file.name, clean).commit()) { "Não foi possível salvar o nome" }
+        }
+    }
+
+    suspend fun delete(context: Context, id: String, references: OverlayLibraryReferences,
+        active: List<VideoProject>) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val file = requireEntry(context, id)
+            // Recheck persisted and active references immediately before deletion, not from the UI cache.
+            val usage = references.scan(active)
+            check(usage[id].isNullOrEmpty()) { "Mídia usada por projeto ou recuperação. Exclusão bloqueada." }
+            check(file.delete()) { "Não foi possível excluir a mídia" }
+            names(context).edit().remove(id).apply()
+        }
+    }
+
     suspend fun save(context: Context, source: Uri, trim: Boolean, white: Boolean): File = withContext(Dispatchers.IO) {
         mutex.withLock {
             val dir = directory(context)

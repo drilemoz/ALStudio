@@ -42,17 +42,8 @@ internal class ProjectDraftRecoveryStore(context: Context,
     fun load(savedProjects: List<VideoProject>): DraftRecovery? = synchronized(lock) {
         if (!hasStoredDraft()) return@synchronized null
         runCatching {
-            val json = JSONObject(file.openRead().use { input ->
-                // openRead restaura o .bak legado antes de consultar o tamanho.
-                require(input.channel.size() in 1..ProjectBackupCodec.MAX_BYTES.toLong())
-                val bytes = input.readBytes()
-                require(bytes.size in 1..ProjectBackupCodec.MAX_BYTES)
-                bytes.toString(Charsets.UTF_8)
-            })
-            require(json.getString("format") == "alstudio-edit-draft-v1")
-            val raw = json.getString("project")
-            require(ProjectBackupPolicy.hash(raw) == json.getString("sha256"))
-            val project = VideoProject.read(JSONObject(raw))
+            val json = readEnvelope()
+            val project = VideoProject.read(JSONObject(json.getString("project")))
             val signature = json.optString("baselineHash").takeIf { it.isNotBlank() && it != "null" }
             val saved = savedProjects.firstOrNull { it.id == project.id }
             // Não sobrescrever uma versão salva depois que o rascunho foi criado.
@@ -62,6 +53,26 @@ internal class ProjectDraftRecoveryStore(context: Context,
             }
             DraftRecovery(project, signature)
         }.getOrNull()
+    }
+
+    private fun readEnvelope(): JSONObject {
+        val json = JSONObject(file.openRead().use { input ->
+            // openRead restores a legacy .bak before reading the size.
+            require(input.channel.size() in 1..ProjectBackupCodec.MAX_BYTES.toLong())
+            val bytes = input.readBytes()
+            require(bytes.size in 1..ProjectBackupCodec.MAX_BYTES)
+            bytes.toString(Charsets.UTF_8)
+        })
+        require(json.getString("format") == "alstudio-edit-draft-v1")
+        val raw = json.getString("project")
+        require(ProjectBackupPolicy.hash(raw) == json.getString("sha256"))
+        return json
+    }
+
+    /** Read even a stale-baseline draft for protection, failing closed on corruption. */
+    fun readForLibraryProtection(): JSONObject? = synchronized(lock) {
+        if (!hasStoredDraft()) return@synchronized null
+        JSONObject(readEnvelope().getString("project"))
     }
 
     fun hasStoredDraft(): Boolean = synchronized(lock) { base.exists() || legacyBackup.exists() }

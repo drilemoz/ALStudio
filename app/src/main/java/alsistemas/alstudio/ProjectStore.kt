@@ -427,6 +427,20 @@ class ProjectStore(private val context: Context) {
 
     private fun readForMutation(): List<VideoProject> = inspect().projects
 
+    /** Destructive library operations must not treat an unreadable catalog as empty. */
+    internal fun readForLibraryProtection(): List<Pair<String, String>> {
+        val result = inspect()
+        check(!result.usedBackup) { "Cadastro de projetos em recuperação. Exclusão bloqueada." }
+        return buildList {
+            add(result.lastGoodRaw to "Salvo")
+            prefs.getString(backupKey, null)?.takeIf { it != result.lastGoodRaw }?.let { previous ->
+                ProjectCollectionCodec.decode(previous) // fail closed if the fallback catalog is damaged
+                add(previous to "Cadastro anterior")
+            }
+        }
+    }
+
+
     fun load(): List<VideoProject> = try {
         readForMutation()
     } catch (failure: Exception) {

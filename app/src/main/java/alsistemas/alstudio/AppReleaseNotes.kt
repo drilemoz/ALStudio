@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.379"
-    const val VERSION_CODE = 380
+    const val VERSION_NAME = "0.1.380"
+    const val VERSION_CODE = 381
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.380", listOf(ReleaseFeature("library-management-380", "Gerenciamento da biblioteca", "Renomeie mídias, confira projetos e armazenamento, e exclua apenas arquivos sem referências locais.", "check"))),
         ReleaseSummary("0.1.379", listOf(ReleaseFeature("library-audit-379", "Proteção da biblioteca privada", "Limpa importações interrompidas e verifica espaço antes de importar.", "check"))),
         ReleaseSummary("0.1.378", listOf(ReleaseFeature("proofread-378", "Revisão Gemini otimizada", "Corrige montagem do JSON e evita revisão de números e símbolos isolados.", "check"))),
         ReleaseSummary("0.1.377", listOf(ReleaseFeature("review-preview-377", "Prévia na revisão", "Reproduz o trecho diretamente no cartão da legenda, sem abrir a edição.", "check"))),

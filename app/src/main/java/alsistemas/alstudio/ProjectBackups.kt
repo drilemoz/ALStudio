@@ -151,6 +151,27 @@ internal class ProjectBackupStore(private val context: Context) {
             }?.filterNotNull()?.toList() ?: emptyList()
     }
 
+    /** Unlike the UI list, no truncation or silent skipping of damaged snapshots. */
+    fun forEachLibraryProtection(consume: (JSONObject) -> Unit) = synchronized(guard) {
+        if (!root.exists()) return@synchronized
+        val directories = root.listFiles() ?: error("Não foi possível ler os backups")
+        directories.filter { it.isDirectory }.forEach { dir ->
+            val children = dir.listFiles() ?: error("Não foi possível ler os backups")
+            val names = children.map { it.name.removeSuffix(".bak") }.filter { it.endsWith(".json") }.distinct()
+            names.forEach { name ->
+                val raw = AtomicFile(File(dir, name)).openRead().use { input ->
+                    require(input.channel.size() in 1..ProjectBackupCodec.MAX_BYTES.toLong())
+                    input.readBytes().toString(Charsets.UTF_8)
+                }
+                val envelope = JSONObject(raw)
+                require(envelope.getString("format") == "alstudio-project-backup-v1")
+                val payload = envelope.getString("payload")
+                require(ProjectBackupPolicy.hash(payload) == envelope.getString("sha256"))
+                consume(JSONObject(payload))
+            }
+        }
+    }
+
     fun listAll(): List<ProjectBackupEntry> = root.listFiles()?.asSequence()?.filter { it.isDirectory }
         ?.flatMap { dir -> dir.listFiles()?.asSequence()?.filter { it.isFile && it.name.endsWith(".json") }
             ?.take(30)?.mapNotNull { file -> runCatching {

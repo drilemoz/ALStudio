@@ -33,9 +33,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.*
-import androidx.media3.common.PlaybackException
-import androidx.media3.common.Player
-import androidx.media3.exoplayer.ExoPlayer
 internal val Blue = Color(0xFF0866FF); internal val Purple = Color(0xFF6954B5)
 internal val Green = Color(0xFF16866E)
 internal val Ink = Color(0xFF151515); internal val LightBg = Color(0xFFF7F8FA)
@@ -50,17 +47,6 @@ class MainActivity : ComponentActivity() {
         setContent { ALStudioApp() }
     }
 }
-/** Observa falhas de reprodução em todos os players sem capturar caminhos de mídia. */
-internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolean = false): ExoPlayer =
-    ExoPlayer.Builder(context).build().apply {
-        addListener(object : Player.Listener {
-            override fun onPlayerError(error: PlaybackException) {
-                if (pipVideo) DiagnosticRecorder.editorMedia(Target.PIP_VIDEO,
-                    MediaStage.PREVIEW_PLAYBACK, MediaResult.FAILED, error.errorCode)
-                DiagnosticRecorder.exception("media3_player", error)
-            }
-        })
-    }
 @Composable fun ALStudioApp() {
     val context = LocalContext.current
     val projectSession: EditorProjectViewModel = viewModel()
@@ -390,9 +376,17 @@ internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolea
         }
     }
     val overlayPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> loadOverlay(uri) }
-    if (overlayLibraryOpen) PrivateOverlayLibraryDialog(onDismiss = { overlayLibraryOpen = false }, onUse = { uri ->
-        overlayLibraryOpen = false; loadOverlay(uri)
-    })
+    val overlayReferences = remember(context, store, draftRecoveryStore, backupStore) {
+        OverlayLibraryReferences(context.applicationContext, store, draftRecoveryStore, backupStore)
+    }
+    if (overlayLibraryOpen) PrivateOverlayLibraryDialog(
+        references = overlayReferences,
+        activeProjects = listOfNotNull(project, projectSession.draftBaseline, interruptedDraft?.project,
+            pendingOverlap?.let { it.project.copy(overlays = it.requested) }),
+        mutationsAllowed = activeMediaTask == null && !protectingMedia && pendingSequential == null && pendingOverlap == null,
+        onDismiss = { overlayLibraryOpen = false }, onUse = { uri ->
+            overlayLibraryOpen = false; loadOverlay(uri)
+        })
     fun back() {
         if (screen == "whats_new" && !whatsNewSeen.markViewed()) {
             android.widget.Toast.makeText(context, "Não foi possível registrar a leitura das novidades",
