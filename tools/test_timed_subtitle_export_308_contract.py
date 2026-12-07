@@ -10,8 +10,10 @@ screen = read('SubtitleScreen')
 proof = read('SubtitleProofreadDialog')
 assert 'SRT("srt", "application/x-subrip")' in export
 assert 'TXT("txt", "text/plain")' in export
-assert 'append(time(cue.startMs)).append(" --> ").append(time(cue.endMs))' in export
+assert '${time(cue.startMs)} --> ${time(cue.endMs)}' in export
 assert 'fun render(cues: List<SubtitleCue>)' in export
+assert 'blockBytes <= 2_000_000 - totalBytes' in export
+assert export.index('blockBytes <= 2_000_000 - totalBytes') < export.index('append(header).append(plain)')
 assert 'val text = SubtitleFileExport.render(cues)' in writer
 assert 'ActivityResultContracts.CreateDocument' not in screen
 assert 'saveSubtitleFile(format, name)' in screen

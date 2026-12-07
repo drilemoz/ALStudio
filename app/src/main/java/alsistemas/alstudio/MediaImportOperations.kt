@@ -3,6 +3,8 @@ package alsistemas.alstudio
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /** Metadados lidos de conteúdo local. Não cria um clipe para mídia inválida. */
 internal data class ClipSource(val uri: String, val title: String, val durationMs: Long)
@@ -39,12 +41,15 @@ internal class MediaImportController(private val context: Context) {
     suspend fun videoClips(uris: List<Uri>, persistDocumentAccess: Boolean, projectId: String): ClipImportBatch {
         val sources = mutableListOf<ClipSource>()
         for (uri in uris) {
+            currentCoroutineContext().ensureActive()
             if (persistDocumentAccess) persistReadAccess(uri)
             val duration = runCatching { verifiedMediaDuration(context, uri) }.getOrDefault(0L)
-            val title = runCatching { mediaName(context, uri) }.getOrDefault("Vídeo")
+            currentCoroutineContext().ensureActive()
+            val title = if (duration > 0L) runCatching { mediaName(context, uri) }.getOrDefault("Vídeo") else "Vídeo"
             if (duration <= 0L) {
                 sources.add(ClipSource(uri.toString(), title, 0L))
             } else {
+                currentCoroutineContext().ensureActive()
                 val protected = ProjectMediaCopies.copy(context, uri, projectId, ProjectMediaCopies.Kind.VIDEO)
                 sources.add(ClipSource(protected.toString(), title, duration))
             }

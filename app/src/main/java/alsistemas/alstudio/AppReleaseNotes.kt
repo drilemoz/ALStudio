@@ -16,11 +16,17 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.356"
-    const val VERSION_CODE = 357
+    const val VERSION_NAME = "0.1.358"
+    const val VERSION_CODE = 359
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.358", listOf(
+            ReleaseFeature("import-ci-358", "Importação e validação", "Verifica cancelamento entre clipes e corrige o contrato dos capítulos locais.", "film")
+        )),
+        ReleaseSummary("0.1.357", listOf(
+            ReleaseFeature("subtitle-memory-357", "Proteção de memória das legendas", "Limita o tamanho UTF-8 durante a montagem e descarta intervalos inválidos.", "download")
+        )),
         ReleaseSummary("0.1.356", listOf(
             ReleaseFeature("subtitle-download-356", "Legendas em Downloads", "Escolha SRT ou TXT, digite apenas o nome e salve automaticamente em Download/ALStudio.", "download")
         )),

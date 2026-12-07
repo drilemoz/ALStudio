@@ -24,6 +24,14 @@ class SubtitleFileExportTest {
         val actual=SubtitleFileExport.render(listOf(SubtitleCue(text="Invalida", startMs=10,endMs=10)))
         assertEquals("",actual)
     }
+    @Test fun rejectsOversizedUtf8Content() {
+        val cues = listOf(SubtitleCue(id="a", text="é".repeat(600_000), startMs=0,endMs=100),
+            SubtitleCue(id="b", text="é".repeat(600_000), startMs=100,endMs=200))
+        assertTrue(runCatching { SubtitleFileExport.render(cues) }.exceptionOrNull() is IllegalArgumentException)
+    }
+    @Test fun skipsIntervalsThatEndBeforeOrAtZero() {
+        assertEquals("", SubtitleFileExport.render(listOf(SubtitleCue(text="Inválida", startMs=-10,endMs=0))))
+    }
     @Test fun bothFileTypesCarryReimportableTimesWithoutTheSameMime() {
         val cue = SubtitleCue(id="a", text="Primeira linha\n\nSegunda linha", startMs=7_610L, endMs=9_260L)
         val types = SubtitleFileExport.Format.entries

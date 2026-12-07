@@ -1,3 +1,11 @@
+# ALStudio · versão 0.1.358 — Importação e correção do CI
+
+Workflow 10: contrato de remoção de integrações sociais permite exclusivamente o helper local YouTubeChapters.kt, mantendo bloqueios de rede e SDKs. Importação verifica cancelamento entre operações e evita consultar nome de mídia inválida. Mantidos SDK 36, versionCode 359 e cinco APKs. Build Android pendente.
+
+# ALStudio · versão 0.1.357 — Estabilidade da exportação de legendas
+
+Limite UTF-8 de 2 MB aplicado por bloco durante a montagem, evitando construir um resultado agregado excessivo. Intervalos que terminam antes ou no instante zero são descartados. Mantidos Download/ALStudio, extensão automática, SDK 36, versionCode 358 e cinco APKs. Build Android pendente.
+
 # ALStudio · versão 0.1.356 — Exportação direta de legendas
 
 SRT e TXT salvos em Download/ALStudio com nome editável sem extensão; sufixo automático e normalização de extensões repetidas. MediaStore nas APIs 29+, permissão de escrita restrita às APIs 26–28. Preserva tempos e evita sobrescrever arquivos. SDK 36, versionCode 357 e cinco APKs mantidos. Compilação Android pendente.

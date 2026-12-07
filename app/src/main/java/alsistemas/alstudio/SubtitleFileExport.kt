@@ -41,18 +41,21 @@ internal object SubtitleFileExport {
     /** O TXT inclui os mesmos blocos temporizados do SRT, para poder ser reimportado. */
     fun render(cues: List<SubtitleCue>): String {
         require(cues.size <= 20_000) { "Muitas legendas para exportar." }
-        val sorted = cues.filter { it.text.isNotBlank() && it.endMs > it.startMs }
+        val sorted = cues.filter { it.text.isNotBlank() && it.endMs > it.startMs.coerceAtLeast(0L) }
             .sortedWith(compareBy<SubtitleCue> { it.startMs }.thenBy { it.id })
+        var totalBytes = 0
         val content = buildString {
             sorted.forEachIndexed { index, cue ->
                 val plain = cue.text.replace("\r\n", "\n").replace('\r', '\n')
                     .lineSequence().filter { it.isNotBlank() }.joinToString("\n").trim()
-                append(index + 1).append('\n')
-                append(time(cue.startMs)).append(" --> ").append(time(cue.endMs)).append('\n')
-                append(plain).append("\n\n")
+                val header = "${index + 1}\n${time(cue.startMs)} --> ${time(cue.endMs)}\n"
+                require(plain.length <= 2_000_000) { "Arquivo de legendas muito grande." }
+                val blockBytes = header.toByteArray(Charsets.UTF_8).size + plain.toByteArray(Charsets.UTF_8).size + 2
+                require(blockBytes <= 2_000_000 - totalBytes) { "Arquivo de legendas muito grande." }
+                totalBytes += blockBytes
+                append(header).append(plain).append("\n\n")
             }
         }
-        require(content.toByteArray(Charsets.UTF_8).size <= 2_000_000) { "Arquivo de legendas muito grande." }
         return content
     }
 }

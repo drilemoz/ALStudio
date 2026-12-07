@@ -12,7 +12,10 @@ for token in ('SocialDashboardScreen', 'SocialStore', 'onSocialPublish', '"socia
               '"social_accounts"', 'CloudUpload', 'graph.facebook.com', 'youtube.googleapis.com',
               'www.googleapis.com/upload/youtube', 'open.tiktokapis.com'):
     assert token not in prod, token
-assert not any(p.name.startswith(('Social', 'YouTube')) for p in app.glob('*.kt'))
+# Local chapter formatting is not a social integration. All other social files remain prohibited.
+assert not any(p.name.startswith(('Social', 'YouTube')) and p.name != 'YouTubeChapters.kt' for p in app.glob('*.kt'))
+chapters = read('YouTubeChapters')
+assert not any(token in chapters for token in ('android.', 'java.net.', 'okhttp', 'retrofit', 'HttpURLConnection', 'https://'))
 for token in ('facebook_app_id', 'fb_login_protocol_scheme', 'facebook-login', 'com.facebook.',
               'play-services-auth', 'META_APP_ID', 'META_CLIENT_TOKEN', 'TIKTOK_CLIENT_KEY'):
     assert token not in gradle + ci + manifest, token
