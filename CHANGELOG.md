@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.369 — Metadados na galeria
+
+Consulta tamanho e dimensões no MediaStore junto aos dados existentes, sem decodificação adicional. Exibe resolução e tamanho por vídeo e soma dos tamanhos conhecidos da seleção; valores ausentes são sinalizados. Mantém ordem, filtros, miniaturas e seletor externo. SDK 36, versionCode 370 e cinco APKs preservados. Compilação Android pendente. Próxima etapa: correção ortográfica Gemini.
+
 # ALStudio · versão 0.1.368 — Exportação prolongada
 
 Validação abre cada URI uma vez por exportação, mantendo a validação de todos os cortes. Quadros JPEG de apoio de transições limitados a duas vezes o lado curto solicitado (máximo 4096 pixels), preservando a proporção e a resolução final. API 26 reduz após decodificar o quadro. SDK 36, versionCode 369 e cinco APKs mantidos. Build Android pendente. Próximas etapas: metadados de tamanho/resolução na galeria e correção ortográfica Gemini preservando falas e horários.

@@ -53,7 +53,10 @@ internal data class DeviceMedia(
     val folder: String,
     val isImage: Boolean,
     val durationMs: Long,
-    val dateAddedSeconds: Long = 0L
+    val dateAddedSeconds: Long = 0L,
+    val sizeBytes: Long? = null,
+    val width: Int? = null,
+    val height: Int? = null
 )
 
 /** Mídia indexada e permitida pelo Android. Não varre caminhos privados. */
@@ -83,7 +86,8 @@ internal object MediaLibrary {
         val collection = if (image) MediaStore.Images.Media.EXTERNAL_CONTENT_URI
                          else MediaStore.Video.Media.EXTERNAL_CONTENT_URI
         val columns = mutableListOf(MediaStore.MediaColumns._ID,
-            MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.DATE_ADDED)
+            MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.DATE_ADDED,
+            MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.WIDTH, MediaStore.MediaColumns.HEIGHT)
         if (Build.VERSION.SDK_INT >= 29) columns += MediaStore.MediaColumns.RELATIVE_PATH
         else columns += MediaStore.MediaColumns.DATA
         if (!image) columns += MediaStore.Video.Media.DURATION
@@ -96,6 +100,9 @@ internal object MediaLibrary {
             val folderIndex = cursor.getColumnIndex(if (Build.VERSION.SDK_INT >= 29)
                 MediaStore.MediaColumns.RELATIVE_PATH else MediaStore.MediaColumns.DATA)
             val durationIndex = if (image) -1 else cursor.getColumnIndex(MediaStore.Video.Media.DURATION)
+            val sizeIndex = cursor.getColumnIndex(MediaStore.MediaColumns.SIZE)
+            val widthIndex = cursor.getColumnIndex(MediaStore.MediaColumns.WIDTH)
+            val heightIndex = cursor.getColumnIndex(MediaStore.MediaColumns.HEIGHT)
             while (cursor.moveToNext() && output.size < 3000) {
                 val id = cursor.getLong(idIndex)
                 val path = if (folderIndex >= 0) cursor.getString(folderIndex).orEmpty() else ""
@@ -104,7 +111,10 @@ internal object MediaLibrary {
                 output += DeviceMedia(ContentUris.withAppendedId(collection, id),
                     cursor.getString(titleIndex) ?: "Mídia", folder, image,
                     if (durationIndex >= 0) cursor.getLong(durationIndex).coerceAtLeast(0L) else 0L,
-                    cursor.getLong(dateIndex))
+                    cursor.getLong(dateIndex),
+                    if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) cursor.getLong(sizeIndex).takeIf { it > 0 } else null,
+                    if (widthIndex >= 0) cursor.getInt(widthIndex).takeIf { it > 0 } else null,
+                    if (heightIndex >= 0) cursor.getInt(heightIndex).takeIf { it > 0 } else null)
             }
         }
         return output
@@ -338,6 +348,14 @@ internal fun DeviceMediaBrowser(
                 }
             }
             if (allowMultiple && selected.isNotEmpty()) {
+                val selectedEntries = entries.filter { it.uri.toString() in selected }
+                val knownBytes = selectedEntries.sumOf { it.sizeBytes ?: 0L }
+                val unknownCount = selected.size - selectedEntries.count { it.sizeBytes != null }
+                val sizeSummary = if (unknownCount == 0) galleryFileSize(knownBytes)
+                    else if (knownBytes > 0L) "${galleryFileSize(knownBytes)} + $unknownCount sem tamanho"
+                    else "Tamanho indisponível"
+                Text("Total selecionado: $sizeSummary", Modifier.padding(horizontal = 12.dp),
+                    style = MaterialTheme.typography.labelMedium)
                 if (compilation) {
                     val selectedMs = entries.filter { it.uri.toString() in selected }.sumOf { it.durationMs.coerceAtLeast(0L) }
                     Text("${selected.size} vídeos · ${compilationDuration(selectedMs)} estimados", Modifier.padding(horizontal = 12.dp))
@@ -421,5 +439,13 @@ private fun MediaThumbnail(item: DeviceMedia, selectionOrder: Int?, onClick: () 
         Text(item.name, modifier = Modifier.padding(horizontal = 5.dp, vertical = 4.dp),
             style = MaterialTheme.typography.labelSmall, maxLines = 1,
             overflow = TextOverflow.Ellipsis)
+        if (!item.isImage) {
+            val resolution = if (item.width != null && item.height != null) "${item.width} × ${item.height}" else "Resolução indisponível"
+            Text(resolution, Modifier.padding(horizontal = 5.dp),
+                style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(item.sizeBytes?.let(::galleryFileSize) ?: "Tamanho indisponível",
+                Modifier.padding(start = 5.dp, end = 5.dp, bottom = 5.dp),
+                style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
