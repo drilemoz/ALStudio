@@ -118,5 +118,30 @@ internal fun ProjectPublicationScreen(
             }
         }
         if (copied) Text("Descrição e hashtags copiadas.", style = MaterialTheme.typography.labelSmall)
+        HorizontalDivider()
+        Text("Capítulos para YouTube", style = MaterialTheme.typography.titleMedium)
+        val chapters = remember(project.clips) {
+            YouTubeChapters.generate(project.clips.map { it.title to it.durationMs })
+        }
+        var chaptersCopied by remember(project.id, chapters) { mutableStateOf(false) }
+        Text("Gerados pela ordem e duração dos clipes aparados. Cortes próximos são agrupados para manter capítulos de pelo menos 10 segundos. Copie separadamente da descrição curta.",
+            style = MaterialTheme.typography.bodySmall)
+        if (chapters.isEmpty()) {
+            Text("O projeto ainda não permite três capítulos de pelo menos 10 segundos.",
+                style = MaterialTheme.typography.bodySmall)
+        } else {
+            OutlinedTextField(value = chapters.joinToString("\n"), onValueChange = {},
+                readOnly = true, modifier = Modifier.fillMaxWidth(), label = { Text("${chapters.size} capítulos") },
+                minLines = 3, maxLines = 8)
+            OutlinedButton(onClick = {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                clipboard?.setPrimaryClip(ClipData.newPlainText("Capítulos YouTube", chapters.joinToString("\n")))
+                chaptersCopied = clipboard != null
+            }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.ContentCopy, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text(if (chaptersCopied) "Capítulos copiados" else "Copiar capítulos")
+            }
+        }
     }
 }

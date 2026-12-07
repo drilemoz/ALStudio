@@ -7,10 +7,16 @@ internal object SubtitleFileExport {
         TXT("txt", "text/plain");
 
         fun fileName(projectTitle: String): String {
+            return baseName(projectTitle) + ".$extension"
+        }
+        fun hasExpectedExtension(name: String): Boolean = name.endsWith(".$extension", ignoreCase = true)
+    }
+
+    fun baseName(projectTitle: String): String {
             val clean = projectTitle.map { ch ->
                 if (ch.isISOControl() || ch in "/\\:*?\"<>|") '_' else ch
             }.joinToString("").trim().trimEnd('.')
-            val stem = if (hasExpectedExtension(clean)) clean.dropLast(extension.length + 1) else clean
+            val stem = clean.replace(Regex("(?i)(\\.(srt|txt))+$"), "")
             // Leave room for the extension on providers with a 255-byte filename limit.
             val base = StringBuilder()
             var bytes = 0
@@ -20,9 +26,7 @@ internal object SubtitleFileExport {
                 if (bytes > 250) break
                 base.append(part)
             }
-            return base.toString().trim().trimEnd('.').ifBlank { "Meu vídeo" } + ".$extension"
-        }
-        fun hasExpectedExtension(name: String): Boolean = name.endsWith(".$extension", ignoreCase = true)
+            return base.toString().trim().trimEnd('.').ifBlank { "Meu vídeo" }
     }
 
     private fun time(ms: Long): String {

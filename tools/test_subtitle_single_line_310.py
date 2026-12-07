@@ -24,8 +24,8 @@ assert 'showAll = true' not in read('SubtitleScreen')
 assert 'SubtitleExportDialog(' in read('SubtitleScreen')
 dialog = read('SubtitleExportDialog')
 assert 'Row(Modifier.fillMaxWidth()' in dialog and dialog.count('FilterChip(selected =') == 2
-assert all(action in dialog for action in ('SRT em Downloads', 'Escolher destino', 'Fechar'))
-assert 'onChooseDestination(format)' in dialog and 'onSaveSrtToDownloads' in dialog
+assert all(action in dialog for action in ('Nome do arquivo (sem extensão)', 'Salvar', 'Fechar', 'Download/ALStudio/'))
+assert 'onSave(format, name)' in dialog and 'format.fileName(name)' in dialog
 proofread = read('SubtitleProofreadDialog')
 assert 'color = MaterialTheme.colorScheme.errorContainer' in proofread
 assert 'GeminiRecoveryFeedback(recovery)' in proofread

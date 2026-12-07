@@ -13,12 +13,12 @@ assert 'TXT("txt", "text/plain")' in export
 assert 'append(time(cue.startMs)).append(" --> ").append(time(cue.endMs))' in export
 assert 'fun render(cues: List<SubtitleCue>)' in export
 assert 'val text = SubtitleFileExport.render(cues)' in writer
-assert 'ActivityResultContracts.CreateDocument(SubtitleFileExport.Format.SRT.mimeType)' in screen
-assert 'ActivityResultContracts.CreateDocument(SubtitleFileExport.Format.TXT.mimeType)' in screen
+assert 'ActivityResultContracts.CreateDocument' not in screen
+assert 'saveSubtitleFile(format, name)' in screen
 assert 'Importar SRT ou TXT com horários' in screen and 'EditFeatures.parseSrt(content)' in screen
 assert 'MediaStore.Downloads.EXTERNAL_CONTENT_URI' in writer and 'IS_PENDING' in writer
 assert 'if (!published) runCatching { resolver.delete(uri, null, null) }' in writer
-assert 'hasExpectedExtension(actual)' in writer and 'hasExpectedExtension(actual)' in screen
+assert 'hasExpectedExtension(actual)' in writer
 assert 'GeminiRecoveryFeedback(recovery)' in proof and 'recovery.track' in proof
 assert 'DiagnosticRecorder.subtitleCloudFailure("proofread", info)' in proof
 assert 'using.id, "subtitle_proofread"' in proof

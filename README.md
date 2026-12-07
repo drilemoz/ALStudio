@@ -1,3 +1,15 @@
+# ALStudio · versão 0.1.356 — Exportação direta de legendas
+
+SRT e TXT salvos em Download/ALStudio com nome editável sem extensão; sufixo automático e normalização de extensões repetidas. MediaStore nas APIs 29+, permissão de escrita restrita às APIs 26–28. Preserva tempos e evita sobrescrever arquivos. SDK 36, versionCode 357 e cinco APKs mantidos. Compilação Android pendente.
+
+# ALStudio · versão 0.1.355 — Recuperação de temporários e correção do CI
+
+Corrige o contrato antigo da tela de exportação apontado no workflow 9, preservando as configurações de projeto. Limpa temporários de renderização órfãos uma vez por processo, antes da primeira criação do exportador. Não retoma MP4 parcial nem recupera publicação interrompida no MediaStore. SDK 36, versionCode 356, assinatura e cinco APKs mantidos. Compilação Android pendente.
+
+# ALStudio · versão 0.1.354 — Capítulos para YouTube
+
+Capítulos locais na tela Descrição e hashtags, gerados pelos cortes dos clipes, com início 00:00, mínimo de três capítulos e dez segundos por capítulo. Cortes próximos são agrupados; nomes vêm dos arquivos. Cópia separada do limite de 100 caracteres dos Shorts. SDK 36, versionCode 355, atualizador por ABI e cinco APKs preservados. Build Android pendente.
+
 # ALStudio · versão 0.1.353 — Atualização por arquitetura
 
 O atualizador identifica as ABIs do APK instalado e do processo Android, prefere a variante específica arm32, arm64, x86 ou x86_64 e usa universal como alternativa. Para instalações universais, prioriza a ABI do processo. Exibe a variante real; mantém SHA-256, validação de pacote e versão e instalação consentida. Workflow já gera e verifica cinco APKs; sem alteração da assinatura. SDK 36, versionCode 354. Capítulos automáticos adiados para a próxima etapa. Build e publicação ainda não verificados nesta versão.

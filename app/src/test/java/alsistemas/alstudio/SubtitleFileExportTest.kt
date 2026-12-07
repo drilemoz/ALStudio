@@ -14,6 +14,12 @@ class SubtitleFileExportTest {
         assertEquals("Segundo",cues.first().text)
     }
 
+    @Test fun removesRepeatedOrOtherSubtitleExtensions() {
+        assertEquals("Piada", SubtitleFileExport.baseName("Piada.SRT.txt"))
+        assertEquals("Piada.srt", SubtitleFileExport.Format.SRT.fileName("Piada.txt.srt"))
+        assertEquals("Piada.txt", SubtitleFileExport.Format.TXT.fileName("Piada.SRT"))
+        assertEquals("Meu vídeo.srt", SubtitleFileExport.Format.SRT.fileName(".srt"))
+    }
     @Test fun invalidCuesAreSkipped() {
         val actual=SubtitleFileExport.render(listOf(SubtitleCue(text="Invalida", startMs=10,endMs=10)))
         assertEquals("",actual)

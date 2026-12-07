@@ -12,22 +12,39 @@ import androidx.annotation.RequiresApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.io.File
 
-/** Grava UTF-8. O provedor escolhido pelo usuário ainda pode decidir o nome final do documento. */
+/** Grava UTF-8 na pasta pública Download/ALStudio. */
 internal object SubtitleDocumentWriter {
-    val canSaveDownloads: Boolean get() = Build.VERSION.SDK_INT >= 29
 
     suspend fun save(context: Context, cues: List<SubtitleCue>, format: SubtitleFileExport.Format,
-        projectTitle: String, destination: Uri?, inDownloads: Boolean): String? = withContext(Dispatchers.IO) {
+        projectTitle: String): String = withContext(Dispatchers.IO) {
         val text = SubtitleFileExport.render(cues)
         require(text.isNotEmpty()) { "Sem legendas válidas para exportar." }
-        val resolver = context.contentResolver
-        if (inDownloads && Build.VERSION.SDK_INT >= 29) {
-            return@withContext saveDownloads(resolver, format, format.fileName(projectTitle), text)
+        val name = format.fileName(projectTitle)
+        if (Build.VERSION.SDK_INT >= 29) saveDownloads(context.contentResolver, format, name, text)
+        else saveLegacy(format, name, text)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun saveLegacy(format: SubtitleFileExport.Format, name: String, text: String): String {
+        val folder = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "ALStudio")
+        if (!folder.isDirectory && !folder.mkdirs()) throw IOException("Pasta Downloads indisponível.")
+        val stem = SubtitleFileExport.baseName(name)
+        var candidate = File(folder, name)
+        var index = 1
+        while (!candidate.createNewFile()) {
+            if (index > 9999) throw IOException("Muitos arquivos com o mesmo nome.")
+            candidate = File(folder, format.fileName("${stem.take(60)} ($index)"))
+            index++
         }
-        val uri = requireNotNull(destination)
-        write(resolver, uri, text)
-        displayName(resolver, uri)
+        try {
+            candidate.writeText(text, Charsets.UTF_8)
+            return candidate.name
+        } catch (failure: Exception) {
+            candidate.delete()
+            throw failure
+        }
     }
 
     private fun displayName(resolver: ContentResolver, uri: Uri): String? = runCatching {

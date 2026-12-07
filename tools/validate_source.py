@@ -1041,7 +1041,7 @@ remote=(app_files/'GeminiSubtitleClient.kt').read_text()
 parser=(app_files/'GeminiSubtitleParser.kt').read_text()
 auto_ui=(app_files/'AutoSubtitleScreen.kt').read_text()
 assert 'preset.shadowOffsetDp ?: cue.shadowOffsetDp' in styles
-assert 'SubtitleFileExport.Format.SRT' in screen and 'SubtitleFileExport.Format.TXT' in screen
+assert all('SubtitleFileExport.Format.' + fmt in (app_files/'SubtitleExportDialog.kt').read_text() for fmt in ('SRT', 'TXT'))
 assert 'deleteAllConfirm' in screen and 'deletedSnapshot' in screen
 assert 'RoundedCornerShape(8.dp)' in screen and 'SubtitleActionIcon' in screen
 transcription_request=(app_files/'GeminiTranscriptionRequest.kt').read_text()

@@ -24,7 +24,10 @@ assert s.index('Surface(shadowElevation=8.dp') < s.index('if(framingHelpExpanded
 assert 'navigationBarsPadding()' in s and 'Button(onClick={' in s
 assert 'exportVm.start(p, quality, safeName, bitratePreset, destination, frameMode, balanceClipAudio)' in s
 assert 'ExportBitratePreset.values().forEach' in s
-assert 'ExportDestination.ORIGINAL.name' in s and 'VerticalFrameMode.FIT.name' in s
+mode = (r/'app/src/main/java/alsistemas/alstudio/PreviewOutputMode.kt').read_text()
+assert 'val destination = p.outputDestination' in s and 'val frameMode = p.outputFrameMode' in s
+assert 'ExportDestination.ORIGINAL.name' in mode and 'VerticalFrameMode.FIT.name' in mode
+assert 'onOutputChange(destination.name, VerticalFrameMode.FIT.name)' in s
 assert 'exportVm.savedVideo' not in s or 'VideoSavedDialog(' in s
 assert 'Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP' in e and 'Presentation.LAYOUT_SCALE_TO_FIT' in e
 assert 'fun dimensions(' in p and 'fun recommendedBitrate(' in p

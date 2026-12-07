@@ -16,11 +16,20 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.353"
-    const val VERSION_CODE = 354
+    const val VERSION_NAME = "0.1.356"
+    const val VERSION_CODE = 357
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.356", listOf(
+            ReleaseFeature("subtitle-download-356", "Legendas em Downloads", "Escolha SRT ou TXT, digite apenas o nome e salve automaticamente em Download/ALStudio.", "download")
+        )),
+        ReleaseSummary("0.1.355", listOf(
+            ReleaseFeature("export-recovery-355", "Limpeza de exportações interrompidas", "Remove temporários de renderizações interrompidas ao iniciar um novo processo e corrige regressões do CI.", "film")
+        )),
+        ReleaseSummary("0.1.354", listOf(
+            ReleaseFeature("chapters-354", "Capítulos para YouTube", "Copie capítulos gerados pela ordem e duração dos clipes.", "film")
+        )),
         ReleaseSummary("0.1.353", listOf(
             ReleaseFeature("update-abi-353", "Atualização por arquitetura", "O atualizador prioriza o APK compatível com a instalação, com alternativa universal.", "download")
         )),

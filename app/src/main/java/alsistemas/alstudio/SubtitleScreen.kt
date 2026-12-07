@@ -459,40 +459,31 @@ internal fun SubtitleScreen(p:VideoProject,back:()->Unit,update:(VideoProject)->
     var exportMenu by remember(p.id) { mutableStateOf(false) }
     var exportingSubtitles by remember(p.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    fun saveSubtitleFile(format: SubtitleFileExport.Format, uri: android.net.Uri? = null,
-        inDownloads: Boolean = false) {
-        if (exportingSubtitles || (uri == null && !inDownloads)) return
+    fun saveSubtitleFile(format: SubtitleFileExport.Format, name: String) {
+        if (exportingSubtitles) return
         val snapshot = p.subtitles.toList()
         exportingSubtitles = true
         scope.launch {
             try {
-                val actual = SubtitleDocumentWriter.save(context, snapshot, format, p.title, uri, inDownloads)
-                status = when {
-                    actual == null -> "Legendas com horários exportadas (${format.name})."
-                    !format.hasExpectedExtension(actual) ->
-                        "Salvo como $actual. O destino mudou a extensão, mas os horários continuam no arquivo. " +
-                            "Renomeie para .${format.extension}." +
-                            (if (SubtitleDocumentWriter.canSaveDownloads && format == SubtitleFileExport.Format.SRT)
-                                " Você também pode salvar o SRT direto em Downloads." else "")
-                    inDownloads -> "Salvo em Downloads/ALStudio · $actual"
-                    else -> "Legendas com horários exportadas · $actual"
-                }
+                val actual = SubtitleDocumentWriter.save(context, snapshot, format, name)
+                status = "Salvo em Download/ALStudio/$actual"
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 DiagnosticRecorder.action("subtitles", "subtitle_export_failed")
-                status = "Não foi possível exportar as legendas. Escolha outro destino."
+                status = "Não foi possível salvar em Download/ALStudio. Confira o espaço e as permissões."
             } finally {
                 exportingSubtitles = false
             }
         }
     }
-    val srtExporter = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument(SubtitleFileExport.Format.SRT.mimeType)
-    ) { uri -> saveSubtitleFile(SubtitleFileExport.Format.SRT, uri) }
-    val txtExporter = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument(SubtitleFileExport.Format.TXT.mimeType)
-    ) { uri -> saveSubtitleFile(SubtitleFileExport.Format.TXT, uri) }
+    var pendingSubtitleSave by remember(p.id) { mutableStateOf<Pair<SubtitleFileExport.Format, String>?>(null) }
+    val subtitleStoragePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val pending = pendingSubtitleSave
+        pendingSubtitleSave = null
+        if (granted && pending != null) saveSubtitleFile(pending.first, pending.second)
+        else if (!granted) status = "Permissão de armazenamento necessária para salvar em Download/ALStudio."
+    }
     // Deve preceder o callback do importador, que limpa a busca após importar SRT.
     var searchQuery by remember(p.id) { mutableStateOf("") }
     var pendingImport by remember(p.id) { mutableStateOf<List<SubtitleCue>?>(null) }
@@ -960,18 +951,14 @@ internal fun SubtitleScreen(p:VideoProject,back:()->Unit,update:(VideoProject)->
             "Use Editar todas para aplicar a mesma posição às demais.")},
         confirmButton={TextButton(onClick={helpPosition=false}) {Text("Entendi")}})
     if (exportMenu) SubtitleExportDialog(
-        onClose = { exportMenu = false },
-        canSaveDownloads = SubtitleDocumentWriter.canSaveDownloads,
-        onChooseDestination = { format ->
+        onClose = { exportMenu = false }, projectTitle = p.title,
+        onSave = { format, name ->
             exportMenu = false
-            when (format) {
-                SubtitleFileExport.Format.SRT -> srtExporter.launch(format.fileName(p.title))
-                SubtitleFileExport.Format.TXT -> txtExporter.launch(format.fileName(p.title))
-            }
-        },
-        onSaveSrtToDownloads = {
-            exportMenu = false
-            saveSubtitleFile(SubtitleFileExport.Format.SRT, inDownloads = true)
+            if (android.os.Build.VERSION.SDK_INT < 29 &&
+                androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                pendingSubtitleSave = format to name
+                subtitleStoragePermission.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            } else saveSubtitleFile(format, name)
         })
     if(deleteAllConfirm) AlertDialog(onDismissRequest={deleteAllConfirm=false},
         title={Text("Apagar todas as legendas?")},

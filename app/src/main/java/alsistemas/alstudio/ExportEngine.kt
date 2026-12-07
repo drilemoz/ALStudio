@@ -158,6 +158,7 @@ class PipCompositor(private val overlays: List<Overlay>) : VideoCompositorSettin
 
 @OptIn(UnstableApi::class)
 class ExportEngine(private val context: Context) {
+    init { ExportOrphanCleanup.oncePerProcess(context.cacheDir) }
     private var transformer: Transformer? = null
     private var tempFile: File? = null
     private var preparingVisuals: Job? = null
