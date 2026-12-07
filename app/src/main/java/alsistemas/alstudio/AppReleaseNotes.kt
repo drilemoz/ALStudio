@@ -16,11 +16,21 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.369"
-    const val VERSION_CODE = 370
+    const val VERSION_NAME = "0.1.373"
+    const val VERSION_CODE = 374
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.373", listOf(ReleaseFeature("library-373", "Biblioteca privada de PiPs", "Guarda mídias reutilizáveis, recorta margens e oferece tamanhos predefinidos.", "check"))),
+        ReleaseSummary("0.1.372", listOf(
+            ReleaseFeature("proofread-batches-372", "Revisão de legendas otimizada", "Limita a seleção de cada lote e aplica as correções em uma única passagem.", "check")
+        )),
+        ReleaseSummary("0.1.371", listOf(
+            ReleaseFeature("subtitle-segment-371", "Frases mais completas", "Mantém a última palavra junto da frase quando os limites permitem, preservando tempos e locutores.", "check")
+        )),
+        ReleaseSummary("0.1.370", listOf(
+            ReleaseFeature("subtitle-auto-proofread-370", "Revisão automática de legendas", "Gemini revisa ortografia preservando os horários e a transcrição original em caso de falha.", "check")
+        )),
         ReleaseSummary("0.1.369", listOf(
             ReleaseFeature("gallery-metadata-369", "Detalhes dos vídeos", "Exibe resolução, tamanho individual e total selecionado na galeria.", "film")
         )),

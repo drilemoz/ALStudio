@@ -17,11 +17,11 @@ internal object SubtitleProofreadPolicy {
 
     fun batch(cues: List<SubtitleCue>, from: Int): List<SubtitleCue> {
         var remaining = MAX_TEXT
-        return cues.drop(from.coerceAtLeast(0)).filter { it.text.isNotBlank() }
+        return cues.asSequence().drop(from.coerceAtLeast(0)).filter { it.text.isNotBlank() }
             .take(MAX_CUES).takeWhile {
                 remaining -= it.text.length
                 remaining >= 0
-            }
+            }.toList()
     }
 
     fun prompt(cues: List<SubtitleCue>): String {

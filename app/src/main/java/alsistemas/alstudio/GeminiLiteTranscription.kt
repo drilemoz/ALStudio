@@ -14,7 +14,8 @@ internal object GeminiLiteTranscription {
     fun body(input: JSONObject, durationMs: Long, sample: Boolean = false): JSONObject {
         val language = if (sample) "Mantenha a fala em português do Brasil." else "Mantenha o idioma original da fala."
         val instruction = "Transcreva somente a fala do áudio, sem resumir ou traduzir. $language " +
-            "Use frases curtas em ordem, com até $MAX_LINE caracteres e sem quebras de linha. " +
+            "Corrija ortografia, acentuação, pontuação e concordância inequívoca no idioma original. Preserve gírias, expressões regionais, números, nomes e o sentido das piadas. Não parafraseie. " +
+            "Use frases curtas em ordem, com até $MAX_LINE caracteres e sem quebras de linha. Evite deixar uma palavra isolada no fim de uma frase; mantenha unidades de sentido juntas quando couberem, sem unir falas de pessoas diferentes nem atravessar pausas longas. " +
             "Estime o início e o fim de cada frase em milissegundos inteiros a partir do começo do áudio. " +
             "Use startMs inclusivo e endMs exclusivo, de 0 a $durationMs, sem sobreposição. " +
             "Não invente fala durante o silêncio. Sem fala, devolva segments vazio."

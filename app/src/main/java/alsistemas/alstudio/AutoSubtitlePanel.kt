@@ -97,7 +97,8 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
     size: Int, onSize: (Int) -> Unit, replace: Boolean, onReplace: (Boolean) -> Unit,
     project: VideoProject, range: SubtitleSpeechRange, decisions: Map<String, String>, names: Map<String, String>,
     onDecision: (String, String) -> Unit, onName: (String, String) -> Unit,
-    onNew: () -> Unit, onRedo: () -> Unit, onEdit: (SubtitleCue) -> Unit) {
+    onNew: () -> Unit, onRedo: () -> Unit, onEdit: (SubtitleCue) -> Unit,
+    onMerge: (SubtitleCue) -> Unit = {}) {
     var appearanceOpen by remember { mutableStateOf(false) }
     LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
@@ -137,6 +138,9 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
                     Text("${formatPipMs(cue.startMs)} – ${formatPipMs(cue.endMs)}" +
                         if (cue.id in review) " · Confira o karaokê" else "",
                         style = MaterialTheme.typography.labelSmall)
+                    val next = results.getOrNull(results.indexOf(cue) + 1)
+                    if (next != null && cue.speakerId == next.speakerId && cue.endMs <= next.startMs)
+                        TextButton(onClick = { onMerge(cue) }) { Text("Unir à próxima") }
                 }
             }
         }

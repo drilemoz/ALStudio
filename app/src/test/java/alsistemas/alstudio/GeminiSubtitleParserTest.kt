@@ -73,4 +73,17 @@ class GeminiSubtitleParserTest {
         assertNull(GeminiSubtitleParser.parse(response,1000).single().speakerId)
     }
 
+    @Test fun keepsFinalWordWithQuestionWhenWithinSafeLimits() {
+        val tokens = listOf("Qual", "o", "tipo", "de", "mulher", "que", "você", "prefere?")
+        // 400 ms por palavra, sem pausa longa.
+        val compact = tokens.mapIndexed { i, word ->
+            val start = java.math.BigDecimal(i * 400).movePointLeft(3).toPlainString()
+            val end = java.math.BigDecimal(i * 400 + 300).movePointLeft(3).toPlainString()
+            """{"type":"word_info","text":"$word","start_offset":"${start}s","end_offset":"${end}s"}"""
+        }.joinToString(",")
+        val cues = GeminiSubtitleParser.parse(JSONObject("""{"steps":[{"content":[{"annotations":[$compact]}]}]}"""), 4000)
+        assertEquals(tokens.joinToString(" "), cues.single().text)
+        assertEquals(8, cues.single().wordTimings.size)
+        assertEquals(3100L, cues.single().endMs)
+    }
 }

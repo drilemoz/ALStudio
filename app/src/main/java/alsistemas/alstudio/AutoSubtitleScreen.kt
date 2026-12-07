@@ -200,8 +200,20 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
                 val usedModel = if (cloud) geminiRecovery.trace?.attempts?.lastOrNull()?.model
                     ?: SUBTITLE_GEMINI_MODEL else null
                 val usedLite = usedModel == GeminiLiteTranscription.MODEL
+                var proofreadFailed = false
+                val reviewed = if (cloud && !align && !usedLite && generated.isNotEmpty()) {
+                    try {
+                        val key = withContext(Dispatchers.IO) { geminiStore.read() ?: error("Chave ausente") }
+                        geminiClient.proofreadTranscript(generated, key, report)
+                    } catch (cancel: CancellationException) {
+                        throw cancel
+                    } catch (_: Exception) {
+                        proofreadFailed = true
+                        generated
+                    }
+                } else generated
                 val actual = SubtitleSpeechRange(source.offsetMs, source.offsetMs + source.project.durationMs)
-                val placed = SubtitleSpeechDraft.place(generated, source.offsetMs, actual)
+                val placed = SubtitleSpeechDraft.place(reviewed, source.offsetMs, actual)
                 var verifiedAlignment = false
                 val combined = when {
                     align && usedLite -> original
@@ -245,6 +257,7 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
                         else if (partial) "Trecho atualizado. As outras legendas foram mantidas."
                         else "${combined.size} legendas geradas. Revise antes de aplicar."
                     if (usedLite) message += " ${GeminiLiteTranscription.NOTICE}"
+                    if (proofreadFailed) message += " Revisão ortográfica indisponível; texto original mantido."
                     if (usedModel != null) {
                         val state = SubtitleCheckpointSource(draftTrack, draftRange.startMs, draftRange.endMs, needsReview)
                         val stored = withContext(Dispatchers.IO) {
@@ -435,7 +448,22 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
                             onName = { id, name -> voiceNames = voiceNames + (id to name) },
                             onNew = { page = AutoSubtitleRoute.SETUP; message = ""; showDetails = false },
                             onRedo = { page = AutoSubtitleRoute.REDO },
-                            onEdit = { cue -> selectedCueId = cue.id; cueText = cue.text; page = AutoSubtitleRoute.CUE })
+                            onEdit = { cue -> selectedCueId = cue.id; cueText = cue.text; page = AutoSubtitleRoute.CUE },
+                            onMerge = { cue ->
+                                val index = results.indexOfFirst { it.id == cue.id }
+                                val next = results.getOrNull(index + 1)
+                                if (index >= 0 && next != null && cue.speakerId == next.speakerId && cue.endMs <= next.startMs) {
+                                    val complete = SubtitleWordEffects.hasIndividualTimes(cue) && SubtitleWordEffects.hasIndividualTimes(next) &&
+                                        cue.wordTimings.size + next.wordTimings.size <= 100
+                                    val offset = SubtitleWordEffects.wordRanges(cue.text).size
+                                    val merged = cue.copy(text = cue.text.trimEnd() + " " + next.text.trimStart(), endMs = next.endMs,
+                                        wordTimings = if (complete) cue.wordTimings + next.wordTimings else emptyList(),
+                                        wordColors = cue.wordColors + next.wordColors.map { it.copy(index = it.index + offset) })
+                                    results = results.toMutableList().apply { set(index, merged); removeAt(index + 1) }
+                                    val reviewMerged = !complete || cue.id in needsReview || next.id in needsReview
+                                    needsReview = (needsReview - next.id - cue.id) + (if (reviewMerged) setOf(cue.id) else emptySet())
+                                }
+                            })
                         AutoSubtitleRoute.CUE -> activeCue?.let { cue ->
                             AutoSubtitleCueReview(project, cue, cueText, { cueText = it },
                                 sources.firstOrNull { it.id == draftTrack }, draftRange,
@@ -495,7 +523,7 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("O app envia apenas o áudio da fonte e do trecho selecionados. O vídeo não é enviado.")
             Text("Identificar vozes sugere quem falou cada trecho. Revise os personagens antes de aplicar.")
-            Text("Só envia áudio ao Gemini. Se o Transcribe falhar por cota ou disponibilidade, pode tentar Flash-Lite uma vez.")
+            Text("Envia o áudio ao Gemini. Após o Transcribe, revisa o texto automaticamente em chamadas adicionais que podem consumir cota. Se a revisão falhar, mantém a transcrição original. Se o Transcribe falhar por cota ou disponibilidade, pode tentar Flash-Lite uma vez.")
             Text("Se for necessário usar o Flash-Lite, os horários serão aproximados por frase e as vozes não serão identificadas.")
             Text("A consulta pode consumir cota. Tentativas com falha de conexão não serão repetidas automaticamente.")
             GeminiUsageHint("legendas automáticas", durationMs = effectiveRange.durationMs,

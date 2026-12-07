@@ -64,7 +64,8 @@ internal object ProjectMediaCopies {
             val privateImage = parts.firstOrNull() == "project_images" && kind == Kind.IMAGE
             val privateCopy = parts.size == 4 && parts[0] == "project_media" &&
                 parts[1].matches(Regex("[A-Za-z0-9_-]{1,64}")) && parts[2] == kind.name.lowercase()
-            if ((privateImage || privateCopy) && ProjectMediaAvailability.canOpen(context, uri.toString()))
+            val libraryCopy = parts.size == 2 && parts[0] == "overlay_library" && kind != Kind.AUDIO
+            if ((privateImage || privateCopy || libraryCopy) && ProjectMediaAvailability.canOpen(context, uri.toString()))
                 return true
         }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || uri.scheme != "content") return false

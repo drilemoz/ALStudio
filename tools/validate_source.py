@@ -52,7 +52,7 @@ assert 'Modifier.weight(1f).height(58.dp)' in ui  # v0.1.199: controles PiP comp
 assert 'options.chunked(2)' not in (root/'app/src/main/java/alsistemas/alstudio/PipScreen.kt').read_text() and 'AnimatedVisibility(' not in ui
 assert 'PipPopup(' not in ui and 'AlertDialog(' in ui
 pip_screen = (root/'app/src/main/java/alsistemas/alstudio/PipScreen.kt').read_text()
-assert pip_screen.count('resize(it, pip.fitMode)') == 2, 'Slider e tamanho manual devem aplicar o ajuste de escala'
+assert 'resize(it, pip.fitMode)' in pip_screen and 'resize(percent / 100f, pip.fitMode)' in pip_screen, 'Slider e lista devem aplicar o ajuste de escala'
 assert 'OverlayEditorLogic.editedScale(request, mode)' in pip_screen
 assert 'onChange(layer.copy(scale = scale, fitMode = mode' in pip_screen
 assert 'onChange(pip.copy(muted = ' in pip_screen

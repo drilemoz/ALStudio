@@ -12,7 +12,7 @@ assert 'OverlayPlacement.MAX_PIPS' in main and 'Mais opções do PiP selecionado
 assert 'Trocar mídia' in main and 'Som do PiP' in main
 assert 'Opacidade do PiP' not in main and 'Opacidade do PiP' in panel
 assert 'LayerOptionRow(label, value, expanded == key)' in panel
-assert 'if (expanded == key)' in panel and 'parsePercentage(manual)' in panel
+assert 'if (expanded == key)' in panel and 'Escolher tamanho' in panel and 'resize(percent / 100f, pip.fitMode)' in panel
 assert 'PipTimePresets.clipPeriods' in panel and 'RangeSlider(' in panel
 assert 'OverlayEditorLogic.quickPreset' in panel
 assert 'pointerInput(pip.uri, canvasW, canvasH)' in read('EditorTimelineUi.kt')

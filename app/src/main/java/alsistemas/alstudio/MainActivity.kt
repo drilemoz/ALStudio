@@ -363,7 +363,8 @@ internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolea
             screen = "audio"
         }
     }
-    val overlayPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    var overlayLibraryOpen by rememberSaveable { mutableStateOf(false) }
+    fun loadOverlay(uri: Uri?) {
         if (uri != null) {
             val origin = MediaTaskOrigin(project?.id.orEmpty(), screen, mediaAction)
             val initialProject = project
@@ -388,6 +389,10 @@ internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolea
             }
         }
     }
+    val overlayPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> loadOverlay(uri) }
+    if (overlayLibraryOpen) PrivateOverlayLibraryDialog(onDismiss = { overlayLibraryOpen = false }, onUse = { uri ->
+        overlayLibraryOpen = false; loadOverlay(uri)
+    })
     fun back() {
         if (screen == "whats_new" && !whatsNewSeen.markViewed()) {
             android.widget.Toast.makeText(context, "Não foi possível registrar a leitura das novidades",
@@ -608,6 +613,10 @@ internal fun diagnosticPlayer(context: android.content.Context, pipVideo: Boolea
                         val (updated, nextSelected) = OverlayOperations.remove(current, id)
                         write(updated)
                         selectedOverlayId = nextSelected
+                    },
+                    chooseLibrary = { replace ->
+                        mediaAction = if (replace) "replace" else "add"
+                        overlayLibraryOpen = true
                     },
                     choose = { replace ->
                         if (!replace && current.overlays.size >= OverlayPlacement.MAX_PIPS) {

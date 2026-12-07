@@ -1,3 +1,19 @@
+# ALStudio · versão 0.1.373 — Biblioteca privada e união de legendas
+
+Biblioteca privada de imagens e vídeos com deduplicação SHA-256, recorte de transparência e fundo branco opcionais, tamanhos em lista. União manual de legendas adjacentes do mesmo locutor; revisão de karaokê necessária. SDK 36, versionCode 374. Compilação Android pendente.
+
+# ALStudio · versão 0.1.372 — Auditoria de legendas
+
+Seleção preguiçosa dos lotes de revisão, aplicação conjunta das correções após todas as respostas válidas, preservando fallback integral e horários. SDK 36, versionCode 373, cinco APKs preservados. Build Android pendente.
+
+# ALStudio · versão 0.1.371 — Segmentação de legendas
+
+Transcribe permite completar a frase com a última palavra quando não há mudança de locutor, pausa longa ou pontuação terminal anterior; máximo de oito palavras, 4,2 segundos e 170 caracteres para essa exceção. Flash-Lite recebe instrução de agrupamento sem alterar validação. Tempos originais preservados. SDK 36, versionCode 372, cinco APKs mantidos. Teste JUnit acrescentado; compilação Android pendente.
+
+# ALStudio · versão 0.1.370 — Revisão ortográfica Gemini
+
+Transcribe conserva horários por palavra; Flash-Lite revisa texto em lotes adicionais após ASR, sem mudar contagem de palavras na revisão automática. Falhas mantêm a transcrição original. Flash-Lite de contingência recebe instrução de revisão na própria transcrição. Alinhamento puro permanece inalterado. Chamadas adicionais podem consumir cota. SDK 36, versionCode 371 e cinco APKs preservados. Build Android pendente. Próxima etapa: segmentação inteligente.
+
 # ALStudio · versão 0.1.369 — Metadados na galeria
 
 Consulta tamanho e dimensões no MediaStore junto aos dados existentes, sem decodificação adicional. Exibe resolução e tamanho por vídeo e soma dos tamanhos conhecidos da seleção; valores ausentes são sinalizados. Mantém ordem, filtros, miniaturas e seletor externo. SDK 36, versionCode 370 e cinco APKs preservados. Compilação Android pendente. Próxima etapa: correção ortográfica Gemini.

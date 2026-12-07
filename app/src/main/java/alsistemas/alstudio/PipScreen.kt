@@ -5,8 +5,6 @@ import kotlin.math.roundToInt
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -29,7 +27,8 @@ import kotlinx.coroutines.delay
 internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -> Unit,
                       back: () -> Unit, onChange: (Overlay) -> Unit,
                       onRemove: (String) -> Unit, choose: (Boolean) -> Unit,
-                      tabs: @Composable () -> Unit = {}) {
+                      tabs: @Composable () -> Unit = {},
+                      chooseLibrary: (Boolean) -> Unit = {}) {
     val context = LocalContext.current
     val pip = p.overlays.firstOrNull { it.id == selectedId } ?: p.overlays.firstOrNull()
     val total = p.durationMs.coerceAtLeast(1L)
@@ -91,9 +90,6 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
         onChange(selected.copy(startAtMs=adjusted.startMs, durationMs=adjusted.durationMs))
         showTimePresets = false
     }
-    var manual by remember(pip?.id) {
-        mutableStateOf(pip?.let { (it.scale * 100f).toInt().toString() } ?: "30")
-    }
     var limited by remember(pip?.id) { mutableStateOf(false) }
     fun resize(request: Float, mode: String) {
         val layer = pip ?: return
@@ -105,11 +101,7 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
         val y = OverlayEditorLogic.position(layer.y, oldH, layer.freePosition)
         onChange(layer.copy(scale = scale, fitMode = mode, freePosition = true,
             x = OverlayEditorLogic.position(x, w, free), y = OverlayEditorLogic.position(y, h, free)))
-        manual = (scale * 100f).roundToInt().toString()
         limited = request > scale
-    }
-    LaunchedEffect(panelVisible, expanded) {
-        if (panelVisible && expanded == "size" && pip != null) manual = (pip.scale * 100f).toInt().toString()
     }
     DisposableEffect(player) { onDispose { player.release() } }
     LaunchedEffect(p.clips) {
@@ -153,6 +145,10 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
                             label = { Text("PiP ${index + 1}", fontSize = 12.sp, maxLines = 1) })
                     }
                 }
+                IconButton(onClick = { player.pause(); chooseLibrary(false) },
+                    enabled = p.overlays.size < OverlayPlacement.MAX_PIPS) {
+                    Icon(Icons.Default.Folder, "Biblioteca de marcas e PiPs")
+                }
                 IconButton(onClick = { player.pause(); choose(false) },
                     enabled = p.overlays.size < OverlayPlacement.MAX_PIPS) {
                     Icon(Icons.Default.Add, "Adicionar PiP")
@@ -167,6 +163,7 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
                             player.pause()
                             choose(true)
                         })
+                        DropdownMenuItem(text = { Text("Trocar pela biblioteca") }, onClick = { optionsVisible = false; player.pause(); chooseLibrary(true) })
                         if (!pip.isImage) DropdownMenuItem(text = { Text("Som do PiP") }, onClick = {
                             optionsVisible = false
                             openPanel("sound")
@@ -294,7 +291,6 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
                         else -> null
                     }
                     LayerOptionRow(label, value, expanded == key) {
-                        if (key == "size" && expanded != key) manual = (pip.scale * 100f).toInt().toString()
                         expanded = if (expanded == key) null else key
                     }
                     if (expanded == key) {
@@ -355,21 +351,13 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
                                         onValueChange = {
                                             resize(it, pip.fitMode)
                                         }, valueRange = .05f..1.50f)
-                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        OutlinedTextField(value = manual, onValueChange = { value ->
-                                            if (value.length <= 3 && value.all(Char::isDigit)) manual = value
-                                        }, modifier = Modifier.weight(1f), singleLine = true,
-                                            label = { Text("Tamanho manual") }, suffix = { Text("%") },
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                            isError = manual.isNotBlank() && OverlayEditorLogic.parsePercentage(manual) == null)
-                                        Button(onClick = {
-                                            OverlayEditorLogic.parsePercentage(manual)?.let {
-                                                resize(it, pip.fitMode)
+                                    var sizesOpen by remember { mutableStateOf(false) }
+                                    Box {
+                                        OutlinedButton(onClick = { sizesOpen = true }) { Text("Escolher tamanho · ${ (pip.scale * 100).roundToInt() }%") }
+                                        DropdownMenu(expanded = sizesOpen, onDismissRequest = { sizesOpen = false }) {
+                                            (listOf(5) + (10..(if (pip.fitMode == OverlayEditorLogic.FILL) 150 else 100) step 10).toList()).forEach { percent ->
+                                                DropdownMenuItem(text = { Text("$percent%") }, onClick = { sizesOpen = false; resize(percent / 100f, pip.fitMode) })
                                             }
-                                        }, enabled = OverlayEditorLogic.parsePercentage(manual) != null) {
-                                            Icon(Icons.Default.Check, null)
-                                            Text(" Usar")
                                         }
                                     }
                                     Text(if (limited) "Ajustado para 100% para caber no vídeo." else

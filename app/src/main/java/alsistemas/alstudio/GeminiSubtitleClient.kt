@@ -252,6 +252,51 @@ internal class GeminiSubtitleClient(context: Context? = null) {
         }
     }
 
+    /** Revisão textual opcional após ASR literal; falhas não invalidam a transcrição. */
+    suspend fun proofreadTranscript(cues: List<SubtitleCue>, key: String,
+        onProgress: suspend (Int?, String) -> Unit): List<SubtitleCue> = withContext(Dispatchers.IO) {
+        val valid = GeminiKeyParser.validate(key)
+        val model = GeminiLiteTranscription.MODEL
+        var offset = 0
+        val acceptedChanges = mutableListOf<SubtitleProofreadPolicy.Change>()
+        val eligible = cues.filter { it.text.isNotBlank() }
+        while (offset < eligible.size) {
+            currentCoroutineContext().ensureActive()
+            val group = SubtitleProofreadPolicy.batch(eligible, offset)
+            if (group.isEmpty()) { offset++; continue }
+            onProgress(null, "Corrigindo ortografia (${offset + 1}/${eligible.size})…")
+            val payload = JSONObject().put("contents", org.json.JSONArray().put(JSONObject()
+                .put("role", "user").put("parts", org.json.JSONArray().put(JSONObject()
+                    .put("text", SubtitleProofreadPolicy.prompt(group)))))
+                .put("generationConfig", JSONObject().put("responseMimeType", "application/json")
+                    .put("maxOutputTokens", 8192).put("thinkingConfig", JSONObject().put("thinkingLevel", "MINIMAL")))
+            val started = System.nanoTime()
+            val response = try { post("models/$model:generateContent", payload, valid) }
+            catch (failure: GeminiHttpException) {
+                usage?.safeRecord(valid, model, "subtitle_proofread", status = "erro_${failure.statusCode}",
+                    latencyMs = (System.nanoTime() - started) / 1_000_000L)
+                throw failure
+            }
+            usage?.safeRecord(valid, model, "subtitle_proofread", response,
+                latencyMs = (System.nanoTime() - started) / 1_000_000L)
+            currentCoroutineContext().ensureActive()
+            val candidate = response.getJSONArray("candidates").getJSONObject(0)
+            require(candidate.getString("finishReason") == "STOP")
+            val parts = candidate.getJSONObject("content").getJSONArray("parts")
+            val answer = (0 until parts.length()).joinToString("") {
+                val part = parts.getJSONObject(it)
+                if (part.optBoolean("thought")) "" else part.optString("text")
+            }
+            // Em revisão automática, não altere a quantidade de palavras: preserva âncoras do ASR.
+            val changes = SubtitleProofreadPolicy.parse(group, JSONObject(answer)).filter {
+                SubtitleWordEffects.wordRanges(it.before.text).size == SubtitleWordEffects.wordRanges(it.after.text).size
+            }
+            acceptedChanges.addAll(changes)
+            offset += group.size
+        }
+        SubtitleProofreadPolicy.apply(cues, acceptedChanges)
+    }
+
     suspend fun transcribe(context: Context, project: VideoProject, key: String,
         withSpeakerLabels: Boolean,
         onProgress: suspend (Int?,String) -> Unit): List<SubtitleCue> = withContext(Dispatchers.IO) {

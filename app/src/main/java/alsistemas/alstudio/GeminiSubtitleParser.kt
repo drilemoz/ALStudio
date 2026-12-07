@@ -80,15 +80,23 @@ internal object GeminiSubtitleParser {
             }
             buffer=mutableListOf()
         }
-        for(word in sorted) {
-            // Nunca misturar palavras de dois locutores em uma única legenda.
-            if(buffer.isNotEmpty() && (word.speakerId != buffer.last().speakerId || buffer.size>=7 ||
-                endsPhrase(buffer.last(), word) ||
-                word.startMs-buffer.last().endMs>750 ||
-                word.endMs-buffer.first().startMs>3600 ||
-                buffer.sumOf { it.text.length+1 } + word.text.length >170)) flush()
-            if(result.size>=600) break
-            buffer+=word
+        for ((index, word) in sorted.withIndex()) {
+            if (buffer.isNotEmpty()) {
+                val previous = buffer.last()
+                val next = sorted.getOrNull(index + 1)
+                val pause = word.startMs - previous.endMs
+                val span = word.endMs - buffer.first().startMs
+                val length = buffer.sumOf { it.text.length + 1 } + word.text.length
+                val endsHere = next == null || next.speakerId != word.speakerId ||
+                    next.startMs - word.endMs > 750L || endsPhrase(word, next)
+                // A última palavra pode completar a frase, sem sacrificar os limites rígidos.
+                val keepTail = endsHere && buffer.size <= 7 && span <= 4200L && length <= 170
+                if (word.speakerId != previous.speakerId || endsPhrase(previous, word) ||
+                    pause > 750L || length > 170 ||
+                    ((buffer.size >= 7 || span > 3600L) && !keepTail)) flush()
+            }
+            if (result.size >= 600) break
+            buffer += word
         }
         flush()
         return result
