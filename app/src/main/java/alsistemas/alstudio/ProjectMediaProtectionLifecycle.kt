@@ -23,13 +23,13 @@ internal fun ProjectMediaProtectionLifecycle(
     val currentSave by rememberUpdatedState(onProtected)
     LaunchedEffect(screen, project?.id, isImporting) {
         val opened = project ?: return@LaunchedEffect
-        if (screen != "editor" || isImporting) return@LaunchedEffect
+        if (screen !in setOf("editor", "narration_mode") || isImporting) return@LaunchedEffect
         currentBusy(true)
         try {
             val updated = withContext(Dispatchers.IO) {
                 ProjectMediaCopies.protectProject(context.applicationContext, opened)
             }
-            if (latestScreen == "editor" && latestProject === opened && updated != opened &&
+            if (latestScreen == screen && latestProject === opened && updated != opened &&
                 currentSave(updated)) {
                 DiagnosticRecorder.mediaProtection("updated")
             }
@@ -38,7 +38,7 @@ internal fun ProjectMediaProtectionLifecycle(
         } catch (failure: Exception) {
             DiagnosticRecorder.mediaProtection("failed")
             DiagnosticRecorder.exception("media_protection", failure)
-            if (latestScreen == "editor" && latestProject === opened) {
+            if (latestScreen == screen && latestProject === opened) {
                 Toast.makeText(context,
                     "Cópia incompleta. Os originais foram preservados; confira o espaço livre.",
                     Toast.LENGTH_LONG).show()

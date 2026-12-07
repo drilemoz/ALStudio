@@ -3,13 +3,13 @@ package alsistemas.alstudio
 /** Rotas e regras de recuperação em um único lugar para todas as ferramentas. */
 internal object EditorNavigation {
     private val routes = setOf(
-        "home", "quick_split", "quick_audio", "edit_audio", "projects", "api_center", "settings", "gemini_settings", "polly_settings", "elevenlabs_settings", "voice_center", "text_to_voice", "general", "backup_settings", "appearance", "about", "whats_new", "diagnostics", "speech_model",
+        "home", "narration_projects", "quick_split", "quick_audio", "edit_audio", "projects", "api_center", "settings", "gemini_settings", "polly_settings", "elevenlabs_settings", "voice_center", "text_to_voice", "general", "backup_settings", "appearance", "about", "whats_new", "diagnostics", "speech_model",
         "editor", "media_repair", "media", "pip", "audio", "voices", "clip_audio", "trim", "transition", "subtitles",
-        "watermark", "publication", "export", "autosubtitle", "narration", "narration_voices", "narration_script"
+        "watermark", "publication", "export", "autosubtitle", "narration", "narration_voices", "narration_script", "narration_mode"
     )
     private val projectRoutes = setOf(
         "editor", "media_repair", "pip", "audio", "voices", "clip_audio", "trim", "transition", "subtitles", "watermark",
-        "publication", "export", "autosubtitle", "narration", "narration_voices", "narration_script"
+        "publication", "export", "autosubtitle", "narration", "narration_voices", "narration_script", "narration_mode"
     )
 
     private val mediaActions = setOf("new", "append", "image_insert", "audio_extract", "add", "replace")
@@ -26,8 +26,10 @@ internal object EditorNavigation {
         return validRoute
     }
 
-    fun back(route: String, previous: String, mediaOrigin: String): String = when (route) {
-        "editor", "home", "quick_split", "quick_audio", "edit_audio", "projects" -> "home"
+    fun back(route: String, previous: String, mediaOrigin: String, narrationMode: Boolean = false): String {
+        if (narrationMode && route in setOf("editor", "audio", "subtitles", "narration", "narration_voices", "narration_script", "export")) return "narration_mode"
+        return when (route) {
+        "narration_mode", "narration_projects", "editor", "home", "quick_split", "quick_audio", "edit_audio", "projects" -> "home"
         "api_center" -> "settings"
         "settings" -> if (previous == "audio" || previous == "voices") previous else "home"
         "media" -> knownRoute(mediaOrigin)
@@ -44,5 +46,6 @@ internal object EditorNavigation {
         "narration" -> "subtitles"
         "narration_voices", "narration_script" -> "narration"
         else -> knownRoute(previous)
+        }
     }
 }

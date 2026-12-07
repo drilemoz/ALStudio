@@ -26,6 +26,16 @@ class EditorWorkspaceStateTest {
         assertEquals(6000L, restored.positionMs)
     }
 
+    @Test fun narrationModeRoundTripAndMissingProject() {
+        val state = EditorWorkspaceState().apply { narrationMode = true; screen = "narration_mode" }
+        val restored = EditorWorkspaceState.fromTokens(state.snapshotTokens())
+        assertTrue(restored.narrationMode)
+        assertEquals("narration_mode", restored.screen)
+        restored.reconcile(null)
+        assertFalse(restored.narrationMode)
+        assertEquals("home", restored.screen)
+    }
+
     @Test fun brokenOrUnknownSnapshotFallsBackSafely() {
         assertEquals("home", EditorWorkspaceState.fromTokens(listOf("invalid")).screen)
         val malformed = listOf("1", "unknown-route", "unknown", "missing", "", "", "", "-400", "-5")

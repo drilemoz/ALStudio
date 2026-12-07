@@ -23,7 +23,7 @@ assert 'BackHandler(galleryOpen || processing || splitView == SplitView.RESULT)'
 assert 'galleryOpen -> galleryOpen = false' in quick
 assert 'processing -> confirmCancel = true' in quick
 assert 'splitView == SplitView.RESULT -> splitView = SplitView.SETUP' in quick
-assert 'pendingPicker = "new"; selectedClip = ""; openGallery("home", "new")' in main
+assert 'pendingPicker = "new"; selectedClip = ""; openGallery(if (screen == "narration_projects") "narration_projects" else "home", "new")' in main
 assert '"new", "append" -> importVideoClips(chosen.map { it.uri }, persistDocumentAccess = false)' in main
 assert '"new", "append" -> videoPicker.launch(arrayOf("video/*"))' in main
 assert '"new", "append", "audio_extract" -> GalleryScope.VIDEOS' in main

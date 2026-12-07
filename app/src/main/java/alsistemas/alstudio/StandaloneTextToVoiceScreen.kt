@@ -35,6 +35,7 @@ import java.util.Date
 
 /** Rascunho apenas em memória, preservado ao visitar Ajustes sem gravar texto em disco. */
 internal class StandaloneVoiceDraft {
+    val entryPanel = mutableStateOf(NarrationEntryPanel.SCRIPT)
     val text = mutableStateOf("")
     val documentary = mutableStateOf(DocumentaryOptions())
     val chapters = mutableStateOf<List<NarrationChapters.Chapter>>(emptyList())
@@ -96,11 +97,12 @@ internal fun StandaloneTextToVoiceScreen(onBack: () -> Unit, onOpenGeminiSetting
     var text by draft.text
     var documentaryOptions by draft.documentary
     val profileStore = remember(ctx) { NarrationProfileStore(ctx.filesDir) }
-    var showProfiles by remember { mutableStateOf(false) }
+    var showProfiles by remember { mutableStateOf(draft.entryPanel.value == NarrationEntryPanel.PROFILES) }
     val chapterStore = remember(ctx, chapterScope) { NarrationChapterStore(ctx.filesDir, chapterScope) }
     var chapters by draft.chapters
     var activeChapter by draft.activeChapter
-    var showChapters by remember { mutableStateOf(false) }
+    var showChapters by remember { mutableStateOf(draft.entryPanel.value == NarrationEntryPanel.CHAPTERS) }
+    LaunchedEffect(draft) { draft.entryPanel.value = NarrationEntryPanel.SCRIPT }
     var showChapterSync by remember { mutableStateOf(false) }
     var model by draft.model
     var modelMenu by remember { mutableStateOf(false) }

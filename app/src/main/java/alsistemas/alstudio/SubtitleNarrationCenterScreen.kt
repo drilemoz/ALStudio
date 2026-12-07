@@ -20,7 +20,7 @@ internal fun SubtitleNarrationCenterScreen(project: VideoProject, cursorMs: Long
     onImportScript: (String, Long) -> Unit, onOpenGeminiSettings: () -> Unit,
     onSave: (VideoProject) -> Boolean, visualOptions: DocumentaryOptions = DocumentaryOptions(),
     onImportVisual: (String, Long) -> Unit = onImportScript,
-    onImportDiary: (String, Long) -> Unit = onImportScript) {
+    onImportDiary: (String, Long) -> Unit = onImportScript, onOpenMode: (() -> Unit)? = null) {
     var showDiary by remember(project.id) { mutableStateOf(false) }
     var showFinalCaptions by remember(project.id) { mutableStateOf(false) }
     var showVisual by remember(project.id, project.clips, project.subtitles) { mutableStateOf(false) }
@@ -46,6 +46,8 @@ internal fun SubtitleNarrationCenterScreen(project: VideoProject, cursorMs: Long
                 style = MaterialTheme.typography.bodyMedium)
             Text("Escolha como narrar. As legendas originais continuam intactas. Nenhuma solicitação à IA é feita ao abrir esta tela.",
                 style = MaterialTheme.typography.bodySmall)
+            if (onOpenMode != null) ItemCard(Icons.Default.RecordVoiceOver, "Modo Narração",
+                "Organize toda a produção do vídeo narrado.", onClick = onOpenMode)
             AudioPanelCard {
                 Text("Narração sincronizada", style = MaterialTheme.typography.titleMedium)
                 Text("Reutilize falas e horários das legendas no gerador Gemini. Escolha os trechos antes de gerar.",

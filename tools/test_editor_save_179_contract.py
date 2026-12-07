@@ -15,7 +15,7 @@ assert 'projectSession.save(ClipAudioBindings.pruneDeleted(p))' not in ui
 assert 'request.createNew) projectSession.beginNew(' in ui
 assert 'projectSession.commit()' in ui and 'projectSession.commitCopy(draftName)' in ui
 assert 'projectSession.finishWithoutSaving()' in ui
-assert 'if (screen == "editor" && destination == "home")' in ui
+assert 'if ((screen == "editor" || screen == "narration_mode") && destination == "home")' in ui
 assert 'pendingExitEditor = true' in ui
 assert 'onSaveHome = { if (write(p)) leaveEditor("save") }' in ui
 for label in ['CompactActionTile("Salvar"', 'CompactActionTile("Rascunho"',

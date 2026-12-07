@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
  */
 @Stable
 internal class EditorWorkspaceState {
+    var narrationMode by mutableStateOf(false)
     var screen by mutableStateOf("home")
     var previous by mutableStateOf("home")
     var selectedClip by mutableStateOf("")
@@ -27,6 +28,7 @@ internal class EditorWorkspaceState {
     fun reconcile(project: VideoProject?, mediaOrigin: String = "home", mediaAction: String = "new") {
         screen = EditorNavigation.restoreRoute(screen, project != null, mediaOrigin, mediaAction)
         if (project == null) {
+            narrationMode = false
             selectedClip = ""
             selectedAudioTrackId = null
             selectedSubtitleId = null
@@ -48,11 +50,12 @@ internal class EditorWorkspaceState {
     internal fun snapshotTokens(): List<String> = listOf(
         "1", screen, previous, selectedClip, selectedAudioTrackId.orEmpty(),
         selectedSubtitleId.orEmpty(), selectedOverlayId, selectedBoundary.toString(), positionMs.toString()
-    )
+    ) + if (narrationMode) listOf("narration_mode") else emptyList()
 
     companion object {
         fun fromTokens(values: List<String>): EditorWorkspaceState = EditorWorkspaceState().apply {
-            if (values.size != 9 || values[0] != "1") return@apply
+            if (values.size !in 9..10 || values[0] != "1") return@apply
+            narrationMode = values.getOrNull(9) == "narration_mode"
             screen = EditorNavigation.knownRoute(values[1])
             previous = EditorNavigation.knownRoute(values[2])
             selectedClip = values[3]

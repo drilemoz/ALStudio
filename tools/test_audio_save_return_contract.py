@@ -13,7 +13,7 @@ assert 'saveReturnError' in ui
 assert 'enabled=!exporting' in ui
 assert '!onSaveAndReturn(p) ->' in ui
 assert 'onSaveAndReturn = { changed ->' in main
-assert 'if (write(changed)) { screen = "editor"; true } else false' in main
+assert 'if (write(changed)) { screen = if (workspace.narrationMode) "narration_mode" else "editor"; true } else false' in main
 assert 'AudioScreenLabels.readableVideoClip(clip.title, index)' in ui
 assert 'fun readableVideoClip' in labels
 # Não substituir o callback Gemini: deve permanecer na tela Áudio para conferência.

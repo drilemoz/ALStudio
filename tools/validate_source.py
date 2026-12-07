@@ -325,7 +325,7 @@ assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleAnimationsTest.kt').
 print('OK: 0.1.52 / 50, editor modal, rascunho, cópia seletiva e animações no Compose/Media3')
 
 # v0.1.78: salvar Legendas retorna ao Editor; visual organizado e áudio existente preservado.
-assert 'onSaveEditor = { if (write(it)) screen = "editor" }' in ui
+assert 'onSaveEditor = { if (write(it)) screen = if (workspace.narrationMode) "narration_mode" else "editor" }' in ui
 assert 'Salvar legendas e voltar ao editor' in ui
 assert 'internal fun SubtitleScreen(p:VideoProject' in ui and 'onSaveEditor: () -> Unit, onAutoSubtitles: () -> Unit,' in ui
 assert 'SubtitleTwoColumnChoices(' in ui and 'LazyRow(' in ui and 'items(options)' in ui
@@ -418,7 +418,7 @@ assert 'savedVideo?.let { savedUri ->' in export
 print('OK: regressão workflow 37 — savedName/savedVideo declarados antes do callback e diálogo')
 
 # v0.1.52: a galeria MediaStore é o seletor visual de todas as importações de vídeo/imagem.
-assert 'openGallery("home", "new")' in ui
+assert 'openGallery(if (screen == "narration_projects") "narration_projects" else "home", "new")' in ui
 assert 'openGallery("editor", "append")' in ui
 assert 'openGallery("pip", if (replace) "replace" else "add")' in ui
 assert 'openGallery("audio", "audio_extract")' in ui
@@ -884,7 +884,7 @@ visual=(root/'app/src/main/java/alsistemas/alstudio/SubtitleVisualEditor.kt').re
 subtitle_ui=(root/'app/src/main/java/alsistemas/alstudio/SubtitleScreen.kt').read_text()
 transcription=(root/'app/src/main/java/alsistemas/alstudio/AutoSubtitleEngine.kt').read_text()
 transcription_ui=(root/'app/src/main/java/alsistemas/alstudio/AutoSubtitleScreen.kt').read_text()
-assert 'onSaveEditor = { if (write(it)) screen = "editor" }' in main
+assert 'onSaveEditor = { if (write(it)) screen = if (workspace.narrationMode) "narration_mode" else "editor" }' in main
 assert 'onSaveHome = { if (write(it)) screen = "home" }' not in main
 assert 'Editar todas' in subtitle_ui and 'SubtitleBatchEditDialog(' in subtitle_ui
 assert 'SubtitleBatchUndo(updated,all)' in subtitle_ui and 'batchUndo?.restoreIfCurrent(p.subtitles)' in subtitle_ui

@@ -8,10 +8,11 @@ import androidx.compose.ui.platform.LocalContext
 @Composable
 internal fun NarrationRoute(route: String, project: VideoProject, workspace: EditorWorkspaceState,
     narrationDraft: GeminiNarrationDraft, script: StandaloneVoiceDraft, back: () -> Unit,
-    navigate: (String) -> Unit, save: (VideoProject) -> Boolean, latest: () -> VideoProject?) {
+    navigate: (String) -> Unit, save: (VideoProject) -> Boolean, latest: () -> VideoProject?, protectingMedia: Boolean = false) {
     val context = LocalContext.current
     val settings = { workspace.previous = route; workspace.screen = "gemini_settings" }
     fun importText(text: String, start: Long, feedback: String) {
+        script.entryPanel.value = NarrationEntryPanel.SCRIPT
         script.activeChapter.value = null
         script.text.value = text
         script.generated.value = null
@@ -24,6 +25,11 @@ internal fun NarrationRoute(route: String, project: VideoProject, workspace: Edi
         navigate("narration_script")
     }
     when (route) {
+        "narration_mode" -> NarrationModeScreen(project, workspace.positionMs, script,
+            onBack = back, onNavigate = navigate, onSave = save,
+            onPosition = { workspace.positionMs = it }, protectingMedia = protectingMedia,
+            onImportVisual = { text, start -> importText(text, start, "Roteiro visual aplicado. Legendas e arquivos preservados.") },
+            onImportDiary = { text, start -> importText(text, start, "Anotações copiadas. Use IA do roteiro → Revisão documental.") })
         "narration" -> SubtitleNarrationCenterScreen(project,
             cursorMs = workspace.positionMs, selectedId = workspace.selectedSubtitleId, draft = narrationDraft,
             scriptHasDraft = script.text.value.isNotBlank() || script.generated.value != null,
@@ -33,7 +39,8 @@ internal fun NarrationRoute(route: String, project: VideoProject, workspace: Edi
                 importText(text, start, "Roteiro copiado das legendas, sem alterar o original.")
             }, onOpenGeminiSettings = settings, onSave = save, visualOptions = script.documentary.value,
             onImportVisual = { text, start -> importText(text, start, "Roteiro visual aplicado. Legendas e arquivos preservados.") },
-            onImportDiary = { text, start -> importText(text, start, "Anotações copiadas. Use IA do roteiro → Revisão documental para transformá-las em narração.") })
+            onImportDiary = { text, start -> importText(text, start, "Anotações copiadas. Use IA do roteiro → Revisão documental para transformá-las em narração.") },
+            onOpenMode = { workspace.narrationMode = true; navigate("narration_mode") })
         "narration_voices" -> if (VoiceIaSubtitleGate.hasCues(project)) VoiceIaScreen(project,
             back = back, onSave = save, initialCueId = workspace.selectedSubtitleId,
             openGeminiSettings = settings)

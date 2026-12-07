@@ -189,11 +189,11 @@ class MainActivity : ComponentActivity() {
         }
         return completed.isSuccess
     }
-    fun openProject(id: String) {
+    fun openProject(id: String, mode: Boolean = false) {
         val opened = projectSession.open(id)
         if (opened != null) {
-            selectedClip = TrimTimelineEdit.resumeClipId(opened)
-            screen = "editor"
+            selectedClip = TrimTimelineEdit.resumeClipId(opened); workspace.narrationMode = mode
+            screen = if (mode) "narration_mode" else "editor"
         } else {
             workspace.reconcile(null)
             screen = "home"
@@ -205,7 +205,7 @@ class MainActivity : ComponentActivity() {
         DiagnosticRecorder.action(screen, "open_${DiagnosticPrivacy.safeIdentifier(s)}")
         previous = screen; screen = s
     }
-    ProjectMediaAlert(if (screen == "editor") project else null,
+    ProjectMediaAlert(if (screen == "editor" || screen == "narration_mode") project else null,
         onRepair = { navTo("media_repair") })
     fun saveOverlays(current: VideoProject, requested: List<Overlay>, preferredId: String?,
                      decision: String = "ask"): Boolean {
@@ -309,8 +309,8 @@ class MainActivity : ComponentActivity() {
             val updated = if (request.createNew) base.copy(title = ProjectNaming.title(newProjectName)) else base
             if (request.createNew) projectSession.beginNew(ClipAudioBindings.pruneDeleted(updated))
             else if (!write(updated)) return@startMediaTask
-            if (selectedClip.isBlank()) selectedClip = ordered.first().id
-            screen = "editor"
+            if (request.createNew) workspace.narrationMode = mediaOrigin == "narration_projects"; if (selectedClip.isBlank()) selectedClip = ordered.first().id
+            screen = if (request.createNew && workspace.narrationMode) "narration_mode" else "editor"
             if (imported.rejected > 0) android.widget.Toast.makeText(context,
                 "Alguns vídeos não puderam ser importados", android.widget.Toast.LENGTH_LONG).show()
         }
@@ -394,8 +394,8 @@ class MainActivity : ComponentActivity() {
                 android.widget.Toast.LENGTH_SHORT).show()
         }
         DiagnosticRecorder.action(screen, "back")
-        val destination = EditorNavigation.back(screen, previous, mediaOrigin)
-        if (screen == "editor" && destination == "home") {
+        val destination = EditorNavigation.back(screen, previous, mediaOrigin, workspace.narrationMode)
+        if ((screen == "editor" || screen == "narration_mode") && destination == "home") {
             if (projectSession.hasPendingChanges) {
                 pendingExitEditor = true
                 return
@@ -473,7 +473,7 @@ class MainActivity : ComponentActivity() {
         Surface(modifier = Modifier.fillMaxSize().then(tapMonitor), color = MaterialTheme.colorScheme.background) {
             when (screen) {
                 "home" -> MainHome(projects, onCreate = { newCompilation = false; newProjectName = "Meu vídeo"; pendingNewProjectName = true },
-                    onCompilation = { newCompilation = true; newProjectName = "Minha compilação"; pendingNewProjectName = true },
+                    onNarrationMode = { navTo("narration_projects") }, onCompilation = { newCompilation = true; newProjectName = "Minha compilação"; pendingNewProjectName = true },
                     onOpen = { openProject(it.id) },
                     onRename = { pendingProjectRename = it; projectRenameInput = it.title },
                     onDelete = { pendingProjectDelete = it },
@@ -486,6 +486,7 @@ class MainActivity : ComponentActivity() {
                     onQuickAudio = { navTo("quick_audio") },
                     onEditAudio = { navTo("edit_audio") },
                     onMusicLibrary = { context.startActivity(android.content.Intent(context, alsistemas.alstudio.music.MusicActivity::class.java)) })
+                "narration_projects" -> NarrationProjectPicker(projects, ::back, { newCompilation = false; newProjectName = "Meu vídeo narrado"; pendingNewProjectName = true }, { openProject(it.id, true) })
                 "quick_split" -> QuickVideoToolsScreen(QuickToolMode.SPLIT_VIDEO, ::back)
                 "quick_audio" -> QuickVideoToolsScreen(QuickToolMode.EXTRACT_AUDIO, ::back)
                 "edit_audio" -> AudioClipEditorScreen(::back)
@@ -587,10 +588,9 @@ class MainActivity : ComponentActivity() {
                     onOpenGeminiSettings = { previous = "audio"; screen = "gemini_settings" },
                     narrationDraft = narrationDraft,
                     onSaveGeminiToAudio = { changed ->
-                        write(changed)
-                    },
+                        write(changed) },
                     onSaveAndReturn = { changed ->
-                        if (write(changed)) { screen = "editor"; true } else false
+                        if (write(changed)) { screen = if (workspace.narrationMode) "narration_mode" else "editor"; true } else false
                     }) }
                 "voices" -> project?.let { current ->
                     if(VoiceIaSubtitleGate.hasCues(current)) VoiceIaScreen(current,
@@ -666,13 +666,13 @@ class MainActivity : ComponentActivity() {
                     }
                 }) }
                 "subtitles" -> project?.let { SubtitleScreen(it, ::back, { write(it) }, selectedSubtitleId, initialPositionMs = positionMs,
-                    onSaveEditor = { if (write(it)) screen = "editor" },
+                    onSaveEditor = { if (write(it)) screen = if (workspace.narrationMode) "narration_mode" else "editor" },
                     onAutoSubtitles = { screen = "autosubtitle" },
                     onOpenNarration = { id, cursor ->
                         selectedSubtitleId = id; positionMs = cursor; navTo("narration") }) }
-                "narration", "narration_voices", "narration_script" -> project?.let { current ->
+                "narration_mode", "narration", "narration_voices", "narration_script" -> project?.let { current ->
                     NarrationRoute(screen, current, workspace, narrationDraft, projectNarrationScript,
-                        ::back, ::navTo, ::write, { project }) }
+                        ::back, ::navTo, ::write, { project }, protectingMedia) }
                 "publication" -> project?.let { current -> ProjectPublicationScreen(current,
                     onSave = { draft -> projectSession.project?.takeIf { it.id == current.id }
                         ?.let { write(it.copy(publicationDraft = draft)) } ?: false }, back = ::back) }
@@ -723,7 +723,7 @@ class MainActivity : ComponentActivity() {
                 newProjectName = ProjectNaming.title(newProjectName)
                 pendingNewProjectName = false
                 if (newCompilation) { showBookends = true }
-                else { pendingPicker = "new"; selectedClip = ""; openGallery("home", "new") }
+                else { pendingPicker = "new"; selectedClip = ""; openGallery(if (screen == "narration_projects") "narration_projects" else "home", "new") }
             }, onCancel = { pendingNewProjectName = false })
         if (showBookends) CompilationBookendsDialog(
             introUri, outroUri, includeIntro, includeOutro,
