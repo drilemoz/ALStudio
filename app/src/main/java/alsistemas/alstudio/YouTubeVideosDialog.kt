@@ -1,13 +1,14 @@
 package alsistemas.alstudio
 
 import android.graphics.BitmapFactory
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -15,7 +16,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -56,8 +56,7 @@ import javax.net.ssl.HttpsURLConnection
     var filter by remember { mutableStateOf(ChannelVideoFilter.ALL) }
     var menu by remember { mutableStateOf(false) }
     var filterMenu by remember { mutableStateOf(false) }
-    var page by remember { mutableIntStateOf(0) }
-    var thumbnails by remember { mutableStateOf(true) }
+    var showHelp by remember { mutableStateOf(false) }
     var count by remember { mutableIntStateOf(0) }
     var collecting by remember { mutableStateOf(false) }
     var job by remember { mutableStateOf<Job?>(null) }
@@ -81,29 +80,17 @@ import javax.net.ssl.HttpsURLConnection
     val visible = remember(latest, query, sort, filter) {
         ChannelVideoListRules.select(latest?.videos.orEmpty(), query, sort, filter, System.currentTimeMillis())
     }
-    val pages = ChannelVideoListRules.pageCount(visible.size)
-    val currentPage = page.coerceIn(0, pages - 1)
-    val pageVideos = remember(visible, currentPage) { ChannelVideoListRules.page(visible, currentPage) }
     val listState = rememberLazyListState()
-    LaunchedEffect(query, sort, filter, latest?.time) { page = 0 }
-    LaunchedEffect(currentPage) { listState.scrollToItem(0) }
-    // Miniaturas ativas por padrão; apenas esta página, HTTPS limitado, somente memória.
-    var images by remember(pageVideos, thumbnails) { mutableStateOf(emptyMap<String, androidx.compose.ui.graphics.ImageBitmap>()) }
-    LaunchedEffect(pageVideos, thumbnails) {
-        if (thumbnails) for (v in pageVideos) {
-            val image = withContext(Dispatchers.IO) { loadYouTubeThumbnail(v.thumbnail)?.asImageBitmap() }
-            if (image != null) images = images + (v.id to image)
-        }
-    }
+    LaunchedEffect(query, sort, filter, latest?.time) { listState.scrollToItem(0) }
     LazyColumn(modifier.padding(horizontal = 12.dp), state = listState,
-        contentPadding = PaddingValues(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        contentPadding = PaddingValues(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Vídeos do YouTube", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text("Vídeos (${visible.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                IconButton(onClick = { showHelp = true }) { Icon(Icons.Default.HelpOutline, "Informações sobre vídeos") }
                 IconButton(onClick = { confirm = true }, enabled = enabled && ready && !busy && pending == null) { Icon(Icons.Default.Refresh, "Atualizar lista pela API") }
                 if (onClose != null) IconButton(onClick = onClose, enabled = !busy) { Icon(Icons.Default.Close, "Fechar") }
             }
-            Text("YouTube Data API • vídeos públicos • totais cumulativos • compartilhamentos indisponíveis", style = MaterialTheme.typography.labelSmall)
             if (!ready && error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (busy) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -112,7 +99,7 @@ import javax.net.ssl.HttpsURLConnection
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             latest?.let { r ->
-                Text("${r.videos.size} vídeos públicos de ${r.scanned} IDs • ${statsDate(r.time)}", style = MaterialTheme.typography.bodySmall)
+                Text("Coleta de vídeos: ${statsDate(r.time)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (r.hasMore) Text("Lista parcial: limite de 500 vídeos por coleta; existem outras páginas na API.", style = MaterialTheme.typography.bodySmall)
                 if (r.scanned != r.videos.size) Text("Alguns vídeos não estão disponíveis publicamente.", style = MaterialTheme.typography.bodySmall)
             }
@@ -123,34 +110,51 @@ import javax.net.ssl.HttpsURLConnection
                     TextButton(onClick = { pending = null }, enabled = !busy) { Text("Descartar") }
                 }
             }
-            OutlinedTextField(query, { query = it.take(200); page = 0 }, label = { Text("Buscar título, descrição ou ID") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                leadingIcon = { Icon(Icons.Default.Search, null) }, trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = ""; page = 0 }) { Icon(Icons.Default.Close, "Limpar pesquisa") } })
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.weight(1f)) {
-                    OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) { Text(sort.label, maxLines = 1, overflow = TextOverflow.Ellipsis); Icon(Icons.Default.ExpandMore, "Ordenar") }
-                    DropdownMenu(menu, { menu = false }) { ChannelVideoSort.entries.forEach { option -> DropdownMenuItem(text = { Text(option.label) }, onClick = { sort = option; page = 0; menu = false }) } }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Surface(Modifier.weight(1f), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
+                    Row(Modifier.heightIn(min = 48.dp).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Search, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.width(6.dp))
+                        BasicTextField(query, { query = it.take(200) }, singleLine = true,
+                            modifier = Modifier.weight(1f).semantics { contentDescription = "Buscar título, descrição ou ID" },
+                            textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                            decorationBox = { inner ->
+                                Box(Modifier.padding(vertical = 8.dp)) {
+                                    if (query.isEmpty()) Text("Pesquisar vídeos", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    inner()
+                                }
+                            })
+                        if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Default.Close, "Limpar pesquisa", Modifier.size(18.dp)) }
+                        else Spacer(Modifier.width(8.dp))
+                    }
                 }
-                Box(Modifier.weight(1f)) {
-                    OutlinedButton(onClick = { filterMenu = true }, modifier = Modifier.fillMaxWidth()) { Text(filter.label, maxLines = 1, overflow = TextOverflow.Ellipsis); Icon(Icons.Default.FilterList, "Filtrar") }
-                    DropdownMenu(filterMenu, { filterMenu = false }) { ChannelVideoFilter.entries.forEach { option -> DropdownMenuItem(text = { Text(option.label) }, onClick = { filter = option; page = 0; filterMenu = false }) } }
+                Box {
+                    IconButton(onClick = { menu = true }) { Icon(Icons.Default.Sort, "Ordenar: ${sort.label}", tint = if (sort != ChannelVideoSort.RECENT) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
+                    DropdownMenu(menu, { menu = false }) { ChannelVideoSort.entries.forEach { option -> DropdownMenuItem(text = { Text(option.label) }, onClick = { sort = option; menu = false }) } }
+                }
+                Box {
+                    IconButton(onClick = { filterMenu = true }) { Icon(Icons.Default.FilterList, "Filtrar: ${filter.label}", tint = if (filter != ChannelVideoFilter.ALL) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
+                    DropdownMenu(filterMenu, { filterMenu = false }) { ChannelVideoFilter.entries.forEach { option -> DropdownMenuItem(text = { Text(option.label) }, onClick = { filter = option; filterMenu = false }) } }
                 }
             }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${visible.size} resultados", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
-                FilterChip(selected = thumbnails, onClick = { thumbnails = !thumbnails }, label = { Text(if (thumbnails) "Miniaturas" else "Sem miniaturas") })
-            }
-            VideoPageControls(currentPage, pages) { page = it }
+            Text("${sort.label} • ${filter.label} • ${visible.size} resultados", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (pageVideos.isEmpty()) item { Text(if (latest == null) "Nenhuma coleta salva. Toque em Atualizar para consultar." else "Nenhum vídeo corresponde aos filtros.") }
-        items(pageVideos, key = { it.id }) { v ->
-            ChannelVideoRow(v, images[v.id], thumbnails) { selected = v }
+        if (visible.isEmpty()) item { Text(if (latest == null) "Nenhuma coleta salva. Toque em Atualizar para consultar." else "Nenhum vídeo corresponde aos filtros.") }
+        items(visible, key = { it.id }) { v ->
+            ChannelVideoRow(v) { selected = v }
         }
         item {
-            VideoPageControls(currentPage, pages) { page = it }
-            Text("Histórico: até 10 coletas / 30 dias. Sem dados privados ou Gemini.", style = MaterialTheme.typography.bodySmall)
             if (onClose != null) TextButton(onClick = { erase = true }, enabled = enabled && !busy) { Text("Apagar histórico de vídeos") }
         }
     }
+    if (showHelp) AlertDialog(onDismissRequest = { showHelp = false }, title = { Text("Sobre a lista de vídeos") },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("YouTube Data API • vídeos públicos • totais cumulativos • compartilhamentos indisponíveis.")
+            latest?.let { r -> Text("${r.videos.size} vídeos públicos de ${r.scanned} IDs • ${statsDate(r.time)}") }
+            Text("Pesquisa local por título, descrição ou ID, inclusive hashtags. A lista rola continuamente pelos vídeos já coletados; não consulta a API durante a rolagem.")
+            Text("Até 500 vídeos por coleta. Histórico: até 10 coletas / 30 dias. Sem dados privados ou Gemini. O título completo está nos detalhes.")
+        } }, confirmButton = { TextButton(onClick = { showHelp = false }) { Text("Fechar") } })
     if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("Consultar vídeos públicos?") },
         text = { Text("Consulta até 500 vídeos (10 páginas), em lotes de 50. Até 21 chamadas à API; usa a cota do Google Cloud. Não envia dados ao Gemini.") },
         confirmButton = { TextButton(onClick = { confirm = false; pending = null; count = 0; collecting = true; action {
@@ -166,35 +170,32 @@ import javax.net.ssl.HttpsURLConnection
     }
 }
 
-@Composable private fun VideoPageControls(page: Int, pages: Int, onPage: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { onPage(page - 1) }, enabled = page > 0) { Icon(Icons.Default.ChevronLeft, "Página anterior") }
-        Text("Página ${page + 1} de $pages", style = MaterialTheme.typography.labelMedium)
-        IconButton(onClick = { onPage(page + 1) }, enabled = page + 1 < pages) { Icon(Icons.Default.ChevronRight, "Próxima página") }
-    }
-}
-
-@Composable private fun ChannelVideoRow(video: YouTubeVideo, image: androidx.compose.ui.graphics.ImageBitmap?, thumbnails: Boolean, onClick: () -> Unit) {
+@Composable private fun ChannelVideoRow(video: YouTubeVideo, onClick: () -> Unit) {
     OutlinedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.width(96.dp).aspectRatio(16f / 9f).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
-                if (image != null) Image(image, "Miniatura do vídeo", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                else Icon(Icons.Default.PlayCircleOutline, if (thumbnails) "Miniatura indisponível ou carregando" else "Miniatura desativada")
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(video.title.ifBlank { video.id }, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (video.description.isNotBlank()) Text(video.description, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.padding(7.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            ChannelThumbnail(video, Modifier.width(88.dp).aspectRatio(16f / 9f))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(ChannelVideoListRules.compactTitle(video), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text("${video.publishedAt.take(10).ifBlank { "—" }} • ${ChannelVideoListRules.durationLabel(video.durationSeconds)} • Público", style = MaterialTheme.typography.labelSmall)
-                Text("${statsNumber(video.views)} views • ${statsNumber(video.likes)} curtidas", style = MaterialTheme.typography.bodySmall)
-                Text("${statsNumber(video.comments)} comentários", style = MaterialTheme.typography.bodySmall)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    VideoMetric(Icons.Default.Visibility, "Visualizações", video.views, Modifier.weight(1f))
+                    VideoMetric(Icons.Default.ThumbUp, "Curtidas", video.likes, Modifier.weight(1f))
+                    VideoMetric(Icons.Default.ChatBubbleOutline, "Comentários", video.comments, Modifier.weight(1f))
+                }
             }
         }
     }
 }
 
-internal fun loadYouTubeThumbnail(raw: String?, maxDimension: Int = 320): android.graphics.Bitmap? = loadBoundedYouTubeImage(YouTubeVideoRules.thumbnail(raw.orEmpty()), maxDimension = maxDimension.coerceIn(1, 640))
+@Composable private fun VideoMetric(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, value: Long?, modifier: Modifier = Modifier) {
+    Row(modifier.semantics { contentDescription = "$label: ${statsNumber(value)}" }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        Icon(icon, null, Modifier.size(13.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(ChannelVideoListRules.compactCount(value), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
 internal fun loadYouTubeAvatar(raw: String?): android.graphics.Bitmap? = loadBoundedYouTubeImage(YouTubeApiRules.avatar(raw.orEmpty()))
-private fun loadBoundedYouTubeImage(validated: String?, maxDimension: Int = 1024): android.graphics.Bitmap? = runCatching {
+internal fun loadBoundedYouTubeImage(validated: String?, maxDimension: Int = 1024): android.graphics.Bitmap? = runCatching {
     val url = validated ?: return null
     val conn = URL(url).openConnection() as HttpsURLConnection
     try {

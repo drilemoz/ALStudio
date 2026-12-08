@@ -1,11 +1,7 @@
 package alsistemas.alstudio
 
-import android.app.Activity
 import android.content.Intent
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -18,10 +14,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
-import com.google.android.gms.auth.api.identity.Identity
-import com.google.android.gms.common.api.Scope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -34,17 +27,19 @@ import kotlinx.coroutines.withContext
     }
 }
 
-@Composable internal fun YouTubeAnalyticsPanel(channelId: String, titles: Map<String, String>, modifier: Modifier = Modifier, enabled: Boolean = true) {
+@Composable internal fun YouTubeAnalyticsPanel(channelId: String, videos: Map<String, YouTubeVideo>, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        YouTubeAnalyticsContent(channelId, titles, enabled)
+        YouTubeAnalyticsContent(channelId, videos, enabled)
     }
 }
 
-@Composable private fun YouTubeAnalyticsContent(channelId: String, titles: Map<String, String>, enabled: Boolean) {
+@Composable private fun YouTubeAnalyticsContent(channelId: String, videos: Map<String, YouTubeVideo>, enabled: Boolean) {
     val context = LocalContext.current
     val activity = VisibleFrameCapture.findActivity(context)
     val scope = rememberCoroutineScope()
-    val client = remember(context) { Identity.getAuthorizationClient(context) }
+    val owner = remember(context) { YouTubeCommentActionsClient(YouTubeApiClient(context)) }
+    var permissionsOpen by remember { mutableStateOf(false) }
+    var needsPermission by remember { mutableStateOf(false) }
     var period by remember { mutableIntStateOf(28) }
     var kind by remember { mutableStateOf(AnalyticsReportKind.SUMMARY) }
     var periodReport by remember { mutableStateOf<YouTubeAnalyticsClient.PeriodReport?>(null) }
@@ -68,6 +63,7 @@ import kotlinx.coroutines.withContext
         scope.launch {
             try {
                 message = null
+                withContext(Dispatchers.IO) { owner.verifyOwner(channelId, token) }
                 if (selectedKind == AnalyticsReportKind.DAILY) {
                     periodReport = null
                     report = withContext(Dispatchers.IO) { YouTubeAnalyticsClient.collect(channelId, token, selected) }
@@ -81,41 +77,24 @@ import kotlinx.coroutines.withContext
             finally { busy = false }
         }
     }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        if (result.resultCode != Activity.RESULT_OK) fail("Autorização não concluída. Se o Google mostrou 403 access_denied, adicione sua conta em Público → Usuários de teste.")
-        else try { collect(client.getAuthorizationResultFromIntent(result.data)) }
-        catch (_: Exception) { fail("Não foi possível concluir a autorização Google. Confira usuários de teste, conta e permissões.") }
-    }
     fun open(url: String) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
-
-    fun requestReport(interactive: Boolean) {
-            if (!active || !allowed || busy || activity == null) return
-            busy = true; message = null; report = null; periodReport = null
-            try {
-                val request = AuthorizationRequest.builder().setRequestedScopes(YouTubeAnalyticsClient.scopes.map { Scope(it) }).build()
-                val host = activity ?: error("Activity indisponível")
-                Identity.getAuthorizationClient(host).authorize(request).addOnSuccessListener { result ->
-                    if (active) {
-                        if (result.hasResolution()) {
-                            if (!interactive) {
-                                fail("Autorize a conta para carregar o Analytics automaticamente.")
-                                return@addOnSuccessListener
-                            }
-                            val pending = result.pendingIntent
-                            if (pending == null) fail("Autorização indisponível.")
-                            else try { launcher.launch(IntentSenderRequest.Builder(pending.intentSender).build()) }
-                            catch (_: Exception) { fail("Não foi possível abrir a autorização.") }
-                        } else collect(result)
-                    }
-                }.addOnFailureListener { fail("Autorização indisponível. Confira usuários de teste, Google Play Services, pacote e SHA-1 do cliente OAuth Android.") }
-            } catch (_: Exception) { fail("Autorização indisponível neste aparelho.") }
+    fun requestReport() {
+        if (!active || !allowed || busy || activity == null) return
+        busy = true; message = null; report = null; periodReport = null; needsPermission = false
+        YouTubeAuthorizationCenter.request(activity, YouTubeAuthorizationCenter.analytics, onResult = { result ->
+            if (active && allowed) {
+                if (result.hasResolution()) { needsPermission = true; fail("Configure as permissões do YouTube para carregar o Analytics.") }
+                else collect(result)
+            } else fail("Consulta cancelada.")
+        }, onError = { needsPermission = true; fail("Não foi possível recuperar a autorização. Confira a conexão e as permissões.") })
     }
+    if (permissionsOpen) YouTubePermissionsDialog(channelId, onDismiss = { permissionsOpen = false }, required = YouTubeAuthorizationCenter.analytics, onAuthorized = { permissionsOpen = false; requestReport() })
     LaunchedEffect(channelId, kind, period, enabled) {
-        if (enabled && !busy) requestReport(interactive = false)
+        if (enabled && !busy) requestReport()
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Estatísticas privadas • por período", style = MaterialTheme.typography.titleSmall)
-        Text(if (report != null || periodReport != null) "Consulta autorizada nesta sessão" else "Autorize a conta proprietária do canal", style = MaterialTheme.typography.bodySmall)
+        Text(if (report != null || periodReport != null) "Consulta autorizada nesta sessão" else "Consulta do canal proprietário", style = MaterialTheme.typography.bodySmall)
         Text("Carrega automaticamente com autorização existente.", style = MaterialTheme.typography.bodySmall)
         Text("Dados oficiais por período, separados dos totais públicos. Sem gravação local ou envio à IA.", style = MaterialTheme.typography.bodySmall)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -132,13 +111,13 @@ import kotlinx.coroutines.withContext
                 }, label = { Text("$n dias") }, enabled = enabled && !busy)
             }
         }
-        Button(onClick = { requestReport(interactive = true) }, enabled = enabled && !busy && activity != null, modifier = Modifier.fillMaxWidth()) {
-            Text(if (report != null || periodReport != null) "Consultar novamente" else "Autorizar e consultar")
+        Button(onClick = { if (needsPermission) permissionsOpen = true else requestReport() }, enabled = enabled && !busy && activity != null, modifier = Modifier.fillMaxWidth()) {
+            Text(if (report != null || periodReport != null) "Consultar novamente" else if (needsPermission) "Configurar permissões" else "Consultar")
         }
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         message?.let {
             Text(it, color = MaterialTheme.colorScheme.error)
-            OutlinedButton(onClick = { open("https://console.cloud.google.com/auth/audience") }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Ver usuários de teste") }
+            TextButton(onClick = { permissionsOpen = true }, enabled = !busy) { Text("Permissões do YouTube") }
         }
         periodReport?.let { r ->
             Text("Período solicitado: ${r.start} a ${r.end} (Pacífico).")
@@ -150,7 +129,11 @@ import kotlinx.coroutines.withContext
                 Text("Até 50 vídeos por visualizações no período • ${r.rows.size} retornados", style = MaterialTheme.typography.titleSmall)
                 r.rows.forEach { row ->
                     HorizontalDivider()
-                    Text(row.videoId?.let { titles[it] } ?: row.videoId.orEmpty(), style = MaterialTheme.typography.titleSmall)
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val video = row.videoId?.let { videos[it] }
+                        ChannelThumbnail(video, Modifier.size(width = 80.dp, height = 45.dp), visibleOnly = true)
+                        Text(video?.title?.takeIf { it.isNotBlank() } ?: row.videoId.orEmpty(), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                    }
                     Text("Visualizações: ${statsNumber(row.views)} • Minutos: ${statsNumber(row.minutes)}")
                     Text("Duração média: ${statsNumber(row.averageSeconds)} s • Percentual médio: ${analyticsPercentage(row.percentage)}")
                     Text("Inscritos ganhos: ${statsNumber(row.gained)} • Perdidos: ${statsNumber(row.lost)}")
