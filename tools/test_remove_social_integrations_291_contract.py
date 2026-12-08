@@ -10,7 +10,7 @@ gradle = (root / 'app/build.gradle.kts').read_text(encoding='utf-8')
 ci = (root / '.github/workflows/android-apk.yml').read_text(encoding='utf-8')
 for token in ('SocialDashboardScreen', 'SocialStore', 'onSocialPublish', '"social_publish"',
               '"social_accounts"', 'CloudUpload',
-              'www.googleapis.com/upload/youtube', 'video/publish', 'video/init'):
+              'video/publish', 'video/init'):
     assert token not in prod, token
 # Version 408+ explicitly reintroduced read-only statistics, not publication.
 allowed = {'YouTubeChapters.kt', 'YouTubeApiClient.kt', 'YouTubeApiRules.kt',
@@ -18,13 +18,13 @@ allowed = {'YouTubeChapters.kt', 'YouTubeApiClient.kt', 'YouTubeApiRules.kt',
     'YouTubeMetricsDialog.kt', 'YouTubeMetricsStore.kt', 'YouTubeVideoRules.kt',
     'YouTubeVideos.kt', 'YouTubeVideosDialog.kt', 'YouTubeVideosStore.kt',
     'YouTubeAnalyticsClient.kt', 'YouTubeAnalyticsDialog.kt', 'YouTubeVideoDetail.kt',
-    'YouTubeCommentsClient.kt', 'YouTubeCommentsPanel.kt', 'YouTubeCommentActionsClient.kt', 'YouTubeCommentActionsDialog.kt'}
+    'YouTubeCommentsClient.kt', 'YouTubeCommentsPanel.kt', 'YouTubeCommentActionsClient.kt', 'YouTubeCommentActionsDialog.kt', 'YouTubeUploadAuthorizationDialog.kt', 'YouTubeVideoUploadClient.kt'}
 assert all(p.name in allowed for p in app.glob('YouTube*.kt'))
 assert not any(app.glob('Social*.kt'))
 for p in app.glob('*.kt'):
     if p.name != 'TikTokDisplayClient.kt':
         assert 'open.tiktokapis.com' not in p.read_text(), p.name
-    if p.name != 'FacebookGraphClient.kt':
+    if p.name not in {'FacebookGraphClient.kt', 'FacebookReelUploadClient.kt'}:
         assert 'graph.facebook.com' not in p.read_text(), p.name
 tiktok = read('TikTokDisplayClient')
 assert tiktok.count('https://open.tiktokapis.com/') == 2
@@ -32,9 +32,16 @@ assert '/v2/user/info/?fields=' in tiktok and '/v2/video/list/?fields=' in tikto
 assert 'URL(if (list) VIDEOS else USER)' in tiktok and 'requestMethod = if (list) "POST" else "GET"' in tiktok
 assert 'instanceFollowRedirects = false' in tiktok
 assert 'requestMethod = "GET"' in read('FacebookGraphClient')
+for p in app.glob('*.kt'):
+    if p.name not in {'FacebookReelUploadClient.kt', 'FacebookReelRules.kt'}:
+        assert 'rupload.facebook.com' not in p.read_text(), p.name
+    if p.name != 'FacebookReelUploadClient.kt':
+        assert '/video_reels' not in p.read_text(), p.name
+assert 'FacebookGraphClient.page(token, page)' in read('FacebookReelUploadClient')
+assert 'Confirmar e publicar' in read('FacebookReelPublicationDialog')
 assert all(x not in read('FacebookGraphClient') for x in ('requestMethod = "POST"', 'requestMethod = "DELETE"', 'doOutput = true'))
 for p in app.glob('*.kt'):
-    if p.name not in {'StatisticsApiSettings.kt', 'YouTubeAnalyticsDialog.kt', 'YouTubeAnalyticsClient.kt', 'StatisticsApiGuide.kt'}:
+    if p.name not in {'StatisticsApiSettings.kt', 'YouTubeAnalyticsDialog.kt', 'YouTubeAnalyticsClient.kt', 'StatisticsApiGuide.kt', 'ChannelVideoUploadRules.kt'}:
         assert 'youtube.googleapis.com' not in p.read_text(), p.name
         assert 'youtubeanalytics.googleapis.com' not in p.read_text(), p.name
 assert 'requestMethod = "GET"' in read('YouTubeApiClient')
@@ -45,7 +52,13 @@ assert all(t not in read('YouTubeCommentsClient') + read('YouTubeCommentsPanel')
 assert 'requestMethod = "GET"' in read('YouTubeAnalyticsClient')
 assert 'auth/youtube.readonly' in read('YouTubeAnalyticsClient')
 assert 'auth/yt-analytics.readonly' in read('YouTubeAnalyticsClient')
-# 427 permits only explicit single-comment reply/rejection; video publishing remains forbidden.
+# 431 permits a dedicated, explicitly confirmed upload client only.
+for p in app.glob("*.kt"):
+    if p.name not in {"ChannelUploadAuthorizationRules.kt", "YouTubeUploadAuthorizationDialog.kt", "AppReleaseNotes.kt"}:
+        assert "youtube.upload" not in p.read_text(), p.name
+    if p.name not in {"AppReleaseNotes.kt", "ChannelVideoUploadRules.kt", "YouTubeVideoUploadClient.kt"}:
+        assert "/upload/youtube" not in p.read_text(), p.name
+assert "ownerClient.verifyOwner(channel, access)" in read("YouTubeUploadAuthorizationDialog")
 for p in app.glob('*.kt'):
     if p.name not in {'ChannelCommentActionRules.kt', 'YouTubeCommentActionsClient.kt', 'YouTubeCommentActionsDialog.kt'}:
         assert 'comments/setModerationStatus' not in p.read_text(), p.name
@@ -76,4 +89,6 @@ assert 'publicationDraft' in read('ProjectStore') and 'VideoPublicationDraft.rea
 assert 'ExportDestination.VERTICAL' in read('ExportScreen') and 'outputMode.destination' in read('SubtitleExportPreview')
 assert 'ExportDestination.VERTICAL' in read('PreviewOutputMode')
 assert 'VideoExportFormatPolicy.dimensions(' in read('ExportEngine')
-print('OK: publicação social proibida; estatísticas e ações individuais autorizadas de comentários permitidas; voz, legendas, dados antigos e exportação local preservados')
+assert 'owner.verifyOwner(channel, token)' in read('YouTubeVideoUploadClient')
+assert 'Confirmar e enviar ao YouTube' in read('YouTubeUploadAuthorizationDialog')
+print('OK: publicação restrita a envios YouTube e Reels Facebook confirmados; estatísticas e ações individuais autorizadas de comentários permitidas; voz, legendas, dados antigos e exportação local preservados')

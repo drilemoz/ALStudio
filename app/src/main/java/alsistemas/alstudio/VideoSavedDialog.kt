@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,7 +47,8 @@ internal fun VideoSavedDialog(
     onPublicationDraftSave: ((VideoPublicationDraft) -> Boolean)? = null,
     onEdit: (VideoPublicationDraft) -> Unit, onClose: () -> Unit,
     closeLabel: String = "Fechar",
-    onAnalyze: (() -> Unit)? = null
+    onAnalyze: (() -> Unit)? = null,
+    projectPublicationTitle: String? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -128,6 +130,8 @@ internal fun VideoSavedDialog(
         }
     }
 
+    var showChannelPublication by remember(uri) { mutableStateOf(false) }
+    var publicationAttempted by rememberSaveable(uri.toString()) { mutableStateOf(false) }
     var showCaptionDialog by remember(uri) { mutableStateOf(false) }
     var showAiOptions by remember(uri) { mutableStateOf(false) }
     // O vídeo já foi salvo: a tela principal só mostra ações. A edição de
@@ -273,6 +277,17 @@ internal fun VideoSavedDialog(
                         Text("Gerar com IA")
                     }
                 }
+                if (projectPublicationTitle != null) {
+                    Button(onClick = { if (persistDraft()) showChannelPublication = true },
+                        enabled = !publicationAttempted && !generating,
+                        modifier = Modifier.fillMaxWidth(), shape = ALStudioShapes.button) {
+                        Icon(Icons.Default.FileUpload, null, Modifier.size(19.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Publicar em Canais")
+                    }
+                    if (publicationAttempted) Text("Uma tentativa já foi iniciada. Confira o painel da plataforma antes de reenviar.",
+                        style = MaterialTheme.typography.bodySmall)
+                }
                 if (onAnalyze != null) {
                     OutlinedButton(onClick = { if (persistDraft()) onAnalyze() },
                         modifier = Modifier.fillMaxWidth(), shape = ALStudioShapes.button) {
@@ -291,6 +306,10 @@ internal fun VideoSavedDialog(
                 }
             }
         }
+    }
+    if (showChannelPublication && projectPublicationTitle != null) {
+        ExportChannelPublicationDialog(uri, projectPublicationTitle, displayedName, currentDraft(),
+            onAttempted = { publicationAttempted = true }, onDismiss = { showChannelPublication = false })
     }
     if (showCaptionDialog) {
         Dialog(onDismissRequest = { if (persistDraft()) showCaptionDialog = false },

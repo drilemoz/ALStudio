@@ -723,7 +723,7 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
             quality, bitratePreset, destination, frameMode, onClose = { showStutter = false })
     }
     // Confirmação somente após MediaStore concluir.
-    savedVideo?.let { savedUri ->
+    savedVideo?.takeIf { exportVm.isForProject(p.id) }?.let { savedUri ->
         VideoSavedDialog(uri=savedUri,name=savedName,editLabel="Voltar ao editor",
             exportDetails=qualityReport?.lines().orEmpty(), qualityReport=qualityReport,
             videoContext=remember(p.id, p.title, p.subtitles) {
@@ -737,6 +737,7 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                 }
             },
             initialPublicationDraft=p.publicationDraft,
+            projectPublicationTitle=p.title,
             onPublicationDraftSave=onPublicationDraftSave,
             onEdit={ _ -> exportVm.dismissSaved();back()},
             closeLabel="Concluir",

@@ -414,7 +414,7 @@ assert 'var savedVideo by mutableStateOf<Uri?>(null)' in export_vm_source
 assert export_vm_source.index('var savedVideo by') < export_vm_source.index('onSuccess = { uri, report ->')
 assert export_vm_source.count('savedVideo = uri') == 1
 assert 'val savedVideo = exportVm.savedVideo' in export
-assert 'savedVideo?.let { savedUri ->' in export
+assert 'savedVideo?.takeIf { exportVm.isForProject(p.id) }?.let { savedUri ->' in export
 print('OK: regressão workflow 37 — savedName/savedVideo declarados antes do callback e diálogo')
 
 # v0.1.52: a galeria MediaStore é o seletor visual de todas as importações de vídeo/imagem.
@@ -438,7 +438,7 @@ assert 'ExportProgressUi.renderPercent(exportPhase,progress)' in ui
 assert 'Tempo decorrido: ${ExportProgressUi.elapsedLabel(elapsedSeconds)}' in ui
 assert 'ExportProgressUi.canCancel(exportPhase)' in ui
 assert 'confirmCancelExport && working' in ui
-assert 'savedVideo?.let { savedUri ->' in ui
+assert 'savedVideo?.takeIf { exportVm.isForProject(p.id) }?.let { savedUri ->' in ui
 assert 'onSaving = {' in export_vm_source and 'ExportPhase.SAVING' in (root/'app/src/main/java/alsistemas/alstudio/ExportTaskCoordinator.kt').read_text()
 assert 'fun progressOrNull(): Int?' in source
 assert 'if (t.getProgress(progressHolder) == Transformer.PROGRESS_STATE_AVAILABLE)' in source

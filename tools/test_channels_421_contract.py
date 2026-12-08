@@ -14,5 +14,5 @@ assert 'it.brandId == brandId && it.channel.id == channelId' in cache and 'YouTu
 assert 'writeIdentities(identities(System.currentTimeMillis()).filter' in cache
 assert 'loadBoundedYouTubeImage(YouTubeApiRules.avatar' in loader and 'instanceFollowRedirects = false' in loader and '256 * 1024' in loader
 assert 'store.bindYouTube(brand.id, youtubeProfile, metric.channelId)' in ui and 'store.registerVerifiedYouTube(selectedBrand.id' in ui
-assert 'enabled = false) { Icon(Icons.Default.FileUpload' in ui
+assert 'enabled = canAuthorizePublication) { Icon(Icons.Default.FileUpload' in ui
 print('OK: escopos de conta, leitura legada, isolamento, identidade oficial e carregamento seguro')

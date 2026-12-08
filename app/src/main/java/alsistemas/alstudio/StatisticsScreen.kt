@@ -154,6 +154,11 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     val activeManual = latest[chartPlatform]
     val activeOfficial = latestYouTube.takeIf { chartPlatform == StatsPlatform.YOUTUBE }
     val canManage = ready && !busy && brand != null
+    val publicationChannel = youtubeProfile?.youtubeChannelId
+    val canAuthorizePublication = ChannelUploadAuthorizationRules.eligible(publicationChannel, chartPlatform == StatsPlatform.YOUTUBE, canManage)
+    var publicationOpen by remember(brandId, chartPlatform, publicationChannel) { mutableStateOf(false) }
+    val canPublishFacebook = canManage && chartPlatform == StatsPlatform.FACEBOOK && facebookProfile != null
+    var facebookPublicationOpen by remember(brandId, chartPlatform, facebookProfile) { mutableStateOf(false) }
     val activeIdentity = officialIdentity?.takeIf { chartPlatform == StatsPlatform.YOUTUBE && it.id == youtubeProfile?.youtubeChannelId }
     val activeTitle = activeIdentity?.title ?: activeOfficial?.title ?: activeProfile?.name ?: "Perfil não cadastrado"
     val syncTime = activeOfficial?.recordedAt
@@ -256,6 +261,8 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                 }
                 HorizontalDivider()
                 Text("Conexões e sincronização", fontWeight = FontWeight.Bold)
+                if (chartPlatform == StatsPlatform.FACEBOOK) StatsActionRow("Publicação Facebook", "Reels • integração experimental", enabled = canPublishFacebook) { facebookPublicationOpen = true }
+                StatsActionRow("Publicação YouTube", "Autorizar, revisar e enviar vídeo", enabled = canAuthorizePublication) { publicationOpen = true }
                 StatsActionRow("Conexões de APIs", "Configurar, testar ou remover credenciais", enabled = canManage) { if (brand?.parentId == null) apiSettings = true else platformSettings = chartName }
                 StatsActionRow("Sincronização", if (chartPlatform == StatsPlatform.YOUTUBE && syncTarget != null)
                     syncSettings?.let { ChannelSyncRules.label(it.minutes) + if (it.wifiOnly) " • somente Wi-Fi" else "" } ?: "Carregando preferências"
@@ -301,7 +308,9 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                     Text("${chartPlatform.label} • ${rootBrand?.name ?: "Meus canais"}", maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall)
                 }
                 IconButton(onClick = { platformMenu = true }, enabled = canManage) { Icon(Icons.Default.ExpandMore, "Trocar conta") }
-                IconButton(onClick = {}, enabled = false) { Icon(Icons.Default.FileUpload, "Enviar vídeo — ainda indisponível") }
+                if (chartPlatform == StatsPlatform.FACEBOOK) {
+                    IconButton(onClick = { facebookPublicationOpen = true }, enabled = canPublishFacebook) { Icon(Icons.Default.FileUpload, "Publicar Reel no Facebook") }
+                } else IconButton(onClick = { publicationOpen = true }, enabled = canAuthorizePublication) { Icon(Icons.Default.FileUpload, "Enviar vídeo ao YouTube") }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(syncTime?.let { "Última coleta oficial: ${statsDate(it)}" } ?: activeManual?.let { "Último registro local: ${statsDate(it.recordedAt)}" } ?: "Nenhuma coleta registrada", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall)
@@ -565,6 +574,12 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             StatsActionRow("Ver gráfico", "Selecionar no painel") { platformDetails = null; chartName = platform.name }
             StatsActionRow("Configurar ${platform.label}", "Credenciais e perfil") { platformDetails = null; platformSettings = platform.name }
         }
+    }
+    if (publicationOpen && publicationChannel != null && canAuthorizePublication) key(brandId, publicationChannel) {
+        YouTubeUploadAuthorizationDialog(publicationChannel, activeTitle, canAuthorizePublication) { publicationOpen = false }
+    }
+    if (facebookPublicationOpen && canPublishFacebook && facebookProfile != null) key(brandId, facebookProfile.url) {
+        FacebookReelPublicationDialog(brandId, facebookProfile, onDismiss = { facebookPublicationOpen = false })
     }
     if (reportOpen) ChannelReportDialog(brandId, chartPlatform, brandRows, onDismiss = { reportOpen = false })
     if (tutorial) StatisticsApiGuide(onDismiss = { tutorial = false }, openGemini = { tutorial = false; openGemini() })
