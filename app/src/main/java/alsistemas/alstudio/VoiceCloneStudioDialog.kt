@@ -113,6 +113,14 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                 Text("Pocket TTS offline (experimental) ou motores de servidor · Referências privadas reutilizáveis.",
                     style = MaterialTheme.typography.bodySmall)
                 HorizontalDivider()
+                var showPortuguese by remember { mutableStateOf(false) }
+                OutlinedButton(onClick = { showPortuguese = !showPortuguese }, enabled = !working) {
+                    Text(if (showPortuguese) "Recolher teste português" else "Testar Pocket TTS em português")
+                }
+                if (showPortuguese) {
+                    PocketPortuguesePanel(onBusy = { working = it }, enabled = !working)
+                    HorizontalDivider()
+                }
                 Text("1. Criar referência", fontWeight = FontWeight.SemiBold)
                 OutlinedTextField(value = voiceName, onValueChange = { voiceName = it.take(60) },
                     label = { Text("Nome do personagem / voz") }, singleLine = true,

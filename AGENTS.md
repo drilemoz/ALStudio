@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.452 — Pocket TTS português experimental
+
+Base exclusiva 0.1.451. Adiciona painel opcional de teste português com Pocket TTS Android Engine (APK auxiliar independente, pacote português importado nele). Confere assinatura publicada, requer motor preferencial, modo avião e ausência de redes, filtra vozes locais portuguesas com identificador pack-id::voice-id, exige autorização e seleção explícita. Gera WAV temporário com timeout, cancelamento e pré-escuta; não envia referências ao motor, não altera timeline nem biblioteca interna e não substitui Sherpa. Android pode recorrer a outro motor em falha de vinculação, por isso o teste exige desconexão e formato de voz específico; não é certificação de isolamento do terceiro. Não inclui APK auxiliar, pesos ou dependências novas. SDK 36, versionCode 453, assinatura e cinco APKs preservados. Compilação e teste físico pendentes.
+
 # ALStudio · versão 0.1.451 — Correção CI 59 e teste de voz offline
 
 Base exclusiva 0.1.450. Corrige a fixture de APK simulado do teste musical 336, que não incluía a biblioteca Pocket TTS exigida para arm64-v8a e x86_64. Mantém validação de APK real e acrescenta cenários negativos. Adiciona teste com texto livre, tempo de geração, pré-escuta e descarte de WAV temporário sem modificar a timeline. Modelo português ainda não validado: pacotes portugueses de outros runtimes não são intercambiáveis. SDK 36, versionCode 452, pacote, assinatura e cinco APKs preservados. Compilação Android e inferência real pendentes.

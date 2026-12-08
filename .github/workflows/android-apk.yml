@@ -19,8 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      VERSION: '0.1.451'
-      VERSION_CODE: '452'
+      VERSION: '0.1.452'
+      VERSION_CODE: '453'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
