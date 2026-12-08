@@ -21,10 +21,10 @@ internal object PocketPortugueseBridge {
     const val PACKAGE = "org.pockettts.android.engine"
     const val ENGINE = "pocket_android_pt_local"
     const val RELEASES = "https://github.com/The-unknown-Shadowman/PocketTTS-Android-Engine/releases"
-    private const val CERT = "5b5cdfd15cb04c3d777add21e2915f55ae2b7e70493d8fed079f1ac696095b78"
+    const val CERT = "5b5cdfd15cb04c3d777add21e2915f55ae2b7e70493d8fed079f1ac696095b78"
 
     @Suppress("DEPRECATION")
-    private fun verifyPackage(context: Context) {
+    internal fun verifyPackage(context: Context) {
         val signatures = context.packageManager.getPackageInfo(PACKAGE, PackageManager.GET_SIGNATURES).signatures
         require(signatures?.any { signature ->
             MessageDigest.getInstance("SHA-256").digest(signature.toByteArray())

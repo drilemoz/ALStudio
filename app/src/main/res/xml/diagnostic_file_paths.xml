@@ -3,6 +3,7 @@
     <cache-path name="music_reports" path="reports/" />
     <cache-path name="diagnosticos" path="diagnosticos/" />
     <cache-path name="atualizacoes" path="updates/" />
+    <cache-path name="pocket_companion" path="pocket_companion/" />
     <!-- Compatibilidade de leitura com referências guardadas por versões anteriores. -->
     <files-path name="flow_studio" path="flow_studio_v1/" />
     <files-path name="project_images" path="project_images_v1/" />

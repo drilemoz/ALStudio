@@ -38,6 +38,13 @@ internal object PocketVoiceLocal {
         else if (File(model(context), "official-en.txt").isFile) "Modelo oficial inglês (INT8) instalado"
         else "Modelo importado · idioma não verificado"
 
+    suspend fun removeModel(context: Context) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val base = root(context)
+            check(model(context).deleteRecursively() && File(base, "previous").deleteRecursively()) { "Não foi possível remover o modelo local." }
+        }
+    }
+
     suspend fun downloadOfficial(context: Context, progress: suspend (String) -> Unit) = withContext(Dispatchers.IO) {
         mutex.withLock {
             require(supported()) { "Requer Android de 64 bits." }

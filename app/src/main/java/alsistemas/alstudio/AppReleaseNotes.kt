@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.452"
-    const val VERSION_CODE = 453
+    const val VERSION_NAME = "0.1.453"
+    const val VERSION_CODE = 454
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.453", listOf(ReleaseFeature("pocket-central-453", "Central de modelos offline", "Baixe o motor auxiliar e o pacote português com SHA-256, instalação guiada e exportação do ZIP. Remova os downloads e o modelo Sherpa sem apagar as vozes.", "music"))),
         ReleaseSummary("0.1.452", listOf(ReleaseFeature("pocket-pt-452", "Teste Pocket TTS em português", "Experimente o motor auxiliar Android com pacote português e vozes locais autorizadas, em modo avião, sem alterar a timeline.", "music"))),
         ReleaseSummary("0.1.451", listOf(ReleaseFeature("pocket-test-451", "Teste de clonagem offline", "Teste uma voz com texto livre, ouça o resultado e preserve a timeline. Corrige o teste de bibliotecas nativas do CI; português ainda experimental.", "music"))),
         ReleaseSummary("0.1.450", listOf(ReleaseFeature("pocket-download-450", "Modelo Pocket TTS pelo aplicativo", "Baixe o modelo inglês de teste diretamente, com progresso e cancelamento. Importação manual preservada; português ainda não validado.", "music"))),

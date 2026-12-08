@@ -47,6 +47,7 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
     var modelLabel by remember { mutableStateOf(PocketVoiceLocal.modelLabel(context)) }
     var downloadJob by remember { mutableStateOf<Job?>(null) }
     var confirmDownload by remember { mutableStateOf(false) }
+    var confirmRemoveModel by remember { mutableStateOf(false) }
     var testText by remember { mutableStateOf("Olá, este é um teste de voz offline.") }
     var previewFile by remember { mutableStateOf<java.io.File?>(null) }
     val preview = remember { PocketVoicePreview() }
@@ -82,6 +83,20 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
             finally { working = false }
         }
     }
+    if (confirmRemoveModel) AlertDialog(onDismissRequest = { confirmRemoveModel = false },
+        title = { Text("Remover modelo Sherpa?") },
+        text = { Text("Libera os pesos do modelo local. Mantém as referências e falas existentes; será necessário baixar ou importar um modelo para novas gerações.") },
+        confirmButton = { TextButton(onClick = {
+            confirmRemoveModel = false; working = true
+            preview.clear(); previewFile = null
+            scope.launch {
+                try { PocketVoiceLocal.removeModel(context); message = "Modelo local removido." }
+                catch (e: CancellationException) { throw e }
+                catch (e: Exception) { message = e.message ?: "Falha ao remover modelo." }
+                finally { localInstalled = PocketVoiceLocal.installed(context); modelLabel = PocketVoiceLocal.modelLabel(context); working = false }
+            }
+        }) { Text("Remover") } },
+        dismissButton = { TextButton(onClick = { confirmRemoveModel = false }) { Text("Cancelar") } })
     if (confirmDownload) AlertDialog(onDismissRequest = { confirmDownload = false },
         title = { Text("Instalar modelo de teste em inglês?") },
         text = { Text("Download gratuito de aproximadamente 198 MB. Use Wi-Fi. Substitui o modelo local somente após a instalação completa. Nenhuma voz ou texto é enviado; depois funciona offline. Português ainda não validado.") },
@@ -115,7 +130,7 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                 HorizontalDivider()
                 var showPortuguese by remember { mutableStateOf(false) }
                 OutlinedButton(onClick = { showPortuguese = !showPortuguese }, enabled = !working) {
-                    Text(if (showPortuguese) "Recolher teste português" else "Testar Pocket TTS em português")
+                    Text(if (showPortuguese) "Recolher central offline" else "Central de modelos offline · Português")
                 }
                 if (showPortuguese) {
                     PocketPortuguesePanel(onBusy = { working = it }, enabled = !working)
@@ -134,6 +149,7 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                     OutlinedButton(onClick = { confirmDownload = true }, enabled = !working && PocketVoiceLocal.supported()) {
                         Text("Baixar modelo inglês (~198 MB)")
                     }
+                    if (localInstalled) TextButton(onClick = { confirmRemoveModel = true }, enabled = !working) { Text("Remover modelo Sherpa") }
                     if (downloadJob != null) TextButton(onClick = { downloadJob?.cancel() }) { Text("Cancelar download") }
                     OutlinedButton(onClick = { modelPicker.launch(null) }, enabled = !working && PocketVoiceLocal.supported()) { Text("Importar pasta do modelo") }
                     TextButton(onClick = {

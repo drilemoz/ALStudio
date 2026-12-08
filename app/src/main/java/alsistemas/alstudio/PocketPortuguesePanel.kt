@@ -26,6 +26,8 @@ internal fun PocketPortuguesePanel(onBusy: (Boolean) -> Unit, enabled: Boolean) 
     var job by remember { mutableStateOf<Job?>(null) }
     var consent by remember { mutableStateOf(false) }
     DisposableEffect(preview) { onDispose { preview.close() } }
+    PocketCompanionPanel(onBusy = onBusy, enabled = enabled)
+    HorizontalDivider()
     Text("Pocket TTS português · motor auxiliar experimental", style = MaterialTheme.typography.titleSmall)
     Text("Instale o motor auxiliar oficial, importe o pacote português e cadastre nele um WAV autorizado. Defina-o como motor TTS preferencial do Android. Depois desligue todas as conexões e ative o modo avião. Nenhum texto é enviado pelo ALStudio à internet; o texto é entregue ao motor auxiliar instalado.", style = MaterialTheme.typography.bodySmall)
     TextButton(onClick = {
