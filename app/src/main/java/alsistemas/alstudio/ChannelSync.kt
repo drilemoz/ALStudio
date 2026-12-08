@@ -30,6 +30,8 @@ internal class ChannelSyncStore(context: Context) {
     }
     fun attempt(t: ChannelSyncTarget): Long? = prefs.getLong("${key(t)}:attempt", 0).takeIf { it > 0 }
     fun mark(t: ChannelSyncTarget, now: Long) { check(prefs.edit().putLong("${key(t)}:attempt", now).remove("${key(t)}:failure").commit()) }
+    fun videoAttempt(t: ChannelSyncTarget): Long? = prefs.getLong("${key(t)}:videoAttempt", 0).takeIf { it > 0 }
+    fun markVideoAttempt(t: ChannelSyncTarget, now: Long) { check(prefs.edit().putLong("${key(t)}:videoAttempt", now).commit()) }
     fun failed(t: ChannelSyncTarget): Boolean = prefs.getBoolean("${key(t)}:failure", false)
     fun markFailure(t: ChannelSyncTarget) { prefs.edit().putBoolean("${key(t)}:failure", true).apply() }
     fun revision(t: ChannelSyncTarget): Long = prefs.getLong("${key(t)}:revision", 0)

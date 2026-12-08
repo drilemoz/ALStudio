@@ -9,7 +9,7 @@ import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
 /** A single explicitly confirmed upload, no retry, token or session persistence. */
-internal data class ChannelUploadResult(val id: String, val visibility: String?)
+internal data class ChannelUploadResult(val id: String, val visibility: String?, val scheduledConfirmed: Boolean = false)
 
 internal class YouTubeVideoUploadClient(private val resolver: ContentResolver, private val owner: YouTubeCommentActionsClient) {
     suspend fun upload(channel: String, token: String, uri: Uri, size: Long, mime: String,
@@ -20,11 +20,14 @@ internal class YouTubeVideoUploadClient(private val resolver: ContentResolver, p
         // Recheck readable source and length before any write.
         resolver.openAssetFileDescriptor(uri, "r")?.use { check(it.length == size) { "O arquivo mudou. Selecione novamente." } }
             ?: error("Arquivo indisponível.")
+        val status = JSONObject().put("privacyStatus", draft.visibility).put("selfDeclaredMadeForKids", draft.kids!!).put("containsSyntheticMedia", draft.synthetic!!)
+        draft.publishAt?.let { status.put("publishAt", it) }
         val body = JSONObject().put("snippet", JSONObject().put("title", draft.title.trim()).put("description", draft.fullDescription).put("categoryId", "22"))
-            .put("status", JSONObject().put("privacyStatus", draft.visibility).put("selfDeclaredMadeForKids", draft.kids!!).put("containsSyntheticMedia", draft.synthetic!!))
+            .put("status", status)
             .toString().toByteArray(Charsets.UTF_8)
         owner.verifyOwner(channel, token)
         ctx.ensureActive()
+        require(ChannelScheduleRules.valid(draft.publishAt, draft.visibility)) { "Horário de publicação muito próximo." }
         val start = connection("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet%2Cstatus", token, "POST")
         val session = try {
             start.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
@@ -71,7 +74,8 @@ internal class YouTubeVideoUploadClient(private val resolver: ContentResolver, p
             val response = JSONObject(raw)
             val id = response.optString("id")
             check(ChannelVideoUploadRules.validVideoId(id) && response.optJSONObject("snippet")?.optString("channelId") == channel) { "Resultado não confirmado. Confira o YouTube Studio." }
-            return ChannelUploadResult(id, response.optJSONObject("status")?.optString("privacyStatus")?.takeIf { it in listOf("private", "public", "unlisted") })
+            return ChannelUploadResult(id, response.optJSONObject("status")?.optString("privacyStatus")?.takeIf { it in listOf("private", "public", "unlisted") },
+                ChannelScheduleRules.confirmed(draft.publishAt, response.optJSONObject("status")?.optString("publishAt")))
         } finally { put.disconnect() }
     }
     private fun connection(url: String, token: String, method: String): HttpsURLConnection = (URL(url).openConnection() as HttpsURLConnection).apply {

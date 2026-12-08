@@ -16,11 +16,13 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.437"
-    const val VERSION_CODE = 438
+    const val VERSION_NAME = "0.1.439"
+    const val VERSION_CODE = 440
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.439", listOf(ReleaseFeature("channels-evolution-439", "Evolução e vídeos compactos", "Gráfico recolhível, última mudança observada, cartões iguais nas duas abas e cache de vídeos atualizado em primeiro plano, respeitando intervalo e Wi-Fi.", "check"))),
+        ReleaseSummary("0.1.438", listOf(ReleaseFeature("channel-queue-438", "Fila e agendamento YouTube", "Salve rascunhos por conta, revise cada envio e solicite uma publicação futura no YouTube com data e hora.", "check"))),
         ReleaseSummary("0.1.437", listOf(ReleaseFeature("ci-analytics-437", "Correção de compilação", "Corrige as quebras de linha do tutorial OAuth no Analytics e preserva as consultas automáticas.", "check"))),
         ReleaseSummary("0.1.436", listOf(ReleaseFeature("channels-ci-436", "Correção de pacote e consultas", "Restaura o workflow no ZIP, valida miniaturas automáticas e carrega comentários e Analytics de leitura automaticamente quando autorizados.", "check"))),
         ReleaseSummary("0.1.435", listOf(ReleaseFeature("channels-compact-435", "Canais mais compactos", "Compacta a visão geral, coloca inscritos, visualizações e publicações na mesma linha e automatiza miniaturas em recentes, lista e detalhes.", "check"))),

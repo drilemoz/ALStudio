@@ -61,7 +61,7 @@ internal fun readChannelUploadSource(resolver: ContentResolver, uri: Uri): Chann
             YouTubeUploadAuthorizationDialog(selected.channelId, selected.profileName, true,
                 initialSource = file,
                 initialTitle = ExportChannelHandoffRules.title(projectTitle, exportName),
-                initialDescription = draft.description, initialHashtags = draft.hashtags,
+                initialDescription = draft.description, initialHashtags = draft.hashtags, queueAccount = selected.accountId,
                 onAttempted = onAttempted, onDismiss = onDismiss)
         }
     } else StatsCompactDialog("Publicar em Canais", onDismiss, loading || checking) {

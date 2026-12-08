@@ -36,7 +36,9 @@ import javax.net.ssl.HttpsURLConnection
 
 /** Shared by the channel tab and the legacy history entry. No nested vertical scrolling. */
 @Composable internal fun YouTubeVideosPanel(brandId: String, channelId: String, modifier: Modifier = Modifier,
-    enabled: Boolean = true, onClose: (() -> Unit)? = null, onCacheChanged: () -> Unit = {}, onBusyChanged: (Boolean) -> Unit = {}) {
+    enabled: Boolean = true, onClose: (() -> Unit)? = null, onCacheChanged: () -> Unit = {}, onBusyChanged: (Boolean) -> Unit = {},
+    sharedCache: Boolean = false, sharedRound: YouTubeVideoRound? = null, sharedReady: Boolean = false,
+    sharedBusy: Boolean = false, sharedNotice: String? = null, onSharedRefresh: () -> Unit = {}) {
     val context = LocalContext.current
     val store = remember(context) { YouTubeVideosStore(context) }
     val client = remember(context) { YouTubeVideosClient(YouTubeApiClient(context)) }
@@ -61,7 +63,8 @@ import javax.net.ssl.HttpsURLConnection
     var count by remember { mutableIntStateOf(0) }
     var collecting by remember { mutableStateOf(false) }
     var job by remember { mutableStateOf<Job?>(null) }
-    LaunchedEffect(brandId, channelId) {
+    LaunchedEffect(brandId, channelId, sharedCache) {
+        if (sharedCache) return@LaunchedEffect
         try { rounds = withContext(Dispatchers.IO) { store.load(brandId, channelId) }; ready = true }
         catch (e: CancellationException) { throw e }
         catch (_: Exception) { error = "Não foi possível ler o cache de vídeos. Use o histórico de vídeos nas configurações para recuperar." }
@@ -77,7 +80,9 @@ import javax.net.ssl.HttpsURLConnection
             finally { busy = false; collecting = false }
         }
     }
-    val latest = pending ?: rounds.lastOrNull()
+    val latest = if (sharedCache) sharedRound else pending ?: rounds.lastOrNull()
+    val listReady = if (sharedCache) sharedReady else ready
+    val listBusy = if (sharedCache) sharedBusy else busy
     val visible = remember(latest, query, sort, filter) {
         ChannelVideoListRules.select(latest?.videos.orEmpty(), query, sort, filter, System.currentTimeMillis())
     }
@@ -85,11 +90,12 @@ import javax.net.ssl.HttpsURLConnection
     val currentPage = page.coerceIn(0, pages - 1)
     val pageVideos = remember(visible, currentPage) { ChannelVideoListRules.page(visible, currentPage) }
     val listState = rememberLazyListState()
-    LaunchedEffect(query, sort, filter, latest?.time) { page = 0 }
+    LaunchedEffect(query, sort, filter) { page = 0 }
     LaunchedEffect(currentPage) { listState.scrollToItem(0) }
     // Miniaturas ativas por padrão; apenas esta página, HTTPS limitado, somente memória.
-    var images by remember(pageVideos, thumbnails) { mutableStateOf(emptyMap<String, androidx.compose.ui.graphics.ImageBitmap>()) }
-    LaunchedEffect(pageVideos, thumbnails) {
+    val thumbnailKeys = pageVideos.map { it.id to it.thumbnail }
+    var images by remember(thumbnailKeys, thumbnails) { mutableStateOf(emptyMap<String, androidx.compose.ui.graphics.ImageBitmap>()) }
+    LaunchedEffect(thumbnailKeys, thumbnails) {
         if (thumbnails) for (v in pageVideos) {
             val image = withContext(Dispatchers.IO) { loadYouTubeThumbnail(v.thumbnail)?.asImageBitmap() }
             if (image != null) images = images + (v.id to image)
@@ -99,12 +105,13 @@ import javax.net.ssl.HttpsURLConnection
         contentPadding = PaddingValues(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Vídeos do YouTube", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                IconButton(onClick = { confirm = true }, enabled = enabled && ready && !busy && pending == null) { Icon(Icons.Default.Refresh, "Atualizar lista pela API") }
+                Text("Vídeos (${latest?.videos?.size ?: 0})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                IconButton(onClick = { if (sharedCache) onSharedRefresh() else confirm = true }, enabled = enabled && listReady && !listBusy && pending == null) { Icon(Icons.Default.Refresh, "Atualizar lista pela API") }
                 if (onClose != null) IconButton(onClick = onClose, enabled = !busy) { Icon(Icons.Default.Close, "Fechar") }
             }
-            Text("YouTube Data API • vídeos públicos • totais cumulativos • compartilhamentos indisponíveis", style = MaterialTheme.typography.labelSmall)
-            if (!ready && error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (sharedCache && (sharedBusy || !sharedReady && sharedNotice == null)) LinearProgressIndicator(Modifier.fillMaxWidth())
+            sharedNotice?.let { Text(it, style = MaterialTheme.typography.labelSmall) }
+            if (!sharedCache && !ready && error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (busy) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 Text("Consultando ou salvando… $count vídeos encontrados", style = MaterialTheme.typography.bodySmall)
@@ -112,7 +119,7 @@ import javax.net.ssl.HttpsURLConnection
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             latest?.let { r ->
-                Text("${r.videos.size} vídeos públicos de ${r.scanned} IDs • ${statsDate(r.time)}", style = MaterialTheme.typography.bodySmall)
+                Text("Coleta de vídeos: ${statsDate(r.time)} • ${r.videos.size}/${r.scanned} públicos", style = MaterialTheme.typography.labelSmall)
                 if (r.hasMore) Text("Lista parcial: limite de 500 vídeos por coleta; existem outras páginas na API.", style = MaterialTheme.typography.bodySmall)
                 if (r.scanned != r.videos.size) Text("Alguns vídeos não estão disponíveis publicamente.", style = MaterialTheme.typography.bodySmall)
             }
@@ -157,7 +164,7 @@ import javax.net.ssl.HttpsURLConnection
             pending = withContext(Dispatchers.IO) { client.collect(credentials.read() ?: error("Configure a chave YouTube em Conexões de APIs."), channelId) { n -> withContext(Dispatchers.Main) { count = n } } }
         } }) { Text("Consultar") } }, dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancelar") } })
     if (erase) AlertDialog(onDismissRequest = { erase = false }, title = { Text("Apagar histórico de vídeos?") }, text = { Text("Remove somente os registros individuais desta marca.") },
-        confirmButton = { TextButton(onClick = { erase = false; action { withContext(Dispatchers.IO) { store.clear(brandId) }; rounds = emptyList(); pending = null; ready = true; onCacheChanged() } }) { Text("Apagar") } },
+        confirmButton = { TextButton(onClick = { erase = false; action { withContext(Dispatchers.IO) { store.clear(brandId); ChannelSyncStore(context).markVideoAttempt(ChannelSyncTarget(brandId, channelId), System.currentTimeMillis()) }; rounds = emptyList(); pending = null; ready = true; onCacheChanged() } }) { Text("Apagar") } },
         dismissButton = { TextButton(onClick = { erase = false }) { Text("Cancelar") } })
     selected?.let { v ->
         latest?.let { round ->
@@ -174,19 +181,18 @@ import javax.net.ssl.HttpsURLConnection
     }
 }
 
-@Composable private fun ChannelVideoRow(video: YouTubeVideo, image: androidx.compose.ui.graphics.ImageBitmap?, thumbnails: Boolean, onClick: () -> Unit) {
-    OutlinedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.width(96.dp).aspectRatio(16f / 9f).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+@Composable internal fun ChannelVideoRow(video: YouTubeVideo, image: androidx.compose.ui.graphics.ImageBitmap?, thumbnails: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+    OutlinedCard(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(80.dp).aspectRatio(16f / 9f).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
                 if (image != null) Image(image, "Miniatura do vídeo", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 else Icon(Icons.Default.PlayCircleOutline, if (thumbnails) "Miniatura indisponível ou carregando" else "Miniatura desativada")
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(video.title.ifBlank { video.id }, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (video.description.isNotBlank()) Text(video.description, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(video.title.ifBlank { video.id }, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text("${video.publishedAt.take(10).ifBlank { "—" }} • ${ChannelVideoListRules.durationLabel(video.durationSeconds)} • Público", style = MaterialTheme.typography.labelSmall)
-                Text("${statsNumber(video.views)} views • ${statsNumber(video.likes)} curtidas", style = MaterialTheme.typography.bodySmall)
-                Text("${statsNumber(video.comments)} comentários", style = MaterialTheme.typography.bodySmall)
+                // Exact values in both views. Wrap when display/font scale cannot fit three metrics.
+                Text("${statsNumber(video.views)} visualiz. • ${statsNumber(video.likes)} curt. • ${statsNumber(video.comments)} coment.", style = MaterialTheme.typography.labelSmall)
             }
         }
     }

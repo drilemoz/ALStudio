@@ -8,7 +8,7 @@ assert all(x in c for x in ('selfDeclaredMadeForKids','containsSyntheticMedia','
 assert 'attempted = true' in d and '!reviewing || !draft.valid()' in d and 'Button(onClick = { executeUpload() }' in d
 assert d.count('client.upload(')==1 and d.count('executeUpload()')==2
 assert 'token = null; verified = false' in d and 'uploadJob?.cancel()' in d
-assert 'visibility by remember { mutableStateOf("private") }' in d
+assert 'visibility by remember { mutableStateOf(queuedDraft?.draft?.visibility ?: "private") }' in d
 assert 'kids != null && synthetic != null' in r and 'size <= 5000' in r
 assert all(x not in c+d+r for x in ('SharedPreferences','rememberSaveable','client_secret','LaunchedEffect','GeminiCredentialStore'))
 print('OK: upload confirmado, proprietário, metadados, sessão HTTPS restrita, streaming e cancelamento')

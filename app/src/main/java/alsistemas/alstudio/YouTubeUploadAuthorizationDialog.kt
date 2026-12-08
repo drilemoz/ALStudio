@@ -21,12 +21,18 @@ import kotlinx.coroutines.*
 /** Explicit OAuth and single confirmed upload; credentials remain in this window. */
 @Composable internal fun YouTubeUploadAuthorizationDialog(channel: String, title: String, enabled: Boolean,
     initialSource: ChannelUploadSource? = null, initialTitle: String = "", initialDescription: String = "",
-    initialHashtags: String = "", onAttempted: () -> Unit = {}, onDismiss: () -> Unit) {
+    initialHashtags: String = "", queueAccount: String? = null, queuedDraft: QueuedChannelDraft? = null, onAttempted: () -> Unit = {}, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val activity = VisibleFrameCapture.findActivity(context)
     val auth = remember(context) { Identity.getAuthorizationClient(context) }
     val ownerClient = remember(context) { YouTubeCommentActionsClient(YouTubeApiClient(context)) }
     val scope = rememberCoroutineScope()
+    val queue = remember(context) { ChannelPublicationQueue(context) }
+    var queueId by remember { mutableStateOf(queuedDraft?.id) }
+    val zone = java.time.ZoneId.systemDefault()
+    var scheduled by remember { mutableStateOf(queuedDraft?.draft?.publishAt != null) }
+    var scheduleText by remember { mutableStateOf(queuedDraft?.draft?.publishAt?.let { ChannelScheduleRules.label(it, zone) }.orEmpty()) }
+    var scheduleConfirmed by remember { mutableStateOf(false) }
     val allowed by rememberUpdatedState(enabled)
     var active by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
@@ -37,12 +43,12 @@ import kotlinx.coroutines.*
     var fileName by remember { mutableStateOf(initialSource?.name.orEmpty()) }
     var fileSize by remember { mutableStateOf(initialSource?.size ?: 0L) }
     var mime by remember { mutableStateOf(initialSource?.mime.orEmpty()) }
-    var videoTitle by remember { mutableStateOf(initialTitle) }
-    var description by remember { mutableStateOf(initialDescription) }
-    var hashtags by remember { mutableStateOf(initialHashtags) }
-    var visibility by remember { mutableStateOf("private") }
-    var kids by remember { mutableStateOf<Boolean?>(null) }
-    var synthetic by remember { mutableStateOf<Boolean?>(null) }
+    var videoTitle by remember { mutableStateOf(queuedDraft?.draft?.title ?: initialTitle) }
+    var description by remember { mutableStateOf(queuedDraft?.draft?.description ?: initialDescription) }
+    var hashtags by remember { mutableStateOf(queuedDraft?.draft?.hashtags ?: initialHashtags) }
+    var visibility by remember { mutableStateOf(queuedDraft?.draft?.visibility ?: "private") }
+    var kids by remember { mutableStateOf(queuedDraft?.draft?.kids) }
+    var synthetic by remember { mutableStateOf(queuedDraft?.draft?.synthetic) }
     var reviewing by remember { mutableStateOf(false) }
     var attempted by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf(0L) }
@@ -51,7 +57,8 @@ import kotlinx.coroutines.*
     var uploadJob by remember { mutableStateOf<Job?>(null) }
     var uploading by remember { mutableStateOf(false) }
     val client = remember(context) { YouTubeVideoUploadClient(context.contentResolver, ownerClient) }
-    val draft = ChannelVideoUploadDraft(videoTitle, description, hashtags, visibility, kids, synthetic)
+    val publishAt = if (scheduled) ChannelScheduleRules.parse(scheduleText, zone) ?: "invalid" else null
+    val draft = ChannelVideoUploadDraft(videoTitle, description, hashtags, visibility, kids, synthetic, publishAt)
     val editable = allowed && !busy && !reviewing && !attempted
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { selected ->
         if (initialSource == null && selected != null && active && allowed && !attempted && !busy && !reviewing) {
@@ -70,6 +77,8 @@ import kotlinx.coroutines.*
         val source = uri ?: return
         val access = token ?: return
         if (!active || !allowed || busy || attempted || !verified || !reviewing || !draft.valid()) return
+        val id = queueId
+        val account = queueAccount
         val size = fileSize; val type = mime
         if (!ChannelVideoUploadRules.validSize(size)) return
         attempted = true; reviewing = false; busy = true; uploading = true; progress = 0L; message = null
@@ -78,11 +87,14 @@ import kotlinx.coroutines.*
         uploadJob = scope.launch {
             try {
                 val result = withContext(Dispatchers.IO) {
+                    if (id != null && account != null) queue.begin(account, channel, id, draft, fileName)
                     client.upload(channel, access, source, size, type, draft) { bytes ->
                         withContext(Dispatchers.Main) { ensureActive(); progress = bytes }
                     }
                 }
-                resultId = result.id; resultVisibility = result.visibility; message = "Envio aceito pelo YouTube. Processamento e visibilidade final podem depender da plataforma."
+                resultId = result.id; resultVisibility = result.visibility; scheduleConfirmed = result.scheduledConfirmed
+                if (id != null && account != null) withContext(Dispatchers.IO) { queue.accepted(account, channel, id) }
+                message = "Envio aceito pelo YouTube. Processamento e visibilidade final podem depender da plataforma."
             } catch (e: CancellationException) { message = "Envio interrompido. Confira o YouTube Studio antes de tentar novamente."; throw e }
             catch (_: Exception) { message = "Envio não confirmado. Confira conexão, permissões e YouTube Studio antes de uma nova tentativa." }
             finally { busy = false; uploading = false; uploadJob = null }
@@ -146,6 +158,7 @@ import kotlinx.coroutines.*
         Button(onClick = { authorize() }, enabled = editable && activity != null, modifier = Modifier.fillMaxWidth()) { Text(if (verified) "Verificar novamente" else "Autorizar envio e verificar canal") }
         if (busy && !uploading) LinearProgressIndicator(Modifier.fillMaxWidth())
         HorizontalDivider()
+        queuedDraft?.fileHint?.takeIf { it.isNotBlank() }?.let { Text("Selecione novamente o arquivo: $it", style = MaterialTheme.typography.labelSmall) }
         if (initialSource != null) Text("Arquivo da exportação concluída • revise os metadados antes de enviar.")
         else Button(onClick = { picker.launch(arrayOf("video/*")) }, enabled = editable, modifier = Modifier.fillMaxWidth()) { Text("Selecionar vídeo") }
         uri?.let { selected ->
@@ -160,18 +173,39 @@ import kotlinx.coroutines.*
         OutlinedTextField(hashtags, { hashtags = it }, enabled = editable, label = { Text("Hashtags separadas por espaço") }, modifier = Modifier.fillMaxWidth())
         Text("Visibilidade solicitada")
         listOf("private" to "Privado", "unlisted" to "Não listado", "public" to "Público").forEach { (value, label) ->
-            Row { RadioButton(selected = visibility == value, onClick = { visibility = value }, enabled = editable); Text(label, Modifier.padding(top = 12.dp)) }
+            Row { RadioButton(selected = visibility == value, onClick = { visibility = value }, enabled = editable && !scheduled); Text(label, Modifier.padding(top = 12.dp)) }
+        }
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Checkbox(checked = scheduled, onCheckedChange = { scheduled = it; if (it) visibility = "private" }, enabled = editable)
+            Text("Agendar publicação no YouTube")
+        }
+        if (scheduled) {
+            OutlinedTextField(scheduleText, { scheduleText = it.take(16) }, label = { Text("DD/MM/AAAA HH:mm") }, singleLine = true, enabled = editable, modifier = Modifier.fillMaxWidth())
+            Text("Horário local: ${zone.id}. Envie agora, com pelo menos 1 hora de antecedência e tempo suficiente para transferência. O YouTube controla a publicação.", style = MaterialTheme.typography.bodySmall)
+            if (!ChannelScheduleRules.valid(publishAt, visibility)) Text("Informe data futura válida (mínimo 1 hora).", color = MaterialTheme.colorScheme.error)
         }
         Text("Feito para crianças?")
         Row { RadioButton(selected = kids == true, onClick = { kids = true }, enabled = editable); Text("Sim", Modifier.padding(top = 12.dp)); RadioButton(selected = kids == false, onClick = { kids = false }, enabled = editable); Text("Não", Modifier.padding(top = 12.dp)) }
         Text("Contém conteúdo realista alterado ou sintético que requer declaração?")
         Row { RadioButton(selected = synthetic == true, onClick = { synthetic = true }, enabled = editable); Text("Sim", Modifier.padding(top = 12.dp)); RadioButton(selected = synthetic == false, onClick = { synthetic = false }, enabled = editable); Text("Não", Modifier.padding(top = 12.dp)) }
         if (!draft.valid()) Text("Preencha o título, as duas declarações e use descrição/hashtags válidas (até 5.000 bytes).", style = MaterialTheme.typography.bodySmall)
+        if (queueAccount != null && !reviewing && !attempted) OutlinedButton(onClick = {
+            busy = true; message = null
+            scope.launch {
+                try {
+                    queueId = withContext(Dispatchers.IO) { queue.save(queueAccount, channel, queueId, draft, fileName.ifBlank { queuedDraft?.fileHint.orEmpty() }) }
+                    message = "Rascunho salvo na fila. Nenhum envio iniciado."
+                } catch (e: CancellationException) { throw e }
+                catch (_: Exception) { message = "Não foi possível salvar o rascunho. Confira os campos e o limite da fila." }
+                finally { busy = false }
+            }
+        }, enabled = editable && draft.valid(), modifier = Modifier.fillMaxWidth()) { Text("Salvar na fila") }
         if (!reviewing && !attempted) Button(onClick = { reviewing = true }, enabled = editable && verified && token != null && uri != null && draft.valid(), modifier = Modifier.fillMaxWidth()) { Text("Revisar envio") }
         if (reviewing && !attempted) {
             HorizontalDivider()
             Text("Confirme o envio para $title ($channel).", style = MaterialTheme.typography.titleMedium)
             Text("Arquivo: $fileName\nTítulo: ${draft.title}\nDescrição: ${draft.fullDescription}\nVisibilidade: ${draft.visibility}\nFeito para crianças: ${if (kids == true) "Sim" else "Não"}\nConteúdo sintético: ${if (synthetic == true) "Sim" else "Não"}\nCategoria: Pessoas e blogs")
+            draft.publishAt?.let { Text("Publicação agendada: ${ChannelScheduleRules.label(it, zone)} (${zone.id}). O envio começa agora.") }
             Button(onClick = { executeUpload() }, enabled = allowed && verified && !busy, modifier = Modifier.fillMaxWidth()) { Text("Confirmar e enviar ao YouTube") }
             TextButton(onClick = { reviewing = false }) { Text("Voltar à edição") }
         }
@@ -183,6 +217,7 @@ import kotlinx.coroutines.*
         resultId?.let { id ->
             StatsCopyValue("ID do vídeo enviado", id)
             Text("Visibilidade retornada: " + when (resultVisibility) { "private" -> "Privado"; "public" -> "Público"; "unlisted" -> "Não listado"; else -> "Não informada" })
+            if (scheduled) Text(if (scheduleConfirmed) "Horário retornado pela API coincide com o solicitado. Confira o processamento no Studio." else "Agendamento não confirmado pela API. Confira o horário no Studio antes de qualquer nova tentativa.")
             TextButton(onClick = { open("https://www.youtube.com/watch?v=$id") }) { Text("Abrir vídeo") }
         }
         if (attempted && !uploading && resultId == null) TextButton(onClick = { open("https://studio.youtube.com/") }) { Text("Conferir YouTube Studio antes de nova tentativa") }

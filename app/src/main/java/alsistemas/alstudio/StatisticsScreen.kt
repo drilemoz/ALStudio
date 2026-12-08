@@ -129,6 +129,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     var cachedVideos by remember(brandId, youtubeProfile?.youtubeChannelId) { mutableStateOf<YouTubeVideoRound?>(null) }
     var recentVideoId by remember(brandId, youtubeProfile?.youtubeChannelId) { mutableStateOf<String?>(null) }
     var videoCacheError by remember(brandId, youtubeProfile?.youtubeChannelId) { mutableStateOf(false) }
+    var videoCacheReady by remember(brandId, youtubeProfile?.youtubeChannelId) { mutableStateOf(false) }
     LaunchedEffect(brandId, youtubeProfile?.youtubeChannelId, videoRevision) {
         val id = youtubeProfile?.youtubeChannelId ?: return@LaunchedEffect
         try {
@@ -136,6 +137,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             videoCacheError = false
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (_: Exception) { cachedVideos = null; videoCacheError = true }
+        finally { videoCacheReady = true }
     }
     val brandRows = rows.filter { it.brandId == brandId }
     val latest = brandRows.groupBy { it.platform }.mapValues { (_, list) -> list.maxByOrNull { it.recordedAt }!! }
@@ -157,6 +159,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     val publicationChannel = youtubeProfile?.youtubeChannelId
     val canAuthorizePublication = ChannelUploadAuthorizationRules.eligible(publicationChannel, chartPlatform == StatsPlatform.YOUTUBE, canManage)
     var publicationOpen by remember(brandId, chartPlatform, publicationChannel) { mutableStateOf(false) }
+    var queueOpen by remember(brandId, chartPlatform, publicationChannel) { mutableStateOf(false) }
     val canPublishFacebook = canManage && chartPlatform == StatsPlatform.FACEBOOK && facebookProfile != null
     var facebookPublicationOpen by remember(brandId, chartPlatform, facebookProfile) { mutableStateOf(false) }
     val activeIdentity = officialIdentity?.takeIf { chartPlatform == StatsPlatform.YOUTUBE && it.id == youtubeProfile?.youtubeChannelId }
@@ -223,6 +226,35 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             }
         }
     }
+    val videoCoordinator = remember(context) { ChannelVideoSyncCoordinator(context) }
+    var videoSyncRunning by remember(syncTarget) { mutableStateOf(false) }
+    var videoSyncNotice by remember(syncTarget) { mutableStateOf<String?>(null) }
+    var videoRefreshRequest by remember(syncTarget) { mutableIntStateOf(0) }
+    var videoRefreshHandled by remember(syncTarget) { mutableIntStateOf(0) }
+    val videoSyncAllowed = syncAllowed && videoCacheReady && !videoCacheError && !publicationOpen && !queueOpen && !reportOpen && recentVideoId == null &&
+        (channelTab == "Visão geral" || channelTab == "Vídeos")
+    LaunchedEffect(syncTarget, videoSyncAllowed, syncRevision, lifecycle, videoRefreshRequest) {
+        val target = syncTarget ?: return@LaunchedEffect
+        if (!videoSyncAllowed) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                val manual = videoRefreshRequest != videoRefreshHandled
+                videoRefreshHandled = videoRefreshRequest
+                try {
+                    val updated = withContext(Dispatchers.IO) {
+                        videoCoordinator.refresh(target, manual) {
+                            withContext(Dispatchers.Main) { videoSyncRunning = true; videoSyncNotice = null }
+                        }
+                    }
+                    if (updated != null) { cachedVideos = updated; videoSyncNotice = null }
+                    else if (manual) videoSyncNotice = "Coleta recente, sem conexão ou chave indisponível. Confira a configuração e tente novamente."
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { videoSyncNotice = "Falha na coleta de vídeos. Dados salvos preservados." }
+                finally { videoSyncRunning = false }
+                delay(30_000L)
+            }
+        }
+    }
     if (syncSettingsOpen && syncTarget != null) ChannelSyncSettingsDialog(syncTarget, activeTitle,
         onDismiss = { syncSettingsOpen = false }, onSaved = { syncRevision++; syncNotice = null; syncSettingsOpen = false })
     fun selectBrand(id: String) {
@@ -262,6 +294,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                 HorizontalDivider()
                 Text("Conexões e sincronização", fontWeight = FontWeight.Bold)
                 if (chartPlatform == StatsPlatform.FACEBOOK) StatsActionRow("Publicação Facebook", "Reels • integração experimental", enabled = canPublishFacebook) { facebookPublicationOpen = true }
+                StatsActionRow("Fila de publicações", "Rascunhos e horários do YouTube", enabled = canAuthorizePublication) { queueOpen = true }
                 StatsActionRow("Publicação YouTube", "Autorizar, revisar e enviar vídeo", enabled = canAuthorizePublication) { publicationOpen = true }
                 StatsActionRow("Conexões de APIs", "Configurar, testar ou remover credenciais", enabled = canManage) { if (brand?.parentId == null) apiSettings = true else platformSettings = chartName }
                 StatsActionRow("Sincronização", if (chartPlatform == StatsPlatform.YOUTUBE && syncTarget != null)
@@ -313,7 +346,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                 } else IconButton(onClick = { publicationOpen = true }, enabled = canAuthorizePublication) { Icon(Icons.Default.FileUpload, "Enviar vídeo ao YouTube") }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(syncTime?.let { "Última coleta oficial: ${statsDate(it)}" } ?: activeManual?.let { "Último registro local: ${statsDate(it.recordedAt)}" } ?: "Nenhuma coleta registrada", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall)
+                Text(syncTime?.let { "Totais do canal: ${statsDate(it)}" } ?: activeManual?.let { "Último registro local: ${statsDate(it.recordedAt)}" } ?: "Nenhuma coleta registrada", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall)
                 IconButton(onClick = {
                     when (chartPlatform) {
                         StatsPlatform.YOUTUBE -> if (youtubeProfile == null) channelsSettings = true else if (syncTarget == null) youtubeDialog = true else manualSyncRequest++
@@ -321,7 +354,8 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                         StatsPlatform.TIKTOK -> if (tikTokProfile == null) channelsSettings = true else tikTokDialog = true
                         else -> channelsSettings = true
                     }
-                }, enabled = canManage && !syncRunning) { Icon(Icons.Default.Refresh, "Atualizar canal selecionado") }
+                    if (videoSyncAllowed && syncTarget != null) videoRefreshRequest++
+                }, enabled = canManage && !syncRunning && !videoSyncRunning) { Icon(Icons.Default.Refresh, "Atualizar canal selecionado") }
             }
             if (chartPlatform == StatsPlatform.YOUTUBE) {
                 if (syncRunning) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 12.dp))
@@ -337,7 +371,10 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                 val linkedVideoChannel = youtubeProfile?.youtubeChannelId
                 if (channelTab == "Vídeos" && chartPlatform == StatsPlatform.YOUTUBE && linkedVideoChannel != null) {
                     key(linkedVideoChannel) {
-                        YouTubeVideosPanel(brandId, linkedVideoChannel, Modifier.weight(1f), enabled = canManage, onCacheChanged = { videoRevision++ })
+                        YouTubeVideosPanel(brandId, linkedVideoChannel, Modifier.weight(1f), enabled = canManage, onCacheChanged = { videoRevision++ },
+                            sharedCache = true, sharedRound = cachedVideos, sharedReady = videoCacheReady && !videoCacheError,
+                            sharedBusy = videoSyncRunning, sharedNotice = if (videoCacheError) "Cache indisponível. Consulte o histórico nas configurações." else videoSyncNotice,
+                            onSharedRefresh = { videoRefreshRequest++ })
                     }
                 } else if (channelTab == "Comentários" && chartPlatform == StatsPlatform.YOUTUBE && linkedVideoChannel != null) {
                     key(linkedVideoChannel) {
@@ -372,26 +409,22 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                                     StatsMetricCard("Visualizações", statsNumber(activeManual?.views), source, Modifier.weight(1f))
                                 }
                             }
-                            Text("Evolução das visualizações", fontWeight = FontWeight.SemiBold)
-                            if (chartPlatform == StatsPlatform.YOUTUBE) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(selected = apiHistory, onClick = { apiHistory = true }, label = { Text("API oficial") })
-                                FilterChip(selected = !apiHistory, onClick = { apiHistory = false }, label = { Text("Manuais") })
-                            }
-                            if (points.size < 2) Text("São necessários dois registros de visualizações desta origem para exibir o gráfico.", style = MaterialTheme.typography.bodySmall)
-                            else {
-                                StatsLineChart(points)
-                                Text("${statsDate(points.first().recordedAt)} → ${statsDate(points.last().recordedAt)} • ${points.size} registros", style = MaterialTheme.typography.bodySmall)
-                            }
+                            StatsCompactEvolution(points, officialChart, chartPlatform == StatsPlatform.YOUTUBE,
+                                onSource = { apiHistory = it })
                             if (chartPlatform == StatsPlatform.YOUTUBE) {
-                                Text("Publicações recentes", fontWeight = FontWeight.SemiBold)
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Publicações recentes", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                    TextButton(onClick = { channelTab = "Vídeos" }, enabled = canManage) { Text("Ver todos"); Icon(Icons.Default.ChevronRight, null, Modifier.size(16.dp)) }
+                                }
+                                if (videoSyncRunning) LinearProgressIndicator(Modifier.fillMaxWidth())
+                                videoSyncNotice?.let { Text(it, style = MaterialTheme.typography.labelSmall) }
                                 if (videoCacheError) Text("Não foi possível ler o cache de vídeos.", color = MaterialTheme.colorScheme.error)
                                 val recent = cachedVideos?.videos.orEmpty().sortedByDescending { it.publishedAt }.take(3)
-                                if (recent.isEmpty()) Text("Nenhuma publicação salva. Consulte a lista de vídeos para obter dados oficiais.", style = MaterialTheme.typography.bodySmall)
-                                cachedVideos?.let { Text("Coleta: ${statsDate(it.time)} • vídeos públicos", style = MaterialTheme.typography.labelSmall) }
+                                if (recent.isEmpty() && !videoSyncRunning) Text("Nenhuma publicação salva. Atualize a lista de vídeos para obter dados oficiais.", style = MaterialTheme.typography.bodySmall)
+                                cachedVideos?.let { Text("Vídeos: ${statsDate(it.time)} • ${it.videos.size} públicos${if (it.hasMore) " • lista parcial" else ""}", style = MaterialTheme.typography.labelSmall) }
                                 recent.forEach { v ->
-                                    StatsRecentVideo(v, enabled = canManage) { recentVideoId = v.id }
+                                    key(v.id) { StatsRecentVideo(v, enabled = canManage) { recentVideoId = v.id } }
                                 }
-                                StatsActionRow("Ver vídeos", enabled = canManage) { channelTab = "Vídeos" }
                             }
                         }
                         "Vídeos" -> when (chartPlatform) {
@@ -576,7 +609,10 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
         }
     }
     if (publicationOpen && publicationChannel != null && canAuthorizePublication) key(brandId, publicationChannel) {
-        YouTubeUploadAuthorizationDialog(publicationChannel, activeTitle, canAuthorizePublication) { publicationOpen = false }
+        YouTubeUploadAuthorizationDialog(publicationChannel, activeTitle, canAuthorizePublication, queueAccount = brandId) { publicationOpen = false }
+    }
+    if (queueOpen && publicationChannel != null && canAuthorizePublication) key(brandId, publicationChannel) {
+        ChannelPublicationQueueDialog(brandId, publicationChannel, activeTitle) { queueOpen = false }
     }
     if (facebookPublicationOpen && canPublishFacebook && facebookProfile != null) key(brandId, facebookProfile.url) {
         FacebookReelPublicationDialog(brandId, facebookProfile, onDismiss = { facebookPublicationOpen = false })
@@ -658,40 +694,14 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     }
 }
 
-/** Miniaturas automáticas, usando o carregador HTTPS com limites existentes. */
+/** Mesmo cartão e números da aba Vídeos; miniaturas automáticas. */
 @Composable private fun StatsRecentVideo(video: YouTubeVideo, enabled: Boolean, onVideos: () -> Unit) {
-    var loading by remember(video.id, video.thumbnail) { mutableStateOf(video.thumbnail != null) }
     var bitmap by remember(video.id, video.thumbnail) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
-    var requested by remember(video.id, video.thumbnail) { mutableStateOf(video.thumbnail != null) }
-    var retried by remember(video.id, video.thumbnail) { mutableStateOf(false) }
-    LaunchedEffect(video.id, video.thumbnail, requested, retried) {
-        if (requested) {
-            loading = true
-            bitmap = withContext(Dispatchers.IO) { loadYouTubeThumbnail(video.thumbnail)?.asImageBitmap() }
-            loading = false
-        }
+    val requested = video.thumbnail != null
+    LaunchedEffect(video.id, video.thumbnail, requested) {
+        if (requested) bitmap = withContext(Dispatchers.IO) { loadYouTubeThumbnail(video.thumbnail)?.asImageBitmap() }
     }
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(96.dp).height(54.dp).background(MaterialTheme.colorScheme.surfaceVariant, ALStudioShapes.card), contentAlignment = Alignment.Center) {
-                when {
-                    bitmap != null -> Image(bitmap!!, "Miniatura do vídeo", Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-                    loading -> CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
-                    else -> Icon(Icons.Default.PlayCircleOutline, if (video.thumbnail == null) "Miniatura indisponível" else "Falha ao carregar miniatura")
-                }
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(video.title.ifBlank { video.id }, maxLines = 2, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
-                Text("${video.publishedAt.take(10)} • ${statsNumber(video.views)} views", style = MaterialTheme.typography.labelSmall)
-                Text("${statsNumber(video.likes)} curtidas • ${statsNumber(video.comments)} comentários", style = MaterialTheme.typography.labelSmall)
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            if (!loading && bitmap == null && video.thumbnail != null) TextButton(onClick = { requested = true; retried = !retried }, enabled = enabled) { Text("Miniatura") }
-            else Spacer(Modifier.width(1.dp))
-            TextButton(onClick = onVideos, enabled = enabled) { Text("Detalhes") }
-        }
-    }
+    ChannelVideoRow(video, bitmap, true, enabled = enabled, onClick = onVideos)
 }
 
 @Composable private fun StatsSummaryCompactCard(label: String, value: String, coverage: String, modifier: Modifier) {
@@ -714,21 +724,66 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     }
 }
 
+@Composable private fun StatsCompactEvolution(points: List<StatsSnapshot>, official: Boolean, youtube: Boolean, onSource: (Boolean) -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(true) }
+    var sourceMenu by remember { mutableStateOf(false) }
+    var help by remember { mutableStateOf(false) }
+    val summary = remember(points) { ChannelEvolutionRules.summarize(points.mapNotNull { p -> p.views?.let { p.recordedAt to it } }) }
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Evolução das visualizações", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                IconButton(onClick = { help = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.HelpOutline, "Sobre evolução e coletas", Modifier.size(20.dp)) }
+                IconButton(onClick = { expanded = !expanded }, modifier = Modifier.size(40.dp)) { Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, if (expanded) "Recolher gráfico" else "Expandir gráfico", Modifier.size(20.dp)) }
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(statsNumber(summary?.last), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                if (youtube) Box {
+                    TextButton(onClick = { sourceMenu = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
+                        Text(if (official) "API oficial" else "Manuais", style = MaterialTheme.typography.labelMedium)
+                        Icon(Icons.Default.ExpandMore, "Origem do gráfico", Modifier.size(16.dp))
+                    }
+                    DropdownMenu(sourceMenu, { sourceMenu = false }) {
+                        DropdownMenuItem(text = { Text("API oficial") }, onClick = { onSource(true); sourceMenu = false })
+                        DropdownMenuItem(text = { Text("Manuais") }, onClick = { onSource(false); sourceMenu = false })
+                    }
+                }
+            }
+            if (summary != null) {
+                if (expanded && points.size >= 2) StatsLineChart(points)
+                Text(when {
+                    summary.count < 2 -> "1 coleta • aguardando outro registro"
+                    summary.unchanged -> "${summary.count} coletas • sem alteração observada"
+                    else -> "${summary.count} coletas • mín. ${statsNumber(summary.min)} • máx. ${statsNumber(summary.max)}"
+                }, style = MaterialTheme.typography.labelSmall)
+                Text("Última coleta: ${statsDate(summary.lastTime)}", style = MaterialTheme.typography.labelSmall)
+                if (expanded) Text(summary.lastChangeTime?.let { "Última mudança observada: ${statsDate(it)}" }
+                    ?: "Nenhuma mudança observada desde ${statsDate(summary.firstTime)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else Text("Nenhum registro desta origem.", style = MaterialTheme.typography.labelSmall)
+        }
+    }
+    if (help) StatsCompactDialog("Sobre as visualizações", { help = false }) {
+        Text("O total oficial do canal (channels.list) e os números de cada vídeo (videos.list) têm coletas independentes. Os números podem ser atualizados pela plataforma em momentos diferentes. Não somamos a lista para substituir o total oficial, pois a cobertura pode ser parcial.")
+        Text("Última coleta é o horário em que o dado foi obtido; última mudança observada é a primeira coleta da última mudança encontrada nos registros exibidos, não o horário exato em que a plataforma atualizou a contagem. Até 14 registros da origem selecionada.")
+        summary?.let { Text("Janela: ${statsDate(it.firstTime)} até ${statsDate(it.lastTime)} • ${it.count} coletas") }
+    }
+}
+
 @Composable private fun StatsLineChart(points: List<StatsSnapshot>) {
     val min = points.minOf { it.views!! }; val max = points.maxOf { it.views!! }
     val start = points.first().recordedAt; val end = points.last().recordedAt
     val grid = MaterialTheme.colorScheme.outlineVariant
-    Canvas(Modifier.fillMaxWidth().height(115.dp).padding(8.dp)) {
-        repeat(4) { i -> val y = size.height * i / 3f; drawLine(grid, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx()) }
+    val line = MaterialTheme.colorScheme.primary
+    Canvas(Modifier.fillMaxWidth().height(if (min == max) 32.dp else 56.dp).padding(4.dp)) {
+        if (min != max) repeat(3) { i -> val y = size.height * i / 2f; drawLine(grid, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx()) }
         val positions = points.mapIndexed { index, p ->
             val x = if (end == start) index.toFloat() / (points.size - 1) else ((p.recordedAt - start).toDouble() / (end - start)).toFloat()
             val y = if (max == min) .5f else 1f - ((p.views!! - min).toDouble() / (max - min)).toFloat()
             Offset(x * size.width, y * size.height)
         }
-        positions.zipWithNext().forEach { (a, b) -> drawLine(Blue, a, b, strokeWidth = 3.dp.toPx()) }
-        positions.forEach { drawCircle(Blue, 3.dp.toPx(), it) }
+        positions.zipWithNext().forEach { (a, b) -> drawLine(line, a, b, strokeWidth = 2.dp.toPx()) }
+        positions.forEach { drawCircle(line, 2.dp.toPx(), it) }
     }
-    Text("Mín.: ${statsNumber(min)} • Máx.: ${statsNumber(max)}", style = MaterialTheme.typography.labelSmall)
 }
 
 @Composable private fun StatsEntryDialog(platform: StatsPlatform, last: StatsSnapshot?, profile: StatsProfile?, enabled: Boolean, busy: Boolean,
