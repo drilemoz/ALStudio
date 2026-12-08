@@ -177,12 +177,7 @@ import kotlinx.coroutines.withContext
         StatsHelpFooter("Configurar autorização / resolver erros") { showSetup = !showSetup }
         if (showSetup) {
             StatsCopyValue("ID do canal", channelId)
-            Text("1. No mesmo projeto, ative YouTube Analytics API e YouTube Data API.
-2. Configure o Google Auth Platform, público Externo.
-3. Em Público, adicione o Gmail proprietário como usuário de teste.
-4. Crie um cliente OAuth Android com o pacote e SHA-1 da instalação.
-5. Em Acesso a dados, confira os escopos youtube.readonly e yt-analytics.readonly.
-6. Volte e autorize a conta proprietária.", style = MaterialTheme.typography.bodySmall)
+            Text("1. No mesmo projeto, ative YouTube Analytics API e YouTube Data API.\n2. Configure o Google Auth Platform, público Externo.\n3. Em Público, adicione o Gmail proprietário como usuário de teste.\n4. Crie um cliente OAuth Android com o pacote e SHA-1 da instalação.\n5. Em Acesso a dados, confira os escopos youtube.readonly e yt-analytics.readonly.\n6. Volte e autorize a conta proprietária.", style = MaterialTheme.typography.bodySmall)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { open("https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com") }, enabled = !busy, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp)) { Text("Ativar API") }
                 OutlinedButton(onClick = { open("https://console.cloud.google.com/auth/clients") }, enabled = !busy, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp)) { Text("Cliente OAuth") }
