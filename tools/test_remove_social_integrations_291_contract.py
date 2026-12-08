@@ -18,7 +18,7 @@ allowed = {'YouTubeChapters.kt', 'YouTubeApiClient.kt', 'YouTubeApiRules.kt',
     'YouTubeMetricsDialog.kt', 'YouTubeMetricsStore.kt', 'YouTubeVideoRules.kt',
     'YouTubeVideos.kt', 'YouTubeVideosDialog.kt', 'YouTubeVideosStore.kt',
     'YouTubeAnalyticsClient.kt', 'YouTubeAnalyticsDialog.kt', 'YouTubeVideoDetail.kt',
-    'YouTubeCommentsClient.kt', 'YouTubeCommentsPanel.kt', 'YouTubeCommentActionsClient.kt', 'YouTubeCommentActionsDialog.kt', 'YouTubeUploadAuthorizationDialog.kt', 'YouTubeVideoUploadClient.kt', 'YouTubeAuthorizationCenter.kt'}
+    'YouTubeCommentsClient.kt', 'YouTubeCommentsPanel.kt', 'YouTubeCommentActionsClient.kt', 'YouTubeCommentActionsDialog.kt', 'YouTubeUploadAuthorizationDialog.kt', 'YouTubeVideoUploadClient.kt'}
 assert all(p.name in allowed for p in app.glob('YouTube*.kt'))
 assert not any(app.glob('Social*.kt'))
 for p in app.glob('*.kt'):

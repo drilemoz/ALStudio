@@ -15,12 +15,8 @@ internal object YouTubeAnalyticsClient {
     data class MetricRow(val videoId: String?, val views: Long?, val minutes: Long?, val averageSeconds: Long?, val percentage: Double?, val gained: Long?, val lost: Long?)
     data class PeriodReport(val start: LocalDate, val end: LocalDate, val rows: List<MetricRow>, val kind: AnalyticsReportKind)
     fun collectPeriod(channelId: String, token: String, days: Int, kind: AnalyticsReportKind): PeriodReport {
-        val (start, end) = range(days)
-        return collectPeriod(channelId, token, start, end, kind)
-    }
-    fun collectPeriod(channelId: String, token: String, start: LocalDate, end: LocalDate, kind: AnalyticsReportKind): PeriodReport {
         require(kind != AnalyticsReportKind.DAILY)
-        require(AnalyticsReportRules.validRange(start, end, lastCompletedDay()))
+        val (start, end) = range(days)
         val params = baseParams(channelId, start, end).toMutableMap()
         if (kind == AnalyticsReportKind.VIDEOS) {
             params["dimensions"] = "video"; params["sort"] = "-views"; params["maxResults"] = "50"
@@ -28,10 +24,10 @@ internal object YouTubeAnalyticsClient {
         return parsePeriod(request(params, token), start, end, kind)
     }
     private fun range(days: Int): Pair<LocalDate, LocalDate> {
-        val range = AnalyticsReportRules.preset(days, lastCompletedDay())
-        return range.start to range.end
+        require(days in listOf(7, 28, 90))
+        val end = LocalDate.now(ZoneId.of("America/Los_Angeles")).minusDays(1)
+        return end.minusDays(days.toLong() - 1) to end
     }
-    fun lastCompletedDay(): LocalDate = LocalDate.now(ZoneId.of("America/Los_Angeles")).minusDays(1)
     private fun baseParams(channelId: String, start: LocalDate, end: LocalDate): Map<String, String> {
         require(YouTubeApiRules.channel(channelId)?.let { it.parameter == "id" && it.value == channelId } == true)
         return mapOf("ids" to "channel==$channelId", "startDate" to start.toString(), "endDate" to end.toString(), "metrics" to columns.drop(1).joinToString(","))
@@ -59,10 +55,6 @@ internal object YouTubeAnalyticsClient {
     }
     fun collect(channelId: String, token: String, days: Int): Report {
         val (start, end) = range(days)
-        return collect(channelId, token, start, end)
-    }
-    fun collect(channelId: String, token: String, start: LocalDate, end: LocalDate): Report {
-        require(AnalyticsReportRules.validRange(start, end, lastCompletedDay()))
         val params = baseParams(channelId, start, end) + mapOf("dimensions" to "day", "sort" to "day")
         return parse(request(params, token), start, end)
     }

@@ -1,14 +1,6 @@
 package alsistemas.alstudio
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -19,15 +11,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.*
 
 /** Temporary public reading session with explicit action dialog, disposed when leaving the account or tab. */
-@Composable internal fun YouTubeCommentsPanel(channelId: String, videos: List<YouTubeVideo>, modifier: Modifier = Modifier, enabled: Boolean = true, refreshRequest: Int = 0) {
+@Composable internal fun YouTubeCommentsPanel(channelId: String, videos: List<YouTubeVideo>, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val context = LocalContext.current
     val client = remember(context) { YouTubeCommentsClient(YouTubeApiClient(context)) }
     val credentials = remember(context) { YouTubeCredentialStore(context) }
@@ -40,10 +30,6 @@ import kotlinx.coroutines.*
     var sort by remember { mutableStateOf(ChannelCommentSort.RECENT) }
     var sortMenu by remember { mutableStateOf(false) }
     var noReplies by remember { mutableStateOf(false) }
-    var filterMenu by remember { mutableStateOf(false) }
-    var help by remember { mutableStateOf(false) }
-    var repliedHere by remember(channelId) { mutableStateOf(emptySet<String>()) }
-    val listState = rememberLazyListState()
     var rows by remember(channelId) { mutableStateOf(emptyList<ChannelComment>()) }
     var next by remember(channelId) { mutableStateOf<String?>(null) }
     var seen by remember(channelId) { mutableStateOf(emptySet<String>()) }
@@ -54,7 +40,6 @@ import kotlinx.coroutines.*
     var error by remember { mutableStateOf<String?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
     var actionComment by remember { mutableStateOf<ChannelComment?>(null) }
-    val videosById = remember(videos) { videos.associateBy { it.id } }
     val titles = remember(videos) { videos.associate { it.id to it.title } }
     val visible = remember(rows, query, sort, noReplies, titles) { ChannelCommentRules.select(rows, query, sort, noReplies, titles) }
     fun reset() { rows = emptyList(); next = null; seen = emptySet(); pages = 0; skipped = 0; last = 0; error = null }
@@ -88,97 +73,48 @@ import kotlinx.coroutines.*
     LaunchedEffect(channelId, videoId, enabled) {
         if (enabled && last == 0L) fetch(false)
     }
-    var handledRefresh by remember(channelId) { mutableIntStateOf(refreshRequest) }
-    LaunchedEffect(refreshRequest, enabled, busy) {
-        if (enabled && !busy && handledRefresh != refreshRequest) {
-            handledRefresh = refreshRequest
-            fetch(false)
-        }
-    }
-    LaunchedEffect(videoId, query, sort, noReplies) { listState.scrollToItem(0) }
-    LazyColumn(modifier.fillMaxWidth().padding(horizontal = 10.dp), state = listState, contentPadding = PaddingValues(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    LazyColumn(modifier.fillMaxWidth().padding(horizontal = 12.dp), contentPadding = PaddingValues(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Comentários", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                IconButton(onClick = { help = true }) { Icon(Icons.Default.HelpOutline, "Sobre comentários") }
+                Column(Modifier.weight(1f)) { Text("Comentários públicos", fontWeight = FontWeight.SemiBold); Text("YouTube • leitura e ações autorizadas", style = MaterialTheme.typography.labelSmall) }
                 IconButton(onClick = { fetch(false) }, enabled = enabled && !busy) { Icon(Icons.Default.Refresh, "Consultar comentários") }
-                if (busy) IconButton(onClick = { job?.cancel() }) { Icon(Icons.Default.Close, "Cancelar consulta") }
+                if (busy) TextButton(onClick = { job?.cancel() }) { Text("Cancelar") }
             }
-            TextButton(onClick = { videoQuery = ""; chooser = true }, enabled = !busy, modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 4.dp)) {
-                if (videoId == null) Icon(Icons.Default.VideoLibrary, null, Modifier.size(24.dp))
-                else ChannelThumbnail(videoId?.let { videosById[it] }, Modifier.size(width = 44.dp, height = 26.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(videoId?.let { videosById[it]?.let(ChannelVideoListRules::compactTitle) } ?: chosenTitle ?: "Todos os vídeos do canal", Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            OutlinedButton(onClick = { videoQuery = ""; chooser = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(chosenTitle ?: "Todos os vídeos do canal", Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Icon(Icons.Default.ExpandMore, "Selecionar publicação")
             }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Surface(Modifier.weight(1f), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
-                    Row(Modifier.heightIn(min = 48.dp).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Search, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        BasicTextField(query, { query = it.take(300) }, singleLine = true, modifier = Modifier.weight(1f).semantics { contentDescription = "Pesquisar comentários carregados" },
-                            textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface), cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                            decorationBox = { inner -> Box { if (query.isEmpty()) Text("Pesquisar comentários", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis); inner() } })
-                        if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Default.Close, "Limpar pesquisa", Modifier.size(18.dp)) }
-                        else Spacer(Modifier.width(8.dp))
-                    }
-                }
-                Box {
-                    IconButton(onClick = { sortMenu = true }) { Icon(Icons.Default.Sort, "Ordenar: ${sort.label}") }
-                    DropdownMenu(sortMenu, { sortMenu = false }) { ChannelCommentSort.entries.forEach { option -> DropdownMenuItem(text = { Text(option.label) }, onClick = { sort = option; sortMenu = false }) } }
-                }
-                Box {
-                    IconButton(onClick = { filterMenu = true }) { Icon(Icons.Default.FilterList, if (noReplies) "Filtro: sem respostas públicas" else "Filtro: todos", tint = if (noReplies) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
-                    DropdownMenu(filterMenu, { filterMenu = false }) {
-                        DropdownMenuItem(text = { Text("Todos") }, onClick = { noReplies = false; filterMenu = false })
-                        DropdownMenuItem(text = { Text("Sem respostas públicas") }, onClick = { noReplies = true; filterMenu = false })
-                    }
-                }
-            }
-            Text("${visible.size}/${rows.size} • ${sort.label}${if (noReplies) " • Sem respostas públicas" else ""}", style = MaterialTheme.typography.labelSmall)
-            if (last > 0L) Text("Consulta: ${statsDate(last)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            if (last == 0L) Text("Carregamento automático com a chave configurada. Respostas exigem autorização e confirmação.", style = MaterialTheme.typography.bodySmall)
+            else Text("Última consulta: ${statsDate(last)} • ${rows.size} comentários carregados", style = MaterialTheme.typography.labelSmall)
+            OutlinedTextField(value = query, onValueChange = { query = it.take(300) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Pesquisar nos carregados") }, leadingIcon = { Icon(Icons.Default.Search, null) })
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box { TextButton(onClick = { sortMenu = true }) { Text(sort.label); Icon(Icons.Default.ExpandMore, null) }
+                    DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) { ChannelCommentSort.entries.forEach { option -> DropdownMenuItem(text = { Text(option.label) }, onClick = { sort = option; sortMenu = false }) } }
+                }
+                FilterChip(selected = noReplies, onClick = { noReplies = !noReplies }, label = { Text("Sem respostas") })
+            }
+            if (noReplies) Text("Sem nenhuma resposta pública informada pela API; não verifica se o proprietário respondeu.", style = MaterialTheme.typography.labelSmall)
+            if (pages > 0) Text("${visible.size} exibidos • ${pages} página(s) consultada(s)", style = MaterialTheme.typography.labelSmall)
+            if (skipped > 0) Text("$skipped registro(s) descartado(s): sem vídeo válido, fora do canal ou duplicado.", style = MaterialTheme.typography.labelSmall)
             if (pages > 0 && visible.isEmpty()) Text("Nenhum comentário correspondente entre os registros carregados.")
         }
         items(visible, key = { it.id }) { c ->
             OutlinedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        CommentAuthorAvatar(c)
-                        Column(Modifier.weight(1f)) {
-                            Text(c.author.ifBlank { "Autor indisponível" }, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            val published = runCatching { java.time.Instant.parse(c.publishedAt).toEpochMilli() }.getOrNull()
-                            Text(published?.let(::statsDate) ?: "Data indisponível", style = MaterialTheme.typography.labelSmall)
-                        }
-                        if (c.id in repliedHere) Icon(Icons.Default.CheckCircle, "Respondido por você nesta sessão", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-                    }
+                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(c.author.ifBlank { "Autor indisponível" }, fontWeight = FontWeight.SemiBold)
+                    val published = runCatching { java.time.Instant.parse(c.publishedAt).toEpochMilli() }.getOrNull()
+                    Text(published?.let(::statsDate) ?: "Data indisponível", style = MaterialTheme.typography.labelSmall)
+                    Text(titles[c.videoId]?.takeIf { it.isNotBlank() } ?: "Vídeo: ${c.videoId}", style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     SelectionContainer { Text(c.text.ifBlank { "Texto indisponível" }, style = MaterialTheme.typography.bodyMedium) }
-                    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceVariant) {
-                        Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            ChannelThumbnail(videosById[c.videoId], Modifier.size(width = 56.dp, height = 32.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text("No vídeo", style = MaterialTheme.typography.labelSmall)
-                                Text(videosById[c.videoId]?.let(ChannelVideoListRules::compactTitle) ?: "Título indisponível", style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Icon(Icons.Default.ThumbUp, "Curtidas", Modifier.size(14.dp)); Text(statsNumber(c.likes), style = MaterialTheme.typography.labelSmall)
-                        Icon(Icons.Default.Comment, "Respostas públicas", Modifier.size(14.dp)); Text(statsNumber(c.replies), style = MaterialTheme.typography.labelSmall)
-                        if (c.id in repliedHere) Text("Respondido nesta sessão", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        TextButton(onClick = { actionComment = c }, enabled = enabled && !busy, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 2.dp)) { Text("Responder", maxLines = 1) }
-                        if (videoId == null) TextButton(onClick = { choose(c.videoId, titles[c.videoId] ?: "Vídeo selecionado") }, enabled = !busy, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 2.dp)) { Text("Ver comentários", maxLines = 1) }
-                    }
+                    Text("${statsNumber(c.likes)} curtidas • ${statsNumber(c.replies)} respostas públicas", style = MaterialTheme.typography.labelSmall)
+                    TextButton(onClick = { actionComment = c }, enabled = enabled && !busy) { Text("Respostas e moderação") }
+                    if (videoId == null) TextButton(onClick = { choose(c.videoId, titles[c.videoId] ?: "Vídeo: ${c.videoId}") }, enabled = !busy) { Text("Ver comentários deste vídeo") }
                 }
             }
         }
         item {
-            if (next != null && pages < ChannelCommentRules.MAX_PAGES && query.isBlank() && !noReplies && visible.isNotEmpty() && error == null && enabled && !busy) {
-                LaunchedEffect(next, videoId) { if (!busy) fetch(true) }
-            }
             if (next != null && pages < ChannelCommentRules.MAX_PAGES) OutlinedButton(onClick = { fetch(true) }, enabled = enabled && !busy, modifier = Modifier.fillMaxWidth()) { Text("Carregar próxima página") }
             if (next != null && pages >= ChannelCommentRules.MAX_PAGES) Text("Limite de 250 comentários por sessão de consulta. Existem mais registros na API.", style = MaterialTheme.typography.bodySmall)
             if (pages > 0 && next == null) Text("Fim das páginas retornadas pela API.", style = MaterialTheme.typography.labelSmall)
@@ -187,17 +123,9 @@ import kotlinx.coroutines.*
     actionComment?.let { selected ->
         key(selected.id) { YouTubeCommentActionsDialog(channelId, selected, enabled && !busy, onDismiss = { actionComment = null }, onChanged = { rejected ->
             if (rejected) rows = rows.filterNot { it.id == selected.id }
-            else { repliedHere = repliedHere + selected.id; rows = rows.map { if (it.id == selected.id) it.copy(replies = null) else it } }
-        }, video = videosById[selected.videoId]) }
+            else rows = rows.map { if (it.id == selected.id) it.copy(replies = null) else it }
+        }) }
     }
-    if (help) AlertDialog(onDismissRequest = { help = false }, title = { Text("Sobre os comentários") }, text = {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Comentários públicos do YouTube. A primeira página é consultada automaticamente; ao rolar sem filtros, até cinco páginas de 50 registros podem ser consultadas. A pesquisa atua nos registros carregados.")
-            Text("Sem respostas públicas: nenhuma resposta informada pela API. Não verifica o autor das respostas anteriores. O selo de resposta confirma apenas ações realizadas nesta sessão.")
-            Text("Miniaturas dependem dos vídeos coletados. Fotos dos autores são públicas e mantidas temporariamente em memória. Responder e moderar exige autorização e confirmação.")
-            Text("${pages} página(s) consultada(s) • $skipped registro(s) descartado(s)")
-        }
-    }, confirmButton = { TextButton(onClick = { help = false }) { Text("Fechar") } })
     if (chooser) AlertDialog(onDismissRequest = { chooser = false }, title = { Text("Escolher publicação") }, text = {
         Column {
             OutlinedTextField(value = videoQuery, onValueChange = { videoQuery = it.take(300) }, singleLine = true, label = { Text("Buscar vídeo salvo") })
@@ -205,23 +133,9 @@ import kotlinx.coroutines.*
             if (videos.isEmpty()) Text("Atualize e salve a lista na aba Vídeos para selecionar uma publicação, ou escolha a partir de um comentário carregado.")
             LazyColumn(Modifier.heightIn(max = 280.dp)) {
                 items(videos.distinctBy { it.id }.filter { it.title.contains(videoQuery, ignoreCase = true) || it.id.contains(videoQuery) }, key = { it.id }) { v ->
-                    TextButton(onClick = { choose(v.id, v.title.ifBlank { v.id }) }, modifier = Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { ChannelThumbnail(v, Modifier.size(width = 52.dp, height = 30.dp)); Text(ChannelVideoListRules.compactTitle(v), Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis) } }
+                    TextButton(onClick = { choose(v.id, v.title.ifBlank { v.id }) }, modifier = Modifier.fillMaxWidth()) { Text(v.title.ifBlank { v.id }, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 }
             }
         }
     }, confirmButton = { TextButton(onClick = { chooser = false }) { Text("Fechar") } })
-}
-
-@Composable internal fun CommentAuthorAvatar(comment: ChannelComment) {
-    val bitmap by produceState<android.graphics.Bitmap?>(null, comment.avatar) {
-        value = null
-        if (comment.avatar != null) value = ChannelThumbnailCache.avatar(comment.avatar)
-    }
-    Surface(Modifier.size(32.dp), shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
-        Box(contentAlignment = Alignment.Center) {
-            val image = bitmap
-            if (image != null) Image(remember(image) { image.asImageBitmap() }, null, Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
-            else Text(comment.author.trimStart('@').take(1).uppercase().ifBlank { "?" }, style = MaterialTheme.typography.labelMedium)
-        }
-    }
 }

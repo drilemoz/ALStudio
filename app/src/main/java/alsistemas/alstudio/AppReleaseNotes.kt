@@ -16,19 +16,11 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.445"
-    const val VERSION_CODE = 446
+    const val VERSION_NAME = "0.1.437"
+    const val VERSION_CODE = 438
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
-        ReleaseSummary("0.1.445", listOf(ReleaseFeature("channels-sync-445", "Sincronização de canais", "Atualiza automaticamente totais e vídeos públicos, reaproveita o cache e atualiza comentários e Analytics ao acessar suas abas.", "check"))),
-        ReleaseSummary("0.1.444", listOf(ReleaseFeature("channels-analytics-444", "Analytics compacto", "Período padrão de 90 dias, calendário personalizado, horas assistidas e data de cobertura da API.", "check"))),
-        ReleaseSummary("0.1.443", listOf(ReleaseFeature("channels-comment-action-443", "Respostas e moderação compactas", "Exibe o vídeo e o autor, consulta respostas automaticamente e reúne Revisar e Rejeitar lado a lado.", "check"))),
-        ReleaseSummary("0.1.442", listOf(ReleaseFeature("channels-auth-442", "Permissões centralizadas", "Autorize Analytics, comentários e envios em Canais; os acessos seguintes recuperam o consentimento silenciosamente e verificam o canal.", "check"))),
-        ReleaseSummary("0.1.441", listOf(ReleaseFeature("channels-comments-441", "Comentários compactos", "Pesquisa e filtros compactos, foto do autor, miniatura do vídeo, ações na mesma linha e carregamento limitado ao rolar.", "check"))),
-        ReleaseSummary("0.1.440", listOf(ReleaseFeature("channels-video-list-440", "Lista de vídeos compacta", "Pesquisa e filtros em uma linha, miniaturas automáticas, rolagem contínua e métricas em uma linha; informações técnicas na ajuda.", "check"))),
-        ReleaseSummary("0.1.439", listOf(ReleaseFeature("channels-thumbnails-439", "Miniaturas compartilhadas", "Carregamento automático com cache limitado em memória, preferência pela resolução média e miniaturas nos comentários e no Analytics.", "check"))),
-        ReleaseSummary("0.1.438", listOf(ReleaseFeature("channels-header-438", "Cabeçalho compacto de Canais", "Reúne a atualização dos totais, configurações e identificação da conta em duas linhas e substitui os filtros por abas com indicador de seleção.", "check"))),
         ReleaseSummary("0.1.437", listOf(ReleaseFeature("ci-analytics-437", "Correção de compilação", "Corrige as quebras de linha do tutorial OAuth no Analytics e preserva as consultas automáticas.", "check"))),
         ReleaseSummary("0.1.436", listOf(ReleaseFeature("channels-ci-436", "Correção de pacote e consultas", "Restaura o workflow no ZIP, valida miniaturas automáticas e carrega comentários e Analytics de leitura automaticamente quando autorizados.", "check"))),
         ReleaseSummary("0.1.435", listOf(ReleaseFeature("channels-compact-435", "Canais mais compactos", "Compacta a visão geral, coloca inscritos, visualizações e publicações na mesma linha e automatiza miniaturas em recentes, lista e detalhes.", "check"))),

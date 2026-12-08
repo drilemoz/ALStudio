@@ -7,11 +7,11 @@ assert 'remember(brandId, chartPlatform, publicationChannel)' in s
 assert 'publicationOpen && publicationChannel != null && canAuthorizePublication' in s
 assert 'key(brandId, publicationChannel)' in s
 assert 'scopesGranted.containsAll(scopes)' in r
-assert 'YouTubeAuthorizationCenter.request(activity, YouTubeAuthorizationCenter.upload' in d
+assert 'setRequestedScopes(ChannelUploadAuthorizationRules.scopes.map { Scope(it) })' in d
 assert 'ownerClient.verifyOwner(channel, access)' in d and 'ChannelUploadAuthorizationRules.granted' in d
-assert 'LaunchedEffect(channel, enabled)' in d and 'DisposableEffect(Unit)' in d
-assert 'if (active && allowed)' in d and 'if (busy || !active || !allowed || attempted)' in d
+assert 'Button(onClick = { authorize() }' in d and 'DisposableEffect(Unit)' in d
+assert 'if (active && allowed)' in d and 'if (busy || !active || !allowed)' in d
 assert 'Nenhum vídeo enviado' in d
-assert all(x not in d+r for x in ('/upload/youtube','videos.insert','SharedPreferences','rememberSaveable','client_secret','doOutput','GeminiCredentialStore'))
+assert all(x not in d+r for x in ('/upload/youtube','videos.insert','SharedPreferences','rememberSaveable','client_secret','doOutput','LaunchedEffect','GeminiCredentialStore'))
 assert 'ids == listOf(channel)' in read('ChannelCommentActionRules')
-print('OK: autorização centralizada, canal vinculado, escopos, isolamento e autorização sem chamada direta ao endpoint de envio')
+print('OK: autorização separada, canal vinculado, escopos, isolamento e autorização sem chamada direta ao endpoint de envio')

@@ -45,23 +45,6 @@ internal object ChannelVideoListRules {
     }
     fun pageCount(size: Int) = ((size.coerceAtLeast(0) + PAGE_SIZE - 1) / PAGE_SIZE).coerceAtLeast(1)
     fun page(items: List<YouTubeVideo>, index: Int): List<YouTubeVideo> = items.drop(index.coerceIn(0, pageCount(items.size) - 1) * PAGE_SIZE).take(PAGE_SIZE)
-    // Apenas apresentação: preserva o título original para pesquisa e detalhes.
-    private val hashtag = Regex("(?<!\\S)#[\\p{L}\\p{N}_]+")
-    fun compactTitle(video: YouTubeVideo): String = video.title.replace(hashtag, "").trim()
-        .replace(Regex("\\s+"), " ").ifBlank { video.title.ifBlank { video.id } }
-    fun compactCount(value: Long?): String {
-        if (value == null) return "—"
-        if (value < 1000) return value.toString()
-        val (divisor, suffix) = when {
-            value >= 1_000_000_000 -> 1_000_000_000.0 to "bi"
-            value >= 1_000_000 -> 1_000_000.0 to "mi"
-            else -> 1_000.0 to "mil"
-        }
-        // Trunca uma casa decimal para não exagerar contagens próximas do limite.
-        val n = kotlin.math.floor(value / divisor * 10) / 10
-        val number = java.text.DecimalFormat("0.#", java.text.DecimalFormatSymbols(Locale("pt", "BR"))).format(n)
-        return "$number $suffix"
-    }
     fun durationLabel(seconds: Long?): String = seconds?.takeIf { it >= 0 }?.let {
         val h = it / 3600; val m = it / 60 % 60; val s = it % 60
         if (h > 0) String.format(Locale.ROOT, "%d:%02d:%02d", h, m, s) else String.format(Locale.ROOT, "%d:%02d", m, s)

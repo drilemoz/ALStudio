@@ -134,7 +134,28 @@ import kotlinx.coroutines.withContext
 }
 
 @Composable private fun VideoDetailThumbnail(video: YouTubeVideo) {
+    var attempt by remember(video.id, video.thumbnail) { mutableIntStateOf(if (video.thumbnail != null) 1 else 0) }
+    var loading by remember(video.id, video.thumbnail) { mutableStateOf(video.thumbnail != null) }
+    var image by remember(video.id, video.thumbnail) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(video.id, video.thumbnail, attempt) {
+        if (attempt > 0) {
+            loading = true
+            try { image = withContext(Dispatchers.IO) { loadYouTubeThumbnail(video.thumbnail, maxDimension = 640)?.asImageBitmap() } }
+            finally { loading = false }
+        }
+    }
     OutlinedCard(Modifier.fillMaxWidth()) {
-        ChannelThumbnail(video, Modifier.fillMaxWidth().aspectRatio(16f / 9f), contentScale = ContentScale.Fit)
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f), contentAlignment = Alignment.Center) {
+            val bitmap = image
+            when {
+                bitmap != null -> Image(bitmap, "Miniatura da publicação", Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                loading -> CircularProgressIndicator()
+                video.thumbnail != null -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Miniatura indisponível no momento", style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = { attempt++ }) { Text("Tentar carregar novamente") }
+                }
+                else -> Text("Miniatura indisponível")
+            }
+        }
     }
 }

@@ -11,7 +11,7 @@ assert 'round.channelId != channelId' in rules and 'YouTubeHistoryRules.fresh' i
 assert 'Preview' not in rules and 'Prévia não salva' in detail and 'Histórico salvo' in detail
 assert 'StatsCopyValue("Link da publicação", link)' in detail and 'StatsCopyValue("ID do vídeo", video.id)' in detail
 assert 'watchUrl(video.id)' in detail and 'validId(videoId)' in rules
-assert 'ChannelThumbnail(video' in detail and 'contentScale = ContentScale.Fit' in detail and 'distinct(), 640)' in read('ChannelThumbnail') and 'maxDimension = dimension' in read('ChannelThumbnail')
+assert 'if (attempt > 0)' in detail and 'maxDimension = 640' in detail and 'coerceIn(1, 640)' in ui
 assert 'usePlatformDefaultWidth = false' in detail and 'systemBarsPadding()' in detail
 assert 'statsNumber(sample.video.views)' in detail and 'statsNumber(count)' in detail
 assert 'GeminiCredentialStore' not in detail and 'YouTubeVideosClient' not in detail and '.append(' not in detail

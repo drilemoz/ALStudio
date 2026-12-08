@@ -39,8 +39,5 @@ fun main() {
     check(selected(noReplies=true) == listOf("a"))
     check(selected("missing").isEmpty())
     check(r.PAGE_SIZE * r.MAX_PAGES == 250)
-    check("authorProfileImageUrl" in all)
-    check(a.avatar == null)
-    check(a.copy(avatar = "https://yt3.ggpht.com/test").avatar != null)
-    println("OK: 28 verificações JVM de escopo, URL, paginação, ordenação, busca e métricas ausentes")
+    println("OK: 25 verificações JVM de escopo, URL, paginação, ordenação, busca e métricas ausentes")
 }

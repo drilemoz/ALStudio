@@ -15,7 +15,7 @@ assert 'latest[chartPlatform]' in s and 'latestYouTube.takeIf { chartPlatform ==
 assert 'it.channelId == youtubeProfile?.youtubeChannelId && it.views != null' in s
 assert 'videosStore.load(brandId, id).lastOrNull()' in s and 'remember(brandId, youtubeProfile?.youtubeChannelId)' in s
 assert 'videoRevision++' in s and '.take(3)' in s
-assert 'ChannelThumbnail(video, Modifier.width(96.dp).height(54.dp))' in s
+assert 'if (requested)' in s and 'loadYouTubeThumbnail(video.thumbnail)' in s
 assert 'enabled = canAuthorizePublication) { Icon(Icons.Default.FileUpload' in s and 'enabled = false) { Icon(Icons.Default.Notifications' in s
 assert 'YouTubeAnalyticsDialog(youtubeProfile.youtubeChannelId' in s
 assert 'youtubeStore.append(brand.id, metric.channelId, metric)' in s

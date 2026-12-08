@@ -45,7 +45,7 @@ internal class YouTubeVideosClient(private val request: (String, String) -> JSON
         for (batch in ids.chunked(50)) {
             currentCoroutineContext().ensureActive()
             val response = request(key, YouTubeVideoRules.url("videos", "part" to "snippet,statistics,status,contentDetails", "id" to batch.joinToString(","),
-                "fields" to "items(id,snippet(channelId,title,description,publishedAt,thumbnails(default(url),medium(url))),statistics(viewCount,likeCount,commentCount),status/privacyStatus,contentDetails/duration)"))
+                "fields" to "items(id,snippet(channelId,title,description,publishedAt,thumbnails/default/url),statistics(viewCount,likeCount,commentCount),status/privacyStatus,contentDetails/duration)"))
             val items = response.getJSONArray("items")
             for (i in 0 until items.length()) {
                 val item = items.getJSONObject(i)
@@ -54,15 +54,11 @@ internal class YouTubeVideosClient(private val request: (String, String) -> JSON
                 if (id !in batch || snippet.optString("channelId") != channelId || item.optJSONObject("status")?.optString("privacyStatus") != "public") continue
                 val stats = item.optJSONObject("statistics")
                 fun number(name: String) = YouTubeHistoryRules.count(stats?.optString(name, ""))
-                val thumbnails = snippet.optJSONObject("thumbnails")
-                val standard = YouTubeVideoRules.thumbnail(thumbnails?.optJSONObject("default")?.optString("url").orEmpty())
-                val medium = YouTubeVideoRules.thumbnail(thumbnails?.optJSONObject("medium")?.optString("url").orEmpty())
                 result[id] = YouTubeVideo(id, snippet.optString("title").take(300), snippet.optString("publishedAt"),
-                    medium ?: standard,
+                    YouTubeVideoRules.thumbnail(snippet.optJSONObject("thumbnails")?.optJSONObject("default")?.optString("url").orEmpty()),
                     number("viewCount"), number("likeCount"), number("commentCount"),
                     snippet.optString("description").take(YouTubeVideoRules.MAX_DESCRIPTION_CHARS),
-                    YouTubeVideoRules.durationSeconds(item.optJSONObject("contentDetails")?.optString("duration").orEmpty()),
-                    standard?.takeIf { medium != null && it != medium })
+                    YouTubeVideoRules.durationSeconds(item.optJSONObject("contentDetails")?.optString("duration").orEmpty()))
             }
             progress(result.size)
         }

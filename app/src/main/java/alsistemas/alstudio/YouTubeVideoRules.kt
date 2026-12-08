@@ -5,7 +5,7 @@ import java.net.URI
 
 internal data class YouTubeVideo(val id: String, val title: String, val publishedAt: String,
     val thumbnail: String?, val views: Long?, val likes: Long?, val comments: Long?,
-    val description: String = "", val durationSeconds: Long? = null, val thumbnailFallback: String? = null)
+    val description: String = "", val durationSeconds: Long? = null)
 internal data class YouTubeVideoRound(val channelId: String, val time: Long, val videos: List<YouTubeVideo>,
     val scanned: Int, val hasMore: Boolean)
 
