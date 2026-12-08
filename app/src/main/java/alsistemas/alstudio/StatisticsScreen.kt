@@ -658,7 +658,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     }
 }
 
-/** Thumbnails remain opt-in, using the existing bounded HTTPS loader. */
+/** Miniaturas automáticas, usando o carregador HTTPS com limites existentes. */
 @Composable private fun StatsRecentVideo(video: YouTubeVideo, enabled: Boolean, onVideos: () -> Unit) {
     var loading by remember(video.id, video.thumbnail) { mutableStateOf(video.thumbnail != null) }
     var bitmap by remember(video.id, video.thumbnail) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }

@@ -7,7 +7,7 @@ assert 'key(linkedVideoChannel)' in screen and 'YouTubeVideosPanel(brandId, link
 assert 'onCacheChanged = { videoRevision++ }' in screen
 assert 'store.load(brandId, channelId)' in ui and 'store.append(brandId, channelId, r)' in ui
 assert 'Confirmar e salvar coleta' in ui and 'job?.cancel()' in ui
-assert 'if (thumbnails) for (v in pageVideos)' in ui and 'mutableStateOf(false)' in ui
+assert 'if (thumbnails) for (v in pageVideos)' in ui and 'var thumbnails by remember { mutableStateOf(true) }' in ui
 assert 'ChannelVideoListRules.page(visible, currentPage)' in ui and 'PAGE_SIZE = 20' in rules
 assert 'contentDetails/duration' in client and 'snippet.optString("description")' in client
 assert 'MAX_DESCRIPTION_CHARS' in store and 'number("durationSeconds")' in store

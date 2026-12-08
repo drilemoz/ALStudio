@@ -13,5 +13,8 @@ assert 'seen.add(it)' in c and 'names.toSet() == expected.toSet()' in c
 assert 'AnalyticsReportRules.series' in u and 'if (value != null)' in u
 assert 'containsAll(YouTubeAnalyticsClient.scopes)' in u and 'if (!active || !allowed)' in u
 assert 'DisposableEffect(Unit)' in u and 'report = null; periodReport = null' in u
-assert not any(x in c+u for x in ('SharedPreferences','AtomicFile','GeminiCredentialStore','rememberSaveable','"POST"','client_secret','LaunchedEffect'))
-print('OK: painel integrado, resumo oficial, série diária com lacunas, top 50 vídeos, OAuth leitura e isolamento')
+assert not any(x in c+u for x in ('SharedPreferences','AtomicFile','GeminiCredentialStore','rememberSaveable','"POST"','client_secret'))
+assert 'LaunchedEffect(channelId, kind, period, enabled)' in u and 'requestReport(interactive = false)' in u
+assert 'if (!interactive)' in u and 'return@addOnSuccessListener' in u and 'Button(onClick = { requestReport(interactive = true) }' in u
+assert 'LaunchedEffect' not in c
+print('OK: painel integrado, leitura automática sem consentimento interativo, escopo e isolamento')

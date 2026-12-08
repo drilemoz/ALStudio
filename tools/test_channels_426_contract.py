@@ -14,5 +14,7 @@ assert '"allThreadsRelatedToChannelId" to channel else "videoId" to video' in ru
 assert '"moderationStatus" to "published"' in rules and '"textFormat" to "plainText"' in rules and '"order" to "time"' in rules
 assert 'PAGE_SIZE = 50' in rules and 'MAX_PAGES = 5' in rules and 'c.replies == 0L' in rules
 assert 'commentsDisabled' in api and 'Comentários desativados' in api
-assert all(t not in ui+client+rules for t in ('GeminiCredentialStore','SharedPreferences','AtomicFile','comments.insert','comments.delete','setModerationStatus','requestMethod = "POST"','youtube.force-ssl','LaunchedEffect'))
-print('OK: comentários públicos isolados, consulta explícita, paginação limitada e proteção contra escrita')
+assert all(t not in ui+client+rules for t in ('GeminiCredentialStore','SharedPreferences','AtomicFile','comments.insert','comments.delete','setModerationStatus','requestMethod = "POST"','youtube.force-ssl'))
+assert 'LaunchedEffect(channelId, videoId, enabled)' in ui and 'if (enabled && last == 0L) fetch(false)' in ui
+assert 'LaunchedEffect' not in client+rules
+print('OK: comentários públicos isolados, leitura automática limitada e proteção contra escrita')

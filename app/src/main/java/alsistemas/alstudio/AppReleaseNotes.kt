@@ -16,13 +16,14 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.435"
-    const val VERSION_CODE = 436
+    const val VERSION_NAME = "0.1.436"
+    const val VERSION_CODE = 437
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.436", listOf(ReleaseFeature("channels-ci-436", "Correção de pacote e consultas", "Restaura o workflow no ZIP, valida miniaturas automáticas e carrega comentários e Analytics de leitura automaticamente quando autorizados.", "check"))),
         ReleaseSummary("0.1.435", listOf(ReleaseFeature("channels-compact-435", "Canais mais compactos", "Compacta a visão geral, coloca inscritos, visualizações e publicações na mesma linha e automatiza miniaturas em recentes, lista e detalhes.", "check"))),
-        ReleaseSummary("0.1.435", listOf(ReleaseFeature("ci-gemini-434", "Correção de validação", "Corrige falso positivo no teste Gemini e reforça a verificação de solicitação única de estratégia, preservando a recuperação controlada anterior.", "check"))),
+        ReleaseSummary("0.1.434", listOf(ReleaseFeature("ci-gemini-434", "Correção de validação", "Corrige falso positivo no teste Gemini e reforça a verificação de solicitação única de estratégia, preservando a recuperação controlada anterior.", "check"))),
         ReleaseSummary("0.1.433", listOf(ReleaseFeature("facebook-reels-433", "Reels Facebook experimental", "Escolha uma Página, confirme identidade e publique um Reel com token próprio, sujeito às permissões Meta.", "check"))),
         ReleaseSummary("0.1.432", listOf(ReleaseFeature("export-channels-432", "Publicar após exportar", "Selecione um canal vinculado e revise o vídeo exportado com título, descrição e hashtags já preenchidos.", "check"))),
         ReleaseSummary("0.1.431", listOf(ReleaseFeature("channels-upload-431", "Envio ao YouTube", "Selecione um vídeo, revise metadados e confirme um envio autorizado com progresso e cancelamento cooperativo.", "check"))),

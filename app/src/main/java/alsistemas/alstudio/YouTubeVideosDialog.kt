@@ -87,7 +87,7 @@ import javax.net.ssl.HttpsURLConnection
     val listState = rememberLazyListState()
     LaunchedEffect(query, sort, filter, latest?.time) { page = 0 }
     LaunchedEffect(currentPage) { listState.scrollToItem(0) }
-    // Explicit opt-in: only this page, sequential bounded HTTPS downloads, memory only.
+    // Miniaturas ativas por padrão; apenas esta página, HTTPS limitado, somente memória.
     var images by remember(pageVideos, thumbnails) { mutableStateOf(emptyMap<String, androidx.compose.ui.graphics.ImageBitmap>()) }
     LaunchedEffect(pageVideos, thumbnails) {
         if (thumbnails) for (v in pageVideos) {

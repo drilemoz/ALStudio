@@ -88,10 +88,35 @@ import kotlinx.coroutines.withContext
     }
     fun open(url: String) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
 
+    fun requestReport(interactive: Boolean) {
+            if (!active || !allowed || busy || activity == null) return
+            busy = true; message = null; report = null; periodReport = null
+            try {
+                val request = AuthorizationRequest.builder().setRequestedScopes(YouTubeAnalyticsClient.scopes.map { Scope(it) }).build()
+                val host = activity ?: error("Activity indisponível")
+                Identity.getAuthorizationClient(host).authorize(request).addOnSuccessListener { result ->
+                    if (active) {
+                        if (result.hasResolution()) {
+                            if (!interactive) {
+                                fail("Autorize a conta para carregar o Analytics automaticamente.")
+                                return@addOnSuccessListener
+                            }
+                            val pending = result.pendingIntent
+                            if (pending == null) fail("Autorização indisponível.")
+                            else try { launcher.launch(IntentSenderRequest.Builder(pending.intentSender).build()) }
+                            catch (_: Exception) { fail("Não foi possível abrir a autorização.") }
+                        } else collect(result)
+                    }
+                }.addOnFailureListener { fail("Autorização indisponível. Confira usuários de teste, Google Play Services, pacote e SHA-1 do cliente OAuth Android.") }
+            } catch (_: Exception) { fail("Autorização indisponível neste aparelho.") }
+    }
+    LaunchedEffect(channelId, kind, period, enabled) {
+        if (enabled && !busy) requestReport(interactive = false)
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Estatísticas privadas • por período", style = MaterialTheme.typography.titleSmall)
         Text(if (report != null || periodReport != null) "Consulta autorizada nesta sessão" else "Autorize a conta proprietária do canal", style = MaterialTheme.typography.bodySmall)
-        Text("Consulta manual: após configurar, esta aba não atualiza sozinha.", style = MaterialTheme.typography.bodySmall)
+        Text("Carrega automaticamente com autorização existente.", style = MaterialTheme.typography.bodySmall)
         Text("Dados oficiais por período, separados dos totais públicos. Sem gravação local ou envio à IA.", style = MaterialTheme.typography.bodySmall)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             AnalyticsReportKind.values().forEach { item ->
@@ -107,23 +132,7 @@ import kotlinx.coroutines.withContext
                 }, label = { Text("$n dias") }, enabled = enabled && !busy)
             }
         }
-        Button(onClick = {
-            busy = true; message = null; report = null; periodReport = null
-            try {
-                val request = AuthorizationRequest.builder().setRequestedScopes(YouTubeAnalyticsClient.scopes.map { Scope(it) }).build()
-                val host = activity ?: error("Activity indisponível")
-                Identity.getAuthorizationClient(host).authorize(request).addOnSuccessListener { result ->
-                    if (active) {
-                        if (result.hasResolution()) {
-                            val pending = result.pendingIntent
-                            if (pending == null) fail("Autorização indisponível.")
-                            else try { launcher.launch(IntentSenderRequest.Builder(pending.intentSender).build()) }
-                            catch (_: Exception) { fail("Não foi possível abrir a autorização.") }
-                        } else collect(result)
-                    }
-                }.addOnFailureListener { fail("Autorização indisponível. Confira usuários de teste, Google Play Services, pacote e SHA-1 do cliente OAuth Android.") }
-            } catch (_: Exception) { fail("Autorização indisponível neste aparelho.") }
-        }, enabled = enabled && !busy && activity != null, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = { requestReport(interactive = true) }, enabled = enabled && !busy && activity != null, modifier = Modifier.fillMaxWidth()) {
             Text(if (report != null || periodReport != null) "Consultar novamente" else "Autorizar e consultar")
         }
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
