@@ -15,22 +15,28 @@ import java.util.UUID
 
 /** Referências consentidas são privadas e reutilizadas em projetos diferentes. */
 internal data class VoiceCloneProfile(
-    val id: String, val name: String, val engine: String, val createdAt: Long
+    val id: String, val name: String, val engine: String, val createdAt: Long,
+    val companionVoice: String? = null
 )
 
 internal object VoiceClonePolicy {
     const val COQUI = "coqui_xtts_v2"
     const val CHATTERBOX = "chatterbox_v3"
     const val POCKET = "pocket_tts_local"
+    const val POCKET_PT = "pocket_android_pt_local"
     const val MAX_REFERENCE = 10L * 1024 * 1024
     const val MAX_OUTPUT = 24L * 1024 * 1024
     fun remoteEngine(engine: String) = engine == COQUI || engine == CHATTERBOX
-    fun engineAllowed(engine: String) = remoteEngine(engine) || engine == POCKET
+    fun engineAllowed(engine: String) = remoteEngine(engine) || engine == POCKET || engine == POCKET_PT
     fun label(engine: String) = when (engine) {
         POCKET -> "Pocket TTS · offline"
+        POCKET_PT -> "Pocket TTS · português (auxiliar offline)"
         CHATTERBOX -> "Chatterbox V3"
         else -> "Coqui XTTS-v2"
     }
+    fun validCompanionVoice(name: String): Boolean = name.length in 3..512 &&
+        name.none { it.isISOControl() } && name.count { it == ':' } == 2 &&
+        name.split("::").let { it.size == 2 && it.all(String::isNotBlank) }
     fun safeId(id: String) = Regex("[0-9a-f-]{36}").matches(id)
     fun checkEndpoint(input: String): String {
         val parsed = java.net.URI(input.trim())
@@ -57,9 +63,12 @@ internal class VoiceCloneLibrary(context: Context) {
         (0 until array.length()).mapNotNull { i ->
             val item = array.optJSONObject(i) ?: return@mapNotNull null
             val profile = VoiceCloneProfile(item.optString("id"), item.optString("name"),
-                item.optString("engine"), item.optLong("createdAt"))
+                item.optString("engine"), item.optLong("createdAt"),
+                item.optString("companionVoice").takeIf(String::isNotBlank))
             profile.takeIf { VoiceClonePolicy.safeId(it.id) && VoiceClonePolicy.engineAllowed(it.engine) &&
-                it.name.isNotBlank() && reference(it).isFile }
+                it.name.isNotBlank() && (if (it.engine == VoiceClonePolicy.POCKET_PT)
+                    it.companionVoice?.let(VoiceClonePolicy::validCompanionVoice) == true
+                else it.companionVoice == null && reference(it).isFile) }
         }.distinctBy { it.id }.take(100)
     }.getOrDefault(emptyList())
 
@@ -68,7 +77,9 @@ internal class VoiceCloneLibrary(context: Context) {
         val bytes = JSONObject().put("schema", 1).put("voices", JSONArray().apply {
             profiles.forEach { item -> put(JSONObject().put("id", item.id)
                 .put("name", item.name).put("engine", item.engine)
-                .put("createdAt", item.createdAt)) }
+                .put("createdAt", item.createdAt).apply {
+                    item.companionVoice?.let { put("companionVoice", it) }
+                }) }
         }).toString().toByteArray(Charsets.UTF_8)
         val out = manifest.startWrite()
         try { out.write(bytes); manifest.finishWrite(out) }
@@ -77,7 +88,7 @@ internal class VoiceCloneLibrary(context: Context) {
 
     suspend fun add(context: Context, uri: Uri, label: String, engine: String): VoiceCloneProfile =
         withContext(Dispatchers.IO) {
-            require(VoiceClonePolicy.engineAllowed(engine)) { "Motor de voz inválido." }
+            require(VoiceClonePolicy.remoteEngine(engine) || engine == VoiceClonePolicy.POCKET) { "Motor de voz inválido para importação WAV." }
             val name = label.trim().take(60)
             require(name.isNotEmpty()) { "Informe o nome da voz." }
             require(uri.scheme == "content") { "Selecione um WAV pelo Android." }
@@ -130,10 +141,24 @@ internal class VoiceCloneLibrary(context: Context) {
             } finally { part.delete() }
         }
 
+    /** Registers only an authorized, explicitly selected companion voice ID, not its WAV. */
+    @Synchronized fun addCompanion(label: String, voice: String): VoiceCloneProfile {
+        require(VoiceClonePolicy.validCompanionVoice(voice)) { "Identificador de voz inválido." }
+        val name = label.trim().take(60)
+        require(name.isNotBlank()) { "Informe o nome da voz." }
+        val existing = load()
+        existing.firstOrNull { it.engine == VoiceClonePolicy.POCKET_PT && it.companionVoice == voice }?.let { return it }
+        check(existing.size < 100) { "Limite de 100 vozes no aparelho." }
+        val profile = VoiceCloneProfile(UUID.randomUUID().toString(), name,
+            VoiceClonePolicy.POCKET_PT, System.currentTimeMillis(), voice)
+        persist(existing + profile)
+        return profile
+    }
+
     @Synchronized fun remove(profile: VoiceCloneProfile) {
         val existing = load()
         require(existing.any { it.id == profile.id }) { "Voz não encontrada." }
         persist(existing.filterNot { it.id == profile.id })
-        reference(profile).delete()
+        if (profile.engine != VoiceClonePolicy.POCKET_PT) reference(profile).delete()
     }
 }

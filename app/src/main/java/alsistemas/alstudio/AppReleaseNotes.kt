@@ -16,11 +16,17 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.453"
-    const val VERSION_CODE = 454
+    const val VERSION_NAME = "0.1.459"
+    const val VERSION_CODE = 460
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.459", listOf(ReleaseFeature("pocket-output-459", "Validação de voz offline", "Valida WAV PCM16 gerado pelos dois motores, rejeitando silêncio e truncamento antes de inserir na timeline. Português nativo pendente.", "music"))),
+        ReleaseSummary("0.1.458", listOf(ReleaseFeature("pocket-probe-458", "Diagnóstico de modelos offline", "Rejeita áudio silencioso ou inválido; inclui ferramenta de teste local de modelos Sherpa no computador. Português nativo ainda pendente.", "music"))),
+        ReleaseSummary("0.1.457", listOf(ReleaseFeature("pocket-archive-457", "Importação ZIP do motor offline", "Importe um ZIP Sherpa compatível com validação de estrutura, limites e tokenizadores; português nativo ainda experimental.", "music"))),
+        ReleaseSummary("0.1.456", listOf(ReleaseFeature("pocket-memory-456", "Clonagem offline mais estável", "Leitura WAV em blocos, proteção de memória baixa e geração portuguesa serializada com limpeza ao cancelar.", "music"))),
+        ReleaseSummary("0.1.455", listOf(ReleaseFeature("pocket-batch-455", "Lote de vozes offline", "Gere até dez falas pendentes com as vozes vinculadas, em sequência, com progresso e cancelamento. Salva apenas o lote completo.", "music"))),
+        ReleaseSummary("0.1.454", listOf(ReleaseFeature("pocket-pt-timeline-454", "Voz portuguesa na timeline", "Cadastre uma voz autorizada do motor auxiliar na biblioteca, vincule ao personagem e gere uma legenda por vez em modo avião.", "music"))),
         ReleaseSummary("0.1.453", listOf(ReleaseFeature("pocket-central-453", "Central de modelos offline", "Baixe o motor auxiliar e o pacote português com SHA-256, instalação guiada e exportação do ZIP. Remova os downloads e o modelo Sherpa sem apagar as vozes.", "music"))),
         ReleaseSummary("0.1.452", listOf(ReleaseFeature("pocket-pt-452", "Teste Pocket TTS em português", "Experimente o motor auxiliar Android com pacote português e vozes locais autorizadas, em modo avião, sem alterar a timeline.", "music"))),
         ReleaseSummary("0.1.451", listOf(ReleaseFeature("pocket-test-451", "Teste de clonagem offline", "Teste uma voz com texto livre, ouça o resultado e preserve a timeline. Corrige o teste de bibliotecas nativas do CI; português ainda experimental.", "music"))),

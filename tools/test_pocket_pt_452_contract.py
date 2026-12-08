@@ -7,7 +7,7 @@ SRC = ROOT/'app/src/main/java/alsistemas/alstudio'
 class PocketPortuguese452(unittest.TestCase):
     def test_engine_restrictions(self):
         code = (SRC/'PocketPortugueseBridge.kt').read_text()
-        for token in ('GET_SIGNATURES', 'MessageDigest.getInstance("SHA-256")', 'AIRPLANE_MODE_ON', 'cm.allNetworks.isEmpty()', 'tts.defaultEngine == PACKAGE', 'voice.locale.language == "pt"', '!voice.isNetworkConnectionRequired', 'tts.voice?.name == voiceName', 'requireDisconnected(context)', 'tts.synthesizeToFile', 'withTimeout(180_000)', 'tts.shutdown()', 'output.delete()', '"WAVE"'):
+        for token in ('GET_SIGNATURES', 'MessageDigest.getInstance("SHA-256")', 'AIRPLANE_MODE_ON', 'cm.allNetworks.isEmpty()', 'tts.defaultEngine == PACKAGE', 'voice.locale.language == "pt"', '!voice.isNetworkConnectionRequired', 'tts.voice?.name == voiceName', 'requireDisconnected(context)', 'tts.synthesizeToFile', 'withTimeout(180_000)', 'tts.shutdown()', 'output.delete()', 'PocketOutputWav.inspect'):
             self.assertIn(token, code)
         self.assertNotIn('VoiceCloneClient', code)
         self.assertNotIn('HttpsURLConnection', code)

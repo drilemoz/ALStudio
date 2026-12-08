@@ -27,6 +27,17 @@ class PocketVoiceLocalTest {
             assertEquals(0.5f, ref.samples.first(), 0.0001f)
         } finally { file.delete() }
     }
+    @Test fun signedPcmAndLastPartialBlock() {
+        for (channels in 1..2) {
+            val file = wav(channels, 3, (-16384).toShort())
+            try {
+                val ref = PocketVoiceLocal.readReference(file)
+                assertEquals(24000, ref.samples.size)
+                assertEquals(-0.5f, ref.samples.first(), 0.0001f)
+                assertEquals(-0.5f, ref.samples.last(), 0.0001f)
+            } finally { file.delete() }
+        }
+    }
     @Test fun rejectsSilenceAndShortAudio() {
         val silent = wav(1, 3, 0.toShort())
         val short = wav(1, 1, 1000.toShort())

@@ -1,5 +1,6 @@
 package alsistemas.alstudio
 
+import android.app.ActivityManager
 import android.content.Context
 import android.net.Uri
 import android.os.Process
@@ -23,9 +24,8 @@ import kotlin.coroutines.coroutineContext
 /** One native inference or model install at a time; never contacts a server. */
 internal object PocketVoiceLocal {
     private val mutex = Mutex()
-    private val required = listOf("lm_flow.int8.onnx", "lm_main.int8.onnx", "encoder.onnx",
-        "text_conditioner.onnx", "vocab.json", "token_scores.json")
-    private val decoders = listOf("decoder.int8.onnx", "decoder.onnx")
+    private val required = PocketModelArchive.required
+    private val decoders = PocketModelArchive.decoders
     private const val MAX_MODEL = 512L * 1024 * 1024
     const val MODEL_PAGE = "https://k2-fsa.github.io/sherpa/onnx/tts/pocket.html"
     private fun root(context: Context) = File(context.filesDir, "pocket_tts_v1")
@@ -76,6 +76,38 @@ internal object PocketVoiceLocal {
         backup.deleteRecursively()
     }
 
+    private fun validateTokenizers(stage: File) {
+        for (name in listOf("vocab.json", "token_scores.json")) {
+            val file = File(stage, name)
+            require(file.length() in 1..PocketModelArchive.MAX_JSON) { "Tokenizador acima do limite: $name." }
+            val parser = org.json.JSONTokener(file.readText())
+            val value = parser.nextValue()
+            require((value is org.json.JSONObject && value.length() > 0 ||
+                value is org.json.JSONArray && value.length() > 0) && parser.nextClean() == '\u0000') {
+                "Tokenizador inválido: $name."
+            }
+        }
+    }
+
+    suspend fun installZip(context: Context, uri: Uri) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            require(supported()) { "Pocket TTS requer Android de 64 bits." }
+            val base = root(context)
+            check(base.isDirectory || base.mkdirs())
+            val stage = File(base, "stage-${UUID.randomUUID()}")
+            check(stage.mkdir())
+            try {
+                val jobContext = coroutineContext
+                val input = context.contentResolver.openInputStream(uri) ?: error("Não foi possível abrir o ZIP.")
+                input.use { PocketModelArchive.extract(it, stage) { jobContext.ensureActive() } }
+                require(complete(stage)) { "Modelo incompleto." }
+                validateTokenizers(stage)
+                coroutineContext.ensureActive()
+                commitModel(base, stage)
+            } finally { stage.deleteRecursively() }
+        }
+    }
+
     suspend fun install(context: Context, uri: Uri) = withContext(Dispatchers.IO) {
         mutex.withLock {
             require(supported()) { "Pocket TTS experimental requer Android de 64 bits." }
@@ -101,6 +133,7 @@ internal object PocketVoiceLocal {
                             val n = stream.read(buffer)
                             if (n < 0) break
                             total += n
+                            require(!name.endsWith(".json") || out.channel.position() + n <= PocketModelArchive.MAX_JSON) { "Tokenizador acima do limite: $name." }
                             require(total <= MAX_MODEL) { "Modelo acima de 512 MiB." }
                             out.write(buffer, 0, n)
                         }
@@ -108,6 +141,7 @@ internal object PocketVoiceLocal {
                     } }
                 }
                 require(complete(stage)) { "Modelo incompleto." }
+                validateTokenizers(stage)
                 coroutineContext.ensureActive()
                 commitModel(base, stage)
             } finally { stage.deleteRecursively() }
@@ -138,21 +172,51 @@ internal object PocketVoiceLocal {
         val count = (size / (channels * 2)).toInt()
         require(count in (rate * 3)..(rate * 30)) { "Use referência de 3 a 30 segundos." }
         f.seek(start)
-        val samples = FloatArray(count) {
-            var sum = 0
-            repeat(channels) { sum += java.lang.Short.reverseBytes(f.readShort()).toInt() }
-            sum / (32768f * channels)
+        val samples = FloatArray(count)
+        // Bounded, frame-aligned reads avoid millions of individual RandomAccessFile calls.
+        val frameBytes = channels * 2
+        val buffer = ByteArray(16 * 1024)
+        var frame = 0
+        var hasSignal = false
+        while (frame < count) {
+            val frames = minOf(count - frame, buffer.size / frameBytes)
+            f.readFully(buffer, 0, frames * frameBytes)
+            var offset = 0
+            repeat(frames) {
+                var sum = 0
+                repeat(channels) {
+                    val value = ((buffer[offset].toInt() and 255) or
+                        (buffer[offset + 1].toInt() shl 8)).toShort().toInt()
+                    sum += value
+                    offset += 2
+                }
+                val sample = sum / (32768f * channels)
+                samples[frame++] = sample
+                if (kotlin.math.abs(sample) > 0.001f) hasSignal = true
+            }
         }
-        require(samples.any { kotlin.math.abs(it) > 0.001f }) { "Referência sem sinal de áudio." }
+        require(hasSignal) { "Referência sem sinal de áudio." }
         Reference(samples, rate)
     }
 
-    suspend fun synthesize(context: Context, profile: VoiceCloneProfile, text: String): File = withContext(Dispatchers.IO) {
+    /** Android's low-memory signal includes native allocations; heap free alone is misleading. */
+    internal fun requireMemory(context: Context) {
+        val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return
+        val info = ActivityManager.MemoryInfo()
+        manager.getMemoryInfo(info)
+        check(!info.lowMemory) { "Memória disponível baixa. Feche outros aplicativos e tente novamente." }
+    }
+
+    suspend fun synthesize(context: Context, profile: VoiceCloneProfile, text: String): File {
+        var completed: File? = null
+        try {
+            return withContext(Dispatchers.IO) {
         mutex.withLock {
             require(supported()) { "Pocket TTS experimental requer Android de 64 bits." }
             require(profile.engine == VoiceClonePolicy.POCKET && text.isNotBlank() && text.length <= 400) { "Use até 400 caracteres por fala local." }
             val dir = model(context)
             require(complete(dir)) { "Importe um modelo Pocket TTS compatível primeiro." }
+            requireMemory(context)
             val ref = readReference(VoiceCloneLibrary(context).reference(profile))
             val folder = File(context.filesDir, "voice_clone_outputs_v1")
             check(folder.isDirectory || folder.mkdirs())
@@ -172,7 +236,15 @@ internal object PocketVoiceLocal {
                     jobContext.ensureActive()
                     require(generated.samples.isNotEmpty() && generated.sampleRate in 8000..48000 &&
                         generated.samples.size.toLong() * 2 + 44 <= VoiceClonePolicy.MAX_OUTPUT) { "Áudio local inválido ou acima do limite." }
+                    var hasSignal = false
+                    for (sample in generated.samples) {
+                        require(sample.isFinite()) { "O modelo retornou amostras inválidas." }
+                        if (kotlin.math.abs(sample) > 0.001f) hasSignal = true
+                    }
+                    require(hasSignal) { "O modelo retornou áudio silencioso. Verifique a compatibilidade." }
                     check(generated.save(output.absolutePath) && output.length() > 44) { "Não foi possível salvar o WAV." }
+                    PocketOutputWav.inspect(output, VoiceClonePolicy.MAX_OUTPUT) { jobContext.ensureActive() }
+                    completed = output
                     output
                 } finally { tts.free() }
             } catch (e: Throwable) {
@@ -180,6 +252,12 @@ internal object PocketVoiceLocal {
                 if (e is LinkageError) throw IOException("Motor nativo Pocket TTS indisponível neste APK.", e)
                 throw e
             }
+        }
+            }
+        } catch (e: Throwable) {
+            // Prompt cancellation when returning from IO must not orphan a completed WAV.
+            completed?.delete()
+            throw e
         }
     }
 }

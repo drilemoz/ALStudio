@@ -12,9 +12,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 
-/** Separate diagnostic for the multilingual companion, without changing the native model or timeline. */
+/** Separate diagnostic for the multilingual companion, with explicit registration into the ALStudio library. */
 @Composable
-internal fun PocketPortuguesePanel(onBusy: (Boolean) -> Unit, enabled: Boolean) {
+internal fun PocketPortuguesePanel(onBusy: (Boolean) -> Unit, enabled: Boolean,
+    onRegister: (String, String) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val preview = remember { PocketVoicePreview() }
@@ -24,6 +25,7 @@ internal fun PocketPortuguesePanel(onBusy: (Boolean) -> Unit, enabled: Boolean) 
     var status by remember { mutableStateOf("") }
     var hasPreview by remember { mutableStateOf(false) }
     var job by remember { mutableStateOf<Job?>(null) }
+    var label by remember { mutableStateOf("") }
     var consent by remember { mutableStateOf(false) }
     DisposableEffect(preview) { onDispose { preview.close() } }
     PocketCompanionPanel(onBusy = onBusy, enabled = enabled)
@@ -39,7 +41,7 @@ internal fun PocketPortuguesePanel(onBusy: (Boolean) -> Unit, enabled: Boolean) 
             .onFailure { status = "Abra Configurações Android > Texto para fala." }
     }, enabled = enabled) { Text("Configurar motor TTS") }
     OutlinedButton(onClick = {
-        onBusy(true); preview.clear(); hasPreview = false; voices = emptyList(); selected = null
+        onBusy(true); preview.clear(); hasPreview = false; voices = emptyList(); selected = null; consent = false
         job = scope.launch {
             try {
                 voices = PocketPortugueseBridge.voices(context)
@@ -51,7 +53,7 @@ internal fun PocketPortuguesePanel(onBusy: (Boolean) -> Unit, enabled: Boolean) 
     }, enabled = enabled) { Text("Buscar vozes em português") }
     voices.forEach { voice ->
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            RadioButton(selected = voice == selected, onClick = { selected = voice; preview.clear(); hasPreview = false }, enabled = enabled)
+            RadioButton(selected = voice == selected, onClick = { selected = voice; consent = false; preview.clear(); hasPreview = false }, enabled = enabled)
             Text(voice, style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -60,6 +62,15 @@ internal fun PocketPortuguesePanel(onBusy: (Boolean) -> Unit, enabled: Boolean) 
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Checkbox(checked = consent, onCheckedChange = { consent = it }, enabled = enabled)
             Text("Tenho autorização para usar a voz selecionada.", style = MaterialTheme.typography.bodySmall)
+        }
+        OutlinedTextField(value = label, onValueChange = { label = it.take(60) },
+            label = { Text("Nome da voz na biblioteca") }, modifier = Modifier.fillMaxWidth(),
+            enabled = enabled, singleLine = true)
+        OutlinedButton(onClick = {
+            val voice = selected ?: return@OutlinedButton
+            onRegister(label.trim(), voice)
+        }, enabled = enabled && consent && selected != null && label.isNotBlank()) {
+            Text("Salvar voz PT na biblioteca")
         }
         OutlinedButton(onClick = {
             val voice = selected ?: return@OutlinedButton
@@ -85,5 +96,5 @@ internal fun PocketPortuguesePanel(onBusy: (Boolean) -> Unit, enabled: Boolean) 
         TextButton(onClick = { preview.clear(); hasPreview = false }, enabled = enabled) { Text("Apagar") }
     }
     if (status.isNotBlank()) Text(status, style = MaterialTheme.typography.bodySmall)
-    Text("Teste independente: não insere áudio na timeline. Português e clonagem ainda precisam de validação no aparelho.", style = MaterialTheme.typography.labelSmall)
+    Text("O teste não altera a timeline. Salve a voz na biblioteca e selecione uma legenda para gerar a fala definitiva. Português ainda experimental.", style = MaterialTheme.typography.labelSmall)
 }

@@ -1,3 +1,39 @@
+# ALStudio · versão 0.1.459 — Validação WAV dos motores offline
+
+Base exclusiva 0.1.458. Valida WAV PCM16 gerado pelos motores Sherpa e português auxiliar antes de retornar o arquivo, incluindo RIFF, tamanho, formato, quadros completos e sinal audível, com leitura de 16 KiB e cancelamento cooperativo; validação do auxiliar em dispatcher IO. Em falha mantém limpeza e preserva timeline. Sem pesos, dependências novas ou fallback online. Investigação do runtime multilíngue: o motor auxiliar usa PocketTTS.cpp com JNI e ONNX Runtime; o código remoto não pôde ser obtido neste ambiente para compilação, e o português nativo permanece pendente. SDK 36, versionCode 460, pacote, assinatura e workflow preservados. Compilação Android e teste físico pendentes.
+
+# ALStudio · versão 0.1.458 — Diagnóstico de compatibilidade neural
+
+Base exclusiva 0.1.457. Acrescenta ferramenta local `tools/probe_pocket_model.py` para testar um pacote Sherpa confiável com o executável de desktop fornecido pelo usuário, validação dos sete arquivos, tokenizadores, referência consentida e WAV de saída, timeout, dois threads, relatório de tempo e fator de tempo real, sem sobrescrever áudio existente. Não certifica idioma, timbre ou compatibilidade Android. O motor interno rejeita amostras não finitas ou silenciosas antes de salvar o WAV. Sem pesos novos, alteração de dependências ou fallback online. Português nativo ainda pendente: o runtime Sherpa e pesos portugueses não estão disponíveis para inferência neste ambiente. SDK 36, versionCode 459, pacote, assinatura e workflow preservados. Compilação e teste físico pendentes.
+
+## Testar candidato no computador (offline)
+
+Com um executável confiável `sherpa-onnx-offline-tts` (preferencialmente a mesma versão 2.0.1 do APK), um pacote compatível extraído e WAV autorizado de 3–30 segundos, execute:
+
+```sh
+python3 tools/probe_pocket_model.py --engine /caminho/sherpa-onnx-offline-tts --model /caminho/modelo --reference referencia.wav --output teste-pt.wav --consent
+```
+
+Mantenha o computador desconectado; o script não usa rede, mas não isola o executável fornecido. Ouça a fala, compare idioma e timbre. O relatório não certifica Android nem qualidade. Se falhar, não renomeie grafos de outros runtimes. Teste o modelo inglês conhecido primeiro, depois o candidato português. Fonte: https://k2-fsa.github.io/sherpa/onnx/tts/pocket.html. Exportações Sherpa multilíngues publicadas em https://huggingface.co/Duf-1/pocket-tts-sherpa-onnx não listam português; outros pacotes não têm compatibilidade comprovada.
+
+# ALStudio · versão 0.1.457 — Importação de modelos Sherpa ZIP
+
+Base exclusiva 0.1.456. Importa ZIP local com os sete arquivos Sherpa de uma única pasta, sem descompactar manualmente. Limita a 512 MiB descompactados, 256 entradas e 2 MiB por tokenizador; rejeita caminhos inseguros, grafos extras, duplicatas e decodificadores ambíguos. Valida JSON antes de substituir o modelo e preserva o anterior em falhas de importação; cancelamento cooperativo e limpeza temporária. Aplica validação JSON também à importação por pasta. A estrutura não certifica a compatibilidade neural: modelos portugueses de Sonata e do motor auxiliar ainda não são comprovados no Sherpa Android. Não há suporte nativo PT confirmado, pesos novos, alteração de dependências ou fallback online. SDK 36, versionCode 458, pacote, assinatura e workflow preservados. Compilação Android e teste físico pendentes.
+
+# Atualização 0.1.456 — estabilidade offline
+
+Base exclusiva 0.1.455. Leitura PCM16 em blocos de 16 KiB alinhados a quadros, sem cópia integral adicional e com detecção de silêncio na mesma passagem. Consulta sinal de memória baixa do Android antes da inferência e a cada fala em lote; mantém dois threads Sherpa e libera o motor após cada fala. Serializa gerações do auxiliar PT e remove WAV completo se o retorno de dispatcher for cancelado. Sem alteração de pesos, dependências ou fallback online. Português nativo ainda não implementado: há exportações comunitárias de seis camadas, mas o contrato de tensores e o runtime Android precisam ser validados. SDK 36, versionCode 457, pacote, assinatura e workflow preservados. Desempenho, compilação e teste físico pendentes.
+
+Investigação: https://github.com/jbgrimsby/sonata-sherpa-voices/releases/tag/pocket-models-2026-10-29 descreve exportações portuguesas testadas para Sonata (Windows), não certificadas para Sherpa Android. https://huggingface.co/lineofflight/pocket-tts-onnx também publica um formato de outro runtime. Não importar sem verificar o contrato dos grafos e licenças. Teste no Android: gerar com WAV mono e estéreo longo; repetir lote e cancelar no meio; verificar arquivos e timeline; repetir com memória baixa e depois liberar RAM.
+
+# Atualização 0.1.455 — lote offline
+
+Vincule as vozes offline autorizadas aos personagens ou falas. Na janela Clonar voz, seção Lote de vozes offline, confira a contagem, toque Gerar lote offline e confirme. Cada rodada gera até dez falas pendentes válidas; não troca voz existente nem escolha de voz original. Perfis de servidor são ignorados. A geração é sequencial e só salva depois de todas as falas passarem na validação de duração e sobreposição. Se cancelar ou falhar, descarte dos WAVs novos, sem alterar o projeto. Ajuste a fala problemática e tente outra rodada. Para português mantenha motor auxiliar preferencial e modo avião sem redes. Português nativo, importação automática no auxiliar e testes físicos ainda pendentes.
+
+# Atualização 0.1.454 — voz portuguesa na timeline
+
+No painel português, busque as vozes com modo avião e todas as redes desligadas; selecione a voz autorizada, confirme autorização, dê um nome e toque **Salvar voz PT na biblioteca**. A voz é selecionada automaticamente. Feche/recolha o painel, escolha a legenda no Voz IA, selecione a voz salva e opcionalmente toque **Fixar voz** para vincular ao personagem ou à fala. Toque **Gerar e inserir esta fala**; é possível cancelar. A faixa é vinculada à legenda, substituindo a anterior somente após sucesso, se couber no vídeo e o projeto não tiver mudado. O áudio original recebe a mesma redução dos outros clones. Excluir perfil PT remove apenas o cadastro local; para excluir a referência, use o motor auxiliar. O modelo e a referência permanecem instalados no auxiliar, não há fallback online nem lote automático. Português ainda experimental; teste a fala antes de monetizar e confirme licença e consentimento.
+
 # Atualização 0.1.453 — central de modelos
 
 Abra Voz IA > Clonar voz > Central de modelos offline · Português. Baixe o motor (23,6 MB) e toque Instalar motor; autorize a fonte no Android se solicitado, volte e toque novamente. Baixe português FP32 (198 MB), Salvar ZIP para importar, escolha Downloads, abra motor e importe ZIP. O motor possui armazenamento privado próprio; é necessário importar e cadastrar a referência WAV autorizada nele, depois definir o motor preferencial e desligar todas as redes antes de testar no ALStudio. Atualizar estado verifica a assinatura do APK instalado, não os modelos internos do auxiliar. Apagar ZIP/APK remove apenas cache do ALStudio; apague também a cópia exportada no gerenciador de arquivos e modelos instalados dentro do auxiliar se desejar liberar espaço. Remover modelo Sherpa apaga pesos internos, não referências. Cache pode ser limpo pelo Android. Reserve espaço para cache, exportação e descompactação. Downloads fixados em releases https://github.com/The-unknown-Shadowman/PocketTTS-Android-Engine/releases/tag/v0.5.7 e https://github.com/The-unknown-Shadowman/PocketTTS-Android-Engine/releases/tag/v0.5.5, hashes publicados em expanded_assets. Consulte MODEL_LICENSE.md e VOICE_ATTRIBUTION.md no repositório. Nenhuma inferência online; o auxiliar continua obrigatório para português, e não foi testado em Moto G60/Android 12. Não há nova integração à timeline nesta versão.
@@ -29,3 +65,11 @@ Build local: `bash tools/prepare_pocket_tts.sh` antes do Gradle. O workflow Gera
 Português: o Pocket TTS upstream oferece modelos portugueses, mas não foi confirmado um pacote português compatível com a API Sherpa 2.0.1. O pacote oficial acima é inglês. A exportação/validação em português é uma etapa pendente; outros formatos ONNX não são automaticamente compatíveis. Não anuncie suporte PT-BR antes do teste real. Use somente gravações autorizadas e revise as licenças antes de distribuir modelos.
 
 Referências: https://github.com/kyutai-labs/pocket-tts ; https://github.com/k2-fsa/sherpa-onnx/tree/v2.0.1 ; https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.1 ; https://huggingface.co/Duf-1/pocket-tts-sherpa-onnx (EN/FR/DE/ES, não PT).
+
+## Roteiro para integração nativa multilíngue (0.1.459)
+
+O [motor Android auxiliar](https://github.com/The-unknown-Shadowman/PocketTTS-Android-Engine/tree/v0.5.7) integra PocketTTS.cpp via JNI/ONNX Runtime; sua documentação de build indica SDK 37, NDK 27 e ARM64, enquanto ALStudio usa SDK 36, NDK 28 e quatro ABIs. Não copiar o APK nem misturar as bibliotecas ONNX de versões distintas. O runtime e pesos não foram obtidos para teste neste ambiente.
+
+Critérios antes de incorporar: revisar código e licenças do snapshot v0.5.7 e dependências; identificar interfaces de inicialização, cancelamento e síntese com referência WAV; confirmar possibilidade de compartilhar ONNX Runtime com Sherpa ou isolar símbolos; compilar primeiro para ARM64 com SDK 36; preservar builds de 32 bits sem o motor; validar geração com referência autorizada no Moto G60 em modo avião, medir memória e tempo, comparar pronúncia/timbre; verificar cancelamento, lote e timeline. Manter o auxiliar como caminho experimental até esses critérios serem satisfeitos. A API MediaPipe PocketTTS documenta voz fixa pt-BR Rafael, mas não oferece evidência de clonagem de referência arbitrária; não substitui a meta de clonagem.
+
+Referências: https://github.com/The-unknown-Shadowman/PocketTTS-Android-Engine ; https://github.com/VolgaGerm/PocketTTS.cpp ; https://developers.google.com/edge/mediapipe/solutions/audio/text_to_speech/index .
