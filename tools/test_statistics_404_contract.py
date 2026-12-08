@@ -2,7 +2,7 @@ from pathlib import Path
 p=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/alstudio'
 read=lambda name:(p/(name+'.kt')).read_text()
 ui, store, guide, main, nav, home=map(read, ('StatisticsScreen','StatisticsStore','StatisticsApiGuide','MainActivity','EditorNavigation','HomeScreens'))
-assert 'Triple("statistics",Icons.Default.Insights,"Estatísticas")' in home
+assert 'Triple("statistics",Icons.Default.Insights,"Canais")' in home
 assert '"statistics" -> StatisticsScreen' in main and 'previous = "statistics"' in main
 assert '"projects", "statistics" -> "home"' in nav and 'previous == "statistics"' in nav
 assert 'enabled = false' in ui and 'points.size < 2' in ui and 'statsNumber(value: Long?)' in ui
