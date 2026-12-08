@@ -30,7 +30,7 @@ import java.util.Locale
         Box(Modifier.fillMaxWidth()) {
             OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) { Text(platform.label + " ▾") }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                StatsPlatform.entries.forEach { item -> DropdownMenuItem(text = { Text(item.label) }, onClick = {
+                brand.platforms.forEach { item -> DropdownMenuItem(text = { Text(item.label) }, onClick = {
                     platform = item; if (item != StatsPlatform.YOUTUBE && source == "api") source = "manual"; menu = false
                 }) }
             }

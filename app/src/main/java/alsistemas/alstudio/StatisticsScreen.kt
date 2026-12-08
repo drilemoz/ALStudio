@@ -25,6 +25,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -40,6 +45,11 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     val context = LocalContext.current
     val store = remember(context) { StatisticsStore(context) }
     val youtubeStore = remember(context) { YouTubeMetricsStore(context) }
+    val syncStore = remember(context) { ChannelSyncStore(context) }
+    val syncCoordinator = remember(context) { ChannelSyncCoordinator(context) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var syncSettingsOpen by remember { mutableStateOf(false) }
+    var syncRevision by remember { mutableIntStateOf(0) }
     var youtubeRows by remember { mutableStateOf(emptyList<YouTubeMetrics>()) }
     var youtubeDialog by remember { mutableStateOf(false) }
     var tikTokDialog by remember { mutableStateOf(false) }
@@ -72,6 +82,10 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     var channelsSettings by rememberSaveable { mutableStateOf(false) }
     var channelTab by rememberSaveable { mutableStateOf("Visão geral") }
     var platformMenu by remember { mutableStateOf(false) }
+    var addAccountChooser by remember { mutableStateOf(false) }
+    var addingAccount by rememberSaveable { mutableStateOf(false) }
+    var addingVerifiedYouTube by remember { mutableStateOf(false) }
+    var identityRevision by remember { mutableIntStateOf(0) }
     var showIdentity by remember { mutableStateOf(false) }
     var videoRevision by remember { mutableIntStateOf(0) }
     BackHandler(channelsSettings) { if (!busy) channelsSettings = false }
@@ -84,12 +98,16 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             val loaded = withContext(Dispatchers.IO) { store.loadBrands() to store.load() }
             brands = loaded.first; rows = loaded.second
             if (brands.none { it.id == brandId }) brandId = StatsBrand.LEGACY_ID
+            brands.firstOrNull { it.id == brandId }?.let { b ->
+                if (StatsPlatform.valueOf(chartName) !in b.platforms) chartName = b.platforms.first().name
+            }
             ready = true
         }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (_: Exception) { error = "Não foi possível ler os registros. Nenhum dado será sobrescrito." }
     }
     val brand = brands.firstOrNull { it.id == brandId }
+    val rootBrand = brands.firstOrNull { it.id == brand?.rootId }
     val youtubeProfile = brand?.profiles?.get(StatsPlatform.YOUTUBE)
     val tikTokProfile = brand?.profiles?.get(StatsPlatform.TIKTOK)
     val facebookProfile = brand?.profiles?.get(StatsPlatform.FACEBOOK)
@@ -98,6 +116,13 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
         try { youtubeRows = withContext(Dispatchers.IO) { youtubeStore.load(brandId, youtubeProfile?.youtubeChannelId) } }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (_: Exception) { youtubeError = "Não foi possível ler o histórico oficial do YouTube." }
+    }
+    var officialIdentity by remember(brandId, youtubeProfile?.youtubeChannelId) { mutableStateOf<YouTubeConnection?>(null) }
+    LaunchedEffect(brandId, youtubeProfile?.youtubeChannelId, identityRevision) {
+        val id = youtubeProfile?.youtubeChannelId ?: return@LaunchedEffect
+        try { officialIdentity = withContext(Dispatchers.IO) { youtubeStore.identity(brandId, id) } }
+        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { officialIdentity = null }
     }
     val latestYouTube = youtubeRows.lastOrNull()?.takeIf { it.channelId == youtubeProfile?.youtubeChannelId }
     val videosStore = remember(context) { YouTubeVideosStore(context) }
@@ -127,10 +152,76 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     val activeManual = latest[chartPlatform]
     val activeOfficial = latestYouTube.takeIf { chartPlatform == StatsPlatform.YOUTUBE }
     val canManage = ready && !busy && brand != null
-    val activeTitle = activeOfficial?.title ?: activeProfile?.name ?: "Perfil não cadastrado"
+    val activeIdentity = officialIdentity?.takeIf { chartPlatform == StatsPlatform.YOUTUBE && it.id == youtubeProfile?.youtubeChannelId }
+    val activeTitle = activeIdentity?.title ?: activeOfficial?.title ?: activeProfile?.name ?: "Perfil não cadastrado"
     val syncTime = activeOfficial?.recordedAt
+    val syncTarget = youtubeProfile?.youtubeChannelId?.let { ChannelSyncTarget(brandId, it) }
+    var syncRunning by remember(syncTarget) { mutableStateOf(false) }
+    var syncNotice by remember(syncTarget) { mutableStateOf<String?>(null) }
+    var manualSyncRequest by remember(syncTarget) { mutableIntStateOf(0) }
+    var handledSyncRequest by remember(syncTarget) { mutableIntStateOf(0) }
+    var syncSettings by remember(syncTarget, syncRevision) { mutableStateOf<ChannelSyncSettings?>(null) }
+    LaunchedEffect(syncTarget, syncRevision) {
+        try { syncSettings = syncTarget?.let { withContext(Dispatchers.IO) { syncStore.settings(it) } } }
+        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { syncNotice = "Não foi possível ler as preferências de sincronização." }
+    }
+    val syncAllowed = ready && chartPlatform == StatsPlatform.YOUTUBE && !channelsSettings && !busy &&
+        !youtubeDialog && !youtubeSettings && !clearYouTube && !apiSettings && !videosDialog && !analyticsDialog &&
+        !updateChooser && platformDetails == null && platformSettings == null && profileDialog == null && !syncSettingsOpen
+    LaunchedEffect(syncTarget, syncAllowed, syncRevision, lifecycle, manualSyncRequest) {
+        val target = syncTarget ?: return@LaunchedEffect
+        if (!syncAllowed) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                try {
+                    // Read cache before any network request; a background job may have updated it.
+                    val cached = withContext(Dispatchers.IO) { youtubeStore.load(target.brand, target.channel) }
+                    if (cached != youtubeRows) { youtubeRows = cached; identityRevision++; if (cached.isNotEmpty()) syncNotice = null }
+                    val settings = withContext(Dispatchers.IO) { syncStore.settings(target) }
+                    val manual = manualSyncRequest != handledSyncRequest
+                    handledSyncRequest = manualSyncRequest
+                    val hasKey = withContext(Dispatchers.IO) { YouTubeCredentialStore(context).hasKey() }
+                    val due = withContext(Dispatchers.IO) {
+                        val now = System.currentTimeMillis()
+                        val attempted = syncStore.attempt(target)
+                        if (manual) ChannelSyncRules.manualDue(now, cached.lastOrNull()?.recordedAt, attempted)
+                        else ChannelSyncRules.due(settings.minutes, now, cached.lastOrNull()?.recordedAt, attempted)
+                    }
+                    if (manual && !hasKey) syncNotice = "Configure a chave YouTube na engrenagem."
+                    else if (manual && !due) syncNotice = "Coleta recente. Aguarde um minuto para atualizar novamente."
+                    else if (due && hasKey) {
+                        if (!withContext(Dispatchers.IO) { syncStore.networkAllowed(if (manual) settings.copy(wifiOnly = false) else settings) }) {
+                            syncNotice = if (settings.wifiOnly && !manual) "Aguardando Wi-Fi com internet." else "Aguardando conexão com internet."
+                        } else {
+                            syncRunning = true; syncNotice = null
+                            try {
+                                val updated = withContext(Dispatchers.IO) {
+                                    val job = coroutineContext[Job]!!
+                                    syncCoordinator.refresh(target, false, manual) { job.isActive }
+                                }
+                                if (updated) {
+                                    youtubeRows = withContext(Dispatchers.IO) { youtubeStore.load(target.brand, target.channel) }
+                                    identityRevision++; youtubeError = null
+                                } else if (manual) syncNotice = "Coleta recente, em andamento ou indisponível. Tente depois."
+                            } finally { syncRunning = false }
+                        }
+                    } else if (syncNotice?.startsWith("Aguardando") == true) syncNotice = null
+                    if (syncNotice == null && withContext(Dispatchers.IO) { syncStore.failed(target) }) {
+                        syncNotice = "Última sincronização falhou. Dados salvos preservados."
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { syncNotice = "Falha na sincronização. Dados salvos preservados; próxima tentativa respeita o intervalo." }
+                delay(30_000L)
+            }
+        }
+    }
+    if (syncSettingsOpen && syncTarget != null) ChannelSyncSettingsDialog(syncTarget, activeTitle,
+        onDismiss = { syncSettingsOpen = false }, onSaved = { syncRevision++; syncNotice = null; syncSettingsOpen = false })
     fun selectBrand(id: String) {
-        if (brandId != id) { youtubeRows = emptyList(); brandId = id }
+        if (brandId != id) { youtubeRows = emptyList(); youtubeError = null; brandId = id }
+        brands.firstOrNull { it.id == id }?.let { b -> if (StatsPlatform.valueOf(chartName) !in b.platforms) chartName = b.platforms.first().name }
+        channelTab = "Visão geral"; apiHistory = true; addingAccount = false
         brandMenu = false; selectedName = null; profileDialog = null; dialogError = null
     }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -144,21 +235,32 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                 Text("Marcas e contas", fontWeight = FontWeight.Bold)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) {
-                        TextButton(onClick = { brandMenu = true }, enabled = canManage) { Text(brand?.name ?: "Meus canais"); Icon(Icons.Default.ExpandMore, "Selecionar marca") }
+                        TextButton(onClick = { brandMenu = true }, enabled = canManage) { Text(rootBrand?.name ?: "Meus canais"); Icon(Icons.Default.ExpandMore, "Selecionar marca") }
                         DropdownMenu(expanded = brandMenu, onDismissRequest = { brandMenu = false }) {
-                            brands.forEach { b -> DropdownMenuItem(text = { Text(b.name) }, onClick = { selectBrand(b.id) }) }
+                            brands.filter { it.parentId == null }.forEach { b -> DropdownMenuItem(text = { Text(b.name) }, onClick = { selectBrand(b.id) }) }
                         }
                     }
                     IconButton(onClick = { dialogError = null; brandDialog = "rename" }, enabled = canManage) { Icon(Icons.Default.Edit, "Renomear marca") }
                     IconButton(onClick = { dialogError = null; brandDialog = "new" }, enabled = canManage) { Icon(Icons.Default.Add, "Adicionar marca") }
                 }
-                StatsPlatform.entries.forEach { platform ->
-                    StatsActionRow(platform.label, brand?.profiles?.get(platform)?.name ?: "Perfil não cadastrado", enabled = canManage) { platformSettings = platform.name }
+                StatsActionRow("Adicionar conta", "Outra conta da mesma marca, com histórico independente", enabled = canManage) { addAccountChooser = true }
+                brands.filter { it.rootId == rootBrand?.id }.forEach { account ->
+                    account.platforms.forEach { platform ->
+                        val profile = account.profiles[platform]
+                        StatsActionRow("${platform.label} • ${profile?.name ?: "Não cadastrado"}", if (account.id == brandId && platform.name == chartName) "Conta selecionada" else "Selecionar e configurar", enabled = canManage) {
+                            selectBrand(account.id); chartName = platform.name; platformSettings = platform.name
+                        }
+                    }
                 }
                 HorizontalDivider()
                 Text("Conexões e sincronização", fontWeight = FontWeight.Bold)
-                StatsActionRow("Conexões de APIs", "Configurar, testar ou remover credenciais", enabled = canManage) { apiSettings = true }
-                StatsActionRow("Sincronização", "Somente manual nesta versão", enabled = canManage) { updateChooser = true }
+                StatsActionRow("Conexões de APIs", "Configurar, testar ou remover credenciais", enabled = canManage) { if (brand?.parentId == null) apiSettings = true else platformSettings = chartName }
+                StatsActionRow("Sincronização", if (chartPlatform == StatsPlatform.YOUTUBE && syncTarget != null)
+                    syncSettings?.let { ChannelSyncRules.label(it.minutes) + if (it.wifiOnly) " • somente Wi-Fi" else "" } ?: "Carregando preferências"
+                    else "Somente manual • vincule um canal YouTube para automatizar", enabled = canManage) {
+                    if (chartPlatform == StatsPlatform.YOUTUBE && syncTarget != null) syncSettingsOpen = true
+                    else platformDetails = chartName
+                }
                 StatsActionRow("Notificações", "Disponíveis em etapa futura", enabled = false) {}
                 HorizontalDivider()
                 Text("Histórico e armazenamento", fontWeight = FontWeight.Bold)
@@ -168,9 +270,10 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                 StatsActionRow("Registrar dados manuais", chartPlatform.label, enabled = canManage) { error = null; selectedName = chartPlatform.name }
                 StatsActionRow("Importar captura", "Gemini • revisão obrigatória", enabled = canManage && brand?.profiles?.isNotEmpty() == true) { captureChooser = true }
                 Text("Registros manuais (separados da API)", fontWeight = FontWeight.SemiBold)
+                Text("Escopo selecionado; contas adicionais não entram nestes totais.", style = MaterialTheme.typography.labelSmall)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatsMetricCard("Seguidores e inscritos", total(audiences), "${audiences.size}/5 plataformas", Modifier.weight(1f))
-                    StatsMetricCard("Visualizações", total(views), "${views.size}/5 plataformas", Modifier.weight(1f))
+                    StatsMetricCard("Seguidores e inscritos", total(audiences), "${audiences.size}/${brand?.platforms?.size ?: 5} plataformas", Modifier.weight(1f))
+                    StatsMetricCard("Visualizações", total(views), "${views.size}/${brand?.platforms?.size ?: 5} plataformas", Modifier.weight(1f))
                 }
                 TextButton(onClick = { totalsInfo = true }) { Text("Sobre os totais da marca") }
                 HorizontalDivider()
@@ -190,37 +293,28 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                 IconButton(onClick = { channelsSettings = true }) { Icon(Icons.Default.Settings, "Configurações de canais") }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.size(42.dp).background(Color(chartPlatform.color), ALStudioShapes.card), contentAlignment = Alignment.Center) {
-                    Text(chartPlatform.symbol, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                }
+                StatsChannelAvatar(chartPlatform, activeIdentity?.avatarUrl)
                 Column(Modifier.weight(1f)) {
                     Text(activeTitle, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
-                    Text("${chartPlatform.label} • ${brand?.name ?: "Meus canais"}", maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall)
+                    Text("${chartPlatform.label} • ${rootBrand?.name ?: "Meus canais"}", maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall)
                 }
-                Box {
-                    IconButton(onClick = { platformMenu = true }, enabled = canManage) { Icon(Icons.Default.ExpandMore, "Selecionar canal") }
-                    DropdownMenu(expanded = platformMenu, onDismissRequest = { platformMenu = false }) {
-                        brands.forEach { b ->
-                            StatsPlatform.entries.filter { it in b.profiles || b.id == brandId }.forEach { platform ->
-                                DropdownMenuItem(text = { Text("${b.name} · ${platform.label}") }, onClick = {
-                                    selectBrand(b.id); chartName = platform.name; apiHistory = true; platformMenu = false
-                                })
-                            }
-                        }
-                    }
-                }
+                IconButton(onClick = { platformMenu = true }, enabled = canManage) { Icon(Icons.Default.ExpandMore, "Trocar conta") }
                 IconButton(onClick = {}, enabled = false) { Icon(Icons.Default.FileUpload, "Enviar vídeo — ainda indisponível") }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(syncTime?.let { "Última coleta oficial: ${statsDate(it)}" } ?: activeManual?.let { "Último registro local: ${statsDate(it.recordedAt)}" } ?: "Nenhuma coleta registrada", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall)
                 IconButton(onClick = {
                     when (chartPlatform) {
-                        StatsPlatform.YOUTUBE -> if (youtubeProfile == null) channelsSettings = true else youtubeDialog = true
+                        StatsPlatform.YOUTUBE -> if (youtubeProfile == null) channelsSettings = true else if (syncTarget == null) youtubeDialog = true else manualSyncRequest++
                         StatsPlatform.FACEBOOK -> if (facebookProfile == null) channelsSettings = true else facebookDialog = true
                         StatsPlatform.TIKTOK -> if (tikTokProfile == null) channelsSettings = true else tikTokDialog = true
                         else -> channelsSettings = true
                     }
-                }, enabled = canManage) { Icon(Icons.Default.Refresh, "Atualizar canal selecionado") }
+                }, enabled = canManage && !syncRunning) { Icon(Icons.Default.Refresh, "Atualizar canal selecionado") }
+            }
+            if (chartPlatform == StatsPlatform.YOUTUBE) {
+                if (syncRunning) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 12.dp))
+                syncNotice?.let { Text(it, Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("Visão geral", "Vídeos", "Comentários", "Analytics").forEach { tab ->
@@ -292,6 +386,29 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
         }
         if (!channelsSettings) MainNav("statistics", onTab)
     }
+    if (platformMenu) StatsCompactDialog("Trocar conta", { platformMenu = false }) {
+        brands.filter { it.parentId == null }.forEach { root ->
+            Text(root.name, fontWeight = FontWeight.Bold)
+            brands.filter { it.rootId == root.id }.forEach { account ->
+                account.platforms.filter { it in account.profiles || (account.id == brandId && it.name == chartName) }.forEach { platform ->
+                    val profile = account.profiles[platform]
+                    StatsActionRow(profile?.name ?: "Perfil não cadastrado", "${platform.label}${if (account.id == brandId && platform.name == chartName) " • Selecionada" else ""}") {
+                        selectBrand(account.id); chartName = platform.name; platformMenu = false
+                    }
+                }
+            }
+        }
+        StatsActionRow("Gerenciar contas", "Adicionar ou configurar") { platformMenu = false; channelsSettings = true }
+    }
+    if (addAccountChooser) StatsCompactDialog("Adicionar conta", { addAccountChooser = false }) {
+        Text("Marca: ${rootBrand?.name.orEmpty()}")
+        StatsActionRow("YouTube • pela API oficial", "Recuperar nome e ID sem cadastro manual") {
+            addAccountChooser = false; addingVerifiedYouTube = true; youtubeSettings = true
+        }
+        StatsPlatform.entries.forEach { platform -> StatsActionRow(platform.label, if (platform == StatsPlatform.YOUTUBE) "Cadastro manual" else null) {
+            addAccountChooser = false; addingAccount = true; dialogError = null; profileDialog = platform.name
+        } }
+    }
     if (showIdentity) AppIdentityDialog { showIdentity = false }
     if (brand != null) historyName?.let { name ->
         StatisticsHistoryDialog(brand, brandRows, youtubeRows, StatsPlatform.valueOf(name), onDismiss = { historyName = null })
@@ -309,14 +426,16 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             val bound = withContext(Dispatchers.IO) { store.bindYouTube(brand.id, youtubeProfile, metric.channelId) }
             brands = bound
             youtubeRows = withContext(Dispatchers.IO) { youtubeStore.append(brand.id, metric.channelId, metric) }
+            withContext(Dispatchers.IO) { youtubeStore.saveIdentity(brand.id, YouTubeConnection(metric.channelId, metric.title, metric.avatarUrl)) }
+            identityRevision++
             chartName = StatsPlatform.YOUTUBE.name; apiHistory = true; youtubeDialog = false
         })
     if (clearYouTube && brand != null) AlertDialog(onDismissRequest = { if (!busy) clearYouTube = false }, title = { Text("Apagar histórico oficial?") },
-        text = { Text("Remove as coletas da API deste canal. Preserva registros manuais e o vínculo do perfil.") },
+        text = { Text("Remove as coletas da API deste canal e pausa a sincronização automática. Preserva registros manuais e o vínculo do perfil.") },
         confirmButton = { TextButton(onClick = {
             busy = true
             scope.launch {
-                try { withContext(Dispatchers.IO) { youtubeStore.clear(brand.id) }; youtubeRows = emptyList(); clearYouTube = false }
+                try { withContext(Dispatchers.IO) { if (syncTarget != null) syncStore.clearAndPause(syncTarget) else youtubeStore.clear(brand.id) }; syncRevision++; youtubeRows = emptyList(); officialIdentity = null; identityRevision++; clearYouTube = false }
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (_: Exception) { youtubeError = "Não foi possível apagar o histórico."; clearYouTube = false }
                 finally { busy = false }
@@ -336,7 +455,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
         chartName = captureProfile.platform.name; if (captureProfile.platform == StatsPlatform.YOUTUBE) apiHistory = false
         captureName = null
     })
-    fun openPlatformProfile(platform: StatsPlatform) { dialogError = null; profileDialog = platform.name }
+    fun openPlatformProfile(platform: StatsPlatform) { addingAccount = false; dialogError = null; profileDialog = platform.name }
     fun openFacebookApi() { if (facebookProfile == null) openPlatformProfile(StatsPlatform.FACEBOOK) else facebookDialog = true }
     fun openTikTokApi() { if (tikTokProfile == null) openPlatformProfile(StatsPlatform.TIKTOK) else tikTokDialog = true }
     if (apiSettings) StatisticsConnectionsDialog(onDismiss = { apiSettings = false },
@@ -346,10 +465,26 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
         openTikTok = { apiSettings = false; openTikTokApi() },
         openGemini = { apiSettings = false; openGemini() },
         openGuide = { apiSettings = false; tutorial = true }, youtubeBound = youtubeProfile?.youtubeChannelId != null)
-    if (youtubeSettings) StatisticsApiSettings(youtubeProfile, onDismiss = { youtubeSettings = false },
-        openGuide = { youtubeSettings = false; tutorial = true }, openProfile = { youtubeSettings = false; openPlatformProfile(StatsPlatform.YOUTUBE) }, onBind = { connection, url ->
+    if (youtubeSettings) StatisticsApiSettings(if (addingVerifiedYouTube) null else youtubeProfile, onDismiss = { youtubeSettings = false; addingVerifiedYouTube = false },
+        openGuide = { youtubeSettings = false; addingVerifiedYouTube = false; tutorial = true }, openProfile = {
+            youtubeSettings = false
+            if (addingVerifiedYouTube) { addingVerifiedYouTube = false; addingAccount = true; dialogError = null; profileDialog = StatsPlatform.YOUTUBE.name }
+            else openPlatformProfile(StatsPlatform.YOUTUBE)
+        }, onBind = { connection, url ->
             val selectedBrand = brand ?: error("Selecione uma marca.")
-            brands = withContext(Dispatchers.IO) { store.registerVerifiedYouTube(selectedBrand.id, youtubeProfile, connection, url) }
+            if (addingVerifiedYouTube) {
+                val canonical = YouTubeApiRules.profileUrl(url)
+                require(YouTubeApiRules.channel(canonical) != null) { "Link inválido." }
+                val (updated, id) = withContext(Dispatchers.IO) {
+                    store.addAccount(selectedBrand.rootId, StatsProfile(StatsPlatform.YOUTUBE, connection.title.take(100), canonical), connection)
+                }
+                brands = updated; selectBrand(id)
+                withContext(Dispatchers.IO) { youtubeStore.saveIdentity(id, connection) }
+            } else {
+                brands = withContext(Dispatchers.IO) { store.registerVerifiedYouTube(selectedBrand.id, youtubeProfile, connection, url) }
+                withContext(Dispatchers.IO) { youtubeStore.saveIdentity(selectedBrand.id, connection) }
+            }
+            addingVerifiedYouTube = false; identityRevision++
             youtubeSettings = false; chartName = StatsPlatform.YOUTUBE.name; apiHistory = true
         })
     if (updateChooser) StatsCompactDialog("Atualizar estatísticas", { updateChooser = false }) {
@@ -428,7 +563,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             })
     }
     if (ready && brand != null && brandDialog != null) {
-        val editing = if (brandDialog == "rename") brand else null
+        val editing = if (brandDialog == "rename") rootBrand else null
         StatsBrandDialog(editing, busy, dialogError, onDismiss = { if (!busy) brandDialog = null }, onSave = { name ->
             if (!busy) {
                 busy = true; dialogError = null
@@ -447,21 +582,40 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     }
     if (ready && brand != null) profileDialog?.let { name ->
         val platform = StatsPlatform.valueOf(name)
-        StatsProfileDialog(brand, platform, brandRows.any { it.platform == platform }, busy, dialogError,
-            onDismiss = { if (!busy) profileDialog = null }, onSave = { profile ->
+        StatsProfileDialog(if (addingAccount) rootBrand ?: brand else brand, platform, !addingAccount && brandRows.any { it.platform == platform }, busy, dialogError,
+            onDismiss = { if (!busy) { profileDialog = null; addingAccount = false } }, onSave = { profile ->
                 if (!busy) {
                     busy = true; dialogError = null
                     scope.launch {
                         try {
-                            brands = withContext(Dispatchers.IO) { store.saveProfile(brand.id, profile) }
-                            profileDialog = null; if (platform == StatsPlatform.FACEBOOK) facebookDialog = true else { chartName = platform.name; platformDetails = null }
+                            if (addingAccount) {
+                                val (updated, id) = withContext(Dispatchers.IO) { store.addAccount(brand.rootId, profile) }
+                                brands = updated; selectBrand(id); chartName = platform.name; addingAccount = false
+                            } else {
+                                brands = withContext(Dispatchers.IO) { store.saveProfile(brand.id, profile) }
+                                if (platform == StatsPlatform.FACEBOOK) facebookDialog = true
+                                chartName = platform.name
+                            }
+                            profileDialog = null; platformDetails = null
                         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                         catch (e: IllegalArgumentException) { dialogError = e.message ?: "Perfil inválido." }
                         catch (_: Exception) { dialogError = "Não foi possível salvar o perfil." }
                         finally { busy = false }
                     }
                 }
-            })
+            }, addingAccount = addingAccount)
+    }
+}
+
+@Composable private fun StatsChannelAvatar(platform: StatsPlatform, url: String?) {
+    var image by remember(platform, url) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(platform, url) {
+        if (url != null) image = withContext(Dispatchers.IO) { loadYouTubeAvatar(url)?.asImageBitmap() }
+    }
+    Box(Modifier.size(42.dp).background(Color(platform.color), ALStudioShapes.card), contentAlignment = Alignment.Center) {
+        val bitmap = image
+        if (bitmap != null) Image(bitmap, "Foto oficial do canal", modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        else Text(platform.symbol, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp)
     }
 }
 

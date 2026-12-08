@@ -16,11 +16,13 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.420"
-    const val VERSION_CODE = 421
+    const val VERSION_NAME = "0.1.422"
+    const val VERSION_CODE = 423
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.422", listOf(ReleaseFeature("channels-sync-422", "Sincronização dos canais", "Veja dados salvos primeiro, atualize os totais públicos do YouTube automaticamente e configure intervalos, Wi-Fi e segundo plano.", "check"))),
+        ReleaseSummary("0.1.421", listOf(ReleaseFeature("channels-accounts-421", "Contas e identidade dos canais", "Agrupe várias contas por marca, troque de perfil e consulte nome e foto oficial do YouTube sem misturar históricos.", "check"))),
         ReleaseSummary("0.1.420", listOf(ReleaseFeature("channels-center-420", "Central de canais", "Painel por canal, quatro áreas de trabalho e configurações separadas, com acesso às coletas e históricos existentes.", "check"))),
         ReleaseSummary("0.1.419", listOf(ReleaseFeature("youtube-connection-419", "Conexões YouTube", "Reconfigure credenciais, vincule o canal confirmado e consulte o guia OAuth com usuários de teste.", "check"))),
         ReleaseSummary("0.1.418", listOf(ReleaseFeature("editor-layout-418", "Editor mais compacto", "Áreas seguras do Android, cores de personagens, controles de clipes compactos e renomeação local sem alterar os arquivos.", "check"))),

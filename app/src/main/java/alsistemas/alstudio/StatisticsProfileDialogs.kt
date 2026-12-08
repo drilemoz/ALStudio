@@ -22,19 +22,19 @@ import androidx.compose.ui.unit.dp
     }, confirmButton = { TextButton(onClick = { onSave(name) }, enabled = !busy && name.isNotBlank()) { Text(if (busy) "Salvando…" else "Salvar") } }, dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Cancelar") } })
 }
 
-@Composable internal fun StatsProfileDialog(brand: StatsBrand, platform: StatsPlatform, hasHistory: Boolean, busy: Boolean, error: String?, onDismiss: () -> Unit, onSave: (StatsProfile) -> Unit) {
-    val old = brand.profiles[platform]
-    var name by rememberSaveable(brand.id, platform.name) { mutableStateOf(old?.name ?: brand.name) }
-    var url by rememberSaveable(brand.id, platform.name) { mutableStateOf(old?.url.orEmpty()) }
+@Composable internal fun StatsProfileDialog(brand: StatsBrand, platform: StatsPlatform, hasHistory: Boolean, busy: Boolean, error: String?, onDismiss: () -> Unit, onSave: (StatsProfile) -> Unit, addingAccount: Boolean = false) {
+    val old = if (addingAccount) null else brand.profiles[platform]
+    var name by rememberSaveable(brand.id, platform.name, addingAccount) { mutableStateOf(old?.name ?: if (addingAccount) "" else brand.name) }
+    var url by rememberSaveable(brand.id, platform.name, addingAccount) { mutableStateOf(old?.url.orEmpty()) }
     val normalizedUrl = when {
         platform == StatsPlatform.YOUTUBE -> YouTubeApiRules.profileUrl(url)
-        platform == StatsPlatform.TIKTOK -> TikTokDisplayRules.profileUrl(url)
+        platform == StatsPlatform.TIKTOK -> TikTokDisplayRules.profileUrl(StatsProfileRules.cleanSharedUrl(platform, url))
         platform == StatsPlatform.FACEBOOK && url.trim().matches(Regex("[0-9]{1,30}")) -> "https://www.facebook.com/profile.php?id=${url.trim()}"
-        else -> url
+        else -> StatsProfileRules.cleanSharedUrl(platform, url)
     }
     val valid = StatsProfileRules.validUrl(platform, normalizedUrl) && (platform != StatsPlatform.YOUTUBE || YouTubeApiRules.channel(normalizedUrl) != null || normalizedUrl == old?.url) && (platform != StatsPlatform.TIKTOK || TikTokDisplayRules.username(normalizedUrl) != null || normalizedUrl == old?.url)
     val locked = old != null && (hasHistory || old.youtubeChannelId != null)
-    StatsCompactDialog("Perfil • ${platform.label}", onDismiss, busy, help = {
+    StatsCompactDialog(if (addingAccount) "Nova conta • ${platform.label}" else "Perfil • ${platform.label}", onDismiss, busy, help = {
         Text(if (platform == StatsPlatform.YOUTUBE) "Informe @canal, ID UC ou endereço público do seu canal." else if (platform == StatsPlatform.FACEBOOK) "Informe o ID numérico da Página ou o link público. O ID gera um endereço canônico para identificar o perfil, sem precisar copiar um link." else "Copie o endereço público do perfil, sem parâmetros de rastreamento ou fragmentos.")
         Text("Não cole chaves nem tokens. As credenciais ficam em Conexões de APIs.", style = MaterialTheme.typography.bodySmall)
         old?.youtubeChannelId?.let { StatsCopyValue("ID YouTube vinculado", it) }
@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.dp
     }) {
         StatsPasteField(name, { if (it.length <= 100) name = it }, "Nome do canal / perfil", enabled = !busy)
         StatsPasteField(url, { if (it.length <= 500) url = it }, when (platform) { StatsPlatform.YOUTUBE -> "@canal, ID ou link"; StatsPlatform.FACEBOOK -> "ID da Página ou link"; StatsPlatform.TIKTOK -> "@usuário ou link público"; else -> "Link público HTTPS" }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), enabled = !busy && !locked, isError = url.isNotBlank() && !valid)
-        if (hasHistory || locked) Text(if (old == null) "Ao salvar, você confirma que os registros anteriores pertencem a este perfil." else "O link está protegido porque há histórico. Para outra conta, crie outra marca.", style = MaterialTheme.typography.bodySmall)
+        if (hasHistory || locked) Text(if (old == null) "Ao salvar, você confirma que os registros anteriores pertencem a este perfil." else "O link está protegido porque há histórico. Para outra conta, use Adicionar conta.", style = MaterialTheme.typography.bodySmall)
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }
 }

@@ -17,5 +17,11 @@ fun main() {
     check(!StatsProfileRules.sameProfileUrl("https://facebook.com/profile.php?id=123", "https://facebook.com/profile.php?id=456"))
     val b = StatsBrand(StatsBrand.LEGACY_ID, "Meus canais")
     check(b.copy(name = "Uai").id == b.id)
+    val child = StatsBrand("extra", "Outra", mapOf(StatsPlatform.YOUTUBE to StatsProfile(StatsPlatform.YOUTUBE,"Outra","https://youtube.com/@outra")), b.id)
+    check(child.rootId == b.id && child.platforms == listOf(StatsPlatform.YOUTUBE))
+    check(b.rootId == b.id && b.platforms.size == 5)
+    check(StatsProfileRules.cleanSharedUrl(StatsPlatform.FACEBOOK,"https://facebook.com/profile.php?id=123&fbclid=tracking") == "https://facebook.com/profile.php?id=123")
+    check(StatsProfileRules.cleanSharedUrl(StatsPlatform.TIKTOK,"https://tiktok.com/@test?utm_source=share") == "https://tiktok.com/@test")
+    check(!StatsProfileRules.validUrl(StatsPlatform.FACEBOOK, StatsProfileRules.cleanSharedUrl(StatsPlatform.FACEBOOK,"https://facebook.com/profile.php?id=123&token=secret")))
     println("OK: domínios, HTTPS, parâmetros, marcas e links públicos")
 }

@@ -27,5 +27,12 @@ fun main() {
     check(YouTubeApiRules.channel("https://youtube.com/@example?key=secret") == null)
     check(YouTubeApiRules.channel("https://youtube.com/watch?v=abc&si=xyz") == null)
     check(YouTubeApiRules.channel("https://user:pass@youtube.com/@example?si=x") == null)
-    println("OK: 23 verificações de identificador, chave e URL")
+    check(YouTubeApiRules.avatar("https://yt3.ggpht.com/photo") != null)
+    check(YouTubeApiRules.avatar("https://yt3.googleusercontent.com/photo") != null)
+    check(YouTubeApiRules.avatar("https://yt3.ggpht.com.evil.example/photo") == null)
+    check(YouTubeApiRules.avatar("https://user@yt3.ggpht.com/photo") == null)
+    check(YouTubeApiRules.avatar("http://yt3.ggpht.com/photo") == null)
+    check(YouTubeApiRules.avatar("https://yt3.ggpht.com:443/photo") == null)
+    check(url.contains("thumbnails"))
+    println("OK: 30 verificações de identificador, chave e URL")
 }

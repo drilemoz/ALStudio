@@ -154,8 +154,10 @@ import javax.net.ssl.HttpsURLConnection
     }, confirmButton = { TextButton(onClick = onDismiss) { Text("Fechar") } })
 }
 
-internal fun loadYouTubeThumbnail(raw: String?): android.graphics.Bitmap? = runCatching {
-    val url = YouTubeVideoRules.thumbnail(raw.orEmpty()) ?: return null
+internal fun loadYouTubeThumbnail(raw: String?): android.graphics.Bitmap? = loadBoundedYouTubeImage(YouTubeVideoRules.thumbnail(raw.orEmpty()))
+internal fun loadYouTubeAvatar(raw: String?): android.graphics.Bitmap? = loadBoundedYouTubeImage(YouTubeApiRules.avatar(raw.orEmpty()))
+private fun loadBoundedYouTubeImage(validated: String?): android.graphics.Bitmap? = runCatching {
+    val url = validated ?: return null
     val conn = URL(url).openConnection() as HttpsURLConnection
     try {
         conn.instanceFollowRedirects = false; conn.connectTimeout = 8000; conn.readTimeout = 8000

@@ -11,7 +11,9 @@ internal enum class StatsPlatform(val label: String, val symbol: String, val col
 }
 
 internal data class StatsProfile(val platform: StatsPlatform, val name: String, val url: String, val youtubeChannelId: String? = null)
-internal data class StatsBrand(val id: String, val name: String, val profiles: Map<StatsPlatform, StatsProfile> = emptyMap()) {
+internal data class StatsBrand(val id: String, val name: String, val profiles: Map<StatsPlatform, StatsProfile> = emptyMap(), val parentId: String? = null) {
+    val platforms: List<StatsPlatform> get() = if (parentId == null) StatsPlatform.entries else profiles.keys.toList()
+    val rootId: String get() = parentId ?: id
     companion object { const val LEGACY_ID = "legacy" }
 }
 
@@ -23,6 +25,19 @@ internal object StatsProfileRules {
             a.rawPath.trimEnd('/') == b.rawPath.trimEnd('/') && a.rawQuery == b.rawQuery
     }.getOrDefault(false)
 
+    /** Keep identity-bearing parameters, remove only known share tracking. */
+    fun cleanSharedUrl(platform: StatsPlatform, value: String): String {
+        val raw = value.trim()
+        if (platform == StatsPlatform.YOUTUBE) return raw // YouTubeApiRules handles its own identifier forms.
+        return runCatching {
+            val uri = URI(raw)
+            require(uri.rawFragment == null && uri.rawQuery != null)
+            val tracking = setOf("utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid")
+            val remaining = uri.rawQuery.split('&').filterNot { it.substringBefore('=') in tracking }
+            val cleaned = raw.substringBefore('?') + if (remaining.isEmpty()) "" else "?" + remaining.joinToString("&")
+            cleaned.takeIf { validUrl(platform, it) } ?: raw
+        }.getOrDefault(raw)
+    }
     fun validUrl(platform: StatsPlatform, value: String): Boolean {
         val clean = value.trim()
         if (clean.length > 500) return false

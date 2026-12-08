@@ -1,20 +1,21 @@
 package alsistemas.alstudio
 
 import android.content.Context
+import android.net.Network
 import org.json.JSONObject
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
-internal data class YouTubeConnection(val id: String, val title: String)
-internal class YouTubeApiClient(context: Context) {
+internal data class YouTubeConnection(val id: String, val title: String, val avatarUrl: String? = null)
+internal class YouTubeApiClient(context: Context, private val network: Network? = null) {
     private val app = context.applicationContext
     fun certificateSha1(): String? = AppCertificateIdentity.singleSha1(app)
 
     // Blocking I/O: caller uses Dispatchers.IO. No redirects, no retries or secret in URL/logs.
     fun test(key: String, filter: YouTubeChannelFilter): YouTubeConnection = request(key, filter, false).first
-    fun collect(key: String, filter: YouTubeChannelFilter): YouTubeMetrics {
+    fun collect(key: String, filter: YouTubeChannelFilter): YouTubeMetrics = ChannelMetricGate.collect(filter.value) {
         val (channel, item) = request(key, filter, true)
-        return YouTubeMetricsParser.parse(channel, item, System.currentTimeMillis())
+        YouTubeMetricsParser.parse(channel, item, System.currentTimeMillis())
     }
     private fun request(key: String, filter: YouTubeChannelFilter, metrics: Boolean): Pair<YouTubeConnection, JSONObject> {
         val response = get(key, YouTubeApiRules.requestUrl(filter, metrics))
@@ -25,11 +26,15 @@ internal class YouTubeApiClient(context: Context) {
         val title = item.optJSONObject("snippet")?.optString("title").orEmpty()
         check(YouTubeApiRules.channel(id)?.parameter == "id" && title.isNotBlank()) { "Resposta do canal incompleta." }
         check(filter.parameter != "id" || filter.value == id) { "O canal retornado não corresponde ao ID solicitado." }
-        return YouTubeConnection(id, title.take(200)) to item
+        val thumbnails = item.optJSONObject("snippet")?.optJSONObject("thumbnails")
+        val avatar = listOf("medium", "default", "high").firstNotNullOfOrNull { size ->
+            YouTubeApiRules.avatar(thumbnails?.optJSONObject(size)?.optString("url").orEmpty())
+        }
+        return YouTubeConnection(id, title.take(200), avatar) to item
     }
     internal fun get(key: String, url: String): JSONObject {
         require(url.startsWith("https://www.googleapis.com/youtube/v3/"))
-        val conn = URL(url).openConnection() as HttpsURLConnection
+        val conn = (if (network != null) network.openConnection(URL(url)) else URL(url).openConnection()) as HttpsURLConnection
         try {
             conn.instanceFollowRedirects = false
             conn.connectTimeout = 15_000; conn.readTimeout = 20_000

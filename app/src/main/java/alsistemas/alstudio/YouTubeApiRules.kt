@@ -41,10 +41,14 @@ internal object YouTubeApiRules {
             else -> cleanSharedUrl(raw) ?: raw
         }
     }
+    fun avatar(raw: String): String? = runCatching {
+        val uri = URI(raw)
+        raw.takeIf { it.length <= 2048 && uri.scheme == "https" && uri.host in setOf("yt3.ggpht.com", "yt3.googleusercontent.com", "lh3.googleusercontent.com") && uri.userInfo == null && uri.port == -1 && uri.rawFragment == null }
+    }.getOrNull()
     fun requestUrl(filter: YouTubeChannelFilter, metrics: Boolean = false): String {
         require(filter.parameter in setOf("id", "forHandle", "forUsername"))
         val parts = if (metrics) "snippet,statistics" else "snippet"
-        val fields = if (metrics) "items(id,snippet/title,statistics(subscriberCount,hiddenSubscriberCount,viewCount,videoCount))" else "items(id,snippet/title)"
+        val fields = if (metrics) "items(id,snippet(title,thumbnails(default(url),medium(url),high(url))),statistics(subscriberCount,hiddenSubscriberCount,viewCount,videoCount))" else "items(id,snippet(title,thumbnails(default(url),medium(url),high(url))))"
         return "https://www.googleapis.com/youtube/v3/channels?part=$parts&fields=$fields&${filter.parameter}=" + URLEncoder.encode(filter.value, "UTF-8")
     }
 }

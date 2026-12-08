@@ -105,9 +105,9 @@ import kotlinx.coroutines.CancellationException
                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(connection.title, fontWeight = FontWeight.SemiBold)
                     StatsCopyValue("ID do canal", connection.id)
-                    if (saved && key.isBlank() && profile?.youtubeChannelId == null) Button(onClick = {
+                    if (saved && key.isBlank() && (profile?.youtubeChannelId == null || profile.youtubeChannelId == connection.id)) Button(onClick = {
                         action { onBind(connection, YouTubeApiRules.profileUrl(channel)); message = "Canal vinculado." }
-                    }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Vincular canal confirmado") }
+                    }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(if (profile?.youtubeChannelId == null) "Vincular canal confirmado" else "Atualizar identidade do canal") }
                 }
             }
         }
