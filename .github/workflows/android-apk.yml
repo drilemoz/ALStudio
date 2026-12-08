@@ -19,8 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      VERSION: '0.1.448'
-      VERSION_CODE: '449'
+      VERSION: '0.1.449'
+      VERSION_CODE: '450'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -97,6 +97,8 @@ jobs:
           python3 tools/run_source_regressions.py
       - name: Preparar Chromaprint
         run: bash tools/prepare_chromaprint.sh
+      - name: Preparar motor Pocket TTS (AAR verificado)
+        run: bash tools/prepare_pocket_tts.sh
       - name: Testes, Lint e compilar Release
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}

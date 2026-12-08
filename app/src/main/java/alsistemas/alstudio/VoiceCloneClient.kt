@@ -23,7 +23,7 @@ internal object VoiceCloneClient {
         require(token.length in 20..256 && token.none { it.isWhitespace() || it.isISOControl() }) {
             "Informe o token do servidor de voz (20–256 caracteres)."
         }
-        require(VoiceClonePolicy.engineAllowed(profile.engine))
+        require(VoiceClonePolicy.remoteEngine(profile.engine))
         require(text.isNotBlank() && text.length <= 800) {
             "Cada geração aceita até 800 caracteres de texto."
         }
@@ -96,7 +96,7 @@ internal object VoiceCloneClient {
 /** Conecta áudio gerado à fala, mantendo o modelo para distinguir Gemini/externo/clonado. */
 internal object VoiceCloneAudio {
     fun isClone(track: AudioTrack?): Boolean = track?.kind == VoiceIaPolicy.KIND &&
-        (track.ttsModel == VoiceClonePolicy.COQUI || track.ttsModel == VoiceClonePolicy.CHATTERBOX)
+        VoiceClonePolicy.engineAllowed(track.ttsModel.orEmpty())
 
     fun prepare(file: File, project: VideoProject, cue: SubtitleCue,
         profile: VoiceCloneProfile): AudioTrack {

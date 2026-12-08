@@ -1,6 +1,10 @@
 package alsistemas.alstudio
 
 import androidx.compose.foundation.layout.*
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -15,7 +19,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Catálogo global e síntese manual no servidor do usuário; não executa PyTorch no Android. */
+/** Catálogo global e síntese local ou no servidor, conforme o perfil selecionado. */
 @Composable
 internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
     onSave: (VideoProject) -> Boolean, onClose: () -> Unit) {
@@ -26,7 +30,7 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
     val prefs = remember(context) { context.getSharedPreferences("voice_clone_bridge_v1", 0) }
     var profiles by remember { mutableStateOf(library.load()) }
     var voiceName by remember { mutableStateOf("") }
-    var engine by remember { mutableStateOf(VoiceClonePolicy.CHATTERBOX) }
+    var engine by remember { mutableStateOf(if (PocketVoiceLocal.supported()) VoiceClonePolicy.POCKET else VoiceClonePolicy.CHATTERBOX) }
     val speaker = project.subtitleSpeakers.firstOrNull { it.id == cue?.speakerId }
     val assignedId = if (speaker != null) project.voiceIaVoices.speakerCloneProfiles[speaker.id]
         else cue?.id?.let { project.voiceIaVoices.cueCloneProfiles[it] }
@@ -38,6 +42,19 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
     var working by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var deleteTarget by remember { mutableStateOf<VoiceCloneProfile?>(null) }
+    var localInstalled by remember { mutableStateOf(PocketVoiceLocal.installed(context)) }
+    val modelPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null && !working) scope.launch {
+            working = true
+            message = "Importando modelo local…"
+            try {
+                PocketVoiceLocal.install(context, uri)
+                message = "Arquivos do modelo instalados. Compatibilidade será testada na geração."
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { message = e.message ?: "Falha ao importar modelo." }
+            finally { localInstalled = PocketVoiceLocal.installed(context); working = false }
+        }
+    }
     val referencePicker = rememberDeviceAudioPicker(wavOnly = true) { uri ->
         if (uri != null && consent && !working) scope.launch {
             working = true
@@ -58,13 +75,26 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Biblioteca de vozes clonadas", style = MaterialTheme.typography.titleMedium)
-                Text("Coqui XTTS-v2 ou Chatterbox Multilingual V3 · Referências locais reutilizáveis em todos os projetos.",
+                Text("Pocket TTS offline (experimental) ou motores de servidor · Referências privadas reutilizáveis.",
                     style = MaterialTheme.typography.bodySmall)
                 HorizontalDivider()
                 Text("1. Criar referência", fontWeight = FontWeight.SemiBold)
                 OutlinedTextField(value = voiceName, onValueChange = { voiceName = it.take(60) },
                     label = { Text("Nome do personagem / voz") }, singleLine = true,
                     modifier = Modifier.fillMaxWidth(), enabled = !working)
+                FilterChip(selected = engine == VoiceClonePolicy.POCKET,
+                    onClick = { engine = VoiceClonePolicy.POCKET },
+                    label = { Text("Pocket TTS · offline") }, enabled = !working && PocketVoiceLocal.supported())
+                if (engine == VoiceClonePolicy.POCKET || active?.engine == VoiceClonePolicy.POCKET) {
+                    Text(if (localInstalled) "Arquivos do modelo local presentes" else "Modelo local não instalado", style = MaterialTheme.typography.bodySmall)
+                    Text("Importe a pasta extraída de um pacote Sherpa Pocket TTS confiável. O idioma depende do modelo; o pacote oficial de teste é inglês. Português ainda não validado.", style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = { modelPicker.launch(null) }, enabled = !working && PocketVoiceLocal.supported()) { Text("Importar pasta do modelo") }
+                    TextButton(onClick = {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PocketVoiceLocal.MODEL_PAGE))) }
+                            .onFailure { message = "Abra ${PocketVoiceLocal.MODEL_PAGE} no navegador." }
+                    }, enabled = !working) { Text("Modelo oficial e instruções") }
+                    if (!PocketVoiceLocal.supported()) Text("Requer APK e processo de 64 bits.")
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = engine == VoiceClonePolicy.CHATTERBOX,
                         onClick = { engine = VoiceClonePolicy.CHATTERBOX },
@@ -92,7 +122,7 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                             onClick = { selectedId = profile.id }, enabled = !working)
                         Column(Modifier.weight(1f)) {
                             Text(profile.name, style = MaterialTheme.typography.bodyMedium)
-                            Text(if (profile.engine == VoiceClonePolicy.CHATTERBOX) "Chatterbox V3" else "Coqui XTTS-v2",
+                            Text(VoiceClonePolicy.label(profile.engine),
                                 style = MaterialTheme.typography.labelSmall)
                         }
                         TextButton(onClick = { deleteTarget = profile }, enabled = !working) { Text("Excluir") }
@@ -125,7 +155,11 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                         style = MaterialTheme.typography.labelSmall)
                 }
                 HorizontalDivider()
-                Text("3. Gerar fala no servidor", fontWeight = FontWeight.SemiBold)
+                val local = active?.engine == VoiceClonePolicy.POCKET
+                Text(if (local) "3. Gerar fala offline" else "3. Gerar fala no servidor", fontWeight = FontWeight.SemiBold)
+                if (local) Text("O texto e a referência permanecem no aparelho. Use WAV PCM 16 bits; até 400 caracteres por fala.", style = MaterialTheme.typography.bodySmall)
+                else {
+                Text("Configuração do servidor", fontWeight = FontWeight.SemiBold)
                 Text("Serviço Python externo, HTTPS com certificado válido. O áudio de referência e o texto serão enviados somente ao servidor configurado após confirmar.",
                     style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(value = origin, onValueChange = { origin = it.take(200) },
@@ -135,6 +169,7 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                     label = { Text("Token do servidor (somente nesta sessão)") },
                     modifier = Modifier.fillMaxWidth(), singleLine = true, enabled = !working,
                     visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+                }
                 Button(onClick = {
                     val profile = active ?: return@Button
                     val currentCue = cue ?: return@Button
@@ -143,10 +178,13 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                     scope.launch {
                         var output: java.io.File? = null
                         try {
-                            val normalized = VoiceClonePolicy.checkEndpoint(origin)
-                            prefs.edit().putString("url", normalized).apply()
-                            val generated = VoiceCloneClient.synthesize(context, normalized, token, profile,
-                                currentCue.text)
+                            val generated = if (profile.engine == VoiceClonePolicy.POCKET) {
+                                PocketVoiceLocal.synthesize(context, profile, currentCue.text)
+                            } else {
+                                val normalized = VoiceClonePolicy.checkEndpoint(origin)
+                                prefs.edit().putString("url", normalized).apply()
+                                VoiceCloneClient.synthesize(context, normalized, token, profile, currentCue.text)
+                            }
                             output = generated
                             val current = latestProject
                             require(current.id == project.id) { "Projeto alterado durante a geração." }
@@ -168,7 +206,7 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                                 " Nenhuma repetição automática foi feita."
                         } finally { withContext(Dispatchers.IO) { output?.delete() }; working = false }
                     }
-                }, enabled = !working && active != null && cue != null && origin.isNotBlank() && token.isNotBlank()) {
+                }, enabled = !working && active != null && cue != null && (if (local) localInstalled && PocketVoiceLocal.supported() else origin.isNotBlank() && token.isNotBlank())) {
                     Text(if (working) "Gerando…" else "Gerar e inserir esta fala")
                 }
                 if (working) LinearProgressIndicator(Modifier.fillMaxWidth())

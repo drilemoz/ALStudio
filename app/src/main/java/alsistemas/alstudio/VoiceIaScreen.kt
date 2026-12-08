@@ -347,7 +347,7 @@ internal fun VoiceIaScreen(project: VideoProject, back: () -> Unit,
         if (clonePending != null) {
             selectedCueId = clonePending.id
             showVoiceCloneStudio = true
-            status = "Este personagem usa uma referência de voz clonada. Gere pelo Coqui/Chatterbox, sem substituir por Gemini."
+            status = "Este personagem usa uma referência de voz clonada. Gere pelo motor de clonagem escolhido, sem substituir por Gemini."
             return
         }
         val pendingIds = cues.filterNot(::hasPreparedAudio).map { it.id }
@@ -896,7 +896,7 @@ internal fun VoiceIaScreen(project: VideoProject, back: () -> Unit,
                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
                 Icon(Icons.Default.GraphicEq, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Clonar voz · Coqui / Chatterbox", fontSize = 11.sp)
+                Text("Clonar voz · local / servidor", fontSize = 11.sp)
             }
             if (importedCount > 0) Text("$importedCount áudio(s) externo(s) ou clonado(s) inserido(s) · " +
                 "não serão regenerados pelo lote Gemini.", fontSize = 10.sp,
@@ -1275,7 +1275,7 @@ internal fun VoiceIaScreen(project: VideoProject, back: () -> Unit,
                         showVoiceCloneStudio = true
                     }, enabled = !busy) {
                         Icon(Icons.Default.GraphicEq, null, Modifier.size(18.dp))
-                        Text("Clonar voz / gerar com Coqui ou Chatterbox")
+                        Text("Clonar voz / gerar localmente ou no servidor")
                     }
                     TextButton(onClick = { advancedCueId = null; stylePickerCueId = cue.id },
                         enabled = !busy) { Icon(Icons.Default.Mood, null, Modifier.size(18.dp))
@@ -1665,7 +1665,7 @@ internal fun VoiceIaScreen(project: VideoProject, back: () -> Unit,
                 if (cloned != null) {
                     selectedCueId = cloned.id
                     showVoiceCloneStudio = true
-                    status = "Gere esta voz vinculada usando Coqui ou Chatterbox."
+                    status = "Gere esta voz vinculada usando o motor de clonagem escolhido."
                 } else generate(ids, regenerate, quick, detectTone = detectTone)
             }) { Text("Gerar") } },
             dismissButton = { TextButton(onClick = { promptGenerate = null; quickGenerateId = null }) { Text("Cancelar") } })

@@ -21,9 +21,16 @@ internal data class VoiceCloneProfile(
 internal object VoiceClonePolicy {
     const val COQUI = "coqui_xtts_v2"
     const val CHATTERBOX = "chatterbox_v3"
+    const val POCKET = "pocket_tts_local"
     const val MAX_REFERENCE = 10L * 1024 * 1024
     const val MAX_OUTPUT = 24L * 1024 * 1024
-    fun engineAllowed(engine: String) = engine == COQUI || engine == CHATTERBOX
+    fun remoteEngine(engine: String) = engine == COQUI || engine == CHATTERBOX
+    fun engineAllowed(engine: String) = remoteEngine(engine) || engine == POCKET
+    fun label(engine: String) = when (engine) {
+        POCKET -> "Pocket TTS · offline"
+        CHATTERBOX -> "Chatterbox V3"
+        else -> "Coqui XTTS-v2"
+    }
     fun safeId(id: String) = Regex("[0-9a-f-]{36}").matches(id)
     fun checkEndpoint(input: String): String {
         val parsed = java.net.URI(input.trim())

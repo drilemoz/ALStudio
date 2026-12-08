@@ -14,8 +14,8 @@ android {
         minSdk = 26
         externalNativeBuild { cmake { arguments += "-DANDROID_STL=c++_shared"; targets += listOf("alstudio_fingerprint", "chromaprint") } }
         targetSdk = 36
-        versionCode = 449
-        versionName = "0.1.448"
+        versionCode = 450
+        versionName = "0.1.449"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Canal oficial fixo, inclusive em builds locais.
         buildConfigField("String", "GITHUB_RELEASE_REPOSITORY", "\"drilemoz/ALStudio\"")
@@ -63,6 +63,7 @@ android {
 }
 
 dependencies {
+    implementation(files("libs/sherpa-onnx-2.0.1.aar"))
     implementation("com.google.android.gms:play-services-auth:22.0.0")
     implementation(project(":subtitle-core"))
     val composeBom = platform("androidx.compose:compose-bom:2025.05.01")

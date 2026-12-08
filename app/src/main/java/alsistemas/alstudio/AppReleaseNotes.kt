@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.448"
-    const val VERSION_CODE = 449
+    const val VERSION_NAME = "0.1.449"
+    const val VERSION_CODE = 450
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.449", listOf(ReleaseFeature("pocket-449", "Pocket TTS experimental", "Importe um modelo local compatível e gere falas clonadas sem servidor em aparelhos de 64 bits. Português ainda não validado.", "music"))),
         ReleaseSummary("0.1.448", listOf(ReleaseFeature("channels-merge-448", "Canais unificados", "Reúne permissões, sincronização, fila, alertas e proteção de versões em uma única sequência.", "check"))),
         ReleaseSummary("0.1.447", listOf(ReleaseFeature("channels-final-447", "Revisão da Central de Canais", "Preserva permissões verificadas na sessão, respeita o cancelamento da paginação e mantém comentários respondidos fora do filtro sem respostas.", "check"))),
         ReleaseSummary("0.1.446", listOf(ReleaseFeature("channels-cache-446", "Canais mais leves", "Evita downloads repetidos de imagens indisponíveis, reaproveita a consulta diária recente do Analytics e evita leituras desnecessárias do histórico.", "check"))),

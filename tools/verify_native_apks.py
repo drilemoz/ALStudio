@@ -17,6 +17,9 @@ def verify(path, required, only=None):
         for lib in LIBS:
             if f'lib/{abi}/{lib}' not in names:
                 raise ValueError(f"{path.name}: biblioteca {lib} ausente em {abi}")
+    for abi in actual & {"arm64-v8a", "x86_64"}:
+        if f"lib/{abi}/libsherpa-onnx-jni.so" not in names:
+            raise ValueError(f"{path.name}: motor Pocket TTS ausente em {abi}")
     for name in ('SOURCE.txt','LGPL-2.1.txt','LICENSE.md'):
         if f'assets/licenses/chromaprint/{name}' not in names:
             raise ValueError(f"{path.name}: licença ausente: {name}")

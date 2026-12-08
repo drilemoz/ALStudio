@@ -1,0 +1,7 @@
+Sherpa ONNX 2.0.1, Copyright (c) 2022–2026 sherpa-onnx contributors; Apache 2.0.
+https://github.com/k2-fsa/sherpa-onnx/tree/v2.0.1
+Official AAR: https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.1
+ONNX Runtime (MIT): https://github.com/microsoft/onnxruntime/blob/main/LICENSE
+Third-party notices: https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt
+Pocket TTS model: Kyutai; review the model card and applicable terms before importing/distributing weights. No model weights supplied in this application.
+https://huggingface.co/kyutai/pocket-tts

@@ -16,7 +16,7 @@ assert set(re.findall(r'"([^"]+)"', include)) == set(ABIS)
 licenses = tuple(f'assets/licenses/chromaprint/{name}' for name in ('SOURCE.txt', 'LGPL-2.1.txt', 'LICENSE.md'))
 
 def entries(abis):
-    return {f'lib/{abi}/{lib}' for abi in abis for lib in LIBS} | set(licenses)
+    return {f'lib/{abi}/{lib}' for abi in abis for lib in LIBS} | set(licenses) | {f'lib/{abi}/libsherpa-onnx-jni.so' for abi in abis if abi in ('arm64-v8a', 'x86_64')}
 
 with TemporaryDirectory() as tmp:
     apk = Path(tmp) / 'fixture.apk'
@@ -45,6 +45,7 @@ with TemporaryDirectory() as tmp:
     reject(entries(ABIS[:-1]), ABIS, 'faltando')
     for lib in LIBS:
         reject(good - {f'lib/arm64-v8a/{lib}'}, ABIS, f'biblioteca {lib} ausente')
+    reject(good - {'lib/arm64-v8a/libsherpa-onnx-jni.so'}, ABIS, 'motor Pocket TTS ausente')
     for license in licenses:
         reject(good - {license}, ABIS, 'licença ausente')
 print('OK: exclusões JNI, 5 variantes válidas e 17 casos inválidos rejeitados')
