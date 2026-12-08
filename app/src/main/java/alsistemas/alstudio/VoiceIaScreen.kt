@@ -811,7 +811,7 @@ internal fun VoiceIaScreen(project: VideoProject, back: () -> Unit,
                 onNext = { indexOfCue(navigationCues, selectedCue.id)
                     .takeIf { it in 0 until navigationCues.lastIndex }
                     ?.let { selectedCueId = navigationCues[it + 1].id } })
-            VoiceIaCueTimeline(cues, project.durationMs, selectedCue.id) { id ->
+            VoiceIaCueTimeline(cues, project.durationMs, selectedCue.id, project.subtitleSpeakers) { id ->
                 if (filteredCues.none { it.id == id }) {
                     speakerFilter = null; cueSearch = ""
                 }
@@ -1868,7 +1868,7 @@ private fun VoiceIaVideoPreview(p: VideoProject, cue: SubtitleCue,
 
 @Composable
 private fun VoiceIaCueTimeline(cues: List<SubtitleCue>, durationMs: Long,
-    selectedId: String, onSelect: (String) -> Unit) {
+    selectedId: String, speakers: List<SubtitleSpeaker>, onSelect: (String) -> Unit) {
     Row(Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 12.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(60.dp).fillMaxHeight().background(Purple, RoundedCornerShape(4.dp)),
@@ -1882,9 +1882,12 @@ private fun VoiceIaCueTimeline(cues: List<SubtitleCue>, durationMs: Long,
                 val startFraction = (cue.startMs.toFloat() / durationMs.coerceAtLeast(1L)).coerceIn(0f, 1f)
                 val endFraction = (cue.endMs.toFloat() / durationMs.coerceAtLeast(1L)).coerceIn(startFraction, 1f)
                 val width = (trackWidth * (endFraction - startFraction)).coerceAtLeast(4.dp)
+                val tint = speakers.firstOrNull { it.id == cue.speakerId }?.let { Color(it.color) }
+                    ?: Color(0xFF5F6470)
                 Box(Modifier.offset(x = trackWidth * startFraction).width(width).fillMaxHeight()
                     .padding(end = 1.dp).clip(RoundedCornerShape(3.dp))
-                    .background(Purple.copy(alpha = if (cue.id == selectedId) .95f else .48f))
+                    .background(tint)
+                    .then(if (cue.id == selectedId) Modifier.border(2.dp, Color(0xFFFFD34F), RoundedCornerShape(3.dp)) else Modifier)
                     .clickable { onSelect(cue.id) }, contentAlignment = Alignment.Center) {
                     if (width > 28.dp) Text(cue.text, color = Color.White, fontSize = 9.sp,
                         maxLines = 1, overflow = TextOverflow.Clip)

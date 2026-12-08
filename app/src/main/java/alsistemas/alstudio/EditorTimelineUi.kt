@@ -800,10 +800,10 @@ internal fun PlaybackSpeedButton(speed: Float, onSelect: (Float) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         OutlinedButton(onClick = { expanded = true },
-            modifier = Modifier.heightIn(min = 48.dp),
+            modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Velocidade ${PreviewPlayback.label(speed)}" },
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
             shape = RoundedCornerShape(11.dp)) {
-            Text("Velocidade ${PreviewPlayback.label(speed)}", fontSize = 12.sp, maxLines = 1,
+            Text(PreviewPlayback.label(speed), fontSize = 12.sp, maxLines = 1,
                 fontWeight = FontWeight.SemiBold)
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {

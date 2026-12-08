@@ -3,14 +3,19 @@ package alsistemas.alstudio
 /** Regras locais e determinísticas. Sem reconhecimento de identidade ou requisição a APIs. */
 internal object SubtitleSpeakerPolicy {
     const val MAX_SPEAKERS = 16
-    val COLORS = listOf(0xFF237FAD.toInt(), 0xFF9963B2.toInt(),
-        0xFFB77522.toInt(), 0xFF249779.toInt(), 0xFFC44D76.toInt(), 0xFF6E80B1.toInt())
+    val COLORS = listOf(0xFF0055D4.toInt(), 0xFFC51C30.toInt(),
+        0xFF087A35.toInt(), 0xFF7134C4.toInt(), 0xFFB34B00.toInt(), 0xFF007B85.toInt(),
+        0xFFC10D86.toInt(), 0xFF756000.toInt())
+
+    fun nextColor(project: VideoProject): Int = COLORS.firstOrNull { candidate ->
+        project.subtitleSpeakers.none { it.color == candidate }
+    } ?: COLORS[project.subtitleSpeakers.size % COLORS.size]
 
     fun add(project: VideoProject, name: String, id: String): VideoProject? {
         val clean = name.trim().take(40)
         if (clean.isBlank() || id.isBlank() || project.subtitleSpeakers.size >= MAX_SPEAKERS ||
             project.subtitleSpeakers.any { it.id == id || it.name.equals(clean, ignoreCase = true) }) return null
-        val color = COLORS[project.subtitleSpeakers.size % COLORS.size]
+        val color = nextColor(project)
         return project.copy(subtitleSpeakers = project.subtitleSpeakers + SubtitleSpeaker(id, clean, color))
     }
 

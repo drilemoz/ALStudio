@@ -357,6 +357,8 @@ internal fun UnifiedEditorTimeline(
     onGestureStart:()->Unit,onGestureEnd:()->Unit,
     onUndo:()->Unit,onRedo:()->Unit,canUndo:Boolean,canRedo:Boolean,
     onMoveClip:(String,Int)->Unit,
+    onRenameClip:(String,String)->Boolean,
+    clipNavigationRequest: Pair<Long,Long>? = null,
     isEditable:(TimelineKind,String)->Boolean={_,_->true}
 ) {
     val total=project.durationMs.coerceAtLeast(1L)
@@ -399,6 +401,12 @@ internal fun UnifiedEditorTimeline(
         navigationScope.launch {
             val max = scroll.maxValue
             if (max != Int.MAX_VALUE) scroll.scrollTo(LongTimelineNavigation.centerOffset(ms, displayTotal, zoom, max))
+        }
+    }
+    LaunchedEffect(clipNavigationRequest) {
+        clipNavigationRequest?.let { (target, _) ->
+            val max = scroll.maxValue
+            if (max != Int.MAX_VALUE) scroll.scrollTo(LongTimelineNavigation.centerOffset(target, displayTotal, zoom, max))
         }
     }
     val verticalScrollState = rememberScrollState()
@@ -448,18 +456,10 @@ internal fun UnifiedEditorTimeline(
         .padding(horizontal=4.dp),verticalArrangement=Arrangement.spacedBy(0.dp)) {
         EditorTimelineHeader(positionMs, project.durationMs, zoom, magnetic, canUndo, canRedo,
             onZoom = { zoom = it }, onMagnet = { magnetic = !magnetic }, onUndo = onUndo, onRedo = onRedo,
-            onSeek = { navigateTo(it) }, onSeekOpened = onSeekOpened)
-        if (project.clips.size > 1) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { navigatorOpen = true }, modifier = Modifier.weight(1f)) {
-                    Text("Clipes (${project.clips.size})")
-                }
-                TextButton(onClick = { navigateTo(LongTimelineNavigation.previous(project.clips.map { it.durationMs }, positionMs)) }) { Text("Anterior") }
-                TextButton(onClick = { navigateTo(LongTimelineNavigation.next(project.clips.map { it.durationMs }, positionMs)) }) { Text("Próximo") }
-            }
-        }
+            onSeek = { navigateTo(it) }, onSeekOpened = onSeekOpened,
+            clipCount = project.clips.size, onOpenClips = { navigatorOpen = true })
         if (navigatorOpen) LongTimelineClipSheet(project.clips, positionMs, onDismiss = { navigatorOpen = false },
-            onMove = onMoveClip, onChoose = { id, start ->
+            onMove = onMoveClip, onRename = onRenameClip, onChoose = { id, start ->
                 selected = TimelineSelection(if (project.clips.firstOrNull { it.id == id }?.isImage == true) TimelineKind.MAIN_IMAGE else TimelineKind.MAIN_VIDEO, id)
                 onSelectClip(id)
                 navigateTo(start)

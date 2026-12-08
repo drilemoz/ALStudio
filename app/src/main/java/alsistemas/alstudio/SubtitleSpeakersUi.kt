@@ -75,7 +75,7 @@ internal fun SubtitleSpeakerManager(project: VideoProject,
     update: (VideoProject) -> Boolean, dismiss: () -> Unit) {
     var editId by remember(project.id) { mutableStateOf<String?>(null) }
     var name by remember(project.id) { mutableStateOf("") }
-    var color by remember(project.id) { mutableIntStateOf(SubtitleSpeakerPolicy.COLORS.first()) }
+    var color by remember(project.id) { mutableIntStateOf(SubtitleSpeakerPolicy.nextColor(project)) }
     var error by remember(project.id) { mutableStateOf("") }
     var deletingId by remember(project.id) { mutableStateOf<String?>(null) }
     var confirmColors by remember(project.id) { mutableStateOf(false) }
@@ -103,11 +103,13 @@ internal fun SubtitleSpeakerManager(project: VideoProject,
                 OutlinedTextField(value = name, onValueChange = { name = it.take(40); error = "" },
                     label = { Text(if (editId == null) "Novo personagem" else "Renomear personagem") },
                     singleLine = true, modifier = Modifier.fillMaxWidth())
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SubtitleSpeakerPolicy.COLORS.forEach { candidate ->
-                        Surface(onClick = { color = candidate }, shape = RoundedCornerShape(5.dp),
-                            border = if (color == candidate) BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface) else null,
-                            color = Color(candidate), modifier = Modifier.weight(1f).height(30.dp)) {}
+                SubtitleSpeakerPolicy.COLORS.chunked(4).forEach { colors ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        colors.forEach { candidate ->
+                            Surface(onClick = { color = candidate }, shape = RoundedCornerShape(5.dp),
+                                border = if (color == candidate) BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface) else null,
+                                color = Color(candidate), modifier = Modifier.weight(1f).height(38.dp)) {}
+                        }
                     }
                 }
                 Button(onClick = {
@@ -118,14 +120,13 @@ internal fun SubtitleSpeakerManager(project: VideoProject,
                             })
                         }
                     if (changed != null && update(changed)) {
-                        editId = null; name = ""; color = SubtitleSpeakerPolicy.COLORS[
-                            changed.subtitleSpeakers.size % SubtitleSpeakerPolicy.COLORS.size]
+                        editId = null; name = ""; color = SubtitleSpeakerPolicy.nextColor(changed)
                         error = ""
                     } else error = "Informe um nome diferente e válido (até 16 personagens)."
                 }, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth(), shape = ALStudioShapes.button) {
                     Text(if (editId == null) "Adicionar personagem" else "Salvar personagem")
                 }
-                if (editId != null) TextButton(onClick = { editId = null; name = ""; error = "" }) {
+                if (editId != null) TextButton(onClick = { editId = null; name = ""; color = SubtitleSpeakerPolicy.nextColor(project); error = "" }) {
                     Text("Cancelar edição do nome")
                 }
                 if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)

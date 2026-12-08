@@ -102,6 +102,8 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
     var scrubbing by remember(player) { mutableStateOf(false) }
     val latestPosition by rememberUpdatedState(currentMs)
     var clipMenuId by remember(p.id) { mutableStateOf<String?>(null) }
+    var renameClipId by remember(p.id) { mutableStateOf<String?>(null) }
+    var clipNavigationRequest by remember(p.id) { mutableStateOf<Pair<Long, Long>?>(null) }
     // Rascunho local: nenhum gesto modifica o projeto antes de Salvar enquadramento.
     var imageFrameDraft by remember(p.id) { mutableStateOf<Clip?>(null) }
     var deletionRequested by remember(p.id) { mutableStateOf<String?>(null) }
@@ -269,6 +271,10 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
         seekRevision++
         seekProjectPosition(player, p.clips, target)
         onPosition(target)
+    }
+    fun navigateClip(target: Long) {
+        player.pause(); seekGlobal(target)
+        clipNavigationRequest = target to ((clipNavigationRequest?.second ?: 0L) + 1L)
     }
     Column(Modifier.fillMaxSize().statusBarsPadding().then(
         if (narrationPreview) Modifier.navigationBarsPadding() else Modifier)) {
@@ -482,8 +488,11 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                 }
             }
         } else {
-        Row(Modifier.fillMaxWidth().padding(horizontal=4.dp,vertical=1.dp),horizontalArrangement=Arrangement.Center,
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal=4.dp,vertical=1.dp),horizontalArrangement=Arrangement.Center,
             verticalAlignment=Alignment.CenterVertically) {
+            if (p.clips.size > 1) IconButton(onClick = { navigateClip(LongTimelineNavigation.previous(playbackDurations, currentMs)) }, modifier = Modifier.size(40.dp)) {
+                Icon(Icons.Default.ChevronLeft, "Clipe anterior")
+            }
             IconButton(onClick = {
                 player.pause()
                 seekGlobal(FrameStepPolicy.target(currentMs, p.durationMs, -1, frameFps))
@@ -535,6 +544,9 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                 }
             }
             PlaybackSpeedButton(playbackSpeed, onSelect = playbackVm::updateSpeed)
+            if (p.clips.size > 1) IconButton(onClick = { navigateClip(LongTimelineNavigation.next(playbackDurations, currentMs)) }, modifier = Modifier.size(40.dp)) {
+                Icon(Icons.Default.ChevronRight, "Próximo clipe")
+            }
             // Renderização do quadro no mesmo compositor do MP4, sem PixelCopy da tela.
             IconButton(onClick = {
                 if (savingFrame) return@IconButton
@@ -633,6 +645,8 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                 }
             },canUndo=timelineUndo.isNotEmpty(),canRedo=timelineRedo.isNotEmpty(),
             onMoveClip={id,destination -> player.pause(); timelineCommit(TimelineDirectEdit.reorderToIndex(p,id,destination)) },
+            onRenameClip={id,title -> ClipTitlePolicy.rename(p,id,title)?.let(::commitWithUndo) ?: false },
+            clipNavigationRequest=clipNavigationRequest,
             isEditable={kind,id ->
                 when (kind) {
                     TimelineKind.MUSIC -> false // início e volume são ajustados pelo pop-up.
@@ -727,6 +741,11 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
             } }
         )
     }
+    p.clips.firstOrNull { it.id == renameClipId }?.let { clip ->
+        ClipTitleDialog(clip, { renameClipId = null }, { title ->
+            ClipTitlePolicy.rename(p, clip.id, title)?.let(::commitWithUndo) ?: false
+        })
+    }
     val active = p.clips.firstOrNull { it.id == clipMenuId }
     if (active != null) {
         ModalBottomSheet(onDismissRequest={clipMenuId=null}, dragHandle=null,
@@ -740,6 +759,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                         Text(active.title, maxLines=1,overflow=TextOverflow.Ellipsis,
                             style=MaterialTheme.typography.bodySmall)
                     }
+                    IconButton(onClick={ renameClipId = active.id; clipMenuId = null }) { Icon(Icons.Default.Edit, "Renomear clipe") }
                     IconButton(onClick={clipMenuId=null}) {Icon(Icons.Default.Close,"Fechar")}
                 }
                 val idx=p.clips.indexOfFirst { it.id == active.id }

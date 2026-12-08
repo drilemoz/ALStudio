@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.417"
-    const val VERSION_CODE = 418
+    const val VERSION_NAME = "0.1.418"
+    const val VERSION_CODE = 419
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.418", listOf(ReleaseFeature("editor-layout-418", "Editor mais compacto", "Áreas seguras do Android, cores de personagens, controles de clipes compactos e renomeação local sem alterar os arquivos.", "check"))),
         ReleaseSummary("0.1.417", listOf(ReleaseFeature("app-identity-417", "Identificação do aplicativo", "Copie individualmente o pacote e os certificados SHA-1 e SHA-256 da instalação em Ajustes e nas conexões de APIs.", "check"))),
         ReleaseSummary("0.1.416", listOf(ReleaseFeature("statistics-history-416", "Histórico de estatísticas", "Filtre plataforma, período e origem; compare registros manuais e capturas revisadas, consulte coletas oficiais sem métricas derivadas.", "check"))),
         ReleaseSummary("0.1.415", listOf(ReleaseFeature("statistics-capture-415", "Importar capturas", "Leia prints com Gemini, confira a conta, os totais e a data e salve registros revisados separados das APIs oficiais.", "check"))),

@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -13,8 +15,9 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LongTimelineClipSheet(clips: List<Clip>, position: Long,
-    onDismiss: () -> Unit, onChoose: (String, Long) -> Unit, onMove: (String, Int) -> Unit) {
+    onDismiss: () -> Unit, onChoose: (String, Long) -> Unit, onMove: (String, Int) -> Unit, onRename: (String, String) -> Boolean) {
     var query by remember { mutableStateOf("") }
+    var renameId by remember { mutableStateOf<String?>(null) }
     var moveId by remember { mutableStateOf<String?>(null) }
     var destination by remember { mutableStateOf("") }
     val starts = remember(clips) { LongTimelineNavigation.starts(clips.map { it.durationMs }) }
@@ -46,10 +49,16 @@ internal fun LongTimelineClipSheet(clips: List<Clip>, position: Long,
                     val clip = item.value
                     ListItem(headlineContent = { Text("${index + 1}. ${clip.title}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         supportingContent = { Text("${formatPipMs(starts[index])} · ${formatPipMs(clip.durationMs)}${if (index == current) " · Atual" else ""}") },
-                        trailingContent = { TextButton(onClick = { destination = (index + 1).toString(); moveId = clip.id }) { Text("Mover") } },
+                        trailingContent = { Row {
+                            IconButton(onClick = { renameId = clip.id }) { Icon(Icons.Default.Edit, "Renomear clipe") }
+                            TextButton(onClick = { destination = (index + 1).toString(); moveId = clip.id }) { Text("Mover") }
+                        } },
                         modifier = Modifier.clickable { onChoose(clip.id, starts[index]) })
                 }
             }
         }
+    }
+    clips.firstOrNull { it.id == renameId }?.let { clip ->
+        ClipTitleDialog(clip, { renameId = null }, { onRename(clip.id, it) })
     }
 }

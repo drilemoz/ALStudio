@@ -466,7 +466,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         } else Modifier
-        Surface(modifier = Modifier.fillMaxSize().then(tapMonitor), color = MaterialTheme.colorScheme.background) {
+        Surface(modifier = Modifier.fillMaxSize().safeDrawingPadding().then(tapMonitor), color = MaterialTheme.colorScheme.background) {
             when (screen) {
                 "home" -> MainHome(projects, onCreate = { newCompilation = false; newProjectName = "Meu vídeo"; pendingNewProjectName = true },
                     onNarrationMode = { navTo("narration_projects") }, onCompilation = { newCompilation = true; newProjectName = "Minha compilação"; pendingNewProjectName = true },

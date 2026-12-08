@@ -24,7 +24,8 @@ import androidx.compose.ui.unit.dp
 internal fun EditorTimelineHeader(positionMs: Long, durationMs: Long, zoom: Int,
     magnetic: Boolean, canUndo: Boolean, canRedo: Boolean,
     onZoom: (Int) -> Unit, onMagnet: () -> Unit, onUndo: () -> Unit, onRedo: () -> Unit,
-    onSeek: (Long) -> Unit, onSeekOpened: () -> Unit) {
+    onSeek: (Long) -> Unit, onSeekOpened: () -> Unit, clipCount: Int = 0,
+    onOpenClips: () -> Unit = {}) {
     var seekOpen by remember { mutableStateOf(false) }
     var zoomOpen by remember { mutableStateOf(false) }
     var optionsOpen by remember { mutableStateOf(false) }
@@ -33,8 +34,14 @@ internal fun EditorTimelineHeader(positionMs: Long, durationMs: Long, zoom: Int,
     val magneticDescription = "Encaixe magnético ${if (magnetic) "ligado" else "desligado"}"
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val layout = EditorTimelineHeaderPolicy.layout(maxWidth.value, LocalDensity.current.fontScale)
+        val layout = EditorTimelineHeaderPolicy.layout((maxWidth.value - if (clipCount > 0) 48f else 0f).coerceAtLeast(0f), LocalDensity.current.fontScale)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (clipCount > 0) IconButton(onClick = onOpenClips, modifier = Modifier.size(48.dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Default.VideoLibrary, "Clipes ($clipCount)", Modifier.size(20.dp))
+                    Text("$clipCount", style = MaterialTheme.typography.labelSmall)
+                }
+            }
             TextButton(onClick = { onSeekOpened(); seekOpen = true }, enabled = durationMs > 0L,
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics {
                     contentDescription = "Ir para um horário. Posição $positionLabel de $durationLabel"
