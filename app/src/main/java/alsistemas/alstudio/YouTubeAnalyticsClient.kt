@@ -12,13 +12,54 @@ internal object YouTubeAnalyticsClient {
     private val columns = listOf("day", "views", "estimatedMinutesWatched", "averageViewDuration", "averageViewPercentage", "subscribersGained", "subscribersLost")
     data class Day(val date: LocalDate, val views: Long?, val minutes: Long?, val averageSeconds: Long?, val percentage: Double?, val gained: Long?, val lost: Long?)
     data class Report(val start: LocalDate, val end: LocalDate, val rows: List<Day>)
-    fun collect(channelId: String, token: String, days: Int): Report {
-        require(YouTubeApiRules.channel(channelId)?.let { it.parameter == "id" && it.value == channelId } == true)
+    data class MetricRow(val videoId: String?, val views: Long?, val minutes: Long?, val averageSeconds: Long?, val percentage: Double?, val gained: Long?, val lost: Long?)
+    data class PeriodReport(val start: LocalDate, val end: LocalDate, val rows: List<MetricRow>, val kind: AnalyticsReportKind)
+    fun collectPeriod(channelId: String, token: String, days: Int, kind: AnalyticsReportKind): PeriodReport {
+        require(kind != AnalyticsReportKind.DAILY)
+        val (start, end) = range(days)
+        val params = baseParams(channelId, start, end).toMutableMap()
+        if (kind == AnalyticsReportKind.VIDEOS) {
+            params["dimensions"] = "video"; params["sort"] = "-views"; params["maxResults"] = "50"
+        }
+        return parsePeriod(request(params, token), start, end, kind)
+    }
+    private fun range(days: Int): Pair<LocalDate, LocalDate> {
         require(days in listOf(7, 28, 90))
-        require(token.isNotBlank() && token.none { it.isWhitespace() || it.isISOControl() })
         val end = LocalDate.now(ZoneId.of("America/Los_Angeles")).minusDays(1)
-        val start = end.minusDays(days.toLong() - 1)
-        val params = mapOf("ids" to "channel==$channelId", "startDate" to start.toString(), "endDate" to end.toString(), "dimensions" to "day", "metrics" to columns.drop(1).joinToString(","), "sort" to "day")
+        return end.minusDays(days.toLong() - 1) to end
+    }
+    private fun baseParams(channelId: String, start: LocalDate, end: LocalDate): Map<String, String> {
+        require(YouTubeApiRules.channel(channelId)?.let { it.parameter == "id" && it.value == channelId } == true)
+        return mapOf("ids" to "channel==$channelId", "startDate" to start.toString(), "endDate" to end.toString(), "metrics" to columns.drop(1).joinToString(","))
+    }
+    internal fun parsePeriod(json: JSONObject, start: LocalDate, end: LocalDate, kind: AnalyticsReportKind): PeriodReport {
+        require(kind != AnalyticsReportKind.DAILY)
+        val headers = json.getJSONArray("columnHeaders")
+        val names = (0 until headers.length()).map { headers.getJSONObject(it).getString("name") }
+        val expected = columns.drop(1) + if (kind == AnalyticsReportKind.VIDEOS) listOf("video") else emptyList()
+        check(names.size == expected.size && names.toSet() == expected.toSet()) { "Colunas inesperadas no relatório." }
+        val rows = json.optJSONArray("rows") ?: return PeriodReport(start, end, emptyList(), kind)
+        check(rows.length() <= if (kind == AnalyticsReportKind.VIDEOS) 50 else 1) { "Relatório excede o limite." }
+        val seen = mutableSetOf<String>()
+        val result = (0 until rows.length()).map { i ->
+            val r = rows.getJSONArray(i)
+            check(r.length() == names.size) { "Linha incompleta." }
+            fun number(name: String) = r.opt(names.indexOf(name))?.toString()?.toLongOrNull()?.takeIf { it >= 0 }
+            val id = if (kind == AnalyticsReportKind.VIDEOS) r.getString(names.indexOf("video")).also {
+                check(AnalyticsReportRules.validVideo(it) && seen.add(it)) { "Vídeo inválido ou repetido." }
+            } else null
+            val percentage = r.opt(names.indexOf("averageViewPercentage"))?.toString()?.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 }
+            MetricRow(id, number("views"), number("estimatedMinutesWatched"), number("averageViewDuration"), percentage, number("subscribersGained"), number("subscribersLost"))
+        }
+        return PeriodReport(start, end, result, kind)
+    }
+    fun collect(channelId: String, token: String, days: Int): Report {
+        val (start, end) = range(days)
+        val params = baseParams(channelId, start, end) + mapOf("dimensions" to "day", "sort" to "day")
+        return parse(request(params, token), start, end)
+    }
+    private fun request(params: Map<String, String>, token: String): JSONObject {
+        require(token.isNotBlank() && token.none { it.isWhitespace() || it.isISOControl() })
         val url = "https://youtubeanalytics.googleapis.com/v2/reports?" + params.entries.joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
         val conn = URL(url).openConnection() as HttpsURLConnection
         try {
@@ -44,7 +85,7 @@ internal object YouTubeAnalyticsClient {
                 }
                 out.toByteArray()
             }
-            return parse(JSONObject(String(bytes, Charsets.UTF_8)), start, end)
+            return JSONObject(String(bytes, Charsets.UTF_8))
         } catch (e: IllegalStateException) { throw e }
         catch (_: Exception) { throw IllegalStateException("Não foi possível consultar o Analytics. Confira a conexão e a configuração.") }
         finally { conn.disconnect() }

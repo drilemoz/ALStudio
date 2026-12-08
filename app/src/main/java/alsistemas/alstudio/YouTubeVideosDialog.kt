@@ -1,7 +1,5 @@
 package alsistemas.alstudio
 
-import android.content.Intent
-import android.net.Uri
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -162,7 +160,11 @@ import javax.net.ssl.HttpsURLConnection
     if (erase) AlertDialog(onDismissRequest = { erase = false }, title = { Text("Apagar histórico de vídeos?") }, text = { Text("Remove somente os registros individuais desta marca.") },
         confirmButton = { TextButton(onClick = { erase = false; action { withContext(Dispatchers.IO) { store.clear(brandId) }; rounds = emptyList(); pending = null; ready = true; onCacheChanged() } }) { Text("Apagar") } },
         dismissButton = { TextButton(onClick = { erase = false }) { Text("Cancelar") } })
-    selected?.let { v -> YouTubeVideoDetail(v, rounds, onDismiss = { selected = null }) }
+    selected?.let { v ->
+        latest?.let { round ->
+            YouTubeVideoDetail(brandId, channelId, round, v.id, pending != null, onDismiss = { selected = null })
+        }
+    }
 }
 
 @Composable private fun VideoPageControls(page: Int, pages: Int, onPage: (Int) -> Unit) {
@@ -191,36 +193,7 @@ import javax.net.ssl.HttpsURLConnection
     }
 }
 
-@Composable private fun YouTubeVideoDetail(video: YouTubeVideo, rounds: List<YouTubeVideoRound>, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    var showThumbnail by remember(video.id) { mutableStateOf(false) }
-    var bitmap by remember(video.id) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
-    LaunchedEffect(video.id, showThumbnail) {
-        if (showThumbnail) bitmap = withContext(Dispatchers.IO) { loadYouTubeThumbnail(video.thumbnail)?.asImageBitmap() }
-    }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("Detalhes do vídeo") }, text = {
-        LazyColumn(Modifier.heightIn(max = 440.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item {
-                Text(video.title, fontWeight = FontWeight.Bold)
-                Text("Publicado: ${video.publishedAt} • Duração: ${ChannelVideoListRules.durationLabel(video.durationSeconds)} • Público", style = MaterialTheme.typography.bodySmall)
-                if (video.description.isNotBlank()) Text(video.description + if (video.description.length >= YouTubeVideoRules.MAX_DESCRIPTION_CHARS) "…" else "")
-                Text("Views: ${statsNumber(video.views)}\nCurtidas: ${statsNumber(video.likes)}\nComentários: ${statsNumber(video.comments)}")
-                if (video.thumbnail != null && !showThumbnail) TextButton(onClick = { showThumbnail = true }) { Text("Carregar miniatura") }
-                bitmap?.let { Image(it, contentDescription = "Miniatura do vídeo", modifier = Modifier.fillMaxWidth().height(120.dp)) }
-                if (showThumbnail && bitmap == null) Text("Miniatura ainda não disponível.", style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=${video.id}"))) } }) { Text("Abrir no YouTube") }
-                HorizontalDivider(); Text("Histórico salvo", fontWeight = FontWeight.SemiBold)
-            }
-            items(rounds.asReversed(), key = { it.time }) { r ->
-                r.videos.firstOrNull { it.id == video.id }?.let { old ->
-                    Text("${statsDate(r.time)}\n${statsNumber(old.views)} views • ${statsNumber(old.likes)} curtidas • ${statsNumber(old.comments)} comentários", style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
-    }, confirmButton = { TextButton(onClick = onDismiss) { Text("Fechar") } })
-}
-
-internal fun loadYouTubeThumbnail(raw: String?): android.graphics.Bitmap? = loadBoundedYouTubeImage(YouTubeVideoRules.thumbnail(raw.orEmpty()), maxDimension = 320)
+internal fun loadYouTubeThumbnail(raw: String?, maxDimension: Int = 320): android.graphics.Bitmap? = loadBoundedYouTubeImage(YouTubeVideoRules.thumbnail(raw.orEmpty()), maxDimension = maxDimension.coerceIn(1, 640))
 internal fun loadYouTubeAvatar(raw: String?): android.graphics.Bitmap? = loadBoundedYouTubeImage(YouTubeApiRules.avatar(raw.orEmpty()))
 private fun loadBoundedYouTubeImage(validated: String?, maxDimension: Int = 1024): android.graphics.Bitmap? = runCatching {
     val url = validated ?: return null

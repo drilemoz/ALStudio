@@ -26,4 +26,18 @@ class YouTubeAnalyticsAndroidTest {
         assertTrue(runCatching { YouTubeAnalyticsClient.parse(duplicate, start, end) }.isFailure)
         assertTrue(runCatching { YouTubeAnalyticsClient.parse(outside, start, end) }.isFailure)
     }
+    private fun periodJson(rows: String, video: Boolean = false): JSONObject {
+        val names = (if (video) listOf("video") else emptyList()) + listOf("views", "estimatedMinutesWatched", "averageViewDuration", "averageViewPercentage", "subscribersGained", "subscribersLost")
+        return JSONObject().put("columnHeaders", org.json.JSONArray(names.map { JSONObject().put("name", it) })).put("rows", org.json.JSONArray(rows))
+    }
+    @Test fun summaryUsesOfficialValuesAndPreservesNull() {
+        val row = YouTubeAnalyticsClient.parsePeriod(periodJson("[[100,10,6,110.5,null,0]]"), start, end, AnalyticsReportKind.SUMMARY).rows.single()
+        assertEquals(100L, row.views!!); assertNull(row.gained); assertEquals(0L,row.lost!!); assertEquals(110.5,row.percentage!!,0.001)
+    }
+    @Test fun validatesVideoIdsAndDuplicates() {
+        val valid = periodJson("""[["abcdefghijk",1,2,3,4,5,6]]""",true)
+        assertEquals("abcdefghijk", YouTubeAnalyticsClient.parsePeriod(valid,start,end,AnalyticsReportKind.VIDEOS).rows.single().videoId)
+        val repeated = periodJson("""[["abcdefghijk",1,2,3,4,5,6],["abcdefghijk",1,2,3,4,5,6]]""",true)
+        assertTrue(runCatching { YouTubeAnalyticsClient.parsePeriod(repeated,start,end,AnalyticsReportKind.VIDEOS) }.isFailure)
+    }
 }

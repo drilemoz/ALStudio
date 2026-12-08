@@ -127,6 +127,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     val latestYouTube = youtubeRows.lastOrNull()?.takeIf { it.channelId == youtubeProfile?.youtubeChannelId }
     val videosStore = remember(context) { YouTubeVideosStore(context) }
     var cachedVideos by remember(brandId, youtubeProfile?.youtubeChannelId) { mutableStateOf<YouTubeVideoRound?>(null) }
+    var recentVideoId by remember(brandId, youtubeProfile?.youtubeChannelId) { mutableStateOf<String?>(null) }
     var videoCacheError by remember(brandId, youtubeProfile?.youtubeChannelId) { mutableStateOf(false) }
     LaunchedEffect(brandId, youtubeProfile?.youtubeChannelId, videoRevision) {
         val id = youtubeProfile?.youtubeChannelId ?: return@LaunchedEffect
@@ -328,6 +329,14 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                     key(linkedVideoChannel) {
                         YouTubeVideosPanel(brandId, linkedVideoChannel, Modifier.weight(1f), enabled = canManage, onCacheChanged = { videoRevision++ })
                     }
+                } else if (channelTab == "Comentários" && chartPlatform == StatsPlatform.YOUTUBE && linkedVideoChannel != null) {
+                    key(linkedVideoChannel) {
+                        YouTubeCommentsPanel(linkedVideoChannel, cachedVideos?.videos.orEmpty(), Modifier.weight(1f), enabled = canManage)
+                    }
+                } else if (channelTab == "Analytics" && chartPlatform == StatsPlatform.YOUTUBE && linkedVideoChannel != null) {
+                    key(linkedVideoChannel) {
+                        YouTubeAnalyticsPanel(linkedVideoChannel, cachedVideos?.videos.orEmpty().associate { it.id to it.title }, Modifier.weight(1f), enabled = canManage)
+                    }
                 } else Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (!ready && error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -369,7 +378,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                                 if (recent.isEmpty()) Text("Nenhuma publicação salva. Consulte a lista de vídeos para obter dados oficiais.", style = MaterialTheme.typography.bodySmall)
                                 cachedVideos?.let { Text("Coleta: ${statsDate(it.time)} • vídeos públicos", style = MaterialTheme.typography.labelSmall) }
                                 recent.forEach { v ->
-                                    StatsRecentVideo(v, enabled = canManage) { channelTab = "Vídeos" }
+                                    StatsRecentVideo(v, enabled = canManage) { recentVideoId = v.id }
                                 }
                                 StatsActionRow("Ver vídeos", enabled = canManage) { channelTab = "Vídeos" }
                             }
@@ -379,7 +388,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                             StatsPlatform.TIKTOK -> StatsActionRow("TikTok Display API", "Consultar vídeos públicos", enabled = canManage && activeProfile != null) { tikTokDialog = true }
                             else -> Text("Lista de publicações ainda não integrada nesta plataforma.")
                         }
-                        "Comentários" -> Text("A listagem e as respostas serão integradas em etapas futuras. Nenhum comentário será enviado automaticamente.")
+                        "Comentários" -> Text(if (chartPlatform == StatsPlatform.YOUTUBE) "Confirme o canal pela API antes de consultar comentários." else "Comentários ainda não integrados nesta plataforma.")
                         "Analytics" -> when (chartPlatform) {
                             StatsPlatform.YOUTUBE -> StatsActionRow("YouTube Analytics", if (youtubeProfile?.youtubeChannelId == null) "Confirme o canal pela API primeiro" else "Relatórios privados por período • requer OAuth", enabled = canManage && youtubeProfile?.youtubeChannelId != null) { analyticsDialog = true }
                             StatsPlatform.FACEBOOK -> StatsActionRow("Facebook Insights", "Relatórios oficiais por período", enabled = canManage && activeProfile != null) { facebookDialog = true }
@@ -422,6 +431,13 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     if (facebookDialog && brand != null && facebookProfile != null) FacebookStatisticsDialog(brand.id, facebookProfile, onDismiss = { facebookDialog = false })
     if (analyticsDialog && youtubeProfile?.youtubeChannelId != null) {
         YouTubeAnalyticsDialog(youtubeProfile.youtubeChannelId, onDismiss = { analyticsDialog = false })
+    }
+    if (chartPlatform == StatsPlatform.YOUTUBE && youtubeProfile?.youtubeChannelId != null) {
+        recentVideoId?.let { id ->
+            cachedVideos?.let { round ->
+                YouTubeVideoDetail(brandId, youtubeProfile.youtubeChannelId, round, id, false, onDismiss = { recentVideoId = null })
+            }
+        }
     }
     if (videosDialog && brand != null && youtubeProfile?.youtubeChannelId != null) {
         YouTubeVideosDialog(brand.id, youtubeProfile.youtubeChannelId, onDismiss = { videosDialog = false; videoRevision++ })
@@ -648,7 +664,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 if (video.thumbnail != null && !requested) TextButton(onClick = { requested = true }, enabled = enabled) { Text("Miniatura") }
                 else if (requested && bitmap == null) Text(if (finished) "Indisponível" else "Carregando…", style = MaterialTheme.typography.labelSmall)
-                TextButton(onClick = onVideos, enabled = enabled) { Text("Ver vídeos") }
+                TextButton(onClick = onVideos, enabled = enabled) { Text("Detalhes") }
             }
         }
     }

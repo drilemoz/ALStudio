@@ -17,7 +17,8 @@ allowed = {'YouTubeChapters.kt', 'YouTubeApiClient.kt', 'YouTubeApiRules.kt',
     'YouTubeCredentialStore.kt', 'YouTubeHistoryRules.kt', 'YouTubeMetrics.kt',
     'YouTubeMetricsDialog.kt', 'YouTubeMetricsStore.kt', 'YouTubeVideoRules.kt',
     'YouTubeVideos.kt', 'YouTubeVideosDialog.kt', 'YouTubeVideosStore.kt',
-    'YouTubeAnalyticsClient.kt', 'YouTubeAnalyticsDialog.kt'}
+    'YouTubeAnalyticsClient.kt', 'YouTubeAnalyticsDialog.kt', 'YouTubeVideoDetail.kt',
+    'YouTubeCommentsClient.kt', 'YouTubeCommentsPanel.kt', 'YouTubeCommentActionsClient.kt', 'YouTubeCommentActionsDialog.kt'}
 assert all(p.name in allowed for p in app.glob('YouTube*.kt'))
 assert not any(app.glob('Social*.kt'))
 for p in app.glob('*.kt'):
@@ -37,9 +38,25 @@ for p in app.glob('*.kt'):
         assert 'youtube.googleapis.com' not in p.read_text(), p.name
         assert 'youtubeanalytics.googleapis.com' not in p.read_text(), p.name
 assert 'requestMethod = "GET"' in read('YouTubeApiClient')
+assert 'api::get' in read('YouTubeCommentsClient')
+assert 'requestMethod' not in read('YouTubeCommentsClient')
+assert 'commentThreads?' in read('ChannelCommentRules')
+assert all(t not in read('YouTubeCommentsClient') + read('YouTubeCommentsPanel') + read('ChannelCommentRules') for t in ('comments.insert', 'comments.delete', 'setModerationStatus', 'doOutput = true', 'youtube.force-ssl'))
 assert 'requestMethod = "GET"' in read('YouTubeAnalyticsClient')
 assert 'auth/youtube.readonly' in read('YouTubeAnalyticsClient')
 assert 'auth/yt-analytics.readonly' in read('YouTubeAnalyticsClient')
+# 427 permits only explicit single-comment reply/rejection; video publishing remains forbidden.
+for p in app.glob('*.kt'):
+    if p.name not in {'ChannelCommentActionRules.kt', 'YouTubeCommentActionsClient.kt', 'YouTubeCommentActionsDialog.kt'}:
+        assert 'comments/setModerationStatus' not in p.read_text(), p.name
+        assert 'youtube.force-ssl' not in p.read_text(), p.name
+rules = read('ChannelCommentActionRules')
+actions = read('YouTubeCommentActionsClient')
+dialog = read('YouTubeCommentActionsDialog')
+assert '"banAuthor" to "false"' in rules and '"moderationStatus" to "rejected"' in rules
+assert actions.count('verifyTarget(channel, token, id)') == 2 and 'verifyOwner(channel, token)' in actions
+assert 'confirmButton' in dialog and 'execute(action)' in dialog and 'attempted = true' in dialog
+assert '"DELETE"' not in actions and 'commentThreads.insert' not in actions
 chapters = read('YouTubeChapters')
 assert not any(token in chapters for token in ('android.', 'java.net.', 'okhttp', 'retrofit', 'HttpURLConnection', 'https://'))
 for token in ('facebook_app_id', 'fb_login_protocol_scheme', 'facebook-login', 'com.facebook.',
@@ -59,4 +76,4 @@ assert 'publicationDraft' in read('ProjectStore') and 'VideoPublicationDraft.rea
 assert 'ExportDestination.VERTICAL' in read('ExportScreen') and 'outputMode.destination' in read('SubtitleExportPreview')
 assert 'ExportDestination.VERTICAL' in read('PreviewOutputMode')
 assert 'VideoExportFormatPolicy.dimensions(' in read('ExportEngine')
-print('OK: publicação social proibida; estatísticas somente leitura permitidas; voz, legendas, dados antigos e exportação local preservados')
+print('OK: publicação social proibida; estatísticas e ações individuais autorizadas de comentários permitidas; voz, legendas, dados antigos e exportação local preservados')

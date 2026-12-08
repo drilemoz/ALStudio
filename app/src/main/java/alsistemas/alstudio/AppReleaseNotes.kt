@@ -16,11 +16,15 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.424"
-    const val VERSION_CODE = 425
+    const val VERSION_NAME = "0.1.428"
+    const val VERSION_CODE = 429
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.428", listOf(ReleaseFeature("channels-analytics-428", "Analytics integrado", "Consulte resumo do período, gráficos diários e até 50 vídeos por visualizações diretamente em Canais, usando OAuth somente leitura.", "check"))),
+        ReleaseSummary("0.1.427", listOf(ReleaseFeature("channels-actions-427", "Respostas e moderação", "Consulte respostas públicas, autorize o canal proprietário e confirme respostas ou rejeição individual de comentários.", "check"))),
+        ReleaseSummary("0.1.426", listOf(ReleaseFeature("channels-comments-426", "Central de comentários", "Consulte comentários públicos do YouTube por canal ou vídeo, pesquise autores e textos, ordene e carregue mais páginas sem publicar respostas.", "check"))),
+        ReleaseSummary("0.1.425", listOf(ReleaseFeature("channels-detail-425", "Detalhes da publicação", "Abra um vídeo pela lista ou pela visão geral, consulte métricas cumulativas, descrição, miniatura e histórico por vídeo, copie o link ou abra no YouTube.", "check"))),
         ReleaseSummary("0.1.424", listOf(ReleaseFeature("ci-memory-424", "Estabilidade da compilação", "Ajusta a memória do compilador Kotlin e separa as etapas de testes e montagem do APK, mantendo as funções anteriores.", "check"))),
         ReleaseSummary("0.1.423", listOf(ReleaseFeature("channels-videos-423", "Painel de vídeos", "Consulte vídeos públicos diretamente em Canais, pesquise, filtre, ordene e navegue por páginas de 20 itens com miniaturas opcionais.", "check"))),
         ReleaseSummary("0.1.422", listOf(ReleaseFeature("channels-sync-422", "Sincronização dos canais", "Veja dados salvos primeiro, atualize os totais públicos do YouTube automaticamente e configure intervalos, Wi-Fi e segundo plano.", "check"))),

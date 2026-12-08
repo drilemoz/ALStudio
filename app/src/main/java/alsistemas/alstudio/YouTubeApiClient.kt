@@ -44,9 +44,26 @@ internal class YouTubeApiClient(context: Context, private val network: Network? 
             certificateSha1()?.let { conn.setRequestProperty("X-Android-Cert", it) }
             conn.setRequestProperty("Accept", "application/json")
             val status = conn.responseCode
+            // Only map known reasons; never surface/log the raw API error or credentials.
+            val commentsDisabled = status == 403 && url.startsWith("https://www.googleapis.com/youtube/v3/commentThreads?") &&
+                runCatching {
+                    val raw = conn.errorStream?.bufferedReader(Charsets.UTF_8)?.use { reader ->
+                        val chars = CharArray(8192)
+                        var total = 0
+                        while (total < chars.size) {
+                            val n = reader.read(chars, total, chars.size - total)
+                            if (n <= 0) break
+                            total += n
+                        }
+                        String(chars, 0, total)
+                    }.orEmpty()
+                    JSONObject(raw).optJSONObject("error")?.optJSONArray("errors")?.let { errors ->
+                        (0 until errors.length()).any { errors.optJSONObject(it)?.optString("reason") == "commentsDisabled" }
+                    } == true
+                }.getOrDefault(false)
             check(status == 200) { when (status) {
                 400, 401 -> "Chave ou solicitação inválida (HTTP $status). Confira a credencial."
-                403 -> "Acesso negado (403). Confira se a API está ativa, as restrições da chave e a cota do projeto."
+                403 -> if (commentsDisabled) "Comentários desativados para este vídeo ou canal." else "Acesso negado (403). Confira se a API está ativa, as restrições da chave e a cota do projeto."
                 429 -> "Limite de consultas atingido (429). Tente mais tarde."
                 else -> "YouTube indisponível (HTTP $status)."
             } }
