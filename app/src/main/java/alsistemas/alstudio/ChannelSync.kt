@@ -10,6 +10,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Network
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
 import java.util.concurrent.locks.ReentrantLock
 
 internal data class ChannelSyncSettings(val minutes: Int = 60, val wifiOnly: Boolean = false)
@@ -32,11 +33,24 @@ internal class ChannelSyncStore(context: Context) {
     fun mark(t: ChannelSyncTarget, now: Long) { check(prefs.edit().putLong("${key(t)}:attempt", now).remove("${key(t)}:failure").commit()) }
     fun failed(t: ChannelSyncTarget): Boolean = prefs.getBoolean("${key(t)}:failure", false)
     fun markFailure(t: ChannelSyncTarget) { prefs.edit().putBoolean("${key(t)}:failure", true).apply() }
+    fun videoAttempt(t: ChannelSyncTarget): Long? = prefs.getLong("${key(t)}:videoAttempt", 0).takeIf { it > 0 }
+    fun markVideoAttempt(t: ChannelSyncTarget, now: Long) {
+        check(prefs.edit().putLong("${key(t)}:videoAttempt", now).commit())
+    }
+    fun videosPaused(t: ChannelSyncTarget): Boolean = prefs.getBoolean("${key(t)}:videosPaused", false)
+    fun clearVideos(t: ChannelSyncTarget) = synchronized(lock) {
+        check(prefs.edit().putBoolean("${key(t)}:videosPaused", true)
+            .putLong("${key(t)}:revision", revision(t) + 1).commit())
+        YouTubeVideosStore(app).clear(t.brand)
+    }
+    fun resumeVideos(t: ChannelSyncTarget) = synchronized(lock) {
+        check(prefs.edit().remove("${key(t)}:videosPaused").commit())
+    }
     fun revision(t: ChannelSyncTarget): Long = prefs.getLong("${key(t)}:revision", 0)
     fun save(t: ChannelSyncTarget, s: ChannelSyncSettings, background: Boolean): Boolean = synchronized(lock) {
         require(s.minutes in ChannelSyncRules.intervals)
         val editor = prefs.edit().putInt("${key(t)}:minutes", s.minutes).putBoolean("${key(t)}:wifi", s.wifiOnly)
-            .putLong("${key(t)}:revision", revision(t) + 1)
+            .putLong("${key(t)}:revision", revision(t) + 1).remove("${key(t)}:videosPaused")
         val was = background()
         if (background && s.minutes > 0) editor.putString("backgroundBrand", t.brand).putString("backgroundChannel", t.channel)
         else if (was == t) editor.remove("backgroundBrand").remove("backgroundChannel")
@@ -102,6 +116,36 @@ internal class ChannelSyncCoordinator(context: Context) {
     private val history = YouTubeMetricsStore(app)
     private fun linked(t: ChannelSyncTarget) = StatisticsStore(app).loadBrands().firstOrNull { it.id == t.brand }
         ?.profiles?.get(StatsPlatform.YOUTUBE)?.youtubeChannelId == t.channel
+    private val videos = YouTubeVideosStore(app)
+    /** Public video metadata only; separate cadence and attempt record from channel totals. */
+    suspend fun refreshVideos(t: ChannelSyncTarget, background: Boolean, manual: Boolean = false,
+        active: () -> Boolean): Boolean {
+        if (!videoGate.tryLock()) return false
+        try {
+            val settings = prefs.settings(t)
+            val rev = prefs.revision(t)
+            if (!active() || !linked(t) || background && prefs.background() != t ||
+                !manual && prefs.videosPaused(t)) return false
+            val network = prefs.networkFor(if (manual) settings.copy(wifiOnly = false) else settings) ?: return false
+            val now = System.currentTimeMillis()
+            val cached = videos.load(t.brand, t.channel).lastOrNull()?.time
+            val due = if (manual) ChannelSyncRules.manualDue(now, cached, prefs.videoAttempt(t))
+                else ChannelSyncRules.due(settings.minutes, now, cached, prefs.videoAttempt(t))
+            if (!due) return false
+            val key = YouTubeCredentialStore(app).read() ?: return false
+            prefs.markVideoAttempt(t, now)
+            val round = YouTubeVideosClient(YouTubeApiClient(app, network)).collect(key, t.channel) {}
+            currentCoroutineContext().ensureActive()
+            synchronized(ChannelSyncStore.lock) {
+                if (!active() || !linked(t) || prefs.revision(t) != rev ||
+                    background && prefs.background() != t || YouTubeCredentialStore(app).read() != key) return false
+                videos.append(t.brand, t.channel, round)
+                if (manual) prefs.resumeVideos(t)
+            }
+            return true
+        } finally { videoGate.unlock() }
+    }
+    companion object { private val videoGate = Mutex() }
     /** Call on IO. One channels.list only. Never bind a new identity or call Gemini. */
     fun refresh(t: ChannelSyncTarget, background: Boolean, manual: Boolean = false, active: () -> Boolean): Boolean = ChannelMetricGate.exclusive {
         val s = prefs.settings(t)
@@ -141,7 +185,11 @@ class ChannelSyncJobService : JobService() {
             try {
                 withContext(Dispatchers.IO) {
                     val job = coroutineContext[Job]!!
-                    ChannelSyncCoordinator(this@ChannelSyncJobService).refresh(target, true) { job.isActive }
+                    val coordinator = ChannelSyncCoordinator(this@ChannelSyncJobService)
+                    try { coordinator.refresh(target, true) { job.isActive } }
+                    catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { /* totals failure must not suppress videos */ }
+                    coordinator.refreshVideos(target, true) { job.isActive }
                 }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { /* attempt is throttled; retain cache */ }

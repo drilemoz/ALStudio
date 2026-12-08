@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.*
 
 /** Temporary public reading session with explicit action dialog, disposed when leaving the account or tab. */
-@Composable internal fun YouTubeCommentsPanel(channelId: String, videos: List<YouTubeVideo>, modifier: Modifier = Modifier, enabled: Boolean = true) {
+@Composable internal fun YouTubeCommentsPanel(channelId: String, videos: List<YouTubeVideo>, modifier: Modifier = Modifier, enabled: Boolean = true, refreshRequest: Int = 0) {
     val context = LocalContext.current
     val client = remember(context) { YouTubeCommentsClient(YouTubeApiClient(context)) }
     val credentials = remember(context) { YouTubeCredentialStore(context) }
@@ -87,6 +87,13 @@ import kotlinx.coroutines.*
     }
     LaunchedEffect(channelId, videoId, enabled) {
         if (enabled && last == 0L) fetch(false)
+    }
+    var handledRefresh by remember(channelId) { mutableIntStateOf(refreshRequest) }
+    LaunchedEffect(refreshRequest, enabled, busy) {
+        if (enabled && !busy && handledRefresh != refreshRequest) {
+            handledRefresh = refreshRequest
+            fetch(false)
+        }
     }
     LaunchedEffect(videoId, query, sort, noReplies) { listState.scrollToItem(0) }
     LazyColumn(modifier.fillMaxWidth().padding(horizontal = 10.dp), state = listState, contentPadding = PaddingValues(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

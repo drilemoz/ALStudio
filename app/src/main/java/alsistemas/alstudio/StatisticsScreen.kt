@@ -211,9 +211,33 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                                     youtubeRows = withContext(Dispatchers.IO) { youtubeStore.load(target.brand, target.channel) }
                                     identityRevision++; youtubeError = null
                                 } else if (manual) syncNotice = "Coleta recente, em andamento ou indisponível. Tente depois."
-                            } finally { syncRunning = false }
+                            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                            catch (_: Exception) { syncNotice = "Falha ao atualizar totais. Dados salvos preservados." }
+                            finally { syncRunning = false }
                         }
                     } else if (syncNotice?.startsWith("Aguardando") == true) syncNotice = null
+                    if (hasKey) {
+                        val videoDue = withContext(Dispatchers.IO) {
+                            val now = System.currentTimeMillis()
+                            val time = videosStore.load(target.brand, target.channel).lastOrNull()?.time
+                            val attempt = syncStore.videoAttempt(target)
+                            if (manual) ChannelSyncRules.manualDue(now, time, attempt)
+                            else !syncStore.videosPaused(target) && ChannelSyncRules.due(settings.minutes, now, time, attempt)
+                        }
+                        if (videoDue) {
+                            syncRunning = true
+                            try {
+                                withContext(Dispatchers.IO) {
+                                    val job = coroutineContext[Job]!!
+                                    syncCoordinator.refreshVideos(target, false, manual) { job.isActive }
+                                }
+                            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                            catch (_: Exception) { syncNotice = "Falha ao atualizar vídeos. Cache anterior preservado." }
+                            finally { syncRunning = false }
+                        }
+                    }
+                    val latestVideos = withContext(Dispatchers.IO) { videosStore.load(target.brand, target.channel).lastOrNull() }
+                    if (latestVideos != cachedVideos) { cachedVideos = latestVideos; videoRevision++ }
                     if (syncNotice == null && withContext(Dispatchers.IO) { syncStore.failed(target) }) {
                         syncNotice = "Última sincronização falhou. Dados salvos preservados."
                     }
@@ -306,7 +330,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                         StatsPlatform.TIKTOK -> if (tikTokProfile == null) channelsSettings = true else tikTokDialog = true
                         else -> channelsSettings = true
                     }
-                }, enabled = canManage && !syncRunning) { Icon(Icons.Default.Refresh, "Atualizar totais do canal selecionado") }
+                }, enabled = canManage && !syncRunning) { Icon(Icons.Default.Refresh, "Atualizar canal e aba selecionada") }
                 IconButton(onClick = {}, enabled = false) { Icon(Icons.Default.Notifications, "Notificações ainda indisponíveis") }
                 IconButton(onClick = { channelsSettings = true }) { Icon(Icons.Default.Settings, "Configurações de canais") }
             }
@@ -338,15 +362,15 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                 val linkedVideoChannel = youtubeProfile?.youtubeChannelId
                 if (channelTab == "Vídeos" && chartPlatform == StatsPlatform.YOUTUBE && linkedVideoChannel != null) {
                     key(linkedVideoChannel) {
-                        YouTubeVideosPanel(brandId, linkedVideoChannel, Modifier.weight(1f), enabled = canManage, onCacheChanged = { videoRevision++ })
+                        YouTubeVideosPanel(brandId, linkedVideoChannel, Modifier.weight(1f), enabled = canManage, onCacheChanged = { videoRevision++ }, cacheRevision = videoRevision)
                     }
                 } else if (channelTab == "Comentários" && chartPlatform == StatsPlatform.YOUTUBE && linkedVideoChannel != null) {
                     key(linkedVideoChannel) {
-                        YouTubeCommentsPanel(linkedVideoChannel, cachedVideos?.videos.orEmpty(), Modifier.weight(1f), enabled = canManage)
+                        YouTubeCommentsPanel(linkedVideoChannel, cachedVideos?.videos.orEmpty(), Modifier.weight(1f), enabled = canManage, refreshRequest = manualSyncRequest)
                     }
                 } else if (channelTab == "Analytics" && chartPlatform == StatsPlatform.YOUTUBE && linkedVideoChannel != null) {
                     key(linkedVideoChannel) {
-                        YouTubeAnalyticsPanel(linkedVideoChannel, cachedVideos?.videos.orEmpty().associateBy { it.id }, Modifier.weight(1f), enabled = canManage)
+                        YouTubeAnalyticsPanel(linkedVideoChannel, cachedVideos?.videos.orEmpty().associateBy { it.id }, Modifier.weight(1f), enabled = canManage, refreshRequest = manualSyncRequest)
                     }
                 } else Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (!ready && error == null) LinearProgressIndicator(Modifier.fillMaxWidth())

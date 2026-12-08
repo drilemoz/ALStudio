@@ -8,7 +8,7 @@ assert 'instanceFollowRedirects = false' in c and 'requestMethod = "GET"' in c a
 assert 'youtube.readonly' in c and 'yt-analytics.readonly' in c and 'monetary' not in c
 assert 'dates.add(date)' in c and 'date in start..end' in c
 assert 'YouTubeAuthorizationCenter.request(activity, YouTubeAuthorizationCenter.analytics' in u and 'containsAll(YouTubeAnalyticsClient.scopes)' in u
-assert 'YouTubePermissionsDialog(channelId' in u and 'Configurar permissões' in u
+assert 'YouTubePermissionsDialog(channelId' in u and 'TextButton(onClick = { permissionsOpen = true }, enabled = !busy) { Text("Abrir central de permissões") }' in u
 assert 'rememberSaveable' not in u and 'SharedPreferences' not in u+c and 'DiagnosticRecorder' not in u+c
 assert 'YouTubeAnalyticsDialog(youtubeProfile.youtubeChannelId' in s
 assert 'Criar cliente OAuth Android' in g

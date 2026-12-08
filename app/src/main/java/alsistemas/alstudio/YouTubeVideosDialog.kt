@@ -36,7 +36,7 @@ import javax.net.ssl.HttpsURLConnection
 
 /** Shared by the channel tab and the legacy history entry. No nested vertical scrolling. */
 @Composable internal fun YouTubeVideosPanel(brandId: String, channelId: String, modifier: Modifier = Modifier,
-    enabled: Boolean = true, onClose: (() -> Unit)? = null, onCacheChanged: () -> Unit = {}, onBusyChanged: (Boolean) -> Unit = {}) {
+    enabled: Boolean = true, onClose: (() -> Unit)? = null, onCacheChanged: () -> Unit = {}, onBusyChanged: (Boolean) -> Unit = {}, cacheRevision: Int = 0) {
     val context = LocalContext.current
     val store = remember(context) { YouTubeVideosStore(context) }
     val client = remember(context) { YouTubeVideosClient(YouTubeApiClient(context)) }
@@ -60,7 +60,7 @@ import javax.net.ssl.HttpsURLConnection
     var count by remember { mutableIntStateOf(0) }
     var collecting by remember { mutableStateOf(false) }
     var job by remember { mutableStateOf<Job?>(null) }
-    LaunchedEffect(brandId, channelId) {
+    LaunchedEffect(brandId, channelId, cacheRevision) {
         try { rounds = withContext(Dispatchers.IO) { store.load(brandId, channelId) }; ready = true }
         catch (e: CancellationException) { throw e }
         catch (_: Exception) { error = "Não foi possível ler o cache de vídeos. Use o histórico de vídeos nas configurações para recuperar." }
@@ -88,7 +88,20 @@ import javax.net.ssl.HttpsURLConnection
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Vídeos (${visible.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 IconButton(onClick = { showHelp = true }) { Icon(Icons.Default.HelpOutline, "Informações sobre vídeos") }
-                IconButton(onClick = { confirm = true }, enabled = enabled && ready && !busy && pending == null) { Icon(Icons.Default.Refresh, "Atualizar lista pela API") }
+                IconButton(onClick = {
+                    if (onClose != null) confirm = true
+                    else {
+                        collecting = true
+                        action {
+                            val updated = withContext(Dispatchers.IO) {
+                                val activeJob = coroutineContext[Job]!!
+                                ChannelSyncCoordinator(context).refreshVideos(ChannelSyncTarget(brandId, channelId), false, true) { activeJob.isActive }
+                            }
+                            rounds = withContext(Dispatchers.IO) { store.load(brandId, channelId) }
+                            if (updated) onCacheChanged() else error = "Consulta recente, em andamento ou indisponível."
+                        }
+                    }
+                }, enabled = enabled && ready && !busy && pending == null) { Icon(Icons.Default.Refresh, "Atualizar lista pela API") }
                 if (onClose != null) IconButton(onClick = onClose, enabled = !busy) { Icon(Icons.Default.Close, "Fechar") }
             }
             if (!ready && error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -140,7 +153,7 @@ import javax.net.ssl.HttpsURLConnection
             }
             Text("${sort.label} • ${filter.label} • ${visible.size} resultados", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (visible.isEmpty()) item { Text(if (latest == null) "Nenhuma coleta salva. Toque em Atualizar para consultar." else "Nenhum vídeo corresponde aos filtros.") }
+        if (visible.isEmpty()) item { Text(if (latest == null) "Nenhuma coleta salva. Aguardando sincronização ou atualização manual." else "Nenhum vídeo corresponde aos filtros.") }
         items(visible, key = { it.id }) { v ->
             ChannelVideoRow(v) { selected = v }
         }
@@ -153,15 +166,15 @@ import javax.net.ssl.HttpsURLConnection
             Text("YouTube Data API • vídeos públicos • totais cumulativos • compartilhamentos indisponíveis.")
             latest?.let { r -> Text("${r.videos.size} vídeos públicos de ${r.scanned} IDs • ${statsDate(r.time)}") }
             Text("Pesquisa local por título, descrição ou ID, inclusive hashtags. A lista rola continuamente pelos vídeos já coletados; não consulta a API durante a rolagem.")
-            Text("Até 500 vídeos por coleta. Histórico: até 10 coletas / 30 dias. Sem dados privados ou Gemini. O título completo está nos detalhes.")
+            Text("A aba principal salva automaticamente coletas públicas conforme a sincronização configurada. O histórico permite revisão manual. Até 500 vídeos por coleta. Histórico: até 10 coletas / 30 dias. Sem dados privados ou Gemini. O título completo está nos detalhes.")
         } }, confirmButton = { TextButton(onClick = { showHelp = false }) { Text("Fechar") } })
     if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("Consultar vídeos públicos?") },
         text = { Text("Consulta até 500 vídeos (10 páginas), em lotes de 50. Até 21 chamadas à API; usa a cota do Google Cloud. Não envia dados ao Gemini.") },
         confirmButton = { TextButton(onClick = { confirm = false; pending = null; count = 0; collecting = true; action {
             pending = withContext(Dispatchers.IO) { client.collect(credentials.read() ?: error("Configure a chave YouTube em Conexões de APIs."), channelId) { n -> withContext(Dispatchers.Main) { count = n } } }
         } }) { Text("Consultar") } }, dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancelar") } })
-    if (erase) AlertDialog(onDismissRequest = { erase = false }, title = { Text("Apagar histórico de vídeos?") }, text = { Text("Remove somente os registros individuais desta marca.") },
-        confirmButton = { TextButton(onClick = { erase = false; action { withContext(Dispatchers.IO) { store.clear(brandId) }; rounds = emptyList(); pending = null; ready = true; onCacheChanged() } }) { Text("Apagar") } },
+    if (erase) AlertDialog(onDismissRequest = { erase = false }, title = { Text("Apagar histórico de vídeos?") }, text = { Text("Remove os registros de vídeos desta marca e pausa a coleta automática de vídeos até uma nova atualização manual na aba ou reconfiguração da sincronização.") },
+        confirmButton = { TextButton(onClick = { erase = false; action { withContext(Dispatchers.IO) { ChannelSyncStore(context).clearVideos(ChannelSyncTarget(brandId, channelId)) }; rounds = emptyList(); pending = null; ready = true; onCacheChanged() } }) { Text("Apagar") } },
         dismissButton = { TextButton(onClick = { erase = false }) { Text("Cancelar") } })
     selected?.let { v ->
         latest?.let { round ->
