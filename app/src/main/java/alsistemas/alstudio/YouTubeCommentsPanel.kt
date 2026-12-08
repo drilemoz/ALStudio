@@ -83,7 +83,7 @@ import kotlinx.coroutines.*
             }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            if (last == 0L) Text("Toque em atualizar para consultar. Dados temporários; respostas exigem autorização e confirmação.", style = MaterialTheme.typography.bodySmall)
+            if (last == 0L) Text("Consulta manual: toque em atualizar para carregar. Dados temporários; respostas exigem autorização e confirmação.", style = MaterialTheme.typography.bodySmall)
             else Text("Última consulta: ${statsDate(last)} • ${rows.size} comentários carregados", style = MaterialTheme.typography.labelSmall)
             OutlinedTextField(value = query, onValueChange = { query = it.take(300) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Pesquisar nos carregados") }, leadingIcon = { Icon(Icons.Default.Search, null) })
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

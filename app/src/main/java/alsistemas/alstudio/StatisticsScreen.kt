@@ -358,10 +358,10 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                             if (activeOfficial != null) {
                                 Text("API oficial • totais públicos", fontWeight = FontWeight.SemiBold)
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    StatsMetricCard("Inscritos", statsNumber(activeOfficial.subscribers), "Arredondados", Modifier.weight(1f))
-                                    StatsMetricCard("Visualizações", statsNumber(activeOfficial.views), "Total do canal", Modifier.weight(1f))
+                                    StatsSummaryCompactCard("Inscritos", statsNumber(activeOfficial.subscribers), "Arredondados", Modifier.weight(1f))
+                                    StatsSummaryCompactCard("Visualizações", statsNumber(activeOfficial.views), "Total", Modifier.weight(1f))
+                                    StatsSummaryCompactCard("Publicações", statsNumber(activeOfficial.videos), "Públicos", Modifier.weight(1f))
                                 }
-                                StatsMetricCard("Publicações", statsNumber(activeOfficial.videos), "Vídeos públicos", Modifier.fillMaxWidth())
                             }
                             if (activeManual != null || activeOfficial == null) {
                                 Text("Registros locais • separados da API", fontWeight = FontWeight.SemiBold)
@@ -660,30 +660,46 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
 
 /** Thumbnails remain opt-in, using the existing bounded HTTPS loader. */
 @Composable private fun StatsRecentVideo(video: YouTubeVideo, enabled: Boolean, onVideos: () -> Unit) {
-    var requested by remember(video.id, video.thumbnail) { mutableStateOf(false) }
-    var finished by remember(video.id, video.thumbnail) { mutableStateOf(false) }
+    var loading by remember(video.id, video.thumbnail) { mutableStateOf(video.thumbnail != null) }
     var bitmap by remember(video.id, video.thumbnail) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
-    LaunchedEffect(video.id, video.thumbnail, requested) {
+    var requested by remember(video.id, video.thumbnail) { mutableStateOf(video.thumbnail != null) }
+    var retried by remember(video.id, video.thumbnail) { mutableStateOf(false) }
+    LaunchedEffect(video.id, video.thumbnail, requested, retried) {
         if (requested) {
+            loading = true
             bitmap = withContext(Dispatchers.IO) { loadYouTubeThumbnail(video.thumbnail)?.asImageBitmap() }
-            finished = true
+            loading = false
         }
     }
     OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                bitmap?.let { Image(it, "Miniatura do vídeo", Modifier.width(96.dp).height(54.dp)) }
-                Column(Modifier.weight(1f)) {
-                    Text(video.title.ifBlank { video.id }, maxLines = 2, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
-                    Text("${video.publishedAt.take(10)} • ${statsNumber(video.views)} views", style = MaterialTheme.typography.labelSmall)
-                    Text("${statsNumber(video.likes)} curtidas • ${statsNumber(video.comments)} comentários", style = MaterialTheme.typography.labelSmall)
+        Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(96.dp).height(54.dp).background(MaterialTheme.colorScheme.surfaceVariant, ALStudioShapes.card), contentAlignment = Alignment.Center) {
+                when {
+                    bitmap != null -> Image(bitmap!!, "Miniatura do vídeo", Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                    loading -> CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                    else -> Icon(Icons.Default.PlayCircleOutline, if (video.thumbnail == null) "Miniatura indisponível" else "Falha ao carregar miniatura")
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                if (video.thumbnail != null && !requested) TextButton(onClick = { requested = true }, enabled = enabled) { Text("Miniatura") }
-                else if (requested && bitmap == null) Text(if (finished) "Indisponível" else "Carregando…", style = MaterialTheme.typography.labelSmall)
-                TextButton(onClick = onVideos, enabled = enabled) { Text("Detalhes") }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(video.title.ifBlank { video.id }, maxLines = 2, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
+                Text("${video.publishedAt.take(10)} • ${statsNumber(video.views)} views", style = MaterialTheme.typography.labelSmall)
+                Text("${statsNumber(video.likes)} curtidas • ${statsNumber(video.comments)} comentários", style = MaterialTheme.typography.labelSmall)
             }
+        }
+        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            if (!loading && bitmap == null && video.thumbnail != null) TextButton(onClick = { requested = true; retried = !retried }, enabled = enabled) { Text("Miniatura") }
+            else Spacer(Modifier.width(1.dp))
+            TextButton(onClick = onVideos, enabled = enabled) { Text("Detalhes") }
+        }
+    }
+}
+
+@Composable private fun StatsSummaryCompactCard(label: String, value: String, coverage: String, modifier: Modifier) {
+    OutlinedCard(modifier) {
+        Column(Modifier.padding(horizontal = 8.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(label, style = MaterialTheme.typography.labelSmall)
+            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(coverage, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
     }
 }

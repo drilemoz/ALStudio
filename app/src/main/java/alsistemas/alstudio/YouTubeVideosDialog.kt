@@ -57,7 +57,7 @@ import javax.net.ssl.HttpsURLConnection
     var menu by remember { mutableStateOf(false) }
     var filterMenu by remember { mutableStateOf(false) }
     var page by remember { mutableIntStateOf(0) }
-    var thumbnails by remember { mutableStateOf(false) }
+    var thumbnails by remember { mutableStateOf(true) }
     var count by remember { mutableIntStateOf(0) }
     var collecting by remember { mutableStateOf(false) }
     var job by remember { mutableStateOf<Job?>(null) }
@@ -103,8 +103,7 @@ import javax.net.ssl.HttpsURLConnection
                 IconButton(onClick = { confirm = true }, enabled = enabled && ready && !busy && pending == null) { Icon(Icons.Default.Refresh, "Atualizar lista pela API") }
                 if (onClose != null) IconButton(onClick = onClose, enabled = !busy) { Icon(Icons.Default.Close, "Fechar") }
             }
-            Text("YouTube Data API • totais cumulativos • — = indisponível", style = MaterialTheme.typography.labelSmall)
-            Text("Apenas vídeos públicos; compartilhamentos não disponíveis nesta consulta.", style = MaterialTheme.typography.labelSmall)
+            Text("YouTube Data API • vídeos públicos • totais cumulativos • compartilhamentos indisponíveis", style = MaterialTheme.typography.labelSmall)
             if (!ready && error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (busy) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -136,9 +135,9 @@ import javax.net.ssl.HttpsURLConnection
                     DropdownMenu(filterMenu, { filterMenu = false }) { ChannelVideoFilter.entries.forEach { option -> DropdownMenuItem(text = { Text(option.label) }, onClick = { filter = option; page = 0; filterMenu = false }) } }
                 }
             }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("${visible.size} resultados", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
-                FilterChip(selected = thumbnails, onClick = { thumbnails = !thumbnails }, label = { Text("Miniaturas") })
+                FilterChip(selected = thumbnails, onClick = { thumbnails = !thumbnails }, label = { Text(if (thumbnails) "Miniaturas" else "Sem miniaturas") })
             }
             VideoPageControls(currentPage, pages) { page = it }
         }
