@@ -22,6 +22,16 @@ assert 'GeminiCredentialStore(context).read()' in ui
 assert 'putString("model",' in ui and 'MODE_PRIVATE' in ui
 assert 'no MP4' not in client # nenhuma mídia é enviada ou anexada
 assert '"video/mp4"' not in client and 'multipart' not in client.lower()
-assert 'retry' not in client.lower() and 'Thread.sleep(' not in client
+assert 'Thread.sleep(' not in client
+# Não procurar palavras soltas em comentários: a política deve verificar o fluxo executável.
+# O transporte de estratégia é intencionalmente de uma única tentativa.
+# A recuperação controlada de descrição/voz é coberta pelo contrato 311.
+strategy = client.split('suspend fun generateChannelStrategy', 1)[1].split('/** Estúdio de Voz', 1)[0]
+assert strategy.count('requestJsonOnce(') == 1
+assert all(token not in strategy for token in ('generateRecovering(', 'requestJson(', 'failover.', 'GeminiModelRecovery', 'repeat(', 'while (', 'delay('))
+transport = client.split('private suspend fun requestJsonOnce(', 1)[1].split('private fun java.io.Reader', 1)[0]
+assert transport.count('openConnection()') == 1 and transport.count('http.responseCode') == 1
+assert all(token not in transport for token in ('requestJsonOnce(', 'generateRecovering(', 'repeat(', 'while (', 'delay('))
+
 assert (root/'app/src/test/java/alsistemas/alstudio/GeminiCaptionModelPolicyTest.kt').exists()
 print('OK: modelos sob demanda, JSON com schema, cinco hashtags, 100 caracteres e consentimento')

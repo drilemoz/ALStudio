@@ -118,7 +118,7 @@ CONTEXTO:\n${contextText.take(1200)}"""
         }
     }
 
-    /** One explicit strategy request, no tools, API data, retry or credential failover. */
+    /** Uma solicitação explícita de estratégia, sem ferramentas, dados de API, novas tentativas ou troca de credencial. */
     suspend fun generateChannelStrategy(key: String, model: String, strategy: ChannelStrategy): String = withContext(Dispatchers.IO) {
         require(model in StatsSearchPolicy.models)
         val payload = JSONObject().put("contents", JSONArray().put(JSONObject()
