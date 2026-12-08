@@ -150,6 +150,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
         StatsSnapshot(StatsPlatform.YOUTUBE, it.recordedAt, it.subscribers, it.views, brandId)
     } else brandRows.filter { it.platform == chartPlatform && it.views != null }.sortedBy { it.recordedAt }.takeLast(14)
     val activeProfile = brand?.profiles?.get(chartPlatform)
+    var reportOpen by remember(brandId, chartPlatform, activeProfile) { mutableStateOf(false) }
     val activeManual = latest[chartPlatform]
     val activeOfficial = latestYouTube.takeIf { chartPlatform == StatsPlatform.YOUTUBE }
     val canManage = ready && !busy && brand != null
@@ -343,6 +344,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                     if (chartPlatform == StatsPlatform.YOUTUBE) youtubeError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     when (channelTab) {
                         "Visão geral" -> {
+                            StatsActionRow("Relatórios inteligentes", "Análise local e estratégias Gemini opcionais", enabled = canManage) { reportOpen = true }
                             if (activeProfile == null) StatsActionRow("Cadastrar perfil", "Configure a conta para consultar dados", enabled = canManage) { channelsSettings = true }
                             if (activeOfficial != null) {
                                 Text("API oficial • totais públicos", fontWeight = FontWeight.SemiBold)
@@ -564,6 +566,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             StatsActionRow("Configurar ${platform.label}", "Credenciais e perfil") { platformDetails = null; platformSettings = platform.name }
         }
     }
+    if (reportOpen) ChannelReportDialog(brandId, chartPlatform, brandRows, onDismiss = { reportOpen = false })
     if (tutorial) StatisticsApiGuide(onDismiss = { tutorial = false }, openGemini = { tutorial = false; openGemini() })
     if (ready && brand != null) selectedName?.let { name ->
         val platform = StatsPlatform.valueOf(name)

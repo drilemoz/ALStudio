@@ -10,6 +10,10 @@ internal enum class StatsPlatform(val label: String, val symbol: String, val col
     val audienceLabel get() = if (this == YOUTUBE) "inscritos" else "seguidores"
 }
 
+/** Entrada manual cumulativa, não representa dado coletado por API. */
+internal data class StatsSnapshot(val platform: StatsPlatform, val recordedAt: Long,
+    val audience: Long?, val views: Long?, val brandId: String = StatsBrand.LEGACY_ID, val source: String = "manual")
+
 internal data class StatsProfile(val platform: StatsPlatform, val name: String, val url: String, val youtubeChannelId: String? = null)
 internal data class StatsBrand(val id: String, val name: String, val profiles: Map<StatsPlatform, StatsProfile> = emptyMap(), val parentId: String? = null) {
     val platforms: List<StatsPlatform> get() = if (parentId == null) StatsPlatform.entries else profiles.keys.toList()

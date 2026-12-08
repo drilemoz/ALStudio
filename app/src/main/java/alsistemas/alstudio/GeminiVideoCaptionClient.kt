@@ -118,6 +118,25 @@ CONTEXTO:\n${contextText.take(1200)}"""
         }
     }
 
+    /** One explicit strategy request, no tools, API data, retry or credential failover. */
+    suspend fun generateChannelStrategy(key: String, model: String, strategy: ChannelStrategy): String = withContext(Dispatchers.IO) {
+        require(model in StatsSearchPolicy.models)
+        val payload = JSONObject().put("contents", JSONArray().put(JSONObject()
+            .put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", strategy.prompt())))))
+            .put("generationConfig", JSONObject().put("maxOutputTokens", 2048))
+        val response = requestJsonOnce(URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"),
+            GeminiKeyParser.validate(key), payload, "channel_strategy", model)
+        val candidate = response.optJSONArray("candidates")?.optJSONObject(0)
+            ?: error("Nenhuma sugestão disponível.")
+        require(candidate.optString("finishReason") == "STOP") { "Sugestão incompleta ou bloqueada." }
+        val parts = candidate.optJSONObject("content")?.optJSONArray("parts") ?: JSONArray()
+        val text = (0 until parts.length()).mapNotNull { index ->
+            parts.optJSONObject(index)?.takeUnless { it.optBoolean("thought") }?.optString("text")
+        }.joinToString("\n").trim()
+        require(text.isNotBlank() && text.length <= 16000) { "Sugestão indisponível ou acima do limite." }
+        text
+    }
+
     /** Estúdio de Voz: resposta JSON textual; imagens exclusivamente na operação visual autorizada. */
     suspend fun generateStudioJson(key: String, instruction: String, model: String,
         operation: String): JSONObject = generateStudioValidated(key, instruction, model, operation) { it }

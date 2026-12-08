@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.428"
-    const val VERSION_CODE = 429
+    const val VERSION_NAME = "0.1.429"
+    const val VERSION_CODE = 430
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.429", listOf(ReleaseFeature("channels-reports-429", "Relatórios inteligentes", "Compare registros manuais independentes, acompanhe metas e solicite estratégias genéricas Gemini sem enviar dados do canal.", "check"))),
         ReleaseSummary("0.1.428", listOf(ReleaseFeature("channels-analytics-428", "Analytics integrado", "Consulte resumo do período, gráficos diários e até 50 vídeos por visualizações diretamente em Canais, usando OAuth somente leitura.", "check"))),
         ReleaseSummary("0.1.427", listOf(ReleaseFeature("channels-actions-427", "Respostas e moderação", "Consulte respostas públicas, autorize o canal proprietário e confirme respostas ou rejeição individual de comentários.", "check"))),
         ReleaseSummary("0.1.426", listOf(ReleaseFeature("channels-comments-426", "Central de comentários", "Consulte comentários públicos do YouTube por canal ou vídeo, pesquise autores e textos, ordene e carregue mais páginas sem publicar respostas.", "check"))),

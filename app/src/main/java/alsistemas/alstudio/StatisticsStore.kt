@@ -4,10 +4,6 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Entrada manual cumulativa, não representa dado coletado por API. */
-internal data class StatsSnapshot(val platform: StatsPlatform, val recordedAt: Long,
-    val audience: Long?, val views: Long?, val brandId: String = StatsBrand.LEGACY_ID, val source: String = "manual")
-
 internal class StatisticsStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("statistics_manual_v1", Context.MODE_PRIVATE)
     fun load(): List<StatsSnapshot> {

@@ -62,7 +62,7 @@ import java.util.Locale
     }
 }
 
-@Composable private fun HistoryComparison(label: String, change: StatsHistoryChange?) {
+@Composable internal fun HistoryComparison(label: String, change: StatsHistoryChange?) {
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(label, fontWeight = FontWeight.SemiBold)
