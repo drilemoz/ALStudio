@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.460 — Correção do CI 63
+
+Base exclusiva 0.1.459. Corrige o contrato estático test_voice_mix_subtitle_pages_304_contract.py: verifica o snapshot latestProject após preparação assíncrona, a igualdade com current antes da revisão, redução do volume usando latest.clips e salvamento da revisão com as faixas do mesmo snapshot. Não altera a implementação da clonagem nem desativa regressões. Log CI 63: 284/285 verificações passaram, a compilação não iniciou. SDK 36, versionCode 461, pacote, assinatura e workflow preservados. Português nativo, compilação Android e teste físico pendentes.
+
 # ALStudio · versão 0.1.459 — Validação WAV dos motores offline
 
 Base exclusiva 0.1.458. Valida WAV PCM16 gerado pelos motores Sherpa e português auxiliar antes de retornar o arquivo, incluindo RIFF, tamanho, formato, quadros completos e sinal audível, com leitura de 16 KiB e cancelamento cooperativo; validação do auxiliar em dispatcher IO. Em falha mantém limpeza e preserva timeline. Sem pesos, dependências novas ou fallback online. Investigação do runtime multilíngue: o motor auxiliar usa PocketTTS.cpp com JNI e ONNX Runtime; o código remoto não pôde ser obtido neste ambiente para compilação, e o português nativo permanece pendente. SDK 36, versionCode 460, pacote, assinatura e workflow preservados. Compilação Android e teste físico pendentes.

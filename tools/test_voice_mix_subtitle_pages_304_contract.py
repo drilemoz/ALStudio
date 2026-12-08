@@ -30,7 +30,16 @@ assert 'Confirmar antes de gerar prévia' in center and 'Restaurar confirmaçõe
 assert 'ORIGINAL_GAIN_LIMIT = .10f' in mix and 'clip.volume > ORIGINAL_GAIN_LIMIT' in mix
 assert 'voiceStartMs < cursorMs && voiceEndMs > start' in mix and '!clip.isImage' in mix
 assert 'GeneratedVoiceMix.lowerOriginal(project.clips, start, take.durationMs)' in read('VoiceIaDraftStore')
-assert 'GeneratedVoiceMix.lowerOriginal(current.clips, audio.startMs, audio.durationMs)' in read('VoiceCloneStudioDialog')
+# O snapshot mais recente é revalidado depois da preparação assíncrona.
+clone = read('VoiceCloneStudioDialog')
+prepare = clone.index('VoiceCloneAudio.prepare(generated, current, currentCue, profile)')
+refresh = clone.index('val latest = latestProject', prepare)
+check = clone.index('require(latest == current)', refresh)
+revise = clone.index('val revised = latest.copy(', check)
+lower = clone.index('clips = GeneratedVoiceMix.lowerOriginal(latest.clips, audio.startMs, audio.durationMs)', revise)
+save = clone.index('if (!onSave(revised))', lower)
+assert prepare < refresh < check < revise < lower < save
+assert 'audioTracks = latest.audioTracks.filterNot' in clone[revise:save]
 assert 'GeneratedVoiceMix' not in read('VoiceIaExternalAudio')
 assert 'voiceProcessors(clip.volume, clip.voiceTone)' in read('ExportEngine')
 assert 'GeneratedVoiceMix::baseVolume' in read('EditorScreen') and 'DubGainProcessor(base, narrationMix, clipStart, clip.preDubVolume != null)' in read('ExportEngine')

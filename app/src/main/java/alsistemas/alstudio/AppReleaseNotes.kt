@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.459"
-    const val VERSION_CODE = 460
+    const val VERSION_NAME = "0.1.460"
+    const val VERSION_CODE = 461
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.460", listOf(ReleaseFeature("ci63-voice-mix-460", "Correção do CI de clonagem", "Atualiza o teste de volume da voz clonada para verificar o snapshot mais recente e a proteção contra alterações concorrentes do projeto.", "check"))),
         ReleaseSummary("0.1.459", listOf(ReleaseFeature("pocket-output-459", "Validação de voz offline", "Valida WAV PCM16 gerado pelos dois motores, rejeitando silêncio e truncamento antes de inserir na timeline. Português nativo pendente.", "music"))),
         ReleaseSummary("0.1.458", listOf(ReleaseFeature("pocket-probe-458", "Diagnóstico de modelos offline", "Rejeita áudio silencioso ou inválido; inclui ferramenta de teste local de modelos Sherpa no computador. Português nativo ainda pendente.", "music"))),
         ReleaseSummary("0.1.457", listOf(ReleaseFeature("pocket-archive-457", "Importação ZIP do motor offline", "Importe um ZIP Sherpa compatível com validação de estrutura, limites e tokenizadores; português nativo ainda experimental.", "music"))),
