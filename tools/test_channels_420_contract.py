@@ -15,10 +15,10 @@ assert 'latest[chartPlatform]' in s and 'latestYouTube.takeIf { chartPlatform ==
 assert 'it.channelId == youtubeProfile?.youtubeChannelId && it.views != null' in s
 assert 'videosStore.load(brandId, id).lastOrNull()' in s and 'remember(brandId, youtubeProfile?.youtubeChannelId)' in s
 assert 'videoRevision++' in s and '.take(3)' in s
-assert 'if (requested)' in s and 'loadYouTubeThumbnail(video.thumbnail)' in s
+assert 'ChannelVideoRow(video, enabled = enabled, onClick = onVideos)' in s
 assert 'enabled = canAuthorizePublication) { Icon(Icons.Default.FileUpload' in s and 'enabled = canOpenAlerts) {' in s and 'Icon(Icons.Default.Notifications' in s
 assert 'YouTubeAnalyticsDialog(youtubeProfile.youtubeChannelId' in s
 assert 'youtubeStore.append(brand.id, metric.channelId, metric)' in s
 assert 'store.append(snapshot)' in s
 assert 'client.collect(' not in s and 'GeminiCredentialStore' not in s
-print('OK: central, configurações, isolamento por marca/plataforma, cache existente, pré-autorização de envio e alertas por conta')
+print('OK: central, configurações, isolamento por marca/plataforma, cache existente, pré-autorização de envio e notificações desabilitadas')

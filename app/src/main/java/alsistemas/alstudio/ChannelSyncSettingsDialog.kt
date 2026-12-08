@@ -29,7 +29,7 @@ import kotlinx.coroutines.withContext
         catch (_: Exception) { error = "Não foi possível ler as preferências." }
     }
     StatsCompactDialog("Sincronização", onDismiss, busy, help = {
-        Text("Atualiza totais públicos e, com Visão geral ou Vídeos aberta, a lista de vídeos públicos do YouTube usando a chave e o ID confirmado. Cada lista pode consumir até 21 chamadas. O agendamento em segundo plano atualiza somente totais públicos. Não consulta Analytics privado ou Gemini. A atualização em segundo plano depende do Android, da rede, da bateria e da cota do projeto. O intervalo não é horário garantido.")
+        Text("Atualiza totais e vídeos públicos do YouTube, usando a chave existente e o ID confirmado. Cada coleta tem horário e intervalo próprios. Comentários e Analytics são consultados ao abrir as respectivas abas; nenhum OAuth interativo em segundo plano. Não usa Gemini. A atualização em segundo plano depende do Android, da rede, da bateria e da cota do projeto. O intervalo não é horário garantido.")
     }, footer = {
         TextButton(onClick = onDismiss, enabled = !busy) { Text("Cancelar") }
         Button(onClick = {

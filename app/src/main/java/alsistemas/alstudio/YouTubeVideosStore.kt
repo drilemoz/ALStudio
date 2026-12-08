@@ -21,7 +21,7 @@ internal class YouTubeVideosStore(context: Context) {
         rows.forEach { r ->
             val items = JSONArray()
             r.videos.forEach { v -> items.put(JSONObject().put("id", v.id).put("title", v.title).put("publishedAt", v.publishedAt)
-                .put("thumbnail", v.thumbnail ?: JSONObject.NULL).put("views", v.views ?: JSONObject.NULL)
+                .put("thumbnail", v.thumbnail ?: JSONObject.NULL).put("thumbnailFallback", v.thumbnailFallback ?: JSONObject.NULL).put("views", v.views ?: JSONObject.NULL)
                 .put("likes", v.likes ?: JSONObject.NULL).put("comments", v.comments ?: JSONObject.NULL)
                 .put("description", v.description).put("durationSeconds", v.durationSeconds ?: JSONObject.NULL)) }
             array.put(JSONObject().put("channelId", r.channelId).put("time", r.time).put("scanned", r.scanned).put("hasMore", r.hasMore).put("videos", items))
@@ -44,7 +44,8 @@ internal class YouTubeVideosStore(context: Context) {
                     fun number(name: String) = YouTubeHistoryRules.count(v.optString(name, ""))
                     YouTubeVideo(v.getString("id"), v.getString("title"), v.getString("publishedAt"),
                         YouTubeVideoRules.thumbnail(v.optString("thumbnail", "")), number("views"), number("likes"), number("comments"),
-                        v.optString("description", "").take(YouTubeVideoRules.MAX_DESCRIPTION_CHARS), number("durationSeconds"))
+                        v.optString("description", "").take(YouTubeVideoRules.MAX_DESCRIPTION_CHARS), number("durationSeconds"),
+                        YouTubeVideoRules.thumbnail(v.optString("thumbnailFallback", "")))
                 }, r.getInt("scanned"), r.getBoolean("hasMore"))
             }
         }

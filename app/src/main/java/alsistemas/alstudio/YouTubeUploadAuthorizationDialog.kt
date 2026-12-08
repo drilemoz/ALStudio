@@ -1,10 +1,8 @@
 package alsistemas.alstudio
 
-import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -12,10 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
-import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
-import com.google.android.gms.auth.api.identity.Identity
-import com.google.android.gms.common.api.Scope
 import kotlinx.coroutines.*
 
 /** Explicit OAuth and single confirmed upload; credentials remain in this window. */
@@ -24,7 +19,6 @@ import kotlinx.coroutines.*
     initialHashtags: String = "", queueAccount: String? = null, queuedDraft: QueuedChannelDraft? = null, onAttempted: () -> Unit = {}, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val activity = VisibleFrameCapture.findActivity(context)
-    val auth = remember(context) { Identity.getAuthorizationClient(context) }
     val ownerClient = remember(context) { YouTubeCommentActionsClient(YouTubeApiClient(context)) }
     val scope = rememberCoroutineScope()
     val queue = remember(context) { ChannelPublicationQueue(context) }
@@ -36,6 +30,7 @@ import kotlinx.coroutines.*
     val allowed by rememberUpdatedState(enabled)
     var active by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
+    var permissionsOpen by remember { mutableStateOf(false) }
     var verified by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var token by remember { mutableStateOf<String?>(null) }
@@ -119,27 +114,18 @@ import kotlinx.coroutines.*
             finally { if (active) busy = false }
         }
     }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        if (result.resultCode != Activity.RESULT_OK) fail("Autorização cancelada. Se houver 403 access_denied, confira os usuários de teste no Google Cloud.")
-        else try { accept(auth.getAuthorizationResultFromIntent(result.data)) } catch (_: Exception) { fail("Não foi possível concluir a autorização Google.") }
-    }
     fun authorize() {
-        if (busy || !active || !allowed) return
+        if (busy || !active || !allowed || attempted) return
         busy = true; verified = false; token = null; message = null
-        try {
-            val host = activity ?: error("Activity indisponível")
-            val request = AuthorizationRequest.builder().setRequestedScopes(ChannelUploadAuthorizationRules.scopes.map { Scope(it) }).build()
-            Identity.getAuthorizationClient(host).authorize(request).addOnSuccessListener { result ->
-                if (active && busy) {
-                    if (result.hasResolution()) {
-                        val pending = result.pendingIntent
-                        if (pending == null) fail("Autorização indisponível.")
-                        else try { launcher.launch(IntentSenderRequest.Builder(pending.intentSender).build()) } catch (_: Exception) { fail("Não foi possível abrir o consentimento.") }
-                    } else accept(result)
-                }
-            }.addOnFailureListener { fail("Confira Google Play Services, cliente OAuth Android, pacote, SHA-1 e permissões do projeto.") }
-        } catch (_: Exception) { fail("Autorização indisponível neste aparelho.") }
+        YouTubeAuthorizationCenter.request(activity, YouTubeAuthorizationCenter.upload, onResult = { result ->
+            if (active && allowed) {
+                if (result.hasResolution()) { fail("Configure as permissões do YouTube para continuar.") }
+                else accept(result)
+            } else fail("Conta indisponível.")
+        }, onError = { fail("Não foi possível recuperar a autorização. Confira as permissões e a conexão.") })
     }
+    LaunchedEffect(channel, enabled) { if (enabled) authorize() }
+    if (permissionsOpen) YouTubePermissionsDialog(channel, onDismiss = { permissionsOpen = false }, required = YouTubeAuthorizationCenter.upload, onAuthorized = { permissionsOpen = false; authorize() })
     fun open(url: String) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
     StatsCompactDialog("Enviar vídeo ao YouTube", onDismiss, busy, help = {
         Text("Ative a YouTube Data API no projeto Google Cloud. Configure o público, usuários de teste, os escopos youtube.upload e youtube.readonly e o cliente OAuth Android com pacote e SHA-1 da instalação. A permissão Google não substitui a verificação do canal nem a confirmação de cada envio. Confira a situação do projeto, cotas e requisitos oficiais antes de publicar.")
@@ -154,8 +140,8 @@ import kotlinx.coroutines.*
         Text("Categoria: Pessoas e blogs. O YouTube pode aplicar restrições de visibilidade e processamento. Confira as políticas, direitos de uso e o resultado no Studio.")
         HorizontalDivider()
         Text(if (verified && allowed) "Verificação concluída nesta janela" else "Autorização ainda não verificada", style = MaterialTheme.typography.titleSmall)
-        Text("O acesso de envio é solicitado separadamente de Analytics e comentários. O token fica apenas nesta janela e é descartado ao iniciar o envio ou encerrar a autorização.")
-        Button(onClick = { authorize() }, enabled = editable && activity != null, modifier = Modifier.fillMaxWidth()) { Text(if (verified) "Verificar novamente" else "Autorizar envio e verificar canal") }
+        Text("As permissões são recuperadas automaticamente. Cada envio continua exigindo revisão e confirmação.")
+        if (!verified && !busy && !attempted) TextButton(onClick = { permissionsOpen = true }, enabled = editable && activity != null) { Text("Configurar permissões") }
         if (busy && !uploading) LinearProgressIndicator(Modifier.fillMaxWidth())
         HorizontalDivider()
         queuedDraft?.fileHint?.takeIf { it.isNotBlank() }?.let { Text("Selecione novamente o arquivo: $it", style = MaterialTheme.typography.labelSmall) }
@@ -222,6 +208,5 @@ import kotlinx.coroutines.*
         }
         if (attempted && !uploading && resultId == null) TextButton(onClick = { open("https://studio.youtube.com/") }) { Text("Conferir YouTube Studio antes de nova tentativa") }
         message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        if (verified && editable) TextButton(onClick = { token = null; verified = false; message = "Verificação local encerrada. Para revogar o consentimento, use sua Conta Google." }) { Text("Encerrar verificação local") }
     }
 }

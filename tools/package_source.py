@@ -26,6 +26,7 @@ REQUIRED = {
     'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties',
     'gradlew', '.github/workflows/android-apk.yml',
     'tools/package_apks.py', 'tools/validate_source.py', 'tools/package_source.py',
+    'tools/check_release_version.py', 'tools/test_release_version_guard_448.py', 'tools/test_channels_merge_448_contract.py',
     'app/src/main/AndroidManifest.xml',
     'subtitle-core/build.gradle.kts',
     'subtitle-core/src/main/kotlin/alsistemas/alstudio/subtitles/core/SubtitleTextCasePolicy.kt',

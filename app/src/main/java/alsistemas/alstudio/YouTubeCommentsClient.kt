@@ -27,7 +27,7 @@ internal class YouTubeCommentsClient(private val request: (String, String) -> JS
             }
             fun string(name: String) = snippet.opt(name) as? String ?: ""
             result[id] = ChannelComment(id, video, string("authorDisplayName").take(200), string("textDisplay").take(10_000),
-                string("publishedAt"), YouTubeHistoryRules.count(snippet.optString("likeCount")), YouTubeHistoryRules.count(thread?.optString("totalReplyCount")))
+                string("publishedAt"), YouTubeHistoryRules.count(snippet.optString("likeCount")), YouTubeHistoryRules.count(thread?.optString("totalReplyCount")), YouTubeApiRules.avatar(string("authorProfileImageUrl")))
         }
         val next = (response.opt("nextPageToken") as? String)?.takeIf { it.isNotEmpty() }
         check(next == null || ChannelCommentRules.validToken(next)) { "Paginação inválida." }

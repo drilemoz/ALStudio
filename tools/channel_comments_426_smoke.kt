@@ -39,5 +39,10 @@ fun main() {
     check(selected(noReplies=true) == listOf("a"))
     check(selected("missing").isEmpty())
     check(r.PAGE_SIZE * r.MAX_PAGES == 250)
-    println("OK: 25 verificações JVM de escopo, URL, paginação, ordenação, busca e métricas ausentes")
+    check("authorProfileImageUrl" in all)
+    check(a.avatar == null)
+    check(a.copy(avatar = "https://yt3.ggpht.com/test").avatar != null)
+    check(r.select(rows,"",ChannelCommentSort.RECENT,true,titles,setOf("a")).isEmpty())
+    check(r.select(rows,"",ChannelCommentSort.RECENT,false,titles,setOf("a")).size == 3)
+    println("OK: 30 verificações JVM de escopo, URL, paginação, ordenação, busca e métricas ausentes")
 }

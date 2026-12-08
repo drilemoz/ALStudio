@@ -16,14 +16,22 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.440"
-    const val VERSION_CODE = 441
+    const val VERSION_NAME = "0.1.448"
+    const val VERSION_CODE = 449
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
-        ReleaseSummary("0.1.440", listOf(ReleaseFeature("channel-alerts-440", "Notificações e alertas", "Sino com alertas por canal, falhas de coleta e rascunhos a revisar; notificações Android opcionais de falhas sem novas consultas.", "check"))),
-        ReleaseSummary("0.1.439", listOf(ReleaseFeature("channels-evolution-439", "Evolução e vídeos compactos", "Gráfico recolhível, última mudança observada, cartões iguais nas duas abas e cache de vídeos atualizado em primeiro plano, respeitando intervalo e Wi-Fi.", "check"))),
-        ReleaseSummary("0.1.438", listOf(ReleaseFeature("channel-queue-438", "Fila e agendamento YouTube", "Salve rascunhos por conta, revise cada envio e solicite uma publicação futura no YouTube com data e hora.", "check"))),
+        ReleaseSummary("0.1.448", listOf(ReleaseFeature("channels-merge-448", "Canais unificados", "Reúne permissões, sincronização, fila, alertas e proteção de versões em uma única sequência.", "check"))),
+        ReleaseSummary("0.1.447", listOf(ReleaseFeature("channels-final-447", "Revisão da Central de Canais", "Preserva permissões verificadas na sessão, respeita o cancelamento da paginação e mantém comentários respondidos fora do filtro sem respostas.", "check"))),
+        ReleaseSummary("0.1.446", listOf(ReleaseFeature("channels-cache-446", "Canais mais leves", "Evita downloads repetidos de imagens indisponíveis, reaproveita a consulta diária recente do Analytics e evita leituras desnecessárias do histórico.", "check"))),
+        ReleaseSummary("0.1.445", listOf(ReleaseFeature("channels-sync-445", "Sincronização de canais", "Atualiza automaticamente totais e vídeos públicos, reaproveita o cache e atualiza comentários e Analytics ao acessar suas abas.", "check"))),
+        ReleaseSummary("0.1.444", listOf(ReleaseFeature("channels-analytics-444", "Analytics compacto", "Período padrão de 90 dias, calendário personalizado, horas assistidas e data de cobertura da API.", "check"))),
+        ReleaseSummary("0.1.443", listOf(ReleaseFeature("channels-comment-action-443", "Respostas e moderação compactas", "Exibe o vídeo e o autor, consulta respostas automaticamente e reúne Revisar e Rejeitar lado a lado.", "check"))),
+        ReleaseSummary("0.1.442", listOf(ReleaseFeature("channels-auth-442", "Permissões centralizadas", "Autorize Analytics, comentários e envios em Canais; os acessos seguintes recuperam o consentimento silenciosamente e verificam o canal.", "check"))),
+        ReleaseSummary("0.1.441", listOf(ReleaseFeature("channels-comments-441", "Comentários compactos", "Pesquisa e filtros compactos, foto do autor, miniatura do vídeo, ações na mesma linha e carregamento limitado ao rolar.", "check"), ReleaseFeature("channels-stability-441", "Estabilização de Canais", "Cabeçalho compacto, miniaturas reutilizadas em memória, coleta manual e automática coordenadas e proteção do histórico em falhas.", "check"))),
+        ReleaseSummary("0.1.440", listOf(ReleaseFeature("channels-video-list-440", "Lista de vídeos compacta", "Pesquisa e filtros em uma linha, miniaturas automáticas, rolagem contínua e métricas em uma linha; informações técnicas na ajuda.", "check"), ReleaseFeature("channel-alerts-440", "Notificações e alertas", "Sino com alertas por canal, falhas de coleta e rascunhos a revisar; notificações Android opcionais de falhas sem novas consultas.", "check"))),
+        ReleaseSummary("0.1.439", listOf(ReleaseFeature("channels-thumbnails-439", "Miniaturas compartilhadas", "Carregamento automático com cache limitado em memória, preferência pela resolução média e miniaturas nos comentários e no Analytics.", "check"), ReleaseFeature("channels-evolution-439", "Evolução e vídeos compactos", "Gráfico recolhível, última mudança observada, cartões iguais nas duas abas e cache de vídeos atualizado em primeiro plano, respeitando intervalo e Wi-Fi.", "check"))),
+        ReleaseSummary("0.1.438", listOf(ReleaseFeature("channels-header-438", "Cabeçalho compacto de Canais", "Reúne a atualização dos totais, configurações e identificação da conta em duas linhas e substitui os filtros por abas com indicador de seleção.", "check"), ReleaseFeature("channel-queue-438", "Fila e agendamento YouTube", "Salve rascunhos por conta, revise cada envio e solicite uma publicação futura no YouTube com data e hora.", "check"))),
         ReleaseSummary("0.1.437", listOf(ReleaseFeature("ci-analytics-437", "Correção de compilação", "Corrige as quebras de linha do tutorial OAuth no Analytics e preserva as consultas automáticas.", "check"))),
         ReleaseSummary("0.1.436", listOf(ReleaseFeature("channels-ci-436", "Correção de pacote e consultas", "Restaura o workflow no ZIP, valida miniaturas automáticas e carrega comentários e Analytics de leitura automaticamente quando autorizados.", "check"))),
         ReleaseSummary("0.1.435", listOf(ReleaseFeature("channels-compact-435", "Canais mais compactos", "Compacta a visão geral, coloca inscritos, visualizações e publicações na mesma linha e automatiza miniaturas em recentes, lista e detalhes.", "check"))),

@@ -2,7 +2,8 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 p=root/'app/src/main/java/alsistemas/alstudio'
 read=lambda n:(p/(n+'.kt')).read_text()
-s,d,a,r,c,v=map(read,('StatisticsScreen','ChannelAlertsDialog','ChannelAlertsStore','ChannelAlertRules','ChannelSync','ChannelVideoSyncCoordinator'))
+s,d,a,r,c=map(read,('StatisticsScreen','ChannelAlertsDialog','ChannelAlertsStore','ChannelAlertRules','ChannelSync'))
+v=c.split('suspend fun refreshVideos(',1)[1].split('companion object { private val videoGate',1)[0]
 assert 'remember(syncTarget, chartPlatform)' in s and 'ChannelAlertsDialog(syncTarget, activeTitle' in s
 assert 'alertsSnapshot?.count' in s and 'enabled = canOpenAlerts' in s and 'onQueue = { alertsOpen = false; queueOpen = true }' in s
 assert 'ChannelPublicationQueue(app).load(t.brand, t.channel)' in a and '"${t.brand}:${t.channel}"' in a
