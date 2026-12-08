@@ -50,6 +50,7 @@ internal class ChannelSyncStore(context: Context) {
     fun clearAndPause(t: ChannelSyncTarget) = synchronized(lock) {
         save(t, settings(t).copy(minutes = 0), false)
         YouTubeMetricsStore(app).clear(t.brand)
+        runCatching { ChannelAlertsStore(app).success(t, ChannelCollectionKind.TOTALS) }
     }
     private fun schedule(): Boolean {
         val ok = runCatching {
@@ -125,10 +126,16 @@ internal class ChannelSyncCoordinator(context: Context) {
                     YouTubeCredentialStore(app).read() != key) return@exclusive false
                 history.append(t.brand, t.channel, metric)
                 history.saveIdentity(t.brand, YouTubeConnection(metric.channelId, metric.title, metric.avatarUrl))
+                runCatching { ChannelAlertsStore(app).success(t, ChannelCollectionKind.TOTALS) }
             }
             true
         } catch (e: Exception) {
-            if (active() && prefs.revision(t) == rev) prefs.markFailure(t)
+            synchronized(ChannelSyncStore.lock) {
+                if (active() && prefs.revision(t) == rev && (!background || prefs.background() == t)) {
+                    prefs.markFailure(t)
+                    runCatching { if (linked(t) && YouTubeCredentialStore(app).read() == key) ChannelAlertsStore(app).failure(t, ChannelCollectionKind.TOTALS) }
+                }
+            }
             throw e
         }
     } ?: false

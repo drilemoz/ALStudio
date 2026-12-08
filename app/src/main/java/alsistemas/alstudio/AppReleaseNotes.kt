@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.439"
-    const val VERSION_CODE = 440
+    const val VERSION_NAME = "0.1.440"
+    const val VERSION_CODE = 441
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.440", listOf(ReleaseFeature("channel-alerts-440", "Notificações e alertas", "Sino com alertas por canal, falhas de coleta e rascunhos a revisar; notificações Android opcionais de falhas sem novas consultas.", "check"))),
         ReleaseSummary("0.1.439", listOf(ReleaseFeature("channels-evolution-439", "Evolução e vídeos compactos", "Gráfico recolhível, última mudança observada, cartões iguais nas duas abas e cache de vídeos atualizado em primeiro plano, respeitando intervalo e Wi-Fi.", "check"))),
         ReleaseSummary("0.1.438", listOf(ReleaseFeature("channel-queue-438", "Fila e agendamento YouTube", "Salve rascunhos por conta, revise cada envio e solicite uma publicação futura no YouTube com data e hora.", "check"))),
         ReleaseSummary("0.1.437", listOf(ReleaseFeature("ci-analytics-437", "Correção de compilação", "Corrige as quebras de linha do tutorial OAuth no Analytics e preserva as consultas automáticas.", "check"))),

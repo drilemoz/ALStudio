@@ -1,6 +1,7 @@
 package alsistemas.alstudio
 
 import android.content.Context
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
@@ -30,12 +31,23 @@ internal class ChannelVideoSyncCoordinator(context: Context) {
             currentCoroutineContext().ensureActive()
             prefs.markVideoAttempt(t, now)
             onStarted()
-            val round = YouTubeVideosClient(YouTubeApiClient(app, network)).collect(key, t.channel) { }
-            val jobContext = currentCoroutineContext()
-            synchronized(ChannelSyncStore.lock) {
-                jobContext.ensureActive()
-                if (!linked(t) || prefs.revision(t) != rev || YouTubeCredentialStore(app).read() != key) return null
-                return history.append(t.brand, t.channel, round).lastOrNull()
+            try {
+                val round = YouTubeVideosClient(YouTubeApiClient(app, network)).collect(key, t.channel) { }
+                val jobContext = currentCoroutineContext()
+                synchronized(ChannelSyncStore.lock) {
+                    jobContext.ensureActive()
+                    if (!linked(t) || prefs.revision(t) != rev || YouTubeCredentialStore(app).read() != key) return null
+                    val saved = history.append(t.brand, t.channel, round).lastOrNull()
+                    runCatching { ChannelAlertsStore(app).success(t, ChannelCollectionKind.VIDEOS) }
+                    return saved
+                }
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                synchronized(ChannelSyncStore.lock) {
+                    runCatching { if (linked(t) && prefs.revision(t) == rev && YouTubeCredentialStore(app).read() == key) ChannelAlertsStore(app).failure(t, ChannelCollectionKind.VIDEOS) }
+                }
+                throw e
             }
         } finally { gate.unlock() }
     }

@@ -166,6 +166,22 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     val activeTitle = activeIdentity?.title ?: activeOfficial?.title ?: activeProfile?.name ?: "Perfil não cadastrado"
     val syncTime = activeOfficial?.recordedAt
     val syncTarget = youtubeProfile?.youtubeChannelId?.let { ChannelSyncTarget(brandId, it) }
+    var alertsOpen by remember(syncTarget, chartPlatform) { mutableStateOf(false) }
+    var alertsRevision by remember(syncTarget) { mutableIntStateOf(0) }
+    var alertsSnapshot by remember(syncTarget, chartPlatform) { mutableStateOf<ChannelAlertSnapshot?>(null) }
+    val canOpenAlerts = canAuthorizePublication && syncTarget != null
+    LaunchedEffect(syncTarget, chartPlatform, lifecycle, alertsRevision, queueOpen, publicationOpen, alertsOpen) {
+        val target = syncTarget ?: return@LaunchedEffect
+        if (chartPlatform != StatsPlatform.YOUTUBE) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                try { alertsSnapshot = withContext(Dispatchers.IO) { ChannelAlertsStore(context).snapshot(target) } }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { alertsSnapshot = null }
+                delay(30_000L)
+            }
+        }
+    }
     var syncRunning by remember(syncTarget) { mutableStateOf(false) }
     var syncNotice by remember(syncTarget) { mutableStateOf<String?>(null) }
     var manualSyncRequest by remember(syncTarget) { mutableIntStateOf(0) }
@@ -212,7 +228,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                                 }
                                 if (updated) {
                                     youtubeRows = withContext(Dispatchers.IO) { youtubeStore.load(target.brand, target.channel) }
-                                    identityRevision++; youtubeError = null
+                                    identityRevision++; youtubeError = null; alertsRevision++
                                 } else if (manual) syncNotice = "Coleta recente, em andamento ou indisponível. Tente depois."
                             } finally { syncRunning = false }
                         }
@@ -221,7 +237,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                         syncNotice = "Última sincronização falhou. Dados salvos preservados."
                     }
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                catch (_: Exception) { syncNotice = "Falha na sincronização. Dados salvos preservados; próxima tentativa respeita o intervalo." }
+                catch (_: Exception) { syncNotice = "Falha na sincronização. Dados salvos preservados; próxima tentativa respeita o intervalo."; alertsRevision++ }
                 delay(30_000L)
             }
         }
@@ -246,10 +262,10 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                             withContext(Dispatchers.Main) { videoSyncRunning = true; videoSyncNotice = null }
                         }
                     }
-                    if (updated != null) { cachedVideos = updated; videoSyncNotice = null }
+                    if (updated != null) { cachedVideos = updated; videoSyncNotice = null; alertsRevision++ }
                     else if (manual) videoSyncNotice = "Coleta recente, sem conexão ou chave indisponível. Confira a configuração e tente novamente."
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                catch (_: Exception) { videoSyncNotice = "Falha na coleta de vídeos. Dados salvos preservados." }
+                catch (_: Exception) { videoSyncNotice = "Falha na coleta de vídeos. Dados salvos preservados."; alertsRevision++ }
                 finally { videoSyncRunning = false }
                 delay(30_000L)
             }
@@ -303,7 +319,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                     if (chartPlatform == StatsPlatform.YOUTUBE && syncTarget != null) syncSettingsOpen = true
                     else platformDetails = chartName
                 }
-                StatsActionRow("Notificações", "Disponíveis em etapa futura", enabled = false) {}
+                StatsActionRow("Notificações e alertas", "Falhas de coleta e fila de publicações", enabled = canOpenAlerts) { alertsOpen = true }
                 HorizontalDivider()
                 Text("Histórico e armazenamento", fontWeight = FontWeight.Bold)
                 StatsActionRow("Histórico de estatísticas", "Filtrar marca, plataforma e origem", enabled = canManage) { historyName = chartPlatform.name }
@@ -331,7 +347,11 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
         } else {
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Canais", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                IconButton(onClick = {}, enabled = false) { Icon(Icons.Default.Notifications, "Notificações ainda indisponíveis") }
+                IconButton(onClick = { alertsOpen = true }, enabled = canOpenAlerts) {
+                    BadgedBox(badge = { alertsSnapshot?.count?.takeIf { it > 0 }?.let { Badge { Text(it.toString()) } } }) {
+                        Icon(Icons.Default.Notifications, "Notificações e alertas")
+                    }
+                }
                 IconButton(onClick = { channelsSettings = true }) { Icon(Icons.Default.Settings, "Configurações de canais") }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -610,6 +630,10 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     }
     if (publicationOpen && publicationChannel != null && canAuthorizePublication) key(brandId, publicationChannel) {
         YouTubeUploadAuthorizationDialog(publicationChannel, activeTitle, canAuthorizePublication, queueAccount = brandId) { publicationOpen = false }
+    }
+    if (alertsOpen && syncTarget != null && canOpenAlerts) key(syncTarget) {
+        ChannelAlertsDialog(syncTarget, activeTitle, alertsSnapshot, onChanged = { alertsRevision++ },
+            onQueue = { alertsOpen = false; queueOpen = true }, onDismiss = { alertsOpen = false })
     }
     if (queueOpen && publicationChannel != null && canAuthorizePublication) key(brandId, publicationChannel) {
         ChannelPublicationQueueDialog(brandId, publicationChannel, activeTitle) { queueOpen = false }
