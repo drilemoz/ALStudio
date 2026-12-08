@@ -22,5 +22,10 @@ fun main() {
     check(url.startsWith("https://www.googleapis.com/youtube/v3/channels?"))
     check(url.contains("forHandle=%40example") && !url.contains("key="))
     check(runCatching { YouTubeApiRules.requestUrl(YouTubeChannelFilter("key", valid)) }.isFailure)
-    println("OK: 18 verificações de identificador, chave e URL")
+    check(YouTubeApiRules.channel("https://youtube.com/@example?si=abc")?.value == "@example")
+    check(YouTubeApiRules.profileUrl("https://youtube.com/@example?si=abc#top") == "https://youtube.com/@example")
+    check(YouTubeApiRules.channel("https://youtube.com/@example?key=secret") == null)
+    check(YouTubeApiRules.channel("https://youtube.com/watch?v=abc&si=xyz") == null)
+    check(YouTubeApiRules.channel("https://user:pass@youtube.com/@example?si=x") == null)
+    println("OK: 23 verificações de identificador, chave e URL")
 }

@@ -80,6 +80,23 @@ internal class StatisticsStore(context: Context) {
         return writeBrands(brands.map { if (it.id == brandId) it.copy(profiles = it.profiles + (clean.platform to clean)) else it })
     }
 
+    // Explicit confirmation of a channel returned by the official test; atomic brand update.
+    @Synchronized
+    fun registerVerifiedYouTube(brandId: String, expected: StatsProfile?, connection: YouTubeConnection, url: String): List<StatsBrand> {
+        require(YouTubeApiRules.channel(connection.id)?.parameter == "id")
+        val brands = loadBrands()
+        val brand = brands.first { it.id == brandId }
+        require(brand.profiles[StatsPlatform.YOUTUBE] == expected) { "Perfil alterado. Teste novamente." }
+        require(expected?.youtubeChannelId == null || expected.youtubeChannelId == connection.id) { "Canal diferente do vínculo anterior." }
+        val canonical = expected?.url ?: YouTubeApiRules.profileUrl(url)
+        require(YouTubeApiRules.channel(canonical) != null) { "Link inválido." }
+        if (expected != null) require(YouTubeApiRules.channel(expected.url) == YouTubeApiRules.channel(url) || YouTubeApiRules.channel(expected.url)?.value == connection.id) { "Teste o perfil já cadastrado para preservar o histórico." }
+        require(brands.none { it.id != brandId && it.profiles[StatsPlatform.YOUTUBE]?.let { it.youtubeChannelId == connection.id || it.url == canonical || YouTubeApiRules.channel(it.url)?.value == connection.id } == true }) { "Canal já cadastrado em outra marca." }
+        require(expected != null || load().none { it.brandId == brandId && it.platform == StatsPlatform.YOUTUBE }) { "Confirme primeiro o perfil dos registros manuais existentes." }
+        val profile = StatsProfile(StatsPlatform.YOUTUBE, expected?.name ?: connection.title.take(100), canonical, connection.id)
+        return writeBrands(brands.map { if (it.id == brandId) it.copy(profiles = it.profiles + (StatsPlatform.YOUTUBE to profile)) else it })
+    }
+
     // User explicitly confirms the resolved channel ID. Preserve the original public URL.
     fun bindYouTube(brandId: String, expected: StatsProfile, channelId: String): List<StatsBrand> {
         require(YouTubeApiRules.channel(channelId)?.parameter == "id")

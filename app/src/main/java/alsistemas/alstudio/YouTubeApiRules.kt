@@ -12,8 +12,9 @@ internal object YouTubeApiRules {
         val raw = value.trim()
         if (raw.matches(Regex("UC[A-Za-z0-9_-]{22}"))) return YouTubeChannelFilter("id", raw)
         if (raw.startsWith('@') && raw.length in 2..101 && raw.drop(1).all { it.isLetterOrDigit() || it in "._-" }) return YouTubeChannelFilter("forHandle", raw)
-        if (!StatsProfileRules.validUrl(StatsPlatform.YOUTUBE, raw)) return null
-        val uri = URI(raw)
+        val clean = cleanSharedUrl(raw) ?: return null
+        if (!StatsProfileRules.validUrl(StatsPlatform.YOUTUBE, clean)) return null
+        val uri = URI(clean)
         if (uri.host.lowercase() !in setOf("youtube.com", "www.youtube.com", "m.youtube.com")) return null
         val parts = uri.path.trim('/').split('/')
         return when {
@@ -23,13 +24,21 @@ internal object YouTubeApiRules {
             else -> null
         }
     }
+    private fun cleanSharedUrl(value: String): String? = runCatching {
+        val uri = URI(value)
+        require(uri.scheme.equals("https", true) && uri.userInfo == null && uri.port == -1)
+        require(uri.host?.lowercase() in setOf("youtube.com", "www.youtube.com", "m.youtube.com"))
+        // Only discard known tracking parameters, never arbitrary query content.
+        require(uri.rawQuery == null || uri.rawQuery.split('&').all { it.substringBefore('=') in setOf("si", "feature", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term") })
+        value.substringBefore('#').substringBefore('?')
+    }.getOrNull()
     fun profileUrl(value: String): String {
         val raw = value.trim()
         val filter = channel(raw) ?: return raw
         return when {
             raw.startsWith('@') -> "https://www.youtube.com/${filter.value}"
             raw == filter.value && filter.parameter == "id" -> "https://www.youtube.com/channel/${filter.value}"
-            else -> raw
+            else -> cleanSharedUrl(raw) ?: raw
         }
     }
     fun requestUrl(filter: YouTubeChannelFilter, metrics: Boolean = false): String {

@@ -95,9 +95,9 @@ import androidx.compose.ui.window.DialogProperties
     StatsCompactDialog("Conexões de APIs", onDismiss) {
         StatsActionRow("Identificação do aplicativo", "Pacote, SHA-1 e SHA-256") { showIdentity = true }
         HorizontalDivider()
-        StatsActionRow("YouTube Data API", "Estatísticas públicas", onClick = openYouTube)
+        StatsActionRow("YouTube Data API", "Chave API • inscritos, views e vídeos", onClick = openYouTube)
         HorizontalDivider()
-        StatsActionRow("YouTube Analytics", if (youtubeBound) "Autorizar conta Google" else "Vincule o canal primeiro", enabled = youtubeBound, onClick = openAnalytics)
+        StatsActionRow("YouTube Analytics", if (youtubeBound) "OAuth • tempo assistido e retenção" else "Confirme o canal pela API primeiro", enabled = youtubeBound, onClick = openAnalytics)
         HorizontalDivider()
         StatsActionRow("Facebook", "Meta Graph API", onClick = openFacebook)
         HorizontalDivider()

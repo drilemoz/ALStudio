@@ -20,12 +20,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
 
-@Composable internal fun StatisticsApiSettings(profile: StatsProfile?, onDismiss: () -> Unit, openGuide: () -> Unit, openProfile: () -> Unit) {
+@Composable internal fun StatisticsApiSettings(profile: StatsProfile?, onDismiss: () -> Unit, openGuide: () -> Unit, openProfile: () -> Unit, onBind: suspend (YouTubeConnection, String) -> Unit) {
     val context = LocalContext.current
     val store = remember(context) { YouTubeCredentialStore(context) }
     val client = remember(context) { YouTubeApiClient(context) }
     val scope = rememberCoroutineScope()
     var saved by remember { mutableStateOf(false) }
+    var editingKey by remember { mutableStateOf(false) }
     var loaded by remember { mutableStateOf(false) }
     var key by remember { mutableStateOf("") } // Never rememberSaveable for secrets.
     var channel by remember(profile?.url, profile?.youtubeChannelId) { mutableStateOf(profile?.youtubeChannelId ?: profile?.url.orEmpty()) }
@@ -54,6 +55,7 @@ import kotlinx.coroutines.CancellationException
         scope.launch {
             try { block() }
             catch (e: CancellationException) { throw e }
+            catch (e: IllegalArgumentException) { failed = true; message = e.message ?: "Confira os dados informados." }
             catch (e: IllegalStateException) { failed = true; message = e.message ?: "Falha na operação." }
             catch (_: Exception) { failed = true; message = "Não foi possível concluir a operação." }
             finally { busy = false }
@@ -65,13 +67,22 @@ import kotlinx.coroutines.CancellationException
         Text("Restrinja a chave à YouTube Data API v3. Confira se a restrição Android é aceita no teste.", style = MaterialTheme.typography.bodySmall)
         StatsCopyValue("Pacote Android", context.packageName)
         fingerprint?.let { StatsCopyValue("SHA-1", it.chunked(2).joinToString(":")) } ?: Text("SHA-1 indisponível")
-        Text("O teste confirma apenas a identidade pública do canal. Não grava métricas nem altera o perfil; não usa Gemini.", style = MaterialTheme.typography.bodySmall)
+        Text("O teste confirma apenas a identidade pública do canal. Não grava métricas; o vínculo requer confirmação separada. Não usa Gemini.", style = MaterialTheme.typography.bodySmall)
     }) {
-        Text(if (!loaded) "Verificando armazenamento…" else if (saved) "Chave armazenada neste aparelho" else "Nenhuma chave cadastrada", style = MaterialTheme.typography.bodySmall)
+        Text(if (!loaded) "Verificando armazenamento…" else if (saved) "Chave armazenada • teste para verificar" else "Nenhuma chave cadastrada", fontWeight = FontWeight.SemiBold)
+        if (saved && !editingKey) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { editingKey = true; result = null; message = null }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Reconfigurar") }
+                TextButton(onClick = { removeConfirm = true }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Remover chave") }
+            }
+        }
+        if (!saved || editingKey) {
         StatsPasteField(key, { if (it.length <= 200) { key = it; result = null; message = null } }, if (saved) "Nova chave (opcional)" else "Chave API do YouTube", enabled = loaded && !busy, secret = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { open("https://console.cloud.google.com/apis/library/youtube.googleapis.com") }, modifier = Modifier.weight(1f), enabled = !busy, contentPadding = PaddingValues(horizontal = 8.dp)) { Text("Ativar API") }
             OutlinedButton(onClick = { open("https://console.cloud.google.com/apis/credentials") }, modifier = Modifier.weight(1f), enabled = !busy, contentPadding = PaddingValues(horizontal = 8.dp)) { Text("Criar chave") }
+        }
+            if (saved) TextButton(onClick = { editingKey = false; key = ""; result = null; message = null }, enabled = !busy) { Text("Cancelar troca") }
         }
         StatsPasteField(channel, { if (it.length <= 500) { channel = it; result = null; message = null } }, "@canal, ID ou link", enabled = !busy, isError = channel.isNotBlank() && filter == null)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -83,21 +94,33 @@ import kotlinx.coroutines.CancellationException
                     message = "Conexão bem-sucedida. Confira se este é o seu canal."
                 }
             }, enabled = loaded && !busy && filter != null && (keyValid || (key.isBlank() && saved)), modifier = Modifier.weight(1f)) { Text("Testar") }
-            Button(onClick = { val typed = key; action { withContext(Dispatchers.IO) { store.save(typed) }; key = ""; saved = true; message = "Chave salva. Teste a conexão para conferir." } }, enabled = loaded && !busy && keyValid, modifier = Modifier.weight(1f)) { Text("Salvar") }
+            if (!saved || editingKey) Button(onClick = {
+                val typed = key; val tested = result
+                action { withContext(Dispatchers.IO) { store.save(typed) }; key = ""; saved = true; editingKey = false; result = tested; message = if (tested != null) "Chave salva e canal verificado." else "Chave salva. Teste a conexão para conferir." }
+            }, enabled = loaded && !busy && keyValid, modifier = Modifier.weight(1f)) { Text("Salvar") }
         }
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-        result?.let { Text("${it.title}\nID: ${it.id}", fontWeight = FontWeight.SemiBold) }
+        result?.let { connection ->
+            OutlinedCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(connection.title, fontWeight = FontWeight.SemiBold)
+                    StatsCopyValue("ID do canal", connection.id)
+                    if (saved && key.isBlank() && profile?.youtubeChannelId == null) Button(onClick = {
+                        action { onBind(connection, YouTubeApiRules.profileUrl(channel)); message = "Canal vinculado." }
+                    }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Vincular canal confirmado") }
+                }
+            }
+        }
         message?.let { Text(it, color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface) }
-        if (saved) TextButton(onClick = { removeConfirm = true }, enabled = !busy) { Text("Remover chave") }
         StatsActionRow("Identificação do aplicativo", "Copiar pacote, SHA-1 e SHA-256", enabled = !busy) { showIdentity = true }
         StatsActionRow(if (profile == null) "Cadastrar canal" else "Editar canal", "Vínculo com a marca", enabled = !busy, onClick = openProfile)
         HorizontalDivider()
         StatsHelpFooter { tutorial = !tutorial }
         if (tutorial) {
-            Text("1. Crie ou selecione um projeto Google Cloud.\n2. Ative a YouTube Data API v3.\n3. Crie uma chave e restrinja ao serviço.\n4. Cole a chave e o canal, teste e salve.\n5. Cadastre o canal na marca e confirme a primeira coleta.", style = MaterialTheme.typography.bodySmall)
+            Text("1. Crie ou selecione um projeto Google Cloud.\n2. Ative a YouTube Data API v3.\n3. Crie uma chave e restrinja ao serviço.\n4. Cole a chave e o canal, teste e salve.\n5. Com a chave salva e o teste confirmado, toque em Vincular canal confirmado. Atualize as métricas no painel.", style = MaterialTheme.typography.bodySmall)
             TextButton(onClick = openGuide, enabled = !busy) { Text("Tutorial completo") }
         }
     }
     if (showIdentity) AppIdentityDialog { showIdentity = false }
-    if (removeConfirm) AlertDialog(onDismissRequest = { removeConfirm = false }, title = { Text("Remover chave YouTube?") }, text = { Text("Remove a credencial local, sem apagar perfis nem históricos.") }, confirmButton = { TextButton(onClick = { removeConfirm = false; action { withContext(Dispatchers.IO) { store.remove() }; saved = false; key = ""; message = "Chave removida." } }) { Text("Remover") } }, dismissButton = { TextButton(onClick = { removeConfirm = false }) { Text("Cancelar") } })
+    if (removeConfirm) AlertDialog(onDismissRequest = { removeConfirm = false }, title = { Text("Remover chave YouTube?") }, text = { Text("Remove a credencial local, sem apagar perfis nem históricos.") }, confirmButton = { TextButton(onClick = { removeConfirm = false; action { withContext(Dispatchers.IO) { store.remove() }; saved = false; editingKey = false; key = ""; message = "Chave removida." } }) { Text("Remover") } }, dismissButton = { TextButton(onClick = { removeConfirm = false }) { Text("Cancelar") } })
 }

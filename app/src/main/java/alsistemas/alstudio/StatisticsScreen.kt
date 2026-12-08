@@ -265,7 +265,11 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
         openGemini = { apiSettings = false; openGemini() },
         openGuide = { apiSettings = false; tutorial = true }, youtubeBound = youtubeProfile?.youtubeChannelId != null)
     if (youtubeSettings) StatisticsApiSettings(youtubeProfile, onDismiss = { youtubeSettings = false },
-        openGuide = { youtubeSettings = false; tutorial = true }, openProfile = { youtubeSettings = false; openPlatformProfile(StatsPlatform.YOUTUBE) })
+        openGuide = { youtubeSettings = false; tutorial = true }, openProfile = { youtubeSettings = false; openPlatformProfile(StatsPlatform.YOUTUBE) }, onBind = { connection, url ->
+            val selectedBrand = brand ?: error("Selecione uma marca.")
+            brands = withContext(Dispatchers.IO) { store.registerVerifiedYouTube(selectedBrand.id, youtubeProfile, connection, url) }
+            youtubeSettings = false; platformDetails = StatsPlatform.YOUTUBE.name
+        })
     if (updateChooser) StatsCompactDialog("Atualizar estatísticas", { updateChooser = false }) {
         StatsActionRow("YouTube", if (youtubeProfile == null) "Cadastrar canal" else "Consultar API oficial") {
             updateChooser = false; if (youtubeProfile == null) openPlatformProfile(StatsPlatform.YOUTUBE) else youtubeDialog = true
@@ -305,9 +309,9 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                     Text("API oficial • ${statsDate(m.recordedAt)}", style = MaterialTheme.typography.labelSmall)
                     Text("${statsNumber(m.subscribers)} inscritos • ${statsNumber(m.views)} visualizações • ${statsNumber(m.videos)} vídeos")
                 }
-                StatsActionRow(if (profile == null) "Cadastrar canal" else "Atualizar pela API") { platformDetails = null; if (profile == null) openPlatformProfile(platform) else youtubeDialog = true }
-                StatsActionRow("Vídeos do YouTube", enabled = youtubeProfile?.youtubeChannelId != null) { platformDetails = null; videosDialog = true }
-                StatsActionRow("YouTube Analytics", "Dados privados", enabled = youtubeProfile?.youtubeChannelId != null) { platformDetails = null; analyticsDialog = true }
+                StatsActionRow(if (profile == null) "Cadastrar canal" else "Atualizar números públicos", if (profile == null) "Configurar a conta" else "Inscritos, visualizações e vídeos") { platformDetails = null; if (profile == null) openPlatformProfile(platform) else youtubeDialog = true }
+                StatsActionRow("Vídeos do YouTube", "Lista e métricas por publicação", enabled = youtubeProfile?.youtubeChannelId != null) { platformDetails = null; videosDialog = true }
+                StatsActionRow("YouTube Analytics", if (youtubeProfile?.youtubeChannelId == null) "Confirme o canal pela API primeiro" else "Tempo assistido, retenção e inscritos por dia", enabled = youtubeProfile?.youtubeChannelId != null) { platformDetails = null; analyticsDialog = true }
                 if (latestYouTube != null) StatsActionRow("Apagar histórico oficial") { platformDetails = null; clearYouTube = true }
             } else if (platform == StatsPlatform.FACEBOOK) StatsActionRow("Facebook Insights", "Meta Graph API") { platformDetails = null; openFacebookApi() }
             if (platform == StatsPlatform.TIKTOK) StatsActionRow("TikTok Display API", "Perfil e vídeos públicos") { platformDetails = null; openTikTokApi() }
@@ -318,7 +322,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             StatsActionRow("Registrar dados manuais") { platformDetails = null; error = null; selectedName = platform.name }
             StatsActionRow("Histórico de estatísticas") { platformDetails = null; historyName = platform.name }
             StatsActionRow("Ver gráfico", "Selecionar no painel") { platformDetails = null; chartName = platform.name }
-            StatsActionRow("Configurar ${platform.label}") { platformDetails = null; platformSettings = platform.name }
+            StatsActionRow("Configurar ${platform.label}", "Credenciais e perfil") { platformDetails = null; platformSettings = platform.name }
         }
     }
     if (tutorial) StatisticsApiGuide(onDismiss = { tutorial = false }, openGemini = { tutorial = false; openGemini() })

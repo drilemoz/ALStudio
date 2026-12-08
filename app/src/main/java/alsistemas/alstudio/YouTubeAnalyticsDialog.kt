@@ -31,6 +31,7 @@ import kotlinx.coroutines.withContext
     val client = remember(context) { Identity.getAuthorizationClient(context) }
     var period by remember { mutableIntStateOf(28) }
     var busy by remember { mutableStateOf(false) }
+    var showSetup by remember { mutableStateOf(false) }
     var showIdentity by remember { mutableStateOf(false) }
     var active by remember { mutableStateOf(true) }
     var report by remember { mutableStateOf<YouTubeAnalyticsClient.Report?>(null) }
@@ -53,16 +54,17 @@ import kotlinx.coroutines.withContext
         }
     }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        if (result.resultCode != Activity.RESULT_OK) fail("Autorização cancelada.")
+        if (result.resultCode != Activity.RESULT_OK) fail("Autorização não concluída. Se o Google mostrou 403 access_denied, adicione sua conta em Público → Usuários de teste.")
         else try { collect(client.getAuthorizationResultFromIntent(result.data)) }
-        catch (_: Exception) { fail("Não foi possível concluir a autorização Google.") }
+        catch (_: Exception) { fail("Não foi possível concluir a autorização Google. Confira usuários de teste, conta e permissões.") }
     }
     fun open(url: String) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
-    AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, title = { Text("YouTube Analytics") }, text = {
-        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 500.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item {
-                Text("Dados privados do canal vinculado. Autorize a conta proprietária no Google. Apenas leitura; sem enviar dados ao Gemini ou guardar tokens.")
-                Text("Canal: $channelId", style = MaterialTheme.typography.bodySmall)
+    StatsCompactDialog("YouTube Analytics", onDismiss, busy, help = {
+        Text("Relatórios privados por dia: visualizações, minutos assistidos, duração e percentual médio, inscritos ganhos e perdidos. Requer OAuth da conta proprietária, não a chave pública. Somente leitura; nenhum token persistido ou dado enviado ao Gemini.")
+        StatsCopyValue("ID do canal", channelId)
+    }) {
+                Text("Estatísticas privadas • por período", style = MaterialTheme.typography.titleSmall)
+                Text(if (report != null) "Consulta autorizada nesta sessão" else "Autorize a conta proprietária do canal", style = MaterialTheme.typography.bodySmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(7, 28, 90).forEach { n -> FilterChip(selected = period == n, onClick = { period = n; report = null; message = null }, label = { Text("$n dias") }, enabled = !busy) }
                 }
@@ -80,34 +82,40 @@ import kotlinx.coroutines.withContext
                                     catch (_: Exception) { fail("Não foi possível abrir a autorização.") }
                                 } else collect(result)
                             }
-                        }.addOnFailureListener { fail("Autorização indisponível. Confira o Google Play Services e o cliente OAuth Android.") }
+                        }.addOnFailureListener { fail("Autorização indisponível. Confira usuários de teste, Google Play Services, pacote e SHA-1 do cliente OAuth Android.") }
                     } catch (_: Exception) { fail("Autorização indisponível neste aparelho.") }
                 }, enabled = !busy && activity != null, modifier = Modifier.fillMaxWidth()) { Text("Autorizar e consultar") }
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                message?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error)
+                    OutlinedButton(onClick = { open("https://console.cloud.google.com/auth/audience") }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Ver usuários de teste") }
+                }
                 report?.let { r ->
                     Text("Período solicitado: ${r.start} a ${r.end} (Pacífico).")
                     Text("Dias retornados: ${r.rows.size}. Último dia disponível: ${r.rows.firstOrNull()?.date ?: "—"}.")
                     if (r.rows.isEmpty()) Text("Nenhum dado disponível; não equivale a zero.")
                     Text("O relatório pode ter atraso ou dias ausentes.", style = MaterialTheme.typography.bodySmall)
                 }
-            }
-            items(report?.rows.orEmpty(), key = { it.date.toString() }) { day ->
+            report?.rows.orEmpty().forEach { day ->
                 HorizontalDivider()
                 Text(day.date.toString(), style = MaterialTheme.typography.titleSmall)
                 Text("Views: ${statsNumber(day.views)} • Minutos assistidos: ${statsNumber(day.minutes)}")
                 Text("Duração média: ${statsNumber(day.averageSeconds)} s • Percentual médio: ${day.percentage?.let { String.format(java.util.Locale("pt", "BR"), "%.1f%%", it) } ?: "—"}")
                 Text("Inscritos ganhos: ${statsNumber(day.gained)} • Perdidos: ${statsNumber(day.lost)}")
             }
-            item {
-                HorizontalDivider()
-                Text("Configuração: habilite YouTube Analytics API no projeto Google Cloud, configure a tela de consentimento e crie um cliente OAuth Android com pacote e SHA-1 exibidos em Conexões de APIs. Se o app estiver em teste, adicione sua conta como usuário de teste.")
-                OutlinedButton(onClick = { open("https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com") }, enabled = !busy) { Text("Ativar Analytics API") }
+            HorizontalDivider()
+            StatsHelpFooter("Configurar autorização / resolver erros") { showSetup = !showSetup }
+            if (showSetup) {
+                Text("1. No mesmo projeto, ative YouTube Analytics API e YouTube Data API.\n2. Configure o Google Auth Platform, público Externo.\n3. Em Público, adicione o Gmail proprietário como usuário de teste.\n4. Crie um cliente OAuth Android com o pacote e SHA-1 da instalação.\n5. Em Acesso a dados, confira os escopos youtube.readonly e yt-analytics.readonly.\n6. Volte e autorize a conta proprietária.", style = MaterialTheme.typography.bodySmall)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { open("https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com") }, enabled = !busy, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp)) { Text("Ativar API") }
+                    OutlinedButton(onClick = { open("https://console.cloud.google.com/auth/clients") }, enabled = !busy, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp)) { Text("Cliente OAuth") }
+                }
+                StatsActionRow("Usuários de teste", "Público • resolver 403 access_denied", enabled = !busy) { open("https://console.cloud.google.com/auth/audience") }
+                StatsActionRow("Acesso a dados", "Permissões somente leitura", enabled = !busy) { open("https://console.cloud.google.com/auth/scopes") }
                 StatsActionRow("Identificação do aplicativo", "Copiar pacote, SHA-1 e SHA-256", enabled = !busy) { showIdentity = true }
-                OutlinedButton(onClick = { open("https://console.cloud.google.com/auth/clients") }, enabled = !busy) { Text("Criar cliente OAuth Android") }
-                TextButton(onClick = { open("https://myaccount.google.com/connections") }, enabled = !busy) { Text("Gerenciar ou revogar acesso Google") }
+                StatsActionRow("Gerenciar ou revogar acesso Google", enabled = !busy) { open("https://myaccount.google.com/connections") }
             }
-        }
-    }, confirmButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Fechar") } })
+    }
     if (showIdentity) AppIdentityDialog { showIdentity = false }
 }

@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
         platform == StatsPlatform.FACEBOOK && url.trim().matches(Regex("[0-9]{1,30}")) -> "https://www.facebook.com/profile.php?id=${url.trim()}"
         else -> url
     }
-    val valid = StatsProfileRules.validUrl(platform, normalizedUrl) && (platform != StatsPlatform.TIKTOK || TikTokDisplayRules.username(normalizedUrl) != null || normalizedUrl == old?.url)
+    val valid = StatsProfileRules.validUrl(platform, normalizedUrl) && (platform != StatsPlatform.YOUTUBE || YouTubeApiRules.channel(normalizedUrl) != null || normalizedUrl == old?.url) && (platform != StatsPlatform.TIKTOK || TikTokDisplayRules.username(normalizedUrl) != null || normalizedUrl == old?.url)
     val locked = old != null && (hasHistory || old.youtubeChannelId != null)
     StatsCompactDialog("Perfil • ${platform.label}", onDismiss, busy, help = {
         Text(if (platform == StatsPlatform.YOUTUBE) "Informe @canal, ID UC ou endereço público do seu canal." else if (platform == StatsPlatform.FACEBOOK) "Informe o ID numérico da Página ou o link público. O ID gera um endereço canônico para identificar o perfil, sem precisar copiar um link." else "Copie o endereço público do perfil, sem parâmetros de rastreamento ou fragmentos.")

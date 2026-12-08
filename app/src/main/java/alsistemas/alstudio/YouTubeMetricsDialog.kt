@@ -25,7 +25,11 @@ import kotlinx.coroutines.withContext
     var result by remember { mutableStateOf<YouTubeMetrics?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var hasKey by remember { mutableStateOf(false) }
-    LaunchedEffect(credentials) { hasKey = withContext(Dispatchers.IO) { credentials.hasKey() } }
+    LaunchedEffect(credentials) {
+        try { hasKey = withContext(Dispatchers.IO) { credentials.hasKey() } }
+        catch (e: CancellationException) { throw e }
+        catch (_: Exception) { error = "Não foi possível acessar a chave salva." }
+    }
     fun action(block: suspend () -> Unit) {
         if (busy) return
         busy = true; error = null
@@ -38,11 +42,15 @@ import kotlinx.coroutines.withContext
             finally { busy = false }
         }
     }
-    AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, title = { Text("Atualizar YouTube") }, text = {
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    StatsCompactDialog("Atualizar YouTube", onDismiss, busy, help = {
+        Text("Consulta pública pela YouTube Data API v3, sem Gemini. Histórico temporário de até 30 dias; o horário é o da consulta, não da atualização dos servidores. Inscritos públicos podem ser arredondados ou indisponíveis. A primeira coleta confirma o canal.")
+    }, footer = {
+        TextButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Fechar") }
+        Button(onClick = { val m = result ?: return@Button; action { onSave(m) } }, enabled = !busy && result != null, modifier = Modifier.weight(1f)) { Text("Confirmar e salvar") }
+    }) {
             Text(profile.name, fontWeight = FontWeight.Bold)
             Text(profile.youtubeChannelId ?: profile.url, style = MaterialTheme.typography.bodySmall)
-            Text("Fonte: YouTube Data API v3. Uma consulta explícita, sem Gemini. Confira o canal retornado antes de salvar.")
+            Text("Inscritos • visualizações • vídeos públicos", style = MaterialTheme.typography.bodySmall)
             if (filter == null) Text("Link não suportado pela Data API. Use um endereço /@canal, /channel/UC… ou /user/ válido.", color = MaterialTheme.colorScheme.error)
             if (!hasKey) OutlinedButton(onClick = onSettings, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Configurar chave YouTube") }
             Button(onClick = {
@@ -59,9 +67,6 @@ import kotlinx.coroutines.withContext
                 Text("Consulta: ${statsDate(m.recordedAt)} • — significa indisponível.", style = MaterialTheme.typography.bodySmall)
                 Text(if (profile.youtubeChannelId == null) "Ao salvar, você confirma a identidade do canal e vincula seu ID estável à marca. Os registros manuais anteriores permanecem separados." else "A coleta será adicionada ao histórico oficial deste canal.")
             }
-            Text("Histórico público temporário: até 30 dias, sem OAuth. O horário é o da consulta, não o da atualização dos servidores do YouTube.", style = MaterialTheme.typography.bodySmall)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        }
-    }, confirmButton = { TextButton(onClick = { val m = result ?: return@TextButton; action { onSave(m) } }, enabled = !busy && result != null) { Text("Confirmar e salvar") } },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Fechar") } })
+    }
 }
