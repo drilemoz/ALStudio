@@ -2,7 +2,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 from tempfile import TemporaryDirectory
-from verify_native_apks import verify, ABIS, LIBS
+from verify_native_apks import verify, ABIS, LIBS, POCKET_ABIS, POCKET_LIB
 root=Path(__file__).resolve().parents[1]
 base=root/'app/src/main/java/alsistemas/alstudio'
 manifest=ET.parse(root/'app/src/main/AndroidManifest.xml').getroot(); ns='{http://schemas.android.com/apk/res/android}'
@@ -25,6 +25,7 @@ with TemporaryDirectory() as tmp:
     with ZipFile(path,'w') as z:
         for abi in ABIS:
             for lib in LIBS: z.writestr(f'lib/{abi}/{lib}',b'')
+            if abi in POCKET_ABIS: z.writestr(f'lib/{abi}/{POCKET_LIB}',b'')
         for name in ('SOURCE.txt','LGPL-2.1.txt','LICENSE.md'): z.writestr(f'assets/licenses/chromaprint/{name}',b'')
     verify(path,ABIS)
     with ZipFile(path,'w') as z: z.writestr('lib/arm64-v8a/libchromaprint.so',b'')

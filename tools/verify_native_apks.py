@@ -4,6 +4,8 @@ from zipfile import ZipFile
 
 ABIS = ("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
 NAMES = dict(zip(ABIS, ("arm32", "arm64", "x86", "x86_64")))
+POCKET_ABIS = frozenset(("arm64-v8a", "x86_64"))
+POCKET_LIB = "libsherpa-onnx-jni.so"
 LIBS = ("libchromaprint.so", "libalstudio_fingerprint.so", "libc++_shared.so")
 
 def verify(path, required, only=None):
@@ -17,8 +19,8 @@ def verify(path, required, only=None):
         for lib in LIBS:
             if f'lib/{abi}/{lib}' not in names:
                 raise ValueError(f"{path.name}: biblioteca {lib} ausente em {abi}")
-    for abi in actual & {"arm64-v8a", "x86_64"}:
-        if f"lib/{abi}/libsherpa-onnx-jni.so" not in names:
+    for abi in actual & POCKET_ABIS:
+        if f"lib/{abi}/{POCKET_LIB}" not in names:
             raise ValueError(f"{path.name}: motor Pocket TTS ausente em {abi}")
     for name in ('SOURCE.txt','LGPL-2.1.txt','LICENSE.md'):
         if f'assets/licenses/chromaprint/{name}' not in names:

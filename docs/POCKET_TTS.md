@@ -1,3 +1,11 @@
+# Atualização 0.1.451
+
+Selecione uma voz Pocket cadastrada e um modelo instalado, escreva um texto de teste no idioma do modelo, clique em Gerar teste offline e Ouvir teste. O WAV de diagnóstico é descartado ao fechar ou trocar voz/modelo e não entra na timeline. Confira tempo, pronúncia e timbre antes de gerar a fala definitiva. Português ainda não validado; o pacote INT4 português https://huggingface.co/prasadvittaldev/pocket-tts-portuguese-onnx-int4 usa outro runtime, e o pacote Sherpa comunitário https://huggingface.co/Duf-1/pocket-tts-sherpa-onnx lista apenas EN/FR/DE/ES. Não renomeie os pesos para simular compatibilidade.
+
+# Atualização 0.1.450
+
+Use o botão Baixar modelo inglês (~198 MB) na janela Clonar voz, confirme e aguarde a instalação; o download pode ser cancelado, e não é necessário descompactar. Desligue a internet para gerar uma fala curta em inglês. O modelo anterior é preservado em caso de falha anterior à troca. Importação de pasta continua disponível. O download fixado no commit `4145e1e8ec6c81dc73a28641c6ab031ab57ea5b3` vem de https://huggingface.co/csukuangfj2/sherpa-onnx-pocket-tts-int8-2026-01-26 ; hashes dos ONNX publicados nas respectivas páginas dos arquivos. Os JSON são obtidos da revisão fixa e verificados estruturalmente. Não há upload de referências. Não há suporte português confirmado neste runtime; veja https://github.com/k2-fsa/sherpa-onnx/issues/3755 sobre condicionamento BOS e estados KV. O pacote comunitário https://huggingface.co/Duf-1/pocket-tts-sherpa-onnx ainda não disponibiliza português. Não misture formatos de runtime. Testes de dispositivo e download pendentes.
+
 # Pocket TTS — ALStudio 0.1.449 (experimental)
 
 Build local: `bash tools/prepare_pocket_tts.sh` antes do Gradle. O workflow Gerar APK também executa o script e verifica SHA-256 oficial do AAR Sherpa 2.0.1. Nenhum peso está no código-fonte ou APK.

@@ -17,6 +17,7 @@ import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
 
 /** Catálogo global e síntese local ou no servidor, conforme o perfil selecionado. */
@@ -43,16 +44,28 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
     var message by remember { mutableStateOf("") }
     var deleteTarget by remember { mutableStateOf<VoiceCloneProfile?>(null) }
     var localInstalled by remember { mutableStateOf(PocketVoiceLocal.installed(context)) }
+    var modelLabel by remember { mutableStateOf(PocketVoiceLocal.modelLabel(context)) }
+    var downloadJob by remember { mutableStateOf<Job?>(null) }
+    var confirmDownload by remember { mutableStateOf(false) }
+    var testText by remember { mutableStateOf("Olá, este é um teste de voz offline.") }
+    var previewFile by remember { mutableStateOf<java.io.File?>(null) }
+    val preview = remember { PocketVoicePreview() }
+    DisposableEffect(preview) { onDispose { preview.close() } }
+    LaunchedEffect(selectedId, modelLabel) {
+        preview.clear()
+        previewFile = null
+    }
     val modelPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null && !working) scope.launch {
             working = true
+            preview.clear(); previewFile = null
             message = "Importando modelo local…"
             try {
                 PocketVoiceLocal.install(context, uri)
                 message = "Arquivos do modelo instalados. Compatibilidade será testada na geração."
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) { message = e.message ?: "Falha ao importar modelo." }
-            finally { localInstalled = PocketVoiceLocal.installed(context); working = false }
+            finally { localInstalled = PocketVoiceLocal.installed(context); modelLabel = PocketVoiceLocal.modelLabel(context); working = false }
         }
     }
     val referencePicker = rememberDeviceAudioPicker(wavOnly = true) { uri ->
@@ -69,6 +82,28 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
             finally { working = false }
         }
     }
+    if (confirmDownload) AlertDialog(onDismissRequest = { confirmDownload = false },
+        title = { Text("Instalar modelo de teste em inglês?") },
+        text = { Text("Download gratuito de aproximadamente 198 MB. Use Wi-Fi. Substitui o modelo local somente após a instalação completa. Nenhuma voz ou texto é enviado; depois funciona offline. Português ainda não validado.") },
+        confirmButton = { TextButton(onClick = {
+            confirmDownload = false
+            working = true
+            preview.clear(); previewFile = null
+            message = "Preparando download…"
+            downloadJob = scope.launch {
+                try {
+                    PocketVoiceLocal.downloadOfficial(context) { status -> withContext(Dispatchers.Main) { message = status } }
+                    message = "Modelo inglês instalado. Faça o teste offline."
+                } catch (e: CancellationException) { message = "Download cancelado."; throw e }
+                catch (e: Exception) { message = e.message ?: "Falha ao baixar modelo." }
+                finally {
+                    localInstalled = PocketVoiceLocal.installed(context)
+                    modelLabel = PocketVoiceLocal.modelLabel(context)
+                    working = false; downloadJob = null
+                }
+            }
+        }) { Text("Baixar") } },
+        dismissButton = { TextButton(onClick = { confirmDownload = false }) { Text("Cancelar") } })
     Dialog(onDismissRequest = { if (!working) onClose() }) {
         Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface,
             modifier = Modifier.fillMaxWidth().heightIn(max = 660.dp)) {
@@ -86,8 +121,12 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                     onClick = { engine = VoiceClonePolicy.POCKET },
                     label = { Text("Pocket TTS · offline") }, enabled = !working && PocketVoiceLocal.supported())
                 if (engine == VoiceClonePolicy.POCKET || active?.engine == VoiceClonePolicy.POCKET) {
-                    Text(if (localInstalled) "Arquivos do modelo local presentes" else "Modelo local não instalado", style = MaterialTheme.typography.bodySmall)
-                    Text("Importe a pasta extraída de um pacote Sherpa Pocket TTS confiável. O idioma depende do modelo; o pacote oficial de teste é inglês. Português ainda não validado.", style = MaterialTheme.typography.bodySmall)
+                    Text(modelLabel, style = MaterialTheme.typography.bodySmall)
+                    Text("Baixe o modelo inglês para testar o motor ou importe um pacote Sherpa compatível. Português ainda não validado.", style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = { confirmDownload = true }, enabled = !working && PocketVoiceLocal.supported()) {
+                        Text("Baixar modelo inglês (~198 MB)")
+                    }
+                    if (downloadJob != null) TextButton(onClick = { downloadJob?.cancel() }) { Text("Cancelar download") }
                     OutlinedButton(onClick = { modelPicker.launch(null) }, enabled = !working && PocketVoiceLocal.supported()) { Text("Importar pasta do modelo") }
                     TextButton(onClick = {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PocketVoiceLocal.MODEL_PAGE))) }
@@ -158,7 +197,41 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                 val local = active?.engine == VoiceClonePolicy.POCKET
                 Text(if (local) "3. Gerar fala offline" else "3. Gerar fala no servidor", fontWeight = FontWeight.SemiBold)
                 if (local) Text("O texto e a referência permanecem no aparelho. Use WAV PCM 16 bits; até 400 caracteres por fala.", style = MaterialTheme.typography.bodySmall)
-                else {
+                if (local) {
+                    Text("Teste do modelo · sem alterar o projeto", fontWeight = FontWeight.SemiBold)
+                    OutlinedTextField(value = testText, onValueChange = { testText = it.take(400) },
+                        label = { Text("Texto para testar a voz") }, modifier = Modifier.fillMaxWidth(),
+                        enabled = !working, maxLines = 3)
+                    OutlinedButton(onClick = {
+                        val profile = active ?: return@OutlinedButton
+                        val text = testText.trim()
+                        preview.clear(); previewFile = null
+                        working = true
+                        message = "Testando voz local…"
+                        scope.launch {
+                            var generated: java.io.File? = null
+                            try {
+                                val started = android.os.SystemClock.elapsedRealtime()
+                                val file = PocketVoiceLocal.synthesize(context, profile, text)
+                                generated = file
+                                preview.setFile(file)
+                                previewFile = file
+                                generated = null
+                                val elapsed = (android.os.SystemClock.elapsedRealtime() - started) / 1000.0
+                                message = "Teste gerado em %.1f s. Ouça e avalie idioma e timbre; nada foi inserido no projeto.".format(elapsed)
+                            } catch (e: CancellationException) { throw e }
+                            catch (e: Exception) { message = e.message ?: "Falha no teste offline." }
+                            finally { generated?.delete(); working = false }
+                        }
+                    }, enabled = !working && localInstalled && PocketVoiceLocal.supported() && testText.isNotBlank()) {
+                        Text("Gerar teste offline")
+                    }
+                    if (previewFile != null) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        TextButton(onClick = { runCatching { preview.play() }.onFailure { message = it.message ?: "Falha na reprodução." } }, enabled = !working) { Text("Ouvir teste") }
+                        TextButton(onClick = { preview.stop() }) { Text("Parar") }
+                        TextButton(onClick = { preview.clear(); previewFile = null }, enabled = !working) { Text("Apagar") }
+                    }
+                } else {
                 Text("Configuração do servidor", fontWeight = FontWeight.SemiBold)
                 Text("Serviço Python externo, HTTPS com certificado válido. O áudio de referência e o texto serão enviados somente ao servidor configurado após confirmar.",
                     style = MaterialTheme.typography.bodySmall)
@@ -171,6 +244,7 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                     visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
                 }
                 Button(onClick = {
+                    preview.stop()
                     val profile = active ?: return@Button
                     val currentCue = cue ?: return@Button
                     working = true

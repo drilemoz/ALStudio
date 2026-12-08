@@ -34,6 +34,40 @@ internal object PocketVoiceLocal {
     private fun complete(dir: File) = required.all { File(dir, it).let { f -> f.isFile && f.length() > 0 } } &&
         decoders.any { File(dir, it).let { f -> f.isFile && f.length() > 0 } }
     fun installed(context: Context) = complete(model(context))
+    fun modelLabel(context: Context): String = if (!installed(context)) "Modelo local não instalado"
+        else if (File(model(context), "official-en.txt").isFile) "Modelo oficial inglês (INT8) instalado"
+        else "Modelo importado · idioma não verificado"
+
+    suspend fun downloadOfficial(context: Context, progress: suspend (String) -> Unit) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            require(supported()) { "Requer Android de 64 bits." }
+            val base = root(context)
+            check(base.isDirectory || base.mkdirs())
+            require(base.usableSpace >= 230L * 1024 * 1024) { "Libere pelo menos 230 MiB de armazenamento." }
+            val stage = File(base, "stage-${UUID.randomUUID()}")
+            check(stage.mkdir())
+            try {
+                PocketModelDownload.fetch(stage, progress)
+                require(complete(stage)) { "Modelo incompleto." }
+                File(stage, "official-en.txt").writeText(PocketModelDownload.REVISION)
+                coroutineContext.ensureActive()
+                commitModel(base, stage)
+            } finally { stage.deleteRecursively() }
+        }
+    }
+
+    private fun commitModel(base: File, stage: File) {
+        val current = File(base, "model")
+        val backup = File(base, "previous")
+        if (backup.exists() && !current.exists()) check(backup.renameTo(current))
+        if (backup.exists()) check(backup.deleteRecursively())
+        if (current.exists()) check(current.renameTo(backup)) { "Não foi possível preservar modelo anterior." }
+        if (!stage.renameTo(current)) {
+            if (backup.exists()) backup.renameTo(current)
+            error("Não foi possível instalar o modelo.")
+        }
+        backup.deleteRecursively()
+    }
 
     suspend fun install(context: Context, uri: Uri) = withContext(Dispatchers.IO) {
         mutex.withLock {
@@ -48,8 +82,6 @@ internal object PocketVoiceLocal {
             check(base.isDirectory || base.mkdirs()) { "Não foi possível criar a pasta de modelos." }
             val stage = File(base, "stage-${UUID.randomUUID()}")
             check(stage.mkdir())
-            val current = model(context)
-            val backup = File(base, "previous")
             try {
                 var total = 0L
                 for (name in names) {
@@ -70,14 +102,7 @@ internal object PocketVoiceLocal {
                 }
                 require(complete(stage)) { "Modelo incompleto." }
                 coroutineContext.ensureActive()
-                if (backup.exists() && !current.exists()) check(backup.renameTo(current))
-                if (backup.exists()) check(backup.deleteRecursively())
-                if (current.exists()) check(current.renameTo(backup)) { "Não foi possível preservar modelo anterior." }
-                if (!stage.renameTo(current)) {
-                    if (backup.exists()) backup.renameTo(current)
-                    error("Não foi possível instalar o modelo.")
-                }
-                backup.deleteRecursively()
+                commitModel(base, stage)
             } finally { stage.deleteRecursively() }
         }
     }
