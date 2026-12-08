@@ -20,7 +20,8 @@ import kotlinx.coroutines.*
     val store = remember(context, brandId) { FacebookCredentialStore(context, brandId) }
     val scope = rememberCoroutineScope()
     var token by remember { mutableStateOf("") }
-    var pageId by remember { mutableStateOf("") }
+    val expectedPageId = Uri.parse(profile.url).getQueryParameter("id")?.takeIf { runCatching { FacebookGraphRules.pageId(it) }.isSuccess }
+    var pageId by remember { mutableStateOf(expectedPageId.orEmpty()) }
     var savedId by remember { mutableStateOf("") }
     var loaded by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
@@ -33,7 +34,7 @@ import kotlinx.coroutines.*
     LaunchedEffect(store, profile.url) {
         try {
             val fields = withContext(Dispatchers.IO) { store.read()?.split('\n', limit = 3) }
-            if (fields?.size == 3 && fields[0] == profile.url) { savedId = fields[1]; pageId = savedId }
+            if (fields?.size == 3 && fields[0] == profile.url && (expectedPageId == null || fields[1] == expectedPageId)) { savedId = fields[1]; pageId = expectedPageId ?: savedId }
             else if (fields != null) message = "O perfil mudou. Remova ou substitua a credencial anterior."
             loaded = true
         } catch (e: CancellationException) { throw e }
@@ -48,23 +49,28 @@ import kotlinx.coroutines.*
             catch (_: Exception) { message = "Não foi possível concluir a operação." }
             finally { busy = false } }
     }
-    val valid = runCatching { FacebookGraphRules.pageId(pageId) }.isSuccess &&
+    val valid = (expectedPageId == null || expectedPageId == pageId.trim()) && runCatching { FacebookGraphRules.pageId(pageId) }.isSuccess &&
         (runCatching { FacebookGraphRules.token(token) }.isSuccess || (token.isBlank() && savedId == pageId.trim() && savedId.isNotBlank()))
     suspend fun credential(): String = if (token.isNotBlank()) FacebookGraphRules.token(token) else
         withContext(Dispatchers.IO) { savedToken(store.read()) ?: error("Configure um token para esta Página.") }
-    AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, title = { Text("Facebook • Meta Graph API") }, text = {
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(profile.name); Text(profile.url, style = MaterialTheme.typography.bodySmall)
-            Text("1. Crie um app Meta, adicione sua conta como administradora/testadora e gere um token da Página que você administra. Permissões: pages_show_list, pages_read_engagement e read_insights. A Meta pode exigir revisão e verificação.")
-            OutlinedButton(onClick = { open("https://developers.facebook.com/apps/") }, modifier = Modifier.fillMaxWidth()) { Text("Criar aplicativo Meta") }
-            OutlinedButton(onClick = { open("https://developers.facebook.com/tools/explorer/") }, modifier = Modifier.fillMaxWidth()) { Text("Graph API Explorer") }
-            Text("2. No Explorer, selecione seu app, gere token de usuário com as permissões e consulte /me/accounts?fields=id,name,access_token. Copie o ID e o access_token da Página correta. Não compartilhe o token.", style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(pageId, { if (it.length <= 30) { pageId = it; tested = null; report = null } }, label = { Text("ID numérico da Página") }, singleLine = true, enabled = loaded && !busy, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(token, { if (it.length <= 4096) { token = it; tested = null; report = null } }, label = { Text(if (savedId.isNotBlank()) "Novo token (opcional)" else "Token de acesso da Página") }, singleLine = true, enabled = loaded && !busy, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth())
-            OutlinedButton(onClick = { action { report = null; tested = null; val secret = credential(); val id = pageId; tested = withContext(Dispatchers.IO) { FacebookGraphClient.page(secret, id) } } }, enabled = loaded && !busy && valid, modifier = Modifier.fillMaxWidth()) { Text("Testar conexão") }
-            tested?.let { p -> Text("Confira se esta é a Página da marca: ${p.name} • ID ${p.id}")
-                if (token.isNotBlank()) Button(onClick = { action { val value = profile.url + "\n" + p.id + "\n" + FacebookGraphRules.token(token); withContext(Dispatchers.IO) { store.save(value) }; savedId = p.id; token = ""; message = "Token salvo neste aparelho." } }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Confirmar Página e salvar token") }
+    var tutorial by remember { mutableStateOf(false) }
+    StatsCompactDialog("Facebook • Meta Graph API", onDismiss, busy, help = {
+        Text("Use o token da Página administrada, não um App Secret. Permissões: pages_show_list, pages_read_engagement e read_insights. A Meta pode exigir revisão e verificação.", style = MaterialTheme.typography.bodySmall)
+        Text("Relatório temporário, separado dos totais manuais. O token pode expirar; revogue no Facebook/Meta se necessário. Nenhum dado é enviado ao Gemini.", style = MaterialTheme.typography.bodySmall)
+    }) {
+            Text(profile.name, style = MaterialTheme.typography.titleMedium)
+            Text(if (savedId.isNotBlank()) "Token armazenado neste aparelho" else "Nenhum token cadastrado", style = MaterialTheme.typography.bodySmall)
+            StatsPasteField(pageId, { if (it.length <= 30) { pageId = it; tested = null; report = null } }, "ID numérico da Página", enabled = loaded && !busy && expectedPageId == null, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+            StatsPasteField(token, { if (it.length <= 4096) { token = it; tested = null; report = null } }, if (savedId.isNotBlank()) "Novo token (opcional)" else "Token de acesso da Página", enabled = loaded && !busy, secret = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { open("https://developers.facebook.com/apps/") }, modifier = Modifier.weight(1f), enabled = !busy, contentPadding = PaddingValues(horizontal = 8.dp)) { Text("Criar app") }
+                OutlinedButton(onClick = { open("https://developers.facebook.com/tools/explorer/") }, modifier = Modifier.weight(1f), enabled = !busy, contentPadding = PaddingValues(horizontal = 8.dp)) { Text("Obter token") }
             }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { action { report = null; tested = null; val secret = credential(); val id = pageId; tested = withContext(Dispatchers.IO) { FacebookGraphClient.page(secret, id) } } }, enabled = loaded && !busy && valid, modifier = Modifier.weight(1f)) { Text("Testar") }
+                Button(onClick = { val p = tested ?: return@Button; action { val value = profile.url + "\n" + p.id + "\n" + FacebookGraphRules.token(token); withContext(Dispatchers.IO) { store.save(value) }; savedId = p.id; token = ""; message = "Token salvo neste aparelho." } }, enabled = loaded && !busy && valid && tested != null && token.isNotBlank(), modifier = Modifier.weight(1f)) { Text("Salvar") }
+            }
+            tested?.let { p -> Text("Confira a Página antes de salvar: ${p.name} • ID ${p.id}", style = MaterialTheme.typography.bodySmall) }
             TextButton(onClick = { removeConfirm = true }, enabled = loaded && !busy) { Text("Remover credencial local") }
             HorizontalDivider()
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(7, 28).forEach { n -> FilterChip(selected = days == n, onClick = { days = n; report = null }, enabled = !busy, label = { Text("$n dias") }) } }
@@ -81,8 +87,12 @@ import kotlinx.coroutines.*
                 r.warning?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
             message?.let { Text(it) }
-            Text("Relatório temporário, separado dos totais manuais. Token pode expirar; revogue no Facebook/Meta se necessário. Nenhum dado é enviado ao Gemini.", style = MaterialTheme.typography.bodySmall)
-        }
-    }, confirmButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Fechar") } })
-    if (removeConfirm) AlertDialog(onDismissRequest = { removeConfirm = false }, title = { Text("Remover token da marca?") }, text = { Text("Remove apenas a credencial deste aparelho; não revoga a autorização na Meta.") }, confirmButton = { TextButton(onClick = { removeConfirm = false; action { withContext(Dispatchers.IO) { store.remove() }; token = ""; savedId = ""; pageId = ""; tested = null; report = null } }) { Text("Remover") } }, dismissButton = { TextButton(onClick = { removeConfirm = false }) { Text("Cancelar") } })
+            HorizontalDivider()
+            StatsHelpFooter { tutorial = !tutorial }
+            if (tutorial) {
+                Text("1. Crie um app Meta e adicione sua conta como administradora/testadora.\n2. No Graph API Explorer, gere token de usuário com pages_show_list, pages_read_engagement e read_insights.\n3. Consulte /me/accounts?fields=id,name,access_token.\n4. Copie ID e token da Página correta. Teste, confira e salve.", style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = { open("https://developers.facebook.com/docs/insights/overview") }) { Text("Documentação oficial") }
+            }
+    }
+    if (removeConfirm) AlertDialog(onDismissRequest = { removeConfirm = false }, title = { Text("Remover token da marca?") }, text = { Text("Remove apenas a credencial deste aparelho; não revoga a autorização na Meta.") }, confirmButton = { TextButton(onClick = { removeConfirm = false; action { withContext(Dispatchers.IO) { store.remove() }; token = ""; savedId = ""; pageId = expectedPageId.orEmpty(); tested = null; report = null } }) { Text("Remover") } }, dismissButton = { TextButton(onClick = { removeConfirm = false }) { Text("Cancelar") } })
 }

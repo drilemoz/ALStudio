@@ -3,8 +3,8 @@ root=Path(__file__).resolve().parents[1]
 p=root/'app/src/main/java/alsistemas/alstudio'
 read=lambda n:(p/(n+'.kt')).read_text()
 ui,screen,store,client,guide=map(read,('StatisticsApiSettings','StatisticsScreen','YouTubeCredentialStore','YouTubeApiClient','StatisticsApiGuide'))
-assert 'StatisticsApiSettings(' in screen and 'Configurar APIs oficiais' in screen
-assert 'PasswordVisualTransformation()' in ui and 'rememberSaveable' not in ui.replace('// Never rememberSaveable for secrets.','')
+assert 'StatisticsApiSettings(' in screen and 'StatisticsConnectionsDialog(' in screen
+assert 'secret = true' in ui and 'PasswordVisualTransformation()' in (p/'StatisticsCompactUi.kt').read_text() and 'rememberSaveable' not in ui.replace('// Never rememberSaveable for secrets.','')
 assert 'store.read()' in ui and 'store.save(typed)' in ui and 'store.remove()' in ui and 'removeConfirm' in ui
 assert 'AndroidKeyStore' in store and 'AES/GCM/NoPadding' in store and 'youtube_secret_local' in store and 'MODE_PRIVATE' in store
 assert 'x-goog-api-key' in client and 'instanceFollowRedirects = false' in client and 'conn.disconnect()' in client

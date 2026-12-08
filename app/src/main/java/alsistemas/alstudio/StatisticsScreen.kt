@@ -54,6 +54,11 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     var ready by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var apiSettings by remember { mutableStateOf(false) }
+    var youtubeSettings by remember { mutableStateOf(false) }
+    var platformDetails by rememberSaveable { mutableStateOf<String?>(null) }
+    var platformSettings by rememberSaveable { mutableStateOf<String?>(null) }
+    var updateChooser by remember { mutableStateOf(false) }
+    var totalsInfo by remember { mutableStateOf(false) }
     var tutorial by rememberSaveable { mutableStateOf(false) }
     var selectedName by rememberSaveable { mutableStateOf<String?>(null) }
     var chartName by rememberSaveable { mutableStateOf(StatsPlatform.YOUTUBE.name) }
@@ -93,8 +98,8 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
         StatsSnapshot(StatsPlatform.YOUTUBE, it.recordedAt, it.subscribers, it.views, brandId)
     } else brandRows.filter { it.platform == chartPlatform && it.views != null }.sortedBy { it.recordedAt }.takeLast(14)
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Estatísticas", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 IconButton(onClick = { tutorial = true }) { Icon(Icons.Default.HelpOutline, "Tutorial de APIs") }
@@ -107,7 +112,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                         Icon(Icons.Default.ExpandMore, "Selecionar marca")
                     }
                     DropdownMenu(expanded = brandMenu, onDismissRequest = { brandMenu = false }) {
-                        brands.forEach { b -> DropdownMenuItem(text = { Text(b.name) }, onClick = { brandId = b.id; brandMenu = false; selectedName = null; profileDialog = null; dialogError = null }) }
+                        brands.forEach { b -> DropdownMenuItem(text = { Text(b.name) }, onClick = { if (brandId != b.id) youtubeRows = emptyList(); brandId = b.id; brandMenu = false; selectedName = null; profileDialog = null; dialogError = null }) }
                         HorizontalDivider()
                         DropdownMenuItem(text = { Text("Nova marca") }, onClick = { brandMenu = false; dialogError = null; brandDialog = "new" })
                     }
@@ -115,45 +120,28 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                 IconButton(onClick = { dialogError = null; brandDialog = "rename" }, enabled = ready && !busy) { Icon(Icons.Default.Edit, "Renomear marca") }
                 IconButton(onClick = { dialogError = null; brandDialog = "new" }, enabled = ready && !busy) { Icon(Icons.Default.Add, "Adicionar marca") }
             }
-            Text("Central de monitoramento • ${brand?.profiles?.size ?: 0}/5 perfis cadastrados", style = MaterialTheme.typography.bodySmall)
-
-            Text("YouTube e Facebook • APIs oficiais • Gemini complementar", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("${brand?.profiles?.size ?: 0}/5 perfis cadastrados", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            Button(onClick = {
-                if (youtubeProfile == null) { dialogError = null; profileDialog = StatsPlatform.YOUTUBE.name }
-                else youtubeDialog = true
-            }, enabled = ready && !busy && brand != null, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = ALStudioShapes.card) {
-                Icon(Icons.Default.Refresh, null); Spacer(Modifier.width(8.dp)); Text(if (youtubeProfile == null) "Cadastrar canal YouTube" else "Atualizar YouTube pela API")
+            Button(onClick = { updateChooser = true }, enabled = ready && !busy && brand != null, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = ALStudioShapes.card) {
+                Icon(Icons.Default.Refresh, null); Spacer(Modifier.width(8.dp)); Text("Atualizar estatísticas")
             }
-            OutlinedButton(onClick = { if (facebookProfile == null) { dialogError = null; profileDialog = StatsPlatform.FACEBOOK.name } else facebookDialog = true }, enabled = ready && !busy && brand != null, modifier = Modifier.fillMaxWidth()) { Text(if (facebookProfile == null) "Cadastrar Página Facebook" else "Facebook • estatísticas pela API") }
-            OutlinedButton(onClick = { search = true }, enabled = ready && !busy && brand?.profiles?.isNotEmpty() == true, modifier = Modifier.fillMaxWidth()) { Text("Pesquisar canais com Gemini") }
-            OutlinedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("YouTube • dados oficiais", fontWeight = FontWeight.Bold)
-                    if (latestYouTube == null) Text("Sem coleta oficial salva.", style = MaterialTheme.typography.bodySmall)
-                    else {
-                        Text(latestYouTube.title, fontWeight = FontWeight.SemiBold)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            StatsMetricCard("Inscritos (públicos)", statsNumber(latestYouTube.subscribers), "Arredondados", Modifier.weight(1f))
-                            StatsMetricCard("Visualizações", statsNumber(latestYouTube.views), "Total do canal", Modifier.weight(1f))
-                        }
-                        Text("Vídeos públicos: ${statsNumber(latestYouTube.videos)}")
-                        Text("YouTube Data API v3 • consulta em ${statsDate(latestYouTube.recordedAt)}", style = MaterialTheme.typography.bodySmall)
-                        TextButton(onClick = { clearYouTube = true }, enabled = !busy) { Text("Apagar histórico oficial") }
-                    }
-                    youtubeError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Registros manuais (separados da API)", Modifier.weight(1f), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                IconButton(onClick = { totalsInfo = true }) { Icon(Icons.Default.HelpOutline, "Sobre os totais") }
             }
-            OutlinedButton(onClick = { videosDialog = true }, enabled = ready && !busy && youtubeProfile?.youtubeChannelId != null, modifier = Modifier.fillMaxWidth()) { Text("Vídeos do YouTube") }
-            OutlinedButton(onClick = { analyticsDialog = true }, enabled = ready && !busy && youtubeProfile?.youtubeChannelId != null, modifier = Modifier.fillMaxWidth()) { Text("YouTube Analytics • dados privados") }
-            if (youtubeProfile?.youtubeChannelId == null) Text("Confirme uma coleta oficial do canal antes de consultar seus vídeos.", style = MaterialTheme.typography.bodySmall)
-            OutlinedButton(onClick = { apiSettings = true }, modifier = Modifier.fillMaxWidth()) { Text("Configurar APIs oficiais") }
-            Text("Registros manuais (separados da API)", fontWeight = FontWeight.SemiBold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatsMetricCard("Seguidores e inscritos", total(audiences), "${audiences.size}/5 plataformas", Modifier.weight(1f))
                 StatsMetricCard("Visualizações", total(views), "${views.size}/5 plataformas", Modifier.weight(1f))
             }
-            Text("Somas dos últimos registros cumulativos disponíveis; datas podem diferir e públicos podem se sobrepor.", style = MaterialTheme.typography.bodySmall)
+            if (latestYouTube != null) {
+                Text("YouTube • API oficial", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatsMetricCard("Inscritos públicos", statsNumber(latestYouTube.subscribers), "Arredondados", Modifier.weight(1f))
+                    StatsMetricCard("Visualizações", statsNumber(latestYouTube.views), "Total do canal", Modifier.weight(1f))
+                }
+                Text("${statsNumber(latestYouTube.videos)} vídeos • ${statsDate(latestYouTube.recordedAt)}", style = MaterialTheme.typography.labelSmall)
+            }
+            youtubeError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Evolução das visualizações", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                 Box {
@@ -168,7 +156,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                 FilterChip(selected = !apiHistory, onClick = { apiHistory = false }, label = { Text("Manuais") })
             }
             if (points.size < 2) {
-                OutlinedCard(Modifier.fillMaxWidth()) { Box(Modifier.fillMaxWidth().heightIn(min = 115.dp).padding(14.dp), contentAlignment = Alignment.Center) {
+                OutlinedCard(Modifier.fillMaxWidth()) { Box(Modifier.fillMaxWidth().heightIn(min = 80.dp).padding(10.dp), contentAlignment = Alignment.Center) {
                     Text("${chartPlatform.label}: registre pelo menos dois totais de visualizações para exibir o gráfico.", style = MaterialTheme.typography.bodySmall)
                 } }
             } else {
@@ -179,35 +167,37 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             StatsPlatform.entries.forEach { platform ->
                 val snapshot = latest[platform]
                 val official = latestYouTube.takeIf { platform == StatsPlatform.YOUTUBE }
-                Surface(onClick = { error = null; selectedName = platform.name }, enabled = ready && !busy, color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.size(43.dp).background(Color(platform.color), ALStudioShapes.card), contentAlignment = Alignment.Center) {
-                            Text(platform.symbol, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Surface(onClick = { platformDetails = platform.name }, enabled = ready && !busy, color = MaterialTheme.colorScheme.surface, modifier = Modifier.weight(1f)) {
+                        Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Box(Modifier.size(40.dp).background(Color(platform.color), ALStudioShapes.card), contentAlignment = Alignment.Center) {
+                                Text(platform.symbol, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                            }
+                            Column(Modifier.weight(1f)) {
+                                Text(platform.label, fontWeight = FontWeight.SemiBold)
+                                Text(brand?.profiles?.get(platform)?.name ?: "Perfil não cadastrado", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                Text("${statsNumber(if (official != null) official.subscribers else snapshot?.audience)} ${platform.audienceLabel}", style = MaterialTheme.typography.bodySmall)
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text("${statsNumber(if (official != null) official.views else snapshot?.views)} views", style = MaterialTheme.typography.bodySmall)
+                                Text(if (official != null) "API oficial" else "Manual", style = MaterialTheme.typography.labelSmall)
+                            }
+                            Icon(Icons.Default.ChevronRight, "Detalhes", Modifier.size(18.dp))
                         }
-                        Column(Modifier.weight(1f)) {
-                            Text(platform.label, fontWeight = FontWeight.SemiBold)
-                            Text(brand?.profiles?.get(platform)?.name ?: "Perfil não cadastrado", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("${statsNumber(if (official != null) official.subscribers else snapshot?.audience)} ${platform.audienceLabel}", style = MaterialTheme.typography.bodySmall)
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text("${statsNumber(if (official != null) official.views else snapshot?.views)} views", style = MaterialTheme.typography.bodyMedium)
-                            Text(if (official != null) "API oficial • manual ao tocar" else if (snapshot == null) "Registrar dados" else "Ver detalhes", style = MaterialTheme.typography.bodySmall)
-                        }
-                        Icon(Icons.Default.ChevronRight, null)
                     }
+                    IconButton(onClick = { platformSettings = platform.name }, enabled = ready && !busy) { Icon(Icons.Default.Settings, "Configurar ${platform.label}") }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
             OutlinedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Default.AutoAwesome, null, tint = Blue)
-                        Text("Análise Gemini", fontWeight = FontWeight.Bold)
+                        Text("Gemini", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        IconButton(onClick = openGemini) { Icon(Icons.Default.Settings, "Configurar Gemini") }
                     }
-                    Text("Identifique vídeos em crescimento, tendências e oportunidades após a coleta validada.", style = MaterialTheme.typography.bodyMedium)
-                    Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Gerar relatório inteligente") }
-                    Text("Integração de análise ainda não disponível.", style = MaterialTheme.typography.bodySmall)
-                    OutlinedButton(onClick = { tutorial = true }, modifier = Modifier.fillMaxWidth()) { Text("Como obter as APIs") }
+                    StatsActionRow("Pesquisar canais", "Coleta pública complementar", enabled = ready && !busy && brand?.profiles?.isNotEmpty() == true) { search = true }
+                    StatsActionRow("Análise inteligente", "Em desenvolvimento", enabled = false) {}
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -222,7 +212,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
         YouTubeVideosDialog(brand.id, youtubeProfile.youtubeChannelId, onDismiss = { videosDialog = false })
     }
     if (youtubeDialog && brand != null && youtubeProfile != null) YouTubeMetricsDialog(youtubeProfile,
-        onDismiss = { youtubeDialog = false }, onSettings = { youtubeDialog = false; apiSettings = true }, onSave = { metric ->
+        onDismiss = { youtubeDialog = false }, onSettings = { youtubeDialog = false; youtubeSettings = true }, onSave = { metric ->
             val bound = withContext(Dispatchers.IO) { store.bindYouTube(brand.id, youtubeProfile, metric.channelId) }
             brands = bound
             youtubeRows = withContext(Dispatchers.IO) { youtubeStore.append(brand.id, metric.channelId, metric) }
@@ -241,7 +231,65 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
         }, enabled = !busy) { Text("Apagar") } }, dismissButton = { TextButton(onClick = { clearYouTube = false }, enabled = !busy) { Text("Cancelar") } })
     if (search && brand != null && brand.profiles.isNotEmpty()) StatsSearchDialog(brand.profiles.values.toList(),
         onDismiss = { search = false }, onManual = { platform -> search = false; error = null; selectedName = platform.name })
-    if (apiSettings) StatisticsApiSettings(brand?.profiles?.get(StatsPlatform.YOUTUBE), onDismiss = { apiSettings = false }, openGemini = { apiSettings = false; openGemini() }, openGuide = { apiSettings = false; tutorial = true }, openFacebook = { apiSettings = false; if (facebookProfile == null) { dialogError = null; profileDialog = StatsPlatform.FACEBOOK.name } else facebookDialog = true })
+    fun openPlatformProfile(platform: StatsPlatform) { dialogError = null; profileDialog = platform.name }
+    fun openFacebookApi() { if (facebookProfile == null) openPlatformProfile(StatsPlatform.FACEBOOK) else facebookDialog = true }
+    if (apiSettings) StatisticsConnectionsDialog(onDismiss = { apiSettings = false },
+        openYouTube = { apiSettings = false; youtubeSettings = true },
+        openAnalytics = { apiSettings = false; analyticsDialog = true },
+        openFacebook = { apiSettings = false; openFacebookApi() },
+        openGemini = { apiSettings = false; openGemini() },
+        openGuide = { apiSettings = false; tutorial = true }, youtubeBound = youtubeProfile?.youtubeChannelId != null)
+    if (youtubeSettings) StatisticsApiSettings(youtubeProfile, onDismiss = { youtubeSettings = false },
+        openGuide = { youtubeSettings = false; tutorial = true }, openProfile = { youtubeSettings = false; openPlatformProfile(StatsPlatform.YOUTUBE) })
+    if (updateChooser) StatsCompactDialog("Atualizar estatísticas", { updateChooser = false }) {
+        StatsActionRow("YouTube", if (youtubeProfile == null) "Cadastrar canal" else "Consultar API oficial") {
+            updateChooser = false; if (youtubeProfile == null) openPlatformProfile(StatsPlatform.YOUTUBE) else youtubeDialog = true
+        }
+        StatsActionRow("Facebook", if (facebookProfile == null) "Cadastrar página" else "Consultar API oficial") { updateChooser = false; openFacebookApi() }
+        StatsActionRow("Pesquisa Gemini", "Consulta complementar por perfil", enabled = brand?.profiles?.isNotEmpty() == true) { updateChooser = false; search = true }
+        Text("Escolha uma plataforma. Nenhuma consulta automática em lote nesta versão.", style = MaterialTheme.typography.bodySmall)
+    }
+    if (totalsInfo) StatsCompactDialog("Sobre os totais", { totalsInfo = false }) {
+        Text("Somas dos últimos registros cumulativos manuais disponíveis; datas podem diferir e públicos podem se sobrepor. Não representam pessoas únicas. As métricas oficiais do YouTube e os relatórios do Facebook permanecem separados.")
+    }
+    platformSettings?.let { name ->
+        val platform = StatsPlatform.valueOf(name)
+        StatsCompactDialog("Configurar ${platform.label}", { platformSettings = null }) {
+            StatsActionRow(if (brand?.profiles?.get(platform) == null) "Cadastrar perfil" else "Editar perfil") { platformSettings = null; openPlatformProfile(platform) }
+            when (platform) {
+                StatsPlatform.YOUTUBE -> StatsActionRow("YouTube Data API", "Chave e teste de conexão") { platformSettings = null; youtubeSettings = true }
+                StatsPlatform.FACEBOOK -> StatsActionRow("Meta Graph API", "Token e ID da página") { platformSettings = null; openFacebookApi() }
+                else -> StatsActionRow("Gemini", "Coleta complementar") { platformSettings = null; openGemini() }
+            }
+            StatsHelpFooter("Como conseguir as APIs?") { platformSettings = null; tutorial = true }
+        }
+    }
+    platformDetails?.let { name ->
+        val platform = StatsPlatform.valueOf(name)
+        val profile = brand?.profiles?.get(platform)
+        val manual = latest[platform]
+        StatsCompactDialog(platform.label, { platformDetails = null }, help = {
+            Text("Dados manuais, públicos e privados são separados. Registre somente totais cumulativos no histórico manual. As consultas oficiais precisam de credenciais e podem consumir cota.")
+        }) {
+            Text(profile?.name ?: "Perfil não cadastrado", fontWeight = FontWeight.SemiBold)
+            if (platform == StatsPlatform.YOUTUBE) {
+                latestYouTube?.let { m ->
+                    Text("API oficial • ${statsDate(m.recordedAt)}", style = MaterialTheme.typography.labelSmall)
+                    Text("${statsNumber(m.subscribers)} inscritos • ${statsNumber(m.views)} visualizações • ${statsNumber(m.videos)} vídeos")
+                }
+                StatsActionRow(if (profile == null) "Cadastrar canal" else "Atualizar pela API") { platformDetails = null; if (profile == null) openPlatformProfile(platform) else youtubeDialog = true }
+                StatsActionRow("Vídeos do YouTube", enabled = youtubeProfile?.youtubeChannelId != null) { platformDetails = null; videosDialog = true }
+                StatsActionRow("YouTube Analytics", "Dados privados", enabled = youtubeProfile?.youtubeChannelId != null) { platformDetails = null; analyticsDialog = true }
+                if (latestYouTube != null) StatsActionRow("Apagar histórico oficial") { platformDetails = null; clearYouTube = true }
+            } else if (platform == StatsPlatform.FACEBOOK) StatsActionRow("Facebook Insights", "Meta Graph API") { platformDetails = null; openFacebookApi() }
+            HorizontalDivider()
+            Text("Registro manual", fontWeight = FontWeight.SemiBold)
+            Text(if (manual == null) "Sem registros" else "${statsNumber(manual.audience)} ${platform.audienceLabel} • ${statsNumber(manual.views)} views • ${statsDate(manual.recordedAt)}", style = MaterialTheme.typography.bodySmall)
+            StatsActionRow("Registrar dados manuais") { platformDetails = null; error = null; selectedName = platform.name }
+            StatsActionRow("Ver gráfico", "Selecionar no painel") { platformDetails = null; chartName = platform.name }
+            StatsActionRow("Configurar ${platform.label}") { platformDetails = null; platformSettings = platform.name }
+        }
+    }
     if (tutorial) StatisticsApiGuide(onDismiss = { tutorial = false }, openGemini = { tutorial = false; openGemini() })
     if (ready && brand != null) selectedName?.let { name ->
         val platform = StatsPlatform.valueOf(name)
@@ -269,7 +317,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                 scope.launch {
                     try {
                         val updated = withContext(Dispatchers.IO) { store.saveBrand(editing?.id, name) }
-                        if (editing == null) brandId = updated.last().id
+                        if (editing == null) { youtubeRows = emptyList(); brandId = updated.last().id }
                         brands = updated; brandDialog = null
                     } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                     catch (e: IllegalArgumentException) { dialogError = e.message ?: "Nome inválido." }
@@ -288,7 +336,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                     scope.launch {
                         try {
                             brands = withContext(Dispatchers.IO) { store.saveProfile(brand.id, profile) }
-                            profileDialog = null; selectedName = platform.name
+                            profileDialog = null; if (platform == StatsPlatform.FACEBOOK) facebookDialog = true else platformDetails = platform.name
                         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                         catch (e: IllegalArgumentException) { dialogError = e.message ?: "Perfil inválido." }
                         catch (_: Exception) { dialogError = "Não foi possível salvar o perfil." }
@@ -301,7 +349,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
 
 @Composable private fun StatsMetricCard(label: String, value: String, coverage: String, modifier: Modifier) {
     OutlinedCard(modifier) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(label, style = MaterialTheme.typography.bodySmall)
             Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(coverage, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -332,16 +380,17 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     var views by rememberSaveable(platform.name) { mutableStateOf("") }
     val a = audience.toLongOrNull(); val v = views.toLongOrNull()
     val valid = (audience.isEmpty() || a != null) && (views.isEmpty() || v != null) && (a != null || v != null)
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(platform.label) }, text = {
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(profile?.name ?: "Perfil ainda não cadastrado", fontWeight = FontWeight.SemiBold)
-            profile?.let { Text(it.url, style = MaterialTheme.typography.bodySmall) }
-            OutlinedButton(onClick = onProfile, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text(if (profile == null) "Cadastrar perfil" else "Editar perfil") }
-            last?.let { Text("Último registro manual: ${statsDate(it.recordedAt)}\n${statsNumber(it.audience)} ${platform.audienceLabel} • ${statsNumber(it.views)} views") }
-            Text("Informe apenas totais cumulativos do canal, sem abreviações nem períodos de 7/28 dias. Deixe vazio quando não souber. O horário salvo será o do registro.")
-            OutlinedTextField(audience, { if (it.length <= 19 && it.all { c -> c in '0'..'9' }) audience = it }, label = { Text(if (platform == StatsPlatform.YOUTUBE) "Inscritos" else "Seguidores") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), enabled = !busy)
-            OutlinedTextField(views, { if (it.length <= 19 && it.all { c -> c in '0'..'9' }) views = it }, label = { Text("Visualizações totais") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), enabled = !busy)
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        }
-    }, confirmButton = { TextButton(onClick = { onSave(a, v) }, enabled = enabled && valid) { Text(if (busy) "Salvando…" else "Salvar registro") } }, dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Cancelar") } })
+    StatsCompactDialog("Registro manual • ${platform.label}", onDismiss, busy, help = {
+        Text("Informe apenas totais cumulativos do canal, sem abreviações nem períodos de 7/28 dias. Deixe vazio quando não souber. O horário salvo será o do registro.")
+    }, footer = {
+        TextButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Cancelar") }
+        Button(onClick = { onSave(a, v) }, enabled = enabled && valid, modifier = Modifier.weight(1f)) { Text(if (busy) "Salvando…" else "Salvar registro") }
+    }) {
+        Text(profile?.name ?: "Perfil ainda não cadastrado", fontWeight = FontWeight.SemiBold)
+        StatsActionRow(if (profile == null) "Cadastrar perfil" else "Editar perfil", enabled = enabled, onClick = onProfile)
+        last?.let { Text("Último registro manual: ${statsDate(it.recordedAt)}\n${statsNumber(it.audience)} ${platform.audienceLabel} • ${statsNumber(it.views)} views", style = MaterialTheme.typography.bodySmall) }
+        OutlinedTextField(audience, { if (it.length <= 19 && it.all { c -> c in '0'..'9' }) audience = it }, label = { Text(if (platform == StatsPlatform.YOUTUBE) "Inscritos" else "Seguidores") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), enabled = !busy, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(views, { if (it.length <= 19 && it.all { c -> c in '0'..'9' }) views = it }, label = { Text("Visualizações totais") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), enabled = !busy, modifier = Modifier.fillMaxWidth())
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
 }
