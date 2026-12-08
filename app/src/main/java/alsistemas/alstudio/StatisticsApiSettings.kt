@@ -60,6 +60,7 @@ import kotlinx.coroutines.CancellationException
         }
     }
     var tutorial by remember { mutableStateOf(false) }
+    var showIdentity by remember { mutableStateOf(false) }
     StatsCompactDialog("YouTube Data API", onDismiss, busy, help = {
         Text("Restrinja a chave à YouTube Data API v3. Confira se a restrição Android é aceita no teste.", style = MaterialTheme.typography.bodySmall)
         StatsCopyValue("Pacote Android", context.packageName)
@@ -88,6 +89,7 @@ import kotlinx.coroutines.CancellationException
         result?.let { Text("${it.title}\nID: ${it.id}", fontWeight = FontWeight.SemiBold) }
         message?.let { Text(it, color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface) }
         if (saved) TextButton(onClick = { removeConfirm = true }, enabled = !busy) { Text("Remover chave") }
+        StatsActionRow("Identificação do aplicativo", "Copiar pacote, SHA-1 e SHA-256", enabled = !busy) { showIdentity = true }
         StatsActionRow(if (profile == null) "Cadastrar canal" else "Editar canal", "Vínculo com a marca", enabled = !busy, onClick = openProfile)
         HorizontalDivider()
         StatsHelpFooter { tutorial = !tutorial }
@@ -96,5 +98,6 @@ import kotlinx.coroutines.CancellationException
             TextButton(onClick = openGuide, enabled = !busy) { Text("Tutorial completo") }
         }
     }
+    if (showIdentity) AppIdentityDialog { showIdentity = false }
     if (removeConfirm) AlertDialog(onDismissRequest = { removeConfirm = false }, title = { Text("Remover chave YouTube?") }, text = { Text("Remove a credencial local, sem apagar perfis nem históricos.") }, confirmButton = { TextButton(onClick = { removeConfirm = false; action { withContext(Dispatchers.IO) { store.remove() }; saved = false; key = ""; message = "Chave removida." } }) { Text("Remover") } }, dismissButton = { TextButton(onClick = { removeConfirm = false }) { Text("Cancelar") } })
 }

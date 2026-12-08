@@ -28,10 +28,11 @@ import androidx.compose.ui.unit.dp
     var url by rememberSaveable(brand.id, platform.name) { mutableStateOf(old?.url.orEmpty()) }
     val normalizedUrl = when {
         platform == StatsPlatform.YOUTUBE -> YouTubeApiRules.profileUrl(url)
+        platform == StatsPlatform.TIKTOK -> TikTokDisplayRules.profileUrl(url)
         platform == StatsPlatform.FACEBOOK && url.trim().matches(Regex("[0-9]{1,30}")) -> "https://www.facebook.com/profile.php?id=${url.trim()}"
         else -> url
     }
-    val valid = StatsProfileRules.validUrl(platform, normalizedUrl)
+    val valid = StatsProfileRules.validUrl(platform, normalizedUrl) && (platform != StatsPlatform.TIKTOK || TikTokDisplayRules.username(normalizedUrl) != null || normalizedUrl == old?.url)
     val locked = old != null && (hasHistory || old.youtubeChannelId != null)
     StatsCompactDialog("Perfil • ${platform.label}", onDismiss, busy, help = {
         Text(if (platform == StatsPlatform.YOUTUBE) "Informe @canal, ID UC ou endereço público do seu canal." else if (platform == StatsPlatform.FACEBOOK) "Informe o ID numérico da Página ou o link público. O ID gera um endereço canônico para identificar o perfil, sem precisar copiar um link." else "Copie o endereço público do perfil, sem parâmetros de rastreamento ou fragmentos.")
@@ -42,7 +43,7 @@ import androidx.compose.ui.unit.dp
         Button(onClick = { onSave(StatsProfile(platform, name, normalizedUrl)) }, enabled = !busy && name.isNotBlank() && valid, modifier = Modifier.weight(1f)) { Text(if (busy) "Salvando…" else "Salvar perfil") }
     }) {
         StatsPasteField(name, { if (it.length <= 100) name = it }, "Nome do canal / perfil", enabled = !busy)
-        StatsPasteField(url, { if (it.length <= 500) url = it }, when (platform) { StatsPlatform.YOUTUBE -> "@canal, ID ou link"; StatsPlatform.FACEBOOK -> "ID da Página ou link"; else -> "Link público HTTPS" }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), enabled = !busy && !locked, isError = url.isNotBlank() && !valid)
+        StatsPasteField(url, { if (it.length <= 500) url = it }, when (platform) { StatsPlatform.YOUTUBE -> "@canal, ID ou link"; StatsPlatform.FACEBOOK -> "ID da Página ou link"; StatsPlatform.TIKTOK -> "@usuário ou link público"; else -> "Link público HTTPS" }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), enabled = !busy && !locked, isError = url.isNotBlank() && !valid)
         if (hasHistory || locked) Text(if (old == null) "Ao salvar, você confirma que os registros anteriores pertencem a este perfil." else "O link está protegido porque há histórico. Para outra conta, crie outra marca.", style = MaterialTheme.typography.bodySmall)
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }

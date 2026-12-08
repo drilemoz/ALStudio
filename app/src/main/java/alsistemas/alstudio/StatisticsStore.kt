@@ -6,7 +6,7 @@ import org.json.JSONObject
 
 /** Entrada manual cumulativa, não representa dado coletado por API. */
 internal data class StatsSnapshot(val platform: StatsPlatform, val recordedAt: Long,
-    val audience: Long?, val views: Long?, val brandId: String = StatsBrand.LEGACY_ID)
+    val audience: Long?, val views: Long?, val brandId: String = StatsBrand.LEGACY_ID, val source: String = "manual")
 
 internal class StatisticsStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("statistics_manual_v1", Context.MODE_PRIVATE)
@@ -17,12 +17,12 @@ internal class StatisticsStore(context: Context) {
             StatsSnapshot(StatsPlatform.valueOf(row.getString("platform")), row.getLong("recordedAt"),
                 if (row.isNull("audience")) null else row.getLong("audience"),
                 if (row.isNull("views")) null else row.getLong("views"),
-                row.optString("brandId", StatsBrand.LEGACY_ID))
-        }.also { rows -> require(rows.all { it.recordedAt > 0 && (it.audience ?: 0) >= 0 &&
+                row.optString("brandId", StatsBrand.LEGACY_ID), row.optString("source", "manual"))
+        }.also { rows -> require(rows.all { it.source in setOf("manual", "capture") && it.recordedAt > 0 && (it.audience ?: 0) >= 0 &&
             (it.views ?: 0) >= 0 && (it.audience != null || it.views != null) }) }
     }
     fun append(snapshot: StatsSnapshot): List<StatsSnapshot> {
-        require(snapshot.recordedAt > 0 && (snapshot.audience ?: 0) >= 0 && (snapshot.views ?: 0) >= 0 &&
+        require(snapshot.source in setOf("manual", "capture") && snapshot.recordedAt > 0 && (snapshot.audience ?: 0) >= 0 && (snapshot.views ?: 0) >= 0 &&
             (snapshot.audience != null || snapshot.views != null))
         require(loadBrands().any { it.id == snapshot.brandId })
         val rows = (load() + snapshot).groupBy { it.brandId to it.platform }.values.flatMap { list ->
@@ -30,7 +30,7 @@ internal class StatisticsStore(context: Context) {
         }.sortedBy { it.recordedAt }
         val array = JSONArray()
         rows.forEach { row -> array.put(JSONObject().put("platform", row.platform.name)
-            .put("brandId", row.brandId).put("recordedAt", row.recordedAt).put("audience", row.audience ?: JSONObject.NULL)
+            .put("brandId", row.brandId).put("source", row.source).put("recordedAt", row.recordedAt).put("audience", row.audience ?: JSONObject.NULL)
             .put("views", row.views ?: JSONObject.NULL)) }
         check(prefs.edit().putString("snapshots", array.toString()).commit())
         return rows

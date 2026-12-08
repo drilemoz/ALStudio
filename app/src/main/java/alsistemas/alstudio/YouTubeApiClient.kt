@@ -1,21 +1,14 @@
 package alsistemas.alstudio
 
 import android.content.Context
-import android.content.pm.PackageManager
 import org.json.JSONObject
 import java.net.URL
-import java.security.MessageDigest
 import javax.net.ssl.HttpsURLConnection
 
 internal data class YouTubeConnection(val id: String, val title: String)
 internal class YouTubeApiClient(context: Context) {
     private val app = context.applicationContext
-    @Suppress("DEPRECATION")
-    fun certificateSha1(): String? = runCatching {
-        val signatures = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_SIGNATURES).signatures
-        val cert = signatures?.singleOrNull() ?: return null
-        MessageDigest.getInstance("SHA-1").digest(cert.toByteArray()).joinToString("") { "%02X".format(it.toInt() and 255) }
-    }.getOrNull()
+    fun certificateSha1(): String? = AppCertificateIdentity.singleSha1(app)
 
     // Blocking I/O: caller uses Dispatchers.IO. No redirects, no retries or secret in URL/logs.
     fun test(key: String, filter: YouTubeChannelFilter): YouTubeConnection = request(key, filter, false).first

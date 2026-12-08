@@ -31,6 +31,7 @@ import kotlinx.coroutines.withContext
     val client = remember(context) { Identity.getAuthorizationClient(context) }
     var period by remember { mutableIntStateOf(28) }
     var busy by remember { mutableStateOf(false) }
+    var showIdentity by remember { mutableStateOf(false) }
     var active by remember { mutableStateOf(true) }
     var report by remember { mutableStateOf<YouTubeAnalyticsClient.Report?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -102,9 +103,11 @@ import kotlinx.coroutines.withContext
                 HorizontalDivider()
                 Text("Configuração: habilite YouTube Analytics API no projeto Google Cloud, configure a tela de consentimento e crie um cliente OAuth Android com pacote e SHA-1 exibidos em Conexões de APIs. Se o app estiver em teste, adicione sua conta como usuário de teste.")
                 OutlinedButton(onClick = { open("https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com") }, enabled = !busy) { Text("Ativar Analytics API") }
+                StatsActionRow("Identificação do aplicativo", "Copiar pacote, SHA-1 e SHA-256", enabled = !busy) { showIdentity = true }
                 OutlinedButton(onClick = { open("https://console.cloud.google.com/auth/clients") }, enabled = !busy) { Text("Criar cliente OAuth Android") }
                 TextButton(onClick = { open("https://myaccount.google.com/connections") }, enabled = !busy) { Text("Gerenciar ou revogar acesso Google") }
             }
         }
     }, confirmButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Fechar") } })
+    if (showIdentity) AppIdentityDialog { showIdentity = false }
 }

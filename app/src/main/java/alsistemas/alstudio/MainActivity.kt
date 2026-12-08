@@ -512,6 +512,7 @@ class MainActivity : ComponentActivity() {
                     onAddToEditor = StandaloneVoiceTimelineImport.callback(context, project,
                         positionMs, { project }, ::write) { screen = "audio" })
                 "appearance" -> AppearanceScreen(theme, { theme = it; store.setTheme(it) }, ::back)
+                "app_identity" -> AppIdentityScreen(::back)
                 "about" -> AboutScreen(::back,
                     onUpdates = { previous = "about"; screen = "updates" })
                 "media_repair" -> project?.let { p -> ProjectMediaRepairScreen(p, ::back) { changed ->

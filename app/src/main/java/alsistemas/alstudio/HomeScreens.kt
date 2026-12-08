@@ -298,6 +298,7 @@ internal fun Heading(title: String, back: () -> Unit, accessory: @Composable (()
         ItemCard(Icons.Default.AutoAwesome,"Google Gemini — API de IA",
             "Chave, vozes e narrações") { onClick("gemini_settings") }
         ItemCard(Icons.Default.BugReport,"Diagnóstico","Capturar erros e toques, exportar relatório") {onClick("diagnostics")}
+        ItemCard(Icons.Default.Info,"Identificação do aplicativo","Pacote, SHA-1 e SHA-256") {onClick("app_identity")}
         ItemCard(Icons.Default.Info,"Sobre","Versão e informações do aplicativo") {onClick("about")}
         }
         MainNav("settings",onTab)

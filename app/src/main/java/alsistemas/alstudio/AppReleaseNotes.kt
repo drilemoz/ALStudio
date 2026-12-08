@@ -16,11 +16,15 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.413"
-    const val VERSION_CODE = 414
+    const val VERSION_NAME = "0.1.417"
+    const val VERSION_CODE = 418
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.417", listOf(ReleaseFeature("app-identity-417", "Identificação do aplicativo", "Copie individualmente o pacote e os certificados SHA-1 e SHA-256 da instalação em Ajustes e nas conexões de APIs.", "check"))),
+        ReleaseSummary("0.1.416", listOf(ReleaseFeature("statistics-history-416", "Histórico de estatísticas", "Filtre plataforma, período e origem; compare registros manuais e capturas revisadas, consulte coletas oficiais sem métricas derivadas.", "check"))),
+        ReleaseSummary("0.1.415", listOf(ReleaseFeature("statistics-capture-415", "Importar capturas", "Leia prints com Gemini, confira a conta, os totais e a data e salve registros revisados separados das APIs oficiais.", "check"))),
+        ReleaseSummary("0.1.414", listOf(ReleaseFeature("statistics-tiktok-414", "TikTok Display API", "Confira perfil autorizado e consulte seguidores, curtidas e métricas dos vídeos públicos com token de usuário temporário.", "check"))),
         ReleaseSummary("0.1.413", listOf(ReleaseFeature("statistics-compact-413", "Estatísticas compactas", "Configure cada rede separadamente, cole credenciais, copie informações técnicas e acesse tutoriais sem poluir o painel.", "check"))),
         ReleaseSummary("0.1.412", listOf(ReleaseFeature("statistics-facebook-412", "Facebook Insights", "Configure o token da Página, confirme a identidade e consulte seguidores e visualizações de conteúdo pela Meta Graph API.", "check"))),
         ReleaseSummary("0.1.411", listOf(ReleaseFeature("statistics-analytics-411", "YouTube Analytics e CI", "Autorize a conta proprietária para consultar relatórios diários e corrija as validações do workflow.", "check"))),

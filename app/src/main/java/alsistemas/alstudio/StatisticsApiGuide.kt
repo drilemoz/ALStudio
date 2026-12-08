@@ -48,11 +48,12 @@ import androidx.compose.ui.unit.dp
             TextButton(onClick = { open("https://developers.facebook.com/docs/insights/overview") }) { Text("Documentação Insights") }
             HorizontalDivider()
             Text("4. TikTok", fontWeight = FontWeight.Bold)
-            Text("Cadastre um aplicativo no portal de desenvolvedores. Solicite Login Kit e Display API, incluindo as permissões user.info.basic, user.info.stats e video.list conforme os dados necessários. Autorize sua conta via OAuth após aprovação. Nem toda métrica privada é oferecida.")
+            Text("Cadastre um aplicativo no portal de desenvolvedores. Solicite Login Kit e Display API, incluindo user.info.basic, user.info.profile, user.info.stats e video.list. Configure OAuth no seu backend e autorize sua conta. Troque o código pelo token no servidor, nunca no APK. Em Estatísticas, cadastre @usuário e abra TikTok Display API; cole somente o access_token de usuário, teste a identidade e consulte até 200 vídeos públicos. Token e relatório ficam em memória. Login automático e renovação dependem de backend e não estão implementados. Nem toda métrica privada é oferecida.")
             OutlinedButton(onClick = { open("https://developers.tiktok.com/docs/en/display-api-get-started") }, modifier = Modifier.fillMaxWidth()) { Text("Guia oficial TikTok") }
             HorizontalDivider()
             Text("5. Kwai e Clapper", fontWeight = FontWeight.Bold)
-            Text("Não há integração direta confirmada neste módulo. Por enquanto, use os números exibidos no painel de criador e registre os totais manualmente. A pesquisa Gemini pode localizar dados públicos; a leitura de capturas será implementada depois.")
+            Text("Histórico de estatísticas: filtre a rede, origem e período; compare totais manuais ou de capturas revisadas. Coletas YouTube oficiais são exibidas sem indicadores derivados; relatórios privados continuam temporários.")
+            Text("Não há integração direta confirmada neste módulo. Por enquanto, use os números exibidos no painel de criador e registre os totais manualmente. A pesquisa Gemini pode localizar dados públicos; use Importar captura na área Gemini ou nos detalhes do perfil. Selecione um print PNG/JPEG/WebP de até 6 MB, autorize o envio ao Gemini, revise os totais exatos e informe a data/hora real do print antes de salvar. Valores abreviados, por período e métricas por vídeo permanecem no relatório temporário; não entram nos totais. Recorte informações privadas antes do envio.")
             Text("Não envie senhas, tokens ou chaves para o Gemini. A pesquisa pública pode apresentar números arredondados ou atrasados.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

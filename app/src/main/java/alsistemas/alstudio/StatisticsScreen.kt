@@ -37,6 +37,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     val youtubeStore = remember(context) { YouTubeMetricsStore(context) }
     var youtubeRows by remember { mutableStateOf(emptyList<YouTubeMetrics>()) }
     var youtubeDialog by remember { mutableStateOf(false) }
+    var tikTokDialog by remember { mutableStateOf(false) }
     var facebookDialog by remember { mutableStateOf(false) }
     var analyticsDialog by remember { mutableStateOf(false) }
     var videosDialog by remember { mutableStateOf(false) }
@@ -65,6 +66,9 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     var busy by remember { mutableStateOf(false) }
     var chartMenu by remember { mutableStateOf(false) }
     var search by remember { mutableStateOf(false) }
+    var captureName by remember { mutableStateOf<String?>(null) }
+    var captureChooser by remember { mutableStateOf(false) }
+    var historyName by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(store) {
         try {
             val loaded = withContext(Dispatchers.IO) { store.loadBrands() to store.load() }
@@ -77,6 +81,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     }
     val brand = brands.firstOrNull { it.id == brandId }
     val youtubeProfile = brand?.profiles?.get(StatsPlatform.YOUTUBE)
+    val tikTokProfile = brand?.profiles?.get(StatsPlatform.TIKTOK)
     val facebookProfile = brand?.profiles?.get(StatsPlatform.FACEBOOK)
     LaunchedEffect(brandId, youtubeProfile?.youtubeChannelId) {
         youtubeRows = emptyList(); youtubeError = null
@@ -163,6 +168,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                 StatsLineChart(points)
                 Text("${statsDate(points.first().recordedAt)} → ${statsDate(points.last().recordedAt)} • ${points.size} registros", style = MaterialTheme.typography.bodySmall)
             }
+            StatsActionRow("Histórico de estatísticas", "Comparar registros por origem", enabled = ready && !busy && brand != null) { historyName = chartPlatform.name }
             Text("Minhas plataformas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             StatsPlatform.entries.forEach { platform ->
                 val snapshot = latest[platform]
@@ -197,6 +203,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                         IconButton(onClick = openGemini) { Icon(Icons.Default.Settings, "Configurar Gemini") }
                     }
                     StatsActionRow("Pesquisar canais", "Coleta pública complementar", enabled = ready && !busy && brand?.profiles?.isNotEmpty() == true) { search = true }
+                    StatsActionRow("Importar captura", "Leitura de números pelo Gemini", enabled = ready && !busy && brand?.profiles?.isNotEmpty() == true) { captureChooser = true }
                     StatsActionRow("Análise inteligente", "Em desenvolvimento", enabled = false) {}
                 }
             }
@@ -204,6 +211,10 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
         }
         MainNav("statistics", onTab)
     }
+    if (brand != null) historyName?.let { name ->
+        StatisticsHistoryDialog(brand, brandRows, youtubeRows, StatsPlatform.valueOf(name), onDismiss = { historyName = null })
+    }
+    if (tikTokDialog && tikTokProfile != null) TikTokStatisticsDialog(tikTokProfile, onDismiss = { tikTokDialog = false }, onProfile = { tikTokDialog = false; dialogError = null; profileDialog = StatsPlatform.TIKTOK.name })
     if (facebookDialog && brand != null && facebookProfile != null) FacebookStatisticsDialog(brand.id, facebookProfile, onDismiss = { facebookDialog = false })
     if (analyticsDialog && youtubeProfile?.youtubeChannelId != null) {
         YouTubeAnalyticsDialog(youtubeProfile.youtubeChannelId, onDismiss = { analyticsDialog = false })
@@ -231,12 +242,26 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
         }, enabled = !busy) { Text("Apagar") } }, dismissButton = { TextButton(onClick = { clearYouTube = false }, enabled = !busy) { Text("Cancelar") } })
     if (search && brand != null && brand.profiles.isNotEmpty()) StatsSearchDialog(brand.profiles.values.toList(),
         onDismiss = { search = false }, onManual = { platform -> search = false; error = null; selectedName = platform.name })
+    if (captureChooser && brand != null) StatsCompactDialog("Importar captura", { captureChooser = false }) {
+        brand.profiles.values.forEach { p -> StatsActionRow(p.platform.label, p.name) { captureChooser = false; captureName = p.platform.name } }
+    }
+    val captureProfile = captureName?.let { brand?.profiles?.get(StatsPlatform.valueOf(it)) }
+    if (captureProfile != null && brand != null) StatisticsCaptureDialog(brand, captureProfile, onDismiss = { captureName = null }, onSave = { snapshot ->
+        rows = withContext(Dispatchers.IO) {
+            require(store.loadBrands().firstOrNull { it.id == brand.id }?.profiles?.get(captureProfile.platform) == captureProfile)
+            store.append(snapshot)
+        }
+        chartName = captureProfile.platform.name; if (captureProfile.platform == StatsPlatform.YOUTUBE) apiHistory = false
+        captureName = null
+    })
     fun openPlatformProfile(platform: StatsPlatform) { dialogError = null; profileDialog = platform.name }
     fun openFacebookApi() { if (facebookProfile == null) openPlatformProfile(StatsPlatform.FACEBOOK) else facebookDialog = true }
+    fun openTikTokApi() { if (tikTokProfile == null) openPlatformProfile(StatsPlatform.TIKTOK) else tikTokDialog = true }
     if (apiSettings) StatisticsConnectionsDialog(onDismiss = { apiSettings = false },
         openYouTube = { apiSettings = false; youtubeSettings = true },
         openAnalytics = { apiSettings = false; analyticsDialog = true },
         openFacebook = { apiSettings = false; openFacebookApi() },
+        openTikTok = { apiSettings = false; openTikTokApi() },
         openGemini = { apiSettings = false; openGemini() },
         openGuide = { apiSettings = false; tutorial = true }, youtubeBound = youtubeProfile?.youtubeChannelId != null)
     if (youtubeSettings) StatisticsApiSettings(youtubeProfile, onDismiss = { youtubeSettings = false },
@@ -246,11 +271,13 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             updateChooser = false; if (youtubeProfile == null) openPlatformProfile(StatsPlatform.YOUTUBE) else youtubeDialog = true
         }
         StatsActionRow("Facebook", if (facebookProfile == null) "Cadastrar página" else "Consultar API oficial") { updateChooser = false; openFacebookApi() }
+        StatsActionRow("TikTok", if (tikTokProfile == null) "Cadastrar perfil" else "Consultar Display API") { updateChooser = false; openTikTokApi() }
         StatsActionRow("Pesquisa Gemini", "Consulta complementar por perfil", enabled = brand?.profiles?.isNotEmpty() == true) { updateChooser = false; search = true }
+        StatsActionRow("Importar captura", "Reconhecer números do print", enabled = brand?.profiles?.isNotEmpty() == true) { updateChooser = false; captureChooser = true }
         Text("Escolha uma plataforma. Nenhuma consulta automática em lote nesta versão.", style = MaterialTheme.typography.bodySmall)
     }
     if (totalsInfo) StatsCompactDialog("Sobre os totais", { totalsInfo = false }) {
-        Text("Somas dos últimos registros cumulativos manuais disponíveis; datas podem diferir e públicos podem se sobrepor. Não representam pessoas únicas. As métricas oficiais do YouTube e os relatórios do Facebook permanecem separados.")
+        Text("Somas dos últimos registros cumulativos manuais ou de capturas revisadas disponíveis; datas podem diferir e públicos podem se sobrepor. Não representam pessoas únicas. As métricas oficiais do YouTube e os relatórios do Facebook e TikTok permanecem separados.")
     }
     platformSettings?.let { name ->
         val platform = StatsPlatform.valueOf(name)
@@ -259,6 +286,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             when (platform) {
                 StatsPlatform.YOUTUBE -> StatsActionRow("YouTube Data API", "Chave e teste de conexão") { platformSettings = null; youtubeSettings = true }
                 StatsPlatform.FACEBOOK -> StatsActionRow("Meta Graph API", "Token e ID da página") { platformSettings = null; openFacebookApi() }
+                StatsPlatform.TIKTOK -> StatsActionRow("TikTok Display API", "Token OAuth de usuário") { platformSettings = null; openTikTokApi() }
                 else -> StatsActionRow("Gemini", "Coleta complementar") { platformSettings = null; openGemini() }
             }
             StatsHelpFooter("Como conseguir as APIs?") { platformSettings = null; tutorial = true }
@@ -282,10 +310,13 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
                 StatsActionRow("YouTube Analytics", "Dados privados", enabled = youtubeProfile?.youtubeChannelId != null) { platformDetails = null; analyticsDialog = true }
                 if (latestYouTube != null) StatsActionRow("Apagar histórico oficial") { platformDetails = null; clearYouTube = true }
             } else if (platform == StatsPlatform.FACEBOOK) StatsActionRow("Facebook Insights", "Meta Graph API") { platformDetails = null; openFacebookApi() }
+            if (platform == StatsPlatform.TIKTOK) StatsActionRow("TikTok Display API", "Perfil e vídeos públicos") { platformDetails = null; openTikTokApi() }
             HorizontalDivider()
             Text("Registro manual", fontWeight = FontWeight.SemiBold)
-            Text(if (manual == null) "Sem registros" else "${statsNumber(manual.audience)} ${platform.audienceLabel} • ${statsNumber(manual.views)} views • ${statsDate(manual.recordedAt)}", style = MaterialTheme.typography.bodySmall)
+            Text(if (manual == null) "Sem registros" else "${statsNumber(manual.audience)} ${platform.audienceLabel} • ${statsNumber(manual.views)} views • ${statsDate(manual.recordedAt)} • ${if (manual.source == "capture") "Captura revisada" else "Manual"}", style = MaterialTheme.typography.bodySmall)
+            StatsActionRow("Importar captura", "Gemini • revisão obrigatória", enabled = profile != null) { platformDetails = null; captureName = platform.name }
             StatsActionRow("Registrar dados manuais") { platformDetails = null; error = null; selectedName = platform.name }
+            StatsActionRow("Histórico de estatísticas") { platformDetails = null; historyName = platform.name }
             StatsActionRow("Ver gráfico", "Selecionar no painel") { platformDetails = null; chartName = platform.name }
             StatsActionRow("Configurar ${platform.label}") { platformDetails = null; platformSettings = platform.name }
         }
@@ -388,7 +419,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     }) {
         Text(profile?.name ?: "Perfil ainda não cadastrado", fontWeight = FontWeight.SemiBold)
         StatsActionRow(if (profile == null) "Cadastrar perfil" else "Editar perfil", enabled = enabled, onClick = onProfile)
-        last?.let { Text("Último registro manual: ${statsDate(it.recordedAt)}\n${statsNumber(it.audience)} ${platform.audienceLabel} • ${statsNumber(it.views)} views", style = MaterialTheme.typography.bodySmall) }
+        last?.let { Text("Último registro ${if (it.source == "capture") "por captura" else "manual"}: ${statsDate(it.recordedAt)}\n${statsNumber(it.audience)} ${platform.audienceLabel} • ${statsNumber(it.views)} views", style = MaterialTheme.typography.bodySmall) }
         OutlinedTextField(audience, { if (it.length <= 19 && it.all { c -> c in '0'..'9' }) audience = it }, label = { Text(if (platform == StatsPlatform.YOUTUBE) "Inscritos" else "Seguidores") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), enabled = !busy, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(views, { if (it.length <= 19 && it.all { c -> c in '0'..'9' }) views = it }, label = { Text("Visualizações totais") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), enabled = !busy, modifier = Modifier.fillMaxWidth())
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

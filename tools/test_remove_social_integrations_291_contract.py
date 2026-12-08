@@ -10,7 +10,7 @@ gradle = (root / 'app/build.gradle.kts').read_text(encoding='utf-8')
 ci = (root / '.github/workflows/android-apk.yml').read_text(encoding='utf-8')
 for token in ('SocialDashboardScreen', 'SocialStore', 'onSocialPublish', '"social_publish"',
               '"social_accounts"', 'CloudUpload',
-              'www.googleapis.com/upload/youtube', 'open.tiktokapis.com'):
+              'www.googleapis.com/upload/youtube', 'video/publish', 'video/init'):
     assert token not in prod, token
 # Version 408+ explicitly reintroduced read-only statistics, not publication.
 allowed = {'YouTubeChapters.kt', 'YouTubeApiClient.kt', 'YouTubeApiRules.kt',
@@ -21,8 +21,15 @@ allowed = {'YouTubeChapters.kt', 'YouTubeApiClient.kt', 'YouTubeApiRules.kt',
 assert all(p.name in allowed for p in app.glob('YouTube*.kt'))
 assert not any(app.glob('Social*.kt'))
 for p in app.glob('*.kt'):
+    if p.name != 'TikTokDisplayClient.kt':
+        assert 'open.tiktokapis.com' not in p.read_text(), p.name
     if p.name != 'FacebookGraphClient.kt':
         assert 'graph.facebook.com' not in p.read_text(), p.name
+tiktok = read('TikTokDisplayClient')
+assert tiktok.count('https://open.tiktokapis.com/') == 2
+assert '/v2/user/info/?fields=' in tiktok and '/v2/video/list/?fields=' in tiktok
+assert 'URL(if (list) VIDEOS else USER)' in tiktok and 'requestMethod = if (list) "POST" else "GET"' in tiktok
+assert 'instanceFollowRedirects = false' in tiktok
 assert 'requestMethod = "GET"' in read('FacebookGraphClient')
 assert all(x not in read('FacebookGraphClient') for x in ('requestMethod = "POST"', 'requestMethod = "DELETE"', 'doOutput = true'))
 for p in app.glob('*.kt'):

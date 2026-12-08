@@ -90,18 +90,24 @@ import androidx.compose.ui.window.DialogProperties
 }
 
 @Composable internal fun StatisticsConnectionsDialog(onDismiss: () -> Unit, openYouTube: () -> Unit, openAnalytics: () -> Unit,
-    openFacebook: () -> Unit, openGemini: () -> Unit, openGuide: () -> Unit, youtubeBound: Boolean) {
+    openFacebook: () -> Unit, openTikTok: () -> Unit, openGemini: () -> Unit, openGuide: () -> Unit, youtubeBound: Boolean) {
+    var showIdentity by remember { mutableStateOf(false) }
     StatsCompactDialog("Conexões de APIs", onDismiss) {
+        StatsActionRow("Identificação do aplicativo", "Pacote, SHA-1 e SHA-256") { showIdentity = true }
+        HorizontalDivider()
         StatsActionRow("YouTube Data API", "Estatísticas públicas", onClick = openYouTube)
         HorizontalDivider()
         StatsActionRow("YouTube Analytics", if (youtubeBound) "Autorizar conta Google" else "Vincule o canal primeiro", enabled = youtubeBound, onClick = openAnalytics)
         HorizontalDivider()
         StatsActionRow("Facebook", "Meta Graph API", onClick = openFacebook)
         HorizontalDivider()
+        StatsActionRow("TikTok", "Display API • OAuth de usuário", onClick = openTikTok)
+        HorizontalDivider()
         StatsActionRow("Gemini", "Pesquisa e análise", onClick = openGemini)
         HorizontalDivider()
-        Text("TikTok e Instagram • integrações planejadas", style = MaterialTheme.typography.bodySmall)
+        Text("Instagram • integração planejada", style = MaterialTheme.typography.bodySmall)
         Text("Kwai e Clapper • coleta complementar", style = MaterialTheme.typography.bodySmall)
         StatsHelpFooter("Como conseguir as APIs?", openGuide)
     }
+    if (showIdentity) AppIdentityDialog { showIdentity = false }
 }
