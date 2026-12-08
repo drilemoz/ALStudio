@@ -3,9 +3,19 @@ package alsistemas.alstudio
 import java.net.URLEncoder
 import java.net.URI
 
+internal data class YouTubeVideo(val id: String, val title: String, val publishedAt: String,
+    val thumbnail: String?, val views: Long?, val likes: Long?, val comments: Long?,
+    val description: String = "", val durationSeconds: Long? = null)
+internal data class YouTubeVideoRound(val channelId: String, val time: Long, val videos: List<YouTubeVideo>,
+    val scanned: Int, val hasMore: Boolean)
+
 internal object YouTubeVideoRules {
+    const val MAX_DESCRIPTION_CHARS = 1000
     const val MAX_VIDEOS = 500
     const val MAX_ROUNDS = 10
+    fun durationSeconds(raw: String): Long? = runCatching {
+        java.time.Duration.parse(raw).takeIf { !it.isNegative && it.nano == 0 }?.seconds
+    }.getOrNull()
     fun validId(id: String) = id.matches(Regex("[A-Za-z0-9_-]{11}"))
     fun validChannel(id: String) = id.matches(Regex("UC[A-Za-z0-9_-]{22}"))
     fun validPlaylist(id: String) = id.matches(Regex("[A-Za-z0-9_-]{1,100}"))

@@ -4,11 +4,6 @@ import org.json.JSONObject
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
-internal data class YouTubeVideo(val id: String, val title: String, val publishedAt: String,
-    val thumbnail: String?, val views: Long?, val likes: Long?, val comments: Long?)
-internal data class YouTubeVideoRound(val channelId: String, val time: Long, val videos: List<YouTubeVideo>,
-    val scanned: Int, val hasMore: Boolean)
-
 internal class YouTubeVideosClient(private val request: (String, String) -> JSONObject) {
     constructor(api: YouTubeApiClient) : this(api::get)
     // Caller supplies a verified stable channel ID. One channel call + at most ten pages and ten batches.
@@ -49,8 +44,8 @@ internal class YouTubeVideosClient(private val request: (String, String) -> JSON
         val result = linkedMapOf<String, YouTubeVideo>()
         for (batch in ids.chunked(50)) {
             currentCoroutineContext().ensureActive()
-            val response = request(key, YouTubeVideoRules.url("videos", "part" to "snippet,statistics,status", "id" to batch.joinToString(","),
-                "fields" to "items(id,snippet(channelId,title,publishedAt,thumbnails/default/url),statistics(viewCount,likeCount,commentCount),status/privacyStatus)"))
+            val response = request(key, YouTubeVideoRules.url("videos", "part" to "snippet,statistics,status,contentDetails", "id" to batch.joinToString(","),
+                "fields" to "items(id,snippet(channelId,title,description,publishedAt,thumbnails/default/url),statistics(viewCount,likeCount,commentCount),status/privacyStatus,contentDetails/duration)"))
             val items = response.getJSONArray("items")
             for (i in 0 until items.length()) {
                 val item = items.getJSONObject(i)
@@ -61,7 +56,9 @@ internal class YouTubeVideosClient(private val request: (String, String) -> JSON
                 fun number(name: String) = YouTubeHistoryRules.count(stats?.optString(name, ""))
                 result[id] = YouTubeVideo(id, snippet.optString("title").take(300), snippet.optString("publishedAt"),
                     YouTubeVideoRules.thumbnail(snippet.optJSONObject("thumbnails")?.optJSONObject("default")?.optString("url").orEmpty()),
-                    number("viewCount"), number("likeCount"), number("commentCount"))
+                    number("viewCount"), number("likeCount"), number("commentCount"),
+                    snippet.optString("description").take(YouTubeVideoRules.MAX_DESCRIPTION_CHARS),
+                    YouTubeVideoRules.durationSeconds(item.optJSONObject("contentDetails")?.optString("duration").orEmpty()))
             }
             progress(result.size)
         }

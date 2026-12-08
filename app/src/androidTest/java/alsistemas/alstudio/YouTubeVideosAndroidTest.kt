@@ -22,7 +22,7 @@ class YouTubeVideosAndroidTest {
                 "/channels?" in url -> JSONObject("""{"items":[{"id":"$channel","contentDetails":{"relatedPlaylists":{"uploads":"UUtest"}}}]}""")
                 "/playlistItems?" in url && "pageToken=" !in url -> JSONObject("""{"nextPageToken":"abc","items":[{"contentDetails":{"videoId":"$first"}}]}""")
                 "/playlistItems?" in url -> JSONObject("""{"items":[{"contentDetails":{"videoId":"$first"}},{"contentDetails":{"videoId":"$second"}}]}""")
-                "/videos?" in url -> JSONObject("""{"items":[{"id":"$first","snippet":{"channelId":"$channel","title":"Teste"},"status":{"privacyStatus":"public"},"statistics":{"viewCount":"12","likeCount":"0"}},{"id":"$second","snippet":{"channelId":"different"},"status":{"privacyStatus":"public"}}]}""")
+                "/videos?" in url -> JSONObject("""{"items":[{"id":"$first","snippet":{"channelId":"$channel","title":"Teste","description":"Descrição oficial"},"contentDetails":{"duration":"PT1M2S"},"status":{"privacyStatus":"public"},"statistics":{"viewCount":"12","likeCount":"0"}},{"id":"$second","snippet":{"channelId":"different"},"status":{"privacyStatus":"public"}}]}""")
                 else -> error("Unexpected URL")
             }
         }
@@ -30,6 +30,8 @@ class YouTubeVideosAndroidTest {
         assertEquals(4, calls); assertEquals(2, result.scanned); assertFalse(result.hasMore)
         assertEquals(1, result.videos.size); assertEquals(12L, result.videos.single().views!!)
         assertEquals(0L, result.videos.single().likes!!); assertNull(result.videos.single().comments)
+        assertEquals("Descrição oficial", result.videos.single().description)
+        assertEquals(62L, result.videos.single().durationSeconds!!)
     }
     @Test fun isolateAndClearHistory() {
         val context = ApplicationProvider.getApplicationContext<Context>()
@@ -39,6 +41,9 @@ class YouTubeVideosAndroidTest {
         try {
             store.append(brand, channel, round)
             assertEquals(listOf(round), store.load(brand, channel))
+            val enriched = round.copy(time = round.time - 1, videos = listOf(round.videos.single().copy(description = "Descrição", durationSeconds = 62)))
+            store.append(brand, channel, enriched)
+            assertEquals(listOf(enriched, round), store.load(brand, channel))
             assertTrue(store.load(brand, "UC" + "b".repeat(22)).isEmpty())
             store.clear(brand); assertTrue(store.load(brand, channel).isEmpty())
         } finally { store.clear(brand) }

@@ -323,7 +323,12 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             }
             HorizontalDivider()
             key(brandId, chartPlatform, channelTab) {
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val linkedVideoChannel = youtubeProfile?.youtubeChannelId
+                if (channelTab == "Vídeos" && chartPlatform == StatsPlatform.YOUTUBE && linkedVideoChannel != null) {
+                    key(linkedVideoChannel) {
+                        YouTubeVideosPanel(brandId, linkedVideoChannel, Modifier.weight(1f), enabled = canManage, onCacheChanged = { videoRevision++ })
+                    }
+                } else Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (!ready && error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     if (chartPlatform == StatsPlatform.YOUTUBE) youtubeError?.let { Text(it, color = MaterialTheme.colorScheme.error) }

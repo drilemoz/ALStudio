@@ -4,6 +4,12 @@ import android.content.Intent
 import android.net.Uri
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -22,6 +28,17 @@ import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
 @Composable internal fun YouTubeVideosDialog(brandId: String, channelId: String, onDismiss: () -> Unit) {
+    var busy by remember { mutableStateOf(false) }
+    Dialog(onDismissRequest = { if (!busy) onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize().systemBarsPadding()) {
+            YouTubeVideosPanel(brandId, channelId, Modifier.fillMaxSize(), onClose = onDismiss, onBusyChanged = { busy = it })
+        }
+    }
+}
+
+/** Shared by the channel tab and the legacy history entry. No nested vertical scrolling. */
+@Composable internal fun YouTubeVideosPanel(brandId: String, channelId: String, modifier: Modifier = Modifier,
+    enabled: Boolean = true, onClose: (() -> Unit)? = null, onCacheChanged: () -> Unit = {}, onBusyChanged: (Boolean) -> Unit = {}) {
     val context = LocalContext.current
     val store = remember(context) { YouTubeVideosStore(context) }
     val client = remember(context) { YouTubeVideosClient(YouTubeApiClient(context)) }
@@ -30,21 +47,26 @@ import javax.net.ssl.HttpsURLConnection
     var rounds by remember { mutableStateOf(emptyList<YouTubeVideoRound>()) }
     var pending by remember { mutableStateOf<YouTubeVideoRound?>(null) }
     var busy by remember { mutableStateOf(false) }
+    SideEffect { onBusyChanged(busy) }
     var ready by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var confirm by remember { mutableStateOf(false) }
     var erase by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<YouTubeVideo?>(null) }
     var query by remember { mutableStateOf("") }
-    var sort by remember { mutableStateOf("Recentes") }
+    var sort by remember { mutableStateOf(ChannelVideoSort.RECENT) }
+    var filter by remember { mutableStateOf(ChannelVideoFilter.ALL) }
     var menu by remember { mutableStateOf(false) }
+    var filterMenu by remember { mutableStateOf(false) }
+    var page by remember { mutableIntStateOf(0) }
+    var thumbnails by remember { mutableStateOf(false) }
     var count by remember { mutableIntStateOf(0) }
     var collecting by remember { mutableStateOf(false) }
     var job by remember { mutableStateOf<Job?>(null) }
     LaunchedEffect(brandId, channelId) {
         try { rounds = withContext(Dispatchers.IO) { store.load(brandId, channelId) }; ready = true }
         catch (e: CancellationException) { throw e }
-        catch (_: Exception) { error = "Não foi possível ler o cache de vídeos. Apague o cache para recuperar." }
+        catch (_: Exception) { error = "Não foi possível ler o cache de vídeos. Use o histórico de vídeos nas configurações para recuperar." }
     }
     fun action(block: suspend () -> Unit) {
         if (busy) return
@@ -58,61 +80,78 @@ import javax.net.ssl.HttpsURLConnection
         }
     }
     val latest = pending ?: rounds.lastOrNull()
-    val visible = remember(latest, query, sort) {
-        val filtered = latest?.videos.orEmpty().filter { it.title.contains(query, ignoreCase = true) || it.id.contains(query) }
-        when (sort) {
-            "Visualizações" -> filtered.sortedByDescending { it.views ?: -1 }
-            "Curtidas" -> filtered.sortedByDescending { it.likes ?: -1 }
-            "Comentários" -> filtered.sortedByDescending { it.comments ?: -1 }
-            else -> filtered.sortedByDescending { it.publishedAt }
+    val visible = remember(latest, query, sort, filter) {
+        ChannelVideoListRules.select(latest?.videos.orEmpty(), query, sort, filter, System.currentTimeMillis())
+    }
+    val pages = ChannelVideoListRules.pageCount(visible.size)
+    val currentPage = page.coerceIn(0, pages - 1)
+    val pageVideos = remember(visible, currentPage) { ChannelVideoListRules.page(visible, currentPage) }
+    val listState = rememberLazyListState()
+    LaunchedEffect(query, sort, filter, latest?.time) { page = 0 }
+    LaunchedEffect(currentPage) { listState.scrollToItem(0) }
+    // Explicit opt-in: only this page, sequential bounded HTTPS downloads, memory only.
+    var images by remember(pageVideos, thumbnails) { mutableStateOf(emptyMap<String, androidx.compose.ui.graphics.ImageBitmap>()) }
+    LaunchedEffect(pageVideos, thumbnails) {
+        if (thumbnails) for (v in pageVideos) {
+            val image = withContext(Dispatchers.IO) { loadYouTubeThumbnail(v.thumbnail)?.asImageBitmap() }
+            if (image != null) images = images + (v.id to image)
         }
     }
-    Dialog(onDismissRequest = { if (!busy) onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize().systemBarsPadding()) {
-            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Vídeos do YouTube", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    TextButton(onClick = onDismiss, enabled = !busy) { Text("Fechar") }
-                }
-                Text("YouTube Data API v3 • vídeos públicos • — = indisponível", style = MaterialTheme.typography.bodySmall)
-                Button(onClick = { confirm = true }, enabled = ready && !busy, modifier = Modifier.fillMaxWidth()) { Text("Atualizar lista pela API") }
-                if (busy) {
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                    Text("Consultando ou salvando… $count vídeos encontrados", style = MaterialTheme.typography.bodySmall)
-                    if (collecting) TextButton(onClick = { job?.cancel() }) { Text("Cancelar consulta") }
-                }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                latest?.let { r ->
-                    Text("${r.videos.size} vídeos públicos retornados de ${r.scanned} IDs • ${statsDate(r.time)}", style = MaterialTheme.typography.bodySmall)
-                    if (r.hasMore) Text("Lista parcial: limite de 500 vídeos por coleta. Existem outras páginas.", style = MaterialTheme.typography.bodySmall)
-                    if (r.scanned != r.videos.size) Text("Alguns vídeos não estão disponíveis publicamente.", style = MaterialTheme.typography.bodySmall)
-                }
-                pending?.let { r ->
-                    Button(onClick = { action { rounds = withContext(Dispatchers.IO) { store.append(brandId, channelId, r) }; pending = null } }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Confirmar e salvar coleta") }
-                    TextButton(onClick = { pending = null }, enabled = !busy) { Text("Descartar coleta") }
-                }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(query, { query = it.take(200) }, label = { Text("Buscar vídeo") }, singleLine = true, modifier = Modifier.weight(1f))
-                    Box { TextButton(onClick = { menu = true }) { Text(sort) }; DropdownMenu(menu, { menu = false }) {
-                        listOf("Recentes", "Visualizações", "Curtidas", "Comentários").forEach { name -> DropdownMenuItem(text = { Text(name) }, onClick = { sort = name; menu = false }) }
-                    } }
-                }
-                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (visible.isEmpty()) item { Text(if (latest == null) "Nenhuma coleta salva." else "Nenhum vídeo encontrado.") }
-                    items(visible, key = { it.id }) { v ->
-                        OutlinedCard(onClick = { selected = v }, modifier = Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(v.title.ifBlank { v.id }, fontWeight = FontWeight.SemiBold)
-                                Text(v.publishedAt.take(10), style = MaterialTheme.typography.bodySmall)
-                                Text("${statsNumber(v.views)} views • ${statsNumber(v.likes)} curtidas")
-                                Text("${statsNumber(v.comments)} comentários", style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
-                    }
-                }
-                Text("Histórico: até 10 coletas / 30 dias. Sem dados privados ou Gemini.", style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = { erase = true }, enabled = !busy) { Text("Apagar histórico de vídeos") }
+    LazyColumn(modifier.padding(horizontal = 12.dp), state = listState,
+        contentPadding = PaddingValues(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Vídeos do YouTube", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                IconButton(onClick = { confirm = true }, enabled = enabled && ready && !busy && pending == null) { Icon(Icons.Default.Refresh, "Atualizar lista pela API") }
+                if (onClose != null) IconButton(onClick = onClose, enabled = !busy) { Icon(Icons.Default.Close, "Fechar") }
             }
+            Text("YouTube Data API • totais cumulativos • — = indisponível", style = MaterialTheme.typography.labelSmall)
+            Text("Apenas vídeos públicos; compartilhamentos não disponíveis nesta consulta.", style = MaterialTheme.typography.labelSmall)
+            if (!ready && error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (busy) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                Text("Consultando ou salvando… $count vídeos encontrados", style = MaterialTheme.typography.bodySmall)
+                if (collecting) TextButton(onClick = { job?.cancel() }) { Text("Cancelar consulta") }
+            }
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            latest?.let { r ->
+                Text("${r.videos.size} vídeos públicos de ${r.scanned} IDs • ${statsDate(r.time)}", style = MaterialTheme.typography.bodySmall)
+                if (r.hasMore) Text("Lista parcial: limite de 500 vídeos por coleta; existem outras páginas na API.", style = MaterialTheme.typography.bodySmall)
+                if (r.scanned != r.videos.size) Text("Alguns vídeos não estão disponíveis publicamente.", style = MaterialTheme.typography.bodySmall)
+            }
+            pending?.let { r ->
+                Text("Prévia não salva • confirme antes de sair ou trocar de conta.", color = MaterialTheme.colorScheme.primary)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { action { rounds = withContext(Dispatchers.IO) { store.append(brandId, channelId, r) }; pending = null; onCacheChanged() } }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Confirmar e salvar coleta") }
+                    TextButton(onClick = { pending = null }, enabled = !busy) { Text("Descartar") }
+                }
+            }
+            OutlinedTextField(query, { query = it.take(200); page = 0 }, label = { Text("Buscar título, descrição ou ID") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                leadingIcon = { Icon(Icons.Default.Search, null) }, trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = ""; page = 0 }) { Icon(Icons.Default.Close, "Limpar pesquisa") } })
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) { Text(sort.label, maxLines = 1, overflow = TextOverflow.Ellipsis); Icon(Icons.Default.ExpandMore, "Ordenar") }
+                    DropdownMenu(menu, { menu = false }) { ChannelVideoSort.entries.forEach { option -> DropdownMenuItem(text = { Text(option.label) }, onClick = { sort = option; page = 0; menu = false }) } }
+                }
+                Box(Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { filterMenu = true }, modifier = Modifier.fillMaxWidth()) { Text(filter.label, maxLines = 1, overflow = TextOverflow.Ellipsis); Icon(Icons.Default.FilterList, "Filtrar") }
+                    DropdownMenu(filterMenu, { filterMenu = false }) { ChannelVideoFilter.entries.forEach { option -> DropdownMenuItem(text = { Text(option.label) }, onClick = { filter = option; page = 0; filterMenu = false }) } }
+                }
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("${visible.size} resultados", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+                FilterChip(selected = thumbnails, onClick = { thumbnails = !thumbnails }, label = { Text("Miniaturas") })
+            }
+            VideoPageControls(currentPage, pages) { page = it }
+        }
+        if (pageVideos.isEmpty()) item { Text(if (latest == null) "Nenhuma coleta salva. Toque em Atualizar para consultar." else "Nenhum vídeo corresponde aos filtros.") }
+        items(pageVideos, key = { it.id }) { v ->
+            ChannelVideoRow(v, images[v.id], thumbnails) { selected = v }
+        }
+        item {
+            VideoPageControls(currentPage, pages) { page = it }
+            Text("Histórico: até 10 coletas / 30 dias. Sem dados privados ou Gemini.", style = MaterialTheme.typography.bodySmall)
+            if (onClose != null) TextButton(onClick = { erase = true }, enabled = enabled && !busy) { Text("Apagar histórico de vídeos") }
         }
     }
     if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("Consultar vídeos públicos?") },
@@ -121,9 +160,35 @@ import javax.net.ssl.HttpsURLConnection
             pending = withContext(Dispatchers.IO) { client.collect(credentials.read() ?: error("Configure a chave YouTube em Conexões de APIs."), channelId) { n -> withContext(Dispatchers.Main) { count = n } } }
         } }) { Text("Consultar") } }, dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancelar") } })
     if (erase) AlertDialog(onDismissRequest = { erase = false }, title = { Text("Apagar histórico de vídeos?") }, text = { Text("Remove somente os registros individuais desta marca.") },
-        confirmButton = { TextButton(onClick = { erase = false; action { withContext(Dispatchers.IO) { store.clear(brandId) }; rounds = emptyList(); pending = null; ready = true } }) { Text("Apagar") } },
+        confirmButton = { TextButton(onClick = { erase = false; action { withContext(Dispatchers.IO) { store.clear(brandId) }; rounds = emptyList(); pending = null; ready = true; onCacheChanged() } }) { Text("Apagar") } },
         dismissButton = { TextButton(onClick = { erase = false }) { Text("Cancelar") } })
     selected?.let { v -> YouTubeVideoDetail(v, rounds, onDismiss = { selected = null }) }
+}
+
+@Composable private fun VideoPageControls(page: Int, pages: Int, onPage: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { onPage(page - 1) }, enabled = page > 0) { Icon(Icons.Default.ChevronLeft, "Página anterior") }
+        Text("Página ${page + 1} de $pages", style = MaterialTheme.typography.labelMedium)
+        IconButton(onClick = { onPage(page + 1) }, enabled = page + 1 < pages) { Icon(Icons.Default.ChevronRight, "Próxima página") }
+    }
+}
+
+@Composable private fun ChannelVideoRow(video: YouTubeVideo, image: androidx.compose.ui.graphics.ImageBitmap?, thumbnails: Boolean, onClick: () -> Unit) {
+    OutlinedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.width(96.dp).aspectRatio(16f / 9f).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+                if (image != null) Image(image, "Miniatura do vídeo", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                else Icon(Icons.Default.PlayCircleOutline, if (thumbnails) "Miniatura indisponível ou carregando" else "Miniatura desativada")
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(video.title.ifBlank { video.id }, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (video.description.isNotBlank()) Text(video.description, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${video.publishedAt.take(10).ifBlank { "—" }} • ${ChannelVideoListRules.durationLabel(video.durationSeconds)} • Público", style = MaterialTheme.typography.labelSmall)
+                Text("${statsNumber(video.views)} views • ${statsNumber(video.likes)} curtidas", style = MaterialTheme.typography.bodySmall)
+                Text("${statsNumber(video.comments)} comentários", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
 }
 
 @Composable private fun YouTubeVideoDetail(video: YouTubeVideo, rounds: List<YouTubeVideoRound>, onDismiss: () -> Unit) {
@@ -137,7 +202,8 @@ import javax.net.ssl.HttpsURLConnection
         LazyColumn(Modifier.heightIn(max = 440.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 Text(video.title, fontWeight = FontWeight.Bold)
-                Text("Publicado: ${video.publishedAt}", style = MaterialTheme.typography.bodySmall)
+                Text("Publicado: ${video.publishedAt} • Duração: ${ChannelVideoListRules.durationLabel(video.durationSeconds)} • Público", style = MaterialTheme.typography.bodySmall)
+                if (video.description.isNotBlank()) Text(video.description + if (video.description.length >= YouTubeVideoRules.MAX_DESCRIPTION_CHARS) "…" else "")
                 Text("Views: ${statsNumber(video.views)}\nCurtidas: ${statsNumber(video.likes)}\nComentários: ${statsNumber(video.comments)}")
                 if (video.thumbnail != null && !showThumbnail) TextButton(onClick = { showThumbnail = true }) { Text("Carregar miniatura") }
                 bitmap?.let { Image(it, contentDescription = "Miniatura do vídeo", modifier = Modifier.fillMaxWidth().height(120.dp)) }
@@ -154,9 +220,9 @@ import javax.net.ssl.HttpsURLConnection
     }, confirmButton = { TextButton(onClick = onDismiss) { Text("Fechar") } })
 }
 
-internal fun loadYouTubeThumbnail(raw: String?): android.graphics.Bitmap? = loadBoundedYouTubeImage(YouTubeVideoRules.thumbnail(raw.orEmpty()))
+internal fun loadYouTubeThumbnail(raw: String?): android.graphics.Bitmap? = loadBoundedYouTubeImage(YouTubeVideoRules.thumbnail(raw.orEmpty()), maxDimension = 320)
 internal fun loadYouTubeAvatar(raw: String?): android.graphics.Bitmap? = loadBoundedYouTubeImage(YouTubeApiRules.avatar(raw.orEmpty()))
-private fun loadBoundedYouTubeImage(validated: String?): android.graphics.Bitmap? = runCatching {
+private fun loadBoundedYouTubeImage(validated: String?, maxDimension: Int = 1024): android.graphics.Bitmap? = runCatching {
     val url = validated ?: return null
     val conn = URL(url).openConnection() as HttpsURLConnection
     try {
@@ -170,6 +236,8 @@ private fun loadBoundedYouTubeImage(validated: String?): android.graphics.Bitmap
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         if (bounds.outWidth !in 1..1024 || bounds.outHeight !in 1..1024) return null
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > maxDimension) sample *= 2
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
     } finally { conn.disconnect() }
 }.getOrNull()
