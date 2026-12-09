@@ -30,6 +30,10 @@ internal fun OfflineVoiceStudioScreen(onBack: () -> Unit) {
     val download by VoiceModelDownloads.state.collectAsState()
     var page by rememberSaveable { mutableStateOf("menu") }
     var returnToWizard by rememberSaveable { mutableStateOf(false) }
+    var labParent by rememberSaveable { mutableStateOf("menu") }
+    var wizardParent by rememberSaveable { mutableStateOf("menu") }
+    var modelsParent by rememberSaveable { mutableStateOf("settings") }
+    var wizardDraft by remember { mutableStateOf(VoiceWizardDraft()) }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
     var profiles by remember { mutableStateOf(library.load()) }
@@ -39,6 +43,12 @@ internal fun OfflineVoiceStudioScreen(onBack: () -> Unit) {
     var origin by remember { mutableStateOf(prefs.getString("url", "") ?: "") }
     fun open(next: String) {
         if (busy) return
+        if (next == "lab") labParent = page
+        if (next == "wizard") {
+            if (returnToWizard && page in listOf("models", "sherpa")) returnToWizard = false
+            else { wizardDraft = VoiceWizardDraft(); wizardParent = page }
+        }
+        if (next in listOf("models", "sherpa", "server", "diagnostics")) modelsParent = page
         profiles = library.load()
         if (next != "lab") labVoiceId = null
         status = ""
@@ -46,15 +56,29 @@ internal fun OfflineVoiceStudioScreen(onBack: () -> Unit) {
     }
     fun back() { if (!busy) {
         if (page == "menu") onBack()
-        else if (page == "lab" && labVoiceId != null) open("library")
-        else if (returnToWizard && page in listOf("models", "sherpa")) { returnToWizard = false; open("wizard") }
-        else open(if (page in listOf("models", "server", "sherpa")) "settings" else "menu")
+        else if (page == "wizard" && wizardDraft.step.value in 1..2) { wizardDraft.step.value-- }
+        else {
+            val previous = when (page) {
+                "lab" -> labParent
+                "wizard" -> wizardParent
+                "models", "sherpa", "server" -> modelsParent
+                "diagnostics" -> modelsParent
+                else -> "menu"
+            }
+            if (page == "wizard") wizardDraft = VoiceWizardDraft()
+            if (page in listOf("models", "sherpa") && returnToWizard) returnToWizard = false
+            labVoiceId = null
+            profiles = library.load()
+            status = ""
+            page = previous
+        }
     } }
     BackHandler(enabled = busy || page != "menu") { back() }
     val title = when (page) {
         "models" -> "Modelos offline · Português"
         "sherpa" -> "Modelo Sherpa local"
         "settings" -> "Configurações de voz"
+        "diagnostics" -> "Diagnóstico de voz"
         "server" -> "Servidor externo"
         "portuguese" -> "Configurar voz PT"
         "wizard" -> "Clonar nova voz"
@@ -63,23 +87,27 @@ internal fun OfflineVoiceStudioScreen(onBack: () -> Unit) {
         else -> "Vozes IA"
     }
     Column(Modifier.fillMaxSize()) {
-        Heading(title, ::back)
+        VoiceStudioHeading(title, ::back, enabled = !busy) {
+            if (page == "menu") IconButton(onClick = { open("settings") }, enabled = !busy) { Icon(Icons.Default.Settings, "Configurações de voz") }
+        }
         key(page) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when (page) {
                     "settings" -> {
-                        ItemCard(Icons.Default.Download, "Português e motor auxiliar", "Instalar, baixar e remover pacotes") { open("models") }
-                        ItemCard(Icons.Default.Storage, "Modelo Sherpa local", "Modelo inglês e importação compatível") { open("sherpa") }
-                        ItemCard(Icons.Default.Settings, "Servidor externo", "Endereço HTTPS opcional") { open("server") }
-                        ItemCard(Icons.Default.GraphicEq, "Laboratório de voz", "Testar uma voz sem projeto") { open("lab") }
+                        VoiceMenuRow(Icons.Default.Download, "Português e motor auxiliar", "Instalar, baixar e remover pacotes") { open("models") }
+                        VoiceMenuRow(Icons.Default.Storage, "Modelo Sherpa local", "Modelo inglês e importação compatível") { open("sherpa") }
+                        VoiceMenuRow(Icons.Default.Settings, "Servidor externo", "Endereço HTTPS opcional") { open("server") }
+                        VoiceMenuRow(Icons.Default.GraphicEq, "Laboratório de voz", "Testar uma voz sem projeto") { open("lab") }
+                        VoiceMenuRow(Icons.Default.Info, "Diagnóstico", "Verificar modelos e vozes disponíveis") { open("diagnostics") }
                     }
+                    "diagnostics" -> VoiceOfflineDiagnostics(profiles)
                     "sherpa" -> SherpaModelSettings(enabled = !busy, onBusy = { busy = it })
                     "server" -> CloneServerSettings(origin, { origin = it }, enabled = !busy)
                     "models" -> {
                         Text("Prepare o motor e o idioma antes de testar. Apenas os downloads exigem internet.")
                         PocketCompanionPanel(onBusy = { busy = it }, enabled = !busy)
-                        if (!busy) OutlinedButton(onClick = { returnToWizard = false; open("wizard") }, modifier = Modifier.fillMaxWidth()) { Text("Ir ao assistente de clonagem") }
+                        if (!busy) OutlinedButton(onClick = { if (!returnToWizard) page = modelsParent; open("wizard") }, modifier = Modifier.fillMaxWidth()) { Text("Ir ao assistente de clonagem") }
                     }
                     "portuguese" -> {
                         if (!busy) TextButton(onClick = { open("models") }) { Text("Abrir modelos offline") }
@@ -101,7 +129,8 @@ internal fun OfflineVoiceStudioScreen(onBack: () -> Unit) {
                             }, showModels = false)
                     }
                     "wizard" -> VoiceCloneWizard(library, allowServer = false, onBusy = { busy = it },
-                        onModels = { returnToWizard = true; open(it) }, onSaved = { profiles = library.load() }, onFinish = { open("library") })
+                        onModels = { returnToWizard = true; open(it) }, onSaved = { profiles = library.load() },
+                        onFinish = { wizardDraft = VoiceWizardDraft(); open("library") }, draft = wizardDraft, onExit = ::back)
                     "lab" -> OfflineVoiceLab(profiles, initialVoiceId = labVoiceId, onBusy = { busy = it }, onSetup = { open("wizard") })
                     "library" -> {
                         Text("Biblioteca compartilhada com todos os projetos.", style = MaterialTheme.typography.bodySmall)
@@ -117,12 +146,12 @@ internal fun OfflineVoiceStudioScreen(onBack: () -> Unit) {
                     }
                     else -> {
                         Text("Crie e teste vozes sem precisar de um vídeo.", style = MaterialTheme.typography.bodyMedium)
-                        ItemCard(Icons.Default.GraphicEq, "Laboratório de voz", "Gerar e ouvir uma voz offline salva") { open("lab") }
-                        ItemCard(Icons.Default.RecordVoiceOver, "Clonar nova voz", "Assistente passo a passo") { open("wizard") }
-                        ItemCard(Icons.Default.FolderOpen, "Minhas vozes", "${profiles.size} vozes na biblioteca compartilhada") { open("library") }
-                        ItemCard(Icons.Default.Settings, "Configurações de voz", "Modelos, idiomas, servidor e teste") { open("settings") }
+                        VoiceMenuRow(Icons.Default.GraphicEq, "Laboratório de voz", "Gerar e ouvir uma voz offline salva") { open("lab") }
+                        VoiceMenuRow(Icons.Default.RecordVoiceOver, "Clonar nova voz", "Assistente passo a passo") { open("wizard") }
+                        VoiceMenuRow(Icons.Default.FolderOpen, "Minhas vozes", "${profiles.size} vozes na biblioteca compartilhada") { open("library") }
+                        VoiceMenuRow(Icons.Default.Settings, "Configurações de voz", "Modelos, idiomas, servidor e teste") { open("settings") }
                         Text(if (download.active && download.model == VoiceModelDownloads.Model.EN) "Modelo Sherpa sendo baixado." else if (PocketVoiceLocal.installed(context)) "Modelo Sherpa local disponível." else "Modelo Sherpa local não instalado. Instale nos ajustes de voz, se desejar testar em inglês.", style = MaterialTheme.typography.bodySmall)
-                        Text("Português experimental: requer motor auxiliar. Serviços online permanecem nos ajustes de IA e voz.", style = MaterialTheme.typography.bodySmall)
+                        Text("Português offline requer motor auxiliar.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 if (status.isNotBlank()) Text(status, color = MaterialTheme.colorScheme.primary)

@@ -5,6 +5,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -51,6 +53,30 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
     val batchPending = remember(project, profiles) { PocketVoiceBatch.pending(project, profiles) }
     var settingsPage by remember { mutableStateOf("") }
     var returnToWizard by remember { mutableStateOf(false) }
+    var settingsParent by remember { mutableStateOf("") }
+    var wizardParent by remember { mutableStateOf("") }
+    var wizardDraft by remember { mutableStateOf(VoiceWizardDraft()) }
+    fun openWizard() {
+        wizardParent = settingsPage
+        wizardDraft = VoiceWizardDraft()
+        settingsPage = "wizard"
+    }
+    fun openSettings(next: String) {
+        settingsParent = settingsPage
+        settingsPage = next
+    }
+    fun backSettings() {
+        if (working) return
+        if (returnToWizard && settingsPage in listOf("models", "sherpa")) {
+            returnToWizard = false; settingsPage = "wizard"
+        } else if (settingsPage == "wizard" && wizardDraft.step.value in 1..2) {
+            wizardDraft.step.value--
+        } else if (settingsPage == "wizard") {
+            wizardDraft = VoiceWizardDraft(); settingsPage = wizardParent
+        } else if (settingsPage in listOf("models", "sherpa", "server", "catalog", "diagnostics")) {
+            settingsPage = settingsParent; settingsParent = ""
+        } else if (settingsPage.isNotEmpty()) settingsPage = "" else onClose()
+    }
     var testText by remember { mutableStateOf("Olá, este é um teste de voz offline.") }
     var previewFile by remember { mutableStateOf<java.io.File?>(null) }
     val preview = remember { PocketVoicePreview() }
@@ -105,7 +131,7 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
             }
         }) { Text("Gerar") } },
         dismissButton = { TextButton(onClick = { confirmBatch = false }) { Text("Cancelar") } })
-    Dialog(onDismissRequest = { if (!working) { if (returnToWizard && settingsPage in listOf("models", "sherpa")) { returnToWizard = false; settingsPage = "wizard" } else if (settingsPage.isNotEmpty()) settingsPage = "" else onClose() } }) {
+    Dialog(onDismissRequest = ::backSettings) {
         Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface,
             modifier = Modifier.fillMaxWidth().heightIn(max = 660.dp)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -117,10 +143,11 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                     "server" -> "Servidor externo"
                     "catalog" -> "Minhas vozes"
                     "settings" -> "Ajustes de voz"
+                    "diagnostics" -> "Diagnóstico de voz"
                     else -> "Gerar vozes clonadas"
                 }, style = MaterialTheme.typography.titleMedium)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (settingsPage.isNotEmpty() && settingsPage != "wizard") TextButton(onClick = { if (returnToWizard) { returnToWizard = false; settingsPage = "wizard" } else settingsPage = "" }, enabled = !working) { Text("Voltar") }
+                    if (settingsPage.isNotEmpty() && settingsPage != "wizard") TextButton(onClick = ::backSettings, enabled = !working) { Icon(Icons.Default.ArrowBack, null); Text("Voltar") }
                     else if (settingsPage.isEmpty()) {
                         FilterChip(selected = generationMode == "single", onClick = { generationMode = "single" }, enabled = !working && cue != null, label = { Text("Esta fala") })
                         FilterChip(selected = generationMode == "batch", onClick = { generationMode = "batch" }, enabled = !working, label = { Text("Lote (${batchPending.size})") })
@@ -132,6 +159,7 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                 key(settingsPage) {
                     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     when (settingsPage) {
+                        "diagnostics" -> VoiceOfflineDiagnostics(profiles)
                         "models" -> {
                             PocketCompanionPanel(onBusy = { working = it }, enabled = !working)
                         }
@@ -145,7 +173,7 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                             onModels = { returnToWizard = true; settingsPage = it }, onSaved = { profile ->
                                 profiles = library.load(); selectedId = profile.id
                                 message = "Voz salva: ${profile.name}. Vincule ao personagem para gerar."
-                            }, onFinish = { settingsPage = "" })
+                            }, onFinish = { wizardDraft = VoiceWizardDraft(); settingsPage = "" }, draft = wizardDraft, onExit = ::backSettings)
                         "pt" -> {
                     PocketPortuguesePanel(onBusy = { working = it }, enabled = !working,
                         onRegister = { label, voice ->
@@ -164,7 +192,7 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                         }, showModels = false)
                         }
                         "catalog" -> {
-                            Button(onClick = { settingsPage = "wizard" }, enabled = !working, modifier = Modifier.fillMaxWidth()) { Text("Clonar nova voz") }
+                            Button(onClick = ::openWizard, enabled = !working, modifier = Modifier.fillMaxWidth()) { Text("Clonar nova voz") }
                 Text("Escolher voz salva", fontWeight = FontWeight.SemiBold)
                 VoiceCloneCatalog(profiles, enabled = !working, selectedId = selectedId, assignedId = assignedId,
                     onSelect = { profile -> selectedId = profile.id; settingsPage = "" },
@@ -175,10 +203,11 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                     }, onDelete = { deleteTarget = it })
                         }
                         "settings" -> {
-                            OutlinedButton(onClick = { settingsPage = "catalog" }, enabled = !working, modifier = Modifier.fillMaxWidth()) { Text("Minhas vozes") }
-                            OutlinedButton(onClick = { settingsPage = "models" }, enabled = !working, modifier = Modifier.fillMaxWidth()) { Text("Modelos offline · Português") }
-                            OutlinedButton(onClick = { settingsPage = "sherpa" }, enabled = !working, modifier = Modifier.fillMaxWidth()) { Text("Modelo local · Inglês") }
-                            OutlinedButton(onClick = { settingsPage = "server" }, enabled = !working, modifier = Modifier.fillMaxWidth()) { Text("Servidor externo") }
+                            VoiceMenuRow(Icons.Default.FolderOpen, "Minhas vozes", "Pesquisar e gerenciar", enabled = !working) { openSettings("catalog") }
+                            VoiceMenuRow(Icons.Default.Download, "Português offline", "Motor auxiliar e idioma", enabled = !working) { openSettings("models") }
+                            VoiceMenuRow(Icons.Default.Storage, "Inglês offline", "Modelo local e importação", enabled = !working) { openSettings("sherpa") }
+                            VoiceMenuRow(Icons.Default.Settings, "Servidor externo", "Endereço HTTPS opcional", enabled = !working) { openSettings("server") }
+                            VoiceMenuRow(Icons.Default.Info, "Diagnóstico", "Verificar modelos e vozes", enabled = !working) { openSettings("diagnostics") }
                         }
                         "server" -> {
                             CloneServerSettings(origin, { origin = it }, token, { token = it }, enabled = !working)
@@ -186,14 +215,14 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                         else -> {
                 if (generationMode == "single") {
                 Text("Voz selecionada", fontWeight = FontWeight.SemiBold)
-                OutlinedButton(onClick = { settingsPage = "catalog" }, enabled = !working, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { openSettings("catalog") }, enabled = !working, modifier = Modifier.fillMaxWidth()) {
                     Text(active?.name ?: "Escolher voz salva")
                 }
                 if (active != null) Text(VoiceClonePolicy.label(active.engine), style = MaterialTheme.typography.labelSmall)
-                TextButton(onClick = { settingsPage = "wizard" }, enabled = !working) { Text("Clonar nova voz") }
+                TextButton(onClick = ::openWizard, enabled = !working) { Text("Clonar nova voz") }
                 if (active?.engine == VoiceClonePolicy.POCKET && !localInstalled) {
                     Text(modelLabel, style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = { settingsPage = "sherpa" }, enabled = !working) { Text("Preparar modelo offline") }
+                    TextButton(onClick = { openSettings("sherpa") }, enabled = !working) { Text("Preparar modelo offline") }
                 }
                 if (cue != null) {
                     Text("Fala: ${cue.text.take(110)}", style = MaterialTheme.typography.bodySmall)
@@ -272,7 +301,7 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                     Text("Português experimental: mantenha modo avião e todas as redes desligadas. O motor auxiliar precisa manter a voz cadastrada e ser o TTS preferencial. Até 400 caracteres por fala.", style = MaterialTheme.typography.bodySmall)
                 } else if (active != null) {
                     Text(if (origin.isBlank() || token.isBlank()) "Servidor não configurado nesta sessão." else "Servidor configurado.", style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = { settingsPage = "server" }, enabled = !working) { Text("Configurar servidor") }
+                    TextButton(onClick = { openSettings("server") }, enabled = !working) { Text("Configurar servidor") }
                 }
                 Button(onClick = {
                     preview.stop()

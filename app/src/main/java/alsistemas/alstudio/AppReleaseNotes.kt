@@ -16,11 +16,13 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.467"
-    const val VERSION_CODE = 468
+    const val VERSION_NAME = "0.1.469"
+    const val VERSION_CODE = 470
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.469", listOf(ReleaseFeature("voice-diagnostics-469", "Diagnóstico de voz offline", "Verifique motor, arquivos, memória e vozes PT detectadas pelos ajustes, sem gerar áudio ou modificar projetos.", "music"))),
+        ReleaseSummary("0.1.468", listOf(ReleaseFeature("voice-usability-468", "Navegação de voz simplificada", "Menus compactos, retorno à tela de origem e rascunho do assistente preservado ao preparar modelos, durante a sessão.", "music"))),
         ReleaseSummary("0.1.467", listOf(ReleaseFeature("voice-generate-467", "Geração de vozes organizada", "Separe a fala individual e o lote, escolha a voz em uma página própria e revise as próximas falas antes de confirmar.", "music"))),
         ReleaseSummary("0.1.466", listOf(ReleaseFeature("voice-lab-466", "Laboratório de voz compacto", "Selecione vozes por busca, acompanhe a reprodução real e confira duração, tempo de geração, velocidade e formato WAV.", "music"))),
         ReleaseSummary("0.1.465", listOf(ReleaseFeature("voice-catalog-465", "Biblioteca visual de vozes", "Pesquise e filtre vozes, renomeie sem perder vínculos, exclua com confirmação e abra o laboratório com uma voz offline selecionada.", "music"))),

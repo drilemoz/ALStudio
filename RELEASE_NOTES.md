@@ -1,3 +1,11 @@
+# ALStudio · versão 0.1.469 — Diagnóstico final de voz
+
+Base exclusiva 0.1.468. Diagnóstico local compartilhado entre ajustes da central e editor: arquitetura, assinatura do auxiliar, presença do ZIP (não confirma importação), estado estrutural do Sherpa, alerta de memória e busca explícita de vozes PT offline com cancelamento. Mostra perfis ainda disponíveis no motor sem sintetizar ou alterar projetos. Retorno aos ajustes preservado. Português nativo, compilação e teste físico pendentes. SDK 36, versionCode 470, pacote, assinatura e workflow preservados.
+
+# ALStudio · versão 0.1.468 — Revisão de usabilidade de voz
+
+Base exclusiva 0.1.467. Menus compactos compartilhados pela central e pelos ajustes do editor, ícones e cabeçalho adaptável. O laboratório retorna à origem (menu, ajustes ou biblioteca); ajustes do editor retornam ao menu anterior; voltar no assistente respeita a etapa. Rascunho do assistente mantido em memória durante a ida aos modelos, com reinício ao começar outro cadastro ou sair. Referência e consentimento continuam validados antes de salvar; não persiste rascunho após encerramento do processo. Nenhuma alteração de síntese, pesos, dependências, timeline ou assinatura. Português exige auxiliar. SDK 36, versionCode 469 e workflow preservados. Compilação e teste visual no Android pendentes.
+
 # ALStudio · versão 0.1.467 — Geração individual e em lote organizada
 
 Base exclusiva 0.1.466. Editor com abas Esta fala e Lote, seleção de voz em catálogo separado, configuração técnica recolhida em Ajustes, teste local opcional, aviso de substituição de faixa, limite de texto validado na interface e cancelamento da geração offline. Lote mostra as próximas dez falas e vozes, quantidade restante, confirmação do snapshot revisado e progresso/cancelamento fixos. Preserva síntese, vínculo, transação, volume e proteções existentes; não adiciona fallback online nem dependências. Português ainda exige motor auxiliar. SDK 36, versionCode 468, pacote, assinatura e workflow preservados. Compilação Android e testes físicos pendentes.

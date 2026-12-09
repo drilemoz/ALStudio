@@ -15,23 +15,36 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+internal class VoiceWizardDraft {
+    val step = mutableStateOf(0)
+    val engine = mutableStateOf(VoiceClonePolicy.POCKET_PT)
+    val reference = mutableStateOf<Uri?>(null)
+    val voices = mutableStateOf(emptyList<String>())
+    val selected = mutableStateOf<String?>(null)
+    val label = mutableStateOf("")
+    val consent = mutableStateOf(false)
+    val saved = mutableStateOf<VoiceCloneProfile?>(null)
+    val text = mutableStateOf("Uai, sô! Este é um teste de voz.")
+}
+
 /** One shared flow. No project, paid request or remote synthesis is needed to register a reference. */
 @Composable
 internal fun VoiceCloneWizard(library: VoiceCloneLibrary, allowServer: Boolean,
     onBusy: (Boolean) -> Unit, onModels: (String) -> Unit,
-    onSaved: (VoiceCloneProfile) -> Unit, onFinish: () -> Unit) {
+    onSaved: (VoiceCloneProfile) -> Unit, onFinish: () -> Unit,
+    draft: VoiceWizardDraft, onExit: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val download by VoiceModelDownloads.state.collectAsState()
-    var step by remember { mutableStateOf(0) }
-    var engine by remember { mutableStateOf(VoiceClonePolicy.POCKET_PT) }
-    var reference by remember { mutableStateOf<Uri?>(null) }
-    var voices by remember { mutableStateOf(emptyList<String>()) }
-    var selected by remember { mutableStateOf<String?>(null) }
-    var label by remember { mutableStateOf("") }
-    var consent by remember { mutableStateOf(false) }
-    var saved by remember { mutableStateOf<VoiceCloneProfile?>(null) }
-    var text by remember { mutableStateOf("Uai, sô! Este é um teste de voz.") }
+    var step by draft.step
+    var engine by draft.engine
+    var reference by draft.reference
+    var voices by draft.voices
+    var selected by draft.selected
+    var label by draft.label
+    var consent by draft.consent
+    var saved by draft.saved
+    var text by draft.text
     var status by remember { mutableStateOf("") }
     var job by remember { mutableStateOf<Job?>(null) }
     var hasPreview by remember { mutableStateOf(false) }
@@ -148,7 +161,7 @@ internal fun VoiceCloneWizard(library: VoiceCloneLibrary, allowServer: Boolean,
     HorizontalDivider()
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         if (step < 3) OutlinedButton(onClick = {
-            if (step == 0) onFinish() else { step--; status = "" }
+            if (step == 0) onExit() else { step--; status = "" }
         }, enabled = idle) { Text(if (step == 0) "Sair" else "Voltar") }
         val hasReference = if (pt) selected != null else reference != null
         Button(onClick = {

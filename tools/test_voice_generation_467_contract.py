@@ -8,7 +8,7 @@ class VoiceGeneration467(unittest.TestCase):
         self.code = (SRC / 'VoiceCloneStudioDialog.kt').read_text()
 
     def test_separate_catalog_and_modes(self):
-        for token in ['if (cue == null) "batch" else "single"', 'generationMode == "single"', 'generationMode == "batch"', '"catalog" -> {', 'settingsPage = "catalog"', 'onSelect = { profile -> selectedId = profile.id; settingsPage = "" }', '"settings" -> {', 'showTest = !showTest']:
+        for token in ['if (cue == null) "batch" else "single"', 'generationMode == "single"', 'generationMode == "batch"', '"catalog" -> {', 'openSettings("catalog")', 'onSelect = { profile -> selectedId = profile.id; settingsPage = "" }', '"settings" -> {', 'showTest = !showTest']:
             self.assertIn(token, self.code)
         self.assertEqual(self.code.count('VoiceCloneCatalog(profiles'), 1)
         self.assertIn('enabled = !working && cue != null', self.code)
