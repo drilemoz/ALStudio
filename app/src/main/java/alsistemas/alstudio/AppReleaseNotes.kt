@@ -16,11 +16,13 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.475"
-    const val VERSION_CODE = 476
+    const val VERSION_NAME = "0.1.477"
+    const val VERSION_CODE = 478
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.477", listOf(ReleaseFeature("voice-review-477", "Revisão do assistente de voz", "Ajustes do motor recolhidos, navegação bloqueada durante seleção de destino e exportação WAV validada. Português ainda exige cadastro manual no auxiliar.", "music"))),
+        ReleaseSummary("0.1.476", listOf(ReleaseFeature("voice-test-export-476", "Exportar testes de voz", "Salve uma cópia WAV do teste no assistente ou laboratório, e da referência quando disponível no assistente. Escolha o destino pelo Android.", "music"))),
         ReleaseSummary("0.1.475", listOf(ReleaseFeature("voice-compare-475", "Comparar original e clone", "Ouça alternadamente o WAV de referência e o teste offline no assistente, com duração e taxa de amostragem. Português ainda exige cadastro no auxiliar.", "music"))),
         ReleaseSummary("0.1.474", listOf(ReleaseFeature("pocket-handoff-474", "Cadastro guiado de voz portuguesa", "Exporte a referência autorizada e abra o Pocket TTS; ao retornar, busque e selecione a voz cadastrada. O auxiliar ainda exige importação manual do WAV.", "music"))),
         ReleaseSummary("0.1.473", listOf(ReleaseFeature("voice-video-473", "Referência de voz a partir de vídeo", "Extraia a primeira faixa de áudio de um vídeo curto, ouça e salve como WAV. Sem separação de falantes; português ainda exige cadastro no auxiliar.", "music"))),

@@ -64,21 +64,22 @@ internal fun VoiceCloneWizard(library: VoiceCloneLibrary, allowServer: Boolean,
     val pt = engine == VoiceClonePolicy.POCKET_PT
     val local = engine == VoiceClonePolicy.POCKET
     var recordingBusy by remember { mutableStateOf(false) }
-    val idle = job == null && !recordingBusy
+    var exportBusy by remember { mutableStateOf(false) }
+    var pendingBaseline by remember { mutableStateOf<List<String>?>(null) }
+    var pendingName by remember { mutableStateOf<String?>(null) }
+    val idle = job == null && !recordingBusy && !exportBusy && pendingName == null
     fun choose(value: String) {
         if (engine != value) { draft.clearRecording(); engine = value; reference = null; selected = null; voices = emptyList(); consent = false; status = "" }
     }
     var handoffConsent by draft.handoffConsent
     var handoffBaseline by draft.handoffBaseline
     var handoffName by draft.handoffName
-    var pendingBaseline by remember { mutableStateOf<List<String>?>(null) }
-    var pendingName by remember { mutableStateOf<String?>(null) }
     val exportForPocket = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("audio/wav")) { uri ->
         val file = draft.recordedFile.value
         val before = pendingBaseline
         val suggested = pendingName
         pendingBaseline = null; pendingName = null
-        if (uri != null && file != null && before != null && suggested != null && handoffConsent && pt && idle) {
+        if (uri != null && file != null && before != null && suggested != null && handoffConsent && pt && job == null && !recordingBusy && !exportBusy && step == 1) {
             onBusy(true)
             status = "Salvando referência para o Pocket TTS…"
             job = scope.launch {
@@ -93,7 +94,10 @@ internal fun VoiceCloneWizard(library: VoiceCloneLibrary, allowServer: Boolean,
                 catch (e: Exception) { status = e.message ?: "Falha ao exportar a referência." }
                 finally { job = null; onBusy(false) }
             }
-        } else if (uri == null) status = "Exportação cancelada. Referência preservada."
+        } else {
+            status = if (uri == null) "Exportação cancelada. Referência preservada." else "Exportação indisponível. Confira o destino."
+            onBusy(false)
+        }
     }
     val steps = listOf("Motor", "Referência", "Identificação", "Teste")
     Text("Etapa ${step + 1} de ${steps.size} · ${steps[step]}", style = MaterialTheme.typography.titleMedium)
@@ -148,7 +152,7 @@ internal fun VoiceCloneWizard(library: VoiceCloneLibrary, allowServer: Boolean,
                                 status = "Escolha onde salvar o WAV localmente."
                             } catch (e: CancellationException) { throw e }
                             catch (e: Exception) { pendingBaseline = null; pendingName = null; status = e.message ?: "Motor indisponível." }
-                            finally { job = null; onBusy(false) }
+                            finally { job = null; onBusy(pendingName != null) }
                         }
                     }, enabled = idle && handoffConsent && !download.active && pendingName == null) { Text("Salvar WAV e abrir Pocket TTS") }
                 }
@@ -158,11 +162,17 @@ internal fun VoiceCloneWizard(library: VoiceCloneLibrary, allowServer: Boolean,
                 OutlinedButton(onClick = {
                     runCatching { PocketPortugueseBridge.openRegistration(context) }.onFailure { status = it.message ?: "Motor indisponível." }
                 }, enabled = idle && !download.active) { Text("Abrir Pocket TTS") }
-                OutlinedButton(onClick = { onModels("models") }, enabled = idle) { Text("Abrir preparação do motor") }
-                OutlinedButton(onClick = {
-                    runCatching { context.startActivity(Intent("com.android.settings.TTS_SETTINGS")) }
-                        .onFailure { status = "Abra Ajustes Android > Texto para fala." }
-                }, enabled = idle) { Text("Configurar motor TTS") }
+                var showSetup by remember { mutableStateOf(false) }
+                TextButton(onClick = { showSetup = !showSetup }, enabled = idle) {
+                    Text(if (showSetup) "Ocultar ajustes do motor" else "Ajustes do motor")
+                }
+                if (showSetup) {
+                    OutlinedButton(onClick = { onModels("models") }, enabled = idle) { Text("Abrir preparação do motor") }
+                    OutlinedButton(onClick = {
+                        runCatching { context.startActivity(Intent("com.android.settings.TTS_SETTINGS")) }
+                            .onFailure { status = "Abra Ajustes Android > Texto para fala." }
+                    }, enabled = idle) { Text("Configurar motor TTS") }
+                }
                 Button(onClick = {
                     selected = null; consent = false; voices = emptyList(); status = "Buscando vozes…"; onBusy(true)
                     job = scope.launch {
@@ -226,7 +236,11 @@ internal fun VoiceCloneWizard(library: VoiceCloneLibrary, allowServer: Boolean,
                     }
                 }, enabled = idle && ready && consent && text.isNotBlank()) { Text("Gerar teste offline") }
                 val original = if (pt) draft.recordedFile.value else saved?.let { library.reference(it) }
+                if (pt && original != null) Text("Confirme se a voz selecionada corresponde à referência. O motor auxiliar não informa esse vínculo ao ALStudio.", style = MaterialTheme.typography.bodySmall)
                 VoiceComparisonPanel(original, preview, cloneInfo, hasPreview, enabled = idle && consent)
+                if (hasPreview) VoiceTestExportPanel(
+                    clone = preview.currentFile(), original = original, authorized = consent,
+                    enabled = idle, onBusy = { exportBusy = it; onBusy(it) })
             }
         }
     }

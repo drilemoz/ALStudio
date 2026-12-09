@@ -4,7 +4,7 @@ SRC = Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/alstudio
 class Handoff474(unittest.TestCase):
     def test_explicit_export_and_offline_engine(self):
         w = (SRC/'VoiceCloneWizard.kt').read_text()
-        for token in ('handoffConsent && pt && idle', 'ActivityResultContracts.CreateDocument("audio/wav")', 'PocketReferenceHandoff.export(context, file, uri, suggested)', 'PocketPortugueseBridge.openRegistration(context)', 'handoffBaseline = before; handoffName = exported', 'selected = null; consent = false; voices = emptyList()', 'idle && handoffConsent && !download.active', 'require(voice != null && voice in PocketPortugueseBridge.voices(context))'):
+        for token in ('handoffConsent && pt && job == null && !recordingBusy && !exportBusy && step == 1', 'ActivityResultContracts.CreateDocument("audio/wav")', 'PocketReferenceHandoff.export(context, file, uri, suggested)', 'PocketPortugueseBridge.openRegistration(context)', 'handoffBaseline = before; handoffName = exported', 'selected = null; consent = false; voices = emptyList()', 'idle && handoffConsent && !download.active', 'require(voice != null && voice in PocketPortugueseBridge.voices(context))'):
             self.assertIn(token,w)
         b = (SRC/'PocketPortugueseBridge.kt').read_text()
         for token in ('verifyOfflineAccess(context)', 'getLaunchIntentForPackage(PACKAGE)', 'verifyPackage(context)', 'requireDisconnected(context)'):

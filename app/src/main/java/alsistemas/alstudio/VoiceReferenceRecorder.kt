@@ -133,17 +133,19 @@ internal fun VoiceReferenceRecorder(draft: VoiceWizardDraft, enabled: Boolean,
     }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("audio/wav")) { uri ->
         val file = draft.recordedFile.value
-        if (uri != null && file != null && job == null) {
+        if (uri != null && uri.scheme == "content" && file != null && job == null && enabledNow) {
             stopPlayback(); busyCallback(true)
             val task = scope.launch(start = CoroutineStart.LAZY) {
                 try {
                     withContext(Dispatchers.IO) {
-                        val out = context.contentResolver.openOutputStream(uri, "wt") ?: error("Não foi possível abrir o destino.")
-                        out.use { target -> file.inputStream().use { it.copyTo(target) } }
+                        val coroutine = kotlin.coroutines.coroutineContext
+                        VoiceTestWavCopy.copy(file, VoiceClonePolicy.MAX_REFERENCE, { coroutine.ensureActive() }) {
+                            context.contentResolver.openOutputStream(uri, "wt") ?: error("Não foi possível abrir o destino.")
+                        }
                     }
                     message = "WAV salvo. Para português, importe-o no motor auxiliar."
                 } catch (e: CancellationException) { throw e }
-                catch (e: Exception) { message = e.message ?: "Falha ao salvar WAV." }
+                catch (e: Exception) { message = "Falha ao salvar WAV. Confira eventual arquivo parcial. ${e.message.orEmpty()}" }
                 finally { job = null; busyCallback(false) }
             }
             job = task; task.start()

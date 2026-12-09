@@ -17,6 +17,8 @@ internal class PocketVoicePreview(private val ownsFile: Boolean = true) {
 
     enum class Playback { PREPARING, PLAYING, FINISHED, ERROR }
 
+    fun currentFile(): File? = file
+
     fun positionMs(): Int = runCatching { player?.currentPosition ?: 0 }.getOrDefault(0)
 
     fun play(onState: (Playback) -> Unit = {}) {

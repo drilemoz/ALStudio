@@ -12,8 +12,8 @@ import re
 import shutil
 import subprocess
 
-VERSION = '0.1.475'
-VERSION_CODE = 476
+VERSION = '0.1.477'
+VERSION_CODE = 478
 APP_ID = 'alsistemas.alstudio'
 TARGET_SDK = '36'
 ABI_NAMES = {

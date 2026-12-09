@@ -204,6 +204,7 @@ private fun OfflineVoiceLab(profiles: List<VoiceCloneProfile>, initialVoiceId: S
     var consent by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
     var job by remember { mutableStateOf<Job?>(null) }
+    var exportBusy by remember { mutableStateOf(false) }
     var hasPreview by remember { mutableStateOf(false) }
     var choosing by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -227,7 +228,7 @@ private fun OfflineVoiceLab(profiles: List<VoiceCloneProfile>, initialVoiceId: S
         Button(onClick = onSetup, modifier = Modifier.fillMaxWidth()) { Text("Configurar voz em português") }
         return
     }
-    OutlinedButton(onClick = { query = ""; choosing = true }, enabled = job == null, modifier = Modifier.fillMaxWidth()) {
+    OutlinedButton(onClick = { query = ""; choosing = true }, enabled = job == null && !exportBusy, modifier = Modifier.fillMaxWidth()) {
         Icon(Icons.Default.RecordVoiceOver, contentDescription = null)
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
@@ -266,10 +267,10 @@ private fun OfflineVoiceLab(profiles: List<VoiceCloneProfile>, initialVoiceId: S
     if (blockedByDownload) Text("Aguarde ou cancele o download antes deste teste offline.", style = MaterialTheme.typography.bodySmall)
     else if (!ready) Text("Modelo local não instalado ou arquitetura incompatível.", style = MaterialTheme.typography.bodySmall)
     OutlinedTextField(input, { if (input != it.take(400)) { input = it.take(400); resetPreview(); status = "" } }, label = { Text("Texto de teste") },
-        modifier = Modifier.fillMaxWidth(), enabled = job == null, maxLines = 4,
+        modifier = Modifier.fillMaxWidth(), enabled = job == null && !exportBusy, maxLines = 4,
         supportingText = { Text("${input.length}/400 caracteres") })
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(checked = consent, onCheckedChange = { consent = it; if (!it) { resetPreview(); status = "" } }, enabled = job == null)
+        Checkbox(checked = consent, onCheckedChange = { consent = it; if (!it) { resetPreview(); status = "" } }, enabled = job == null && !exportBusy)
         Text("Tenho autorização para usar esta voz.")
     }
     Button(onClick = {
@@ -295,7 +296,7 @@ private fun OfflineVoiceLab(profiles: List<VoiceCloneProfile>, initialVoiceId: S
             catch (e: Exception) { status = e.message ?: "Falha na geração offline." }
             finally { output?.delete(); job = null; onBusy(false) }
         }
-    }, enabled = job == null && ready && consent && input.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Gerar teste offline") }
+    }, enabled = job == null && !exportBusy && ready && consent && input.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Gerar teste offline") }
     if (job != null) TextButton(onClick = { job?.cancel() }) { Text("Cancelar teste") }
     if (hasPreview) metrics?.let { result ->
         val playing = playback == PocketVoicePreview.Playback.PLAYING || playback == PocketVoicePreview.Playback.PREPARING
@@ -309,7 +310,7 @@ private fun OfflineVoiceLab(profiles: List<VoiceCloneProfile>, initialVoiceId: S
                     Text(VoiceLabMetrics.clock(durationMs), style = MaterialTheme.typography.labelSmall)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = {
+                    IconButton(enabled = !exportBusy, onClick = {
                         if (playing) { preview.stop(); playback = null; position = 0 }
                         else {
                             position = 0
@@ -320,7 +321,7 @@ private fun OfflineVoiceLab(profiles: List<VoiceCloneProfile>, initialVoiceId: S
                             } }.onFailure { playback = null; status = it.message ?: "Falha na reprodução." }
                         }
                     }) { Icon(if (playing) Icons.Default.Stop else Icons.Default.PlayArrow, contentDescription = if (playing) "Parar" else "Ouvir") }
-                    IconButton(onClick = { resetPreview(); status = "Teste apagado." }) { Icon(Icons.Default.Delete, contentDescription = "Apagar teste") }
+                    IconButton(enabled = !exportBusy, onClick = { resetPreview(); status = "Teste apagado." }) { Icon(Icons.Default.Delete, contentDescription = "Apagar teste") }
                 }
                 HorizontalDivider()
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -339,6 +340,11 @@ private fun OfflineVoiceLab(profiles: List<VoiceCloneProfile>, initialVoiceId: S
                 }
                 Text("WAV · ${result.rate} Hz · ${if (result.channels == 1) "mono" else "estéreo"} · ${result.bytes / 1024} KiB", style = MaterialTheme.typography.labelSmall)
                 Text("Velocidade: segundos de áudio por segundo de geração. Não mede RAM nem qualidade da voz.", style = MaterialTheme.typography.labelSmall)
+                VoiceTestExportPanel(clone = preview.currentFile(), original = null, authorized = consent,
+                    enabled = job == null && !exportBusy, onBusy = { busy ->
+                        if (busy) { preview.stop(); playback = null }
+                        exportBusy = busy; onBusy(busy)
+                    })
             }
         }
     }

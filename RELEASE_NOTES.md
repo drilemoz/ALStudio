@@ -1,3 +1,11 @@
+# ALStudio · versão 0.1.477 — Revisão do assistente de voz
+
+Base exclusiva 0.1.476. Bloqueia a navegação durante seleção do destino de referência Pocket TTS até receber o resultado; cancelamento libera o assistente. Reutiliza cópia WAV validada e cancelável na exportação da referência e no cadastro guiado. Recolhe ajustes técnicos do motor e esclarece que a seleção da voz PT não confirma vínculo com o WAV original. Preserva pacote, assinatura, SDK 36 e dependências; versionCode 478. Cadastro PT ainda manual. Compilação Android e teste físico pendentes.
+
+# ALStudio · versão 0.1.476 — Exportação dos testes de voz
+
+Base exclusiva 0.1.475. Exportação explícita de cópias WAV do teste offline no assistente compartilhado e no laboratório; referência original disponível no assistente pode ser salva separadamente. Seletor Android, consentimento, nome sugerido aleatório, validação PCM16 anterior à escrita, cópia em blocos, cancelamento e preservação dos arquivos de origem. Bloqueia troca de texto, voz e saída pela navegação existente enquanto exporta. Não envia automaticamente, mas o provedor selecionado pode sincronizar; falhas podem deixar arquivo parcial no destino, com aviso. Sem alteração de timeline, dependências, pacote, assinatura ou workflow de compilação. Cadastro português ainda manual no auxiliar. SDK 36, versionCode 477. Compilação Android e teste físico pendentes.
+
 # ALStudio · versão 0.1.475 — Comparação original e clone
 
 Base exclusiva 0.1.474. Na etapa Teste do assistente compartilhado, compare o WAV original e o teste offline em cartões lado a lado, com duração e taxa de amostragem validadas, reprodução alternada (sem sobreposição), estados de preparação, parada, conclusão e erro. Original inglês usa referência da biblioteca; PT usa WAV temporário da sessão, quando disponível. O player não apaga referências emprestadas; o clone temporário continua descartado ao editar texto ou sair. Reprodução interrompida ao minimizar. Nenhuma nota automática de similaridade, transcrição ou exportação nova; vozes PT cadastradas sem WAV local não têm original disponível. Cadastro PT ainda manual no auxiliar. SDK 36, versionCode 476, pacote, assinatura e workflow preservados, sem dependências novas. Compilação Android e teste físico pendentes.
