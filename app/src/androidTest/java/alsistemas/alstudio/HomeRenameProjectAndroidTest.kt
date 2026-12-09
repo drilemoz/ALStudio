@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -37,7 +38,8 @@ class HomeRenameProjectAndroidTest {
                 }
             }
         }
-        rule.onNodeWithContentDescription("Renomear Cenas antigas").performClick()
+        rule.onNodeWithContentDescription("Opções de Cenas antigas").performScrollTo().performClick()
+        rule.onNodeWithText("Renomear").performClick()
         rule.onNodeWithTag("rename_project_input").performTextClearance()
         rule.onNodeWithTag("rename_project_input").performTextInput("  Reeditado ")
         rule.onNodeWithText("Salvar nome").performClick()

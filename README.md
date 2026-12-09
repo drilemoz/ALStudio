@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.478 — Tela inicial compacta
+
+Base exclusiva 0.1.477. Home com Novo projeto em destaque, grade de até duas linhas, menu Mais/Ver todas, agrupamento das três funções de voz, personalização persistida (ordem, visibilidade, linhas e restaurar padrão), projetos recentes compactos e menu de ações. Duplicação cria novo ID de projeto e compartilha referências de mídia existentes, sem copiar arquivos físicos. Exclusão individual e global mantêm confirmação; ajustes apenas na navegação inferior. Preserva rotas, SDK 36, assinatura, pacote e dependências; versionCode 479. Compilação e teste visual Android pendentes.
+
 # ALStudio · versão 0.1.477 — Revisão do assistente de voz
 
 Base exclusiva 0.1.476. Bloqueia a navegação durante seleção do destino de referência Pocket TTS até receber o resultado; cancelamento libera o assistente. Reutiliza cópia WAV validada e cancelável na exportação da referência e no cadastro guiado. Recolhe ajustes técnicos do motor e esclarece que a seleção da voz PT não confirma vínculo com o WAV original. Preserva pacote, assinatura, SDK 36 e dependências; versionCode 478. Cadastro PT ainda manual. Compilação Android e teste físico pendentes.

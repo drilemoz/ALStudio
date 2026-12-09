@@ -10,7 +10,7 @@ ui = (src/'AudioClipEditorScreen.kt').read_text()
 engine = (src/'AudioClipExportEngine.kt').read_text()
 wave = (src/'AudioClipWaveform.kt').read_text()
 policy = (src/'AudioClipSelectionPolicy.kt').read_text()
-assert 'HomeActionTile("Editar áudio", Icons.Default.ContentCut, onEditAudio' in home
+assert 'HomeTool("audio", "Editar áudio", Icons.Default.ContentCut, onEditAudio' in home
 assert 'onEditAudio = { navTo("edit_audio") }' in main
 assert '"edit_audio" -> AudioClipEditorScreen(::back)' in main
 assert '"edit_audio"' in nav

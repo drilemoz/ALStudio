@@ -10,9 +10,9 @@ controller=(src/'ProjectOperations.kt').read_text()
 session=(src/'ProjectSessionCoordinator.kt').read_text()
 viewmodel=(src/'EditorProjectViewModel.kt').read_text()
 dialog=(src/'HomeProjectDialogs.kt').read_text()
-assert 'Icon(Icons.Default.Edit, "Renomear ${p.title}")' in ui
-assert 'projects.take(5).forEach { ProjectItem(it,onOpen,onRename,onDelete) }' in ui
-assert 'ProjectItem(it,open,rename,delete)' in ui
+assert 'DropdownMenuItem(text = { Text("Renomear") }, onClick = { menu = false; onRename(p) })' in ui
+assert 'projects.take(5).forEach { p -> key(p.id) { ProjectItem(p,onOpen,onRename,onDelete,onDuplicate) } }' in ui
+assert 'ProjectItem(it,open,rename,delete,onDuplicate)' in ui
 assert 'onRename = { pendingProjectRename = it; projectRenameInput = it.title }' in main
 assert '{ pendingProjectRename = it; projectRenameInput = it.title }' in main
 assert 'RenameProjectDialog(target.title, projectRenameInput,' in main

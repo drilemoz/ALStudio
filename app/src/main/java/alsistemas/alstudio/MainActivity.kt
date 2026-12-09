@@ -473,7 +473,7 @@ class MainActivity : ComponentActivity() {
                     onOpen = { openProject(it.id) },
                     onRename = { pendingProjectRename = it; projectRenameInput = it.title },
                     onDelete = { pendingProjectDelete = it },
-                    onDeleteAll = { pendingDeleteAll = true },
+                    onDeleteAll = { pendingDeleteAll = true }, onDuplicate = { duplicateSavedProject(context, projectSession, it) },
                     onSettings = { previous = "home"; screen = "settings" },
                     onTab = { if (it == "settings") previous = "home"; screen = it },
                     onVoiceCenter = { navTo("voice_center") },
@@ -489,7 +489,7 @@ class MainActivity : ComponentActivity() {
                 "edit_audio" -> AudioClipEditorScreen(::back)
                 "projects" -> ProjectsScreen(projects, { back() }, { openProject(it.id) },
                     { pendingProjectRename = it; projectRenameInput = it.title },
-                    { pendingProjectDelete = it }, onTab = { screen = it })
+                    { pendingProjectDelete = it }, onTab = { screen = it }, onDuplicate = { duplicateSavedProject(context, projectSession, it) })
                 "statistics" -> StatisticsScreen(onTab = { if (it == "settings") previous = "home"; screen = it }, openGemini = { previous = "statistics"; screen = "gemini_settings" })
                 "settings" -> SettingsScreen(::back, { previous = "settings"; screen = it }, { screen = it })
                 "api_center" -> VoiceServicesScreen(::back,

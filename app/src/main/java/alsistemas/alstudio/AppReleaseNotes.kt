@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.477"
-    const val VERSION_CODE = 478
+    const val VERSION_NAME = "0.1.478"
+    const val VERSION_CODE = 479
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.478", listOf(ReleaseFeature("home-compact-478", "Início mais compacto", "Novo projeto em destaque, ferramentas agrupadas em uma ou duas linhas personalizáveis e menu de ações dos projetos recentes.", "check"))),
         ReleaseSummary("0.1.477", listOf(ReleaseFeature("voice-review-477", "Revisão do assistente de voz", "Ajustes do motor recolhidos, navegação bloqueada durante seleção de destino e exportação WAV validada. Português ainda exige cadastro manual no auxiliar.", "music"))),
         ReleaseSummary("0.1.476", listOf(ReleaseFeature("voice-test-export-476", "Exportar testes de voz", "Salve uma cópia WAV do teste no assistente ou laboratório, e da referência quando disponível no assistente. Escolha o destino pelo Android.", "music"))),
         ReleaseSummary("0.1.475", listOf(ReleaseFeature("voice-compare-475", "Comparar original e clone", "Ouça alternadamente o WAV de referência e o teste offline no assistente, com duração e taxa de amostragem. Português ainda exige cadastro no auxiliar.", "music"))),

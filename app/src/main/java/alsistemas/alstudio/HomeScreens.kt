@@ -71,60 +71,123 @@ internal fun Heading(title: String, back: () -> Unit, accessory: @Composable (()
         color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** Ações de tamanho e cor equivalentes: a tela Sobre só mostra a prévia desabilitada. */
-@Composable private fun HomeActionTile(
-    label: String,
-    icon: ImageVector,
-    onClick: () -> Unit,
-    enabled: Boolean,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier.heightIn(min = 110.dp),
-        shape = ALStudioShapes.card,
-        color = Blue,
-        contentColor = Color.White,
-        tonalElevation = 0.dp
-    ) {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(30.dp),
-                tint = Color.White)
-            Spacer(Modifier.height(10.dp))
-            Text(label, color = Color.White, fontSize = 12.sp,
-                lineHeight = 15.sp, fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center, maxLines = 2,
-                overflow = TextOverflow.Ellipsis)
+private data class HomeTool(val id: String, val label: String, val icon: ImageVector, val action: () -> Unit)
+
+@Composable private fun HomeActionTile(tool: HomeTool, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    Surface(onClick = tool.action, enabled = enabled, modifier = modifier.heightIn(min = 64.dp),
+        shape = ALStudioShapes.card, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 7.dp),
+            verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(tool.icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
+            Spacer(Modifier.height(4.dp))
+            Text(tool.label, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center,
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
-/** Seis ferramentas independentes em uma faixa horizontal, inclusive em telas estreitas. */
+/** A Home nunca cresce além de duas linhas de atalhos; Mais mantém acesso ao catálogo inteiro. */
 @Composable internal fun HomePrimaryActions(onCreate: () -> Unit,
     preview: Boolean = false, onVoiceCenter: () -> Unit = {},
     onTextToVoice: () -> Unit = {}, onEditAudio: () -> Unit = {}, onQuickAudio: () -> Unit = {},
-    onQuickSplit: () -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.Top) {
-        HomeActionTile("Novo projeto", Icons.Default.AddCircleOutline, onCreate,
-            enabled = !preview, modifier = Modifier.width(126.dp))
-        HomeActionTile("Vozes Google", Icons.Default.RecordVoiceOver, onVoiceCenter,
-            enabled = !preview, modifier = Modifier.width(126.dp))
-        HomeActionTile("Texto para Voz", Icons.Default.GraphicEq, onTextToVoice,
-            enabled = !preview, modifier = Modifier.width(126.dp))
-        HomeActionTile("Editar áudio", Icons.Default.ContentCut, onEditAudio,
-            enabled = !preview, modifier = Modifier.width(126.dp))
-        HomeActionTile("Extrair áudio", Icons.Default.AudioFile, onQuickAudio,
-            enabled = !preview, modifier = Modifier.width(126.dp))
-        HomeActionTile("Dividir vídeo", Icons.Default.ContentCut, onQuickSplit,
-            enabled = !preview, modifier = Modifier.width(126.dp))
+    onQuickSplit: () -> Unit = {}, onVoiceStudio: () -> Unit = {}, onNarrationMode: () -> Unit = {},
+    onCompilation: () -> Unit = {}, onMusicLibrary: () -> Unit = {}) {
+    val context = LocalContext.current
+    val prefs = remember(context) { context.getSharedPreferences("home_shortcuts", 0) }
+    var order by remember(prefs) { mutableStateOf(HomeShortcutPolicy.order(prefs.getString("order", "").orEmpty().split(','))) }
+    var hidden by remember(prefs) { mutableStateOf(HomeShortcutPolicy.hidden(prefs.getStringSet("hidden", emptySet()).orEmpty())) }
+    var rows by remember(prefs) { mutableIntStateOf(HomeShortcutPolicy.rows(prefs.getInt("rows", 2))) }
+    var panel by rememberSaveable { mutableStateOf("") }
+    fun save(nextOrder: List<String>, nextHidden: Set<String>, nextRows: Int) {
+        order = HomeShortcutPolicy.order(nextOrder)
+        hidden = HomeShortcutPolicy.hidden(nextHidden)
+        rows = HomeShortcutPolicy.rows(nextRows)
+        prefs.edit().putString("order", order.joinToString(",")).putStringSet("hidden", hidden.toSet()).putInt("rows", rows).apply()
     }
+    val tools = listOf(
+        HomeTool("audio", "Áudio", Icons.Default.ContentCut, onEditAudio),
+        HomeTool("voices", "Vozes", Icons.Default.GraphicEq) { panel = "voices" },
+        HomeTool("narration", "Narração", Icons.Default.RecordVoiceOver, onNarrationMode),
+        HomeTool("video", "Vídeo", Icons.Default.Movie, onQuickSplit),
+        HomeTool("compilation", "Compilar", Icons.Default.MovieCreation, onCompilation),
+        HomeTool("music", "Músicas", Icons.Default.LibraryMusic, onMusicLibrary),
+        HomeTool("extract", "Extrair", Icons.Default.AudioFile, onQuickAudio),
+        HomeTool("more", "Mais", Icons.Default.Apps) { panel = "all" })
+    val byId = tools.associateBy { it.id }
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Button(onClick = onCreate, enabled = !preview, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            shape = ALStudioShapes.card, colors = ButtonDefaults.buttonColors(containerColor = Blue, contentColor = Color.White)) {
+            Icon(Icons.Default.AddCircleOutline, null, Modifier.size(21.dp))
+            Spacer(Modifier.width(8.dp)); Text("Novo projeto", fontWeight = FontWeight.SemiBold)
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Ferramentas", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            TextButton(onClick = { panel = "all" }, enabled = !preview) { Text("Ver todas") }
+        }
+        HomeShortcutPolicy.visible(order, hidden, rows).chunked(4).forEach { line ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                line.forEach { id -> HomeActionTile(byId.getValue(id), Modifier.weight(1f), enabled = !preview) }
+                repeat(4 - line.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+    val allTools = listOf(
+        HomeTool("voice_ai", "Vozes IA", Icons.Default.GraphicEq, onVoiceStudio),
+        HomeTool("voice_google", "Vozes Google", Icons.Default.RecordVoiceOver, onVoiceCenter),
+        HomeTool("tts", "Texto para Voz", Icons.Default.GraphicEq, onTextToVoice),
+        HomeTool("audio", "Editar áudio", Icons.Default.ContentCut, onEditAudio),
+        HomeTool("extract", "Extrair áudio", Icons.Default.AudioFile, onQuickAudio),
+        HomeTool("video", "Dividir vídeo", Icons.Default.ContentCut, onQuickSplit),
+        HomeTool("narration", "Modo Narração", Icons.Default.RecordVoiceOver, onNarrationMode),
+        HomeTool("compilation", "Nova compilação", Icons.Default.MovieCreation, onCompilation),
+        HomeTool("music", "Biblioteca musical", Icons.Default.LibraryMusic, onMusicLibrary))
+    if (panel == "all" || panel == "voices") {
+        val all = panel == "all"
+        AlertDialog(onDismissRequest = { panel = "" }, title = { Text(if (all) "Todas as ferramentas" else "Vozes") },
+            text = {
+                Column(Modifier.heightIn(max = 430.dp).verticalScroll(rememberScrollState())) {
+                    if (all) TextButton(onClick = { panel = "customize" }) {
+                        Icon(Icons.Default.Tune, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Personalizar atalhos")
+                    }
+                    (if (all) allTools else allTools.take(3)).forEach { tool ->
+                        Row(Modifier.fillMaxWidth().clickable { panel = ""; tool.action() }.heightIn(min = 48.dp).padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Icon(tool.icon, null, tint = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.width(12.dp)); Text(tool.label, Modifier.weight(1f))
+                            Icon(Icons.Default.ChevronRight, null)
+                        }
+                    }
+                }
+            }, confirmButton = { TextButton(onClick = { panel = "" }) { Text("Fechar") } })
+    }
+    if (panel == "customize") AlertDialog(onDismissRequest = { panel = "" }, title = { Text("Personalizar atalhos") },
+        text = {
+            Column(Modifier.heightIn(max = 430.dp).verticalScroll(rememberScrollState())) {
+                Text("Linhas de ferramentas", fontWeight = FontWeight.Medium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    (1..2).forEach { count ->
+                        RadioButton(selected = rows == count, onClick = { save(order, hidden, count) })
+                        Text("$count", Modifier.clickable { save(order, hidden, count) })
+                    }
+                }
+                Text("Os atalhos ocultos ficam em Mais. Alterações salvas automaticamente.", style = MaterialTheme.typography.bodySmall)
+                order.forEachIndexed { index, id ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = id !in hidden, onCheckedChange = { checked ->
+                            save(order, if (checked) hidden - id else hidden + id, rows)
+                        })
+                        Text(byId.getValue(id).label, Modifier.weight(1f), maxLines = 2)
+                        IconButton(onClick = { save(HomeShortcutPolicy.move(order, id, -1), hidden, rows) }, enabled = index > 0) {
+                            Icon(Icons.Default.KeyboardArrowUp, "Subir ${byId.getValue(id).label}")
+                        }
+                        IconButton(onClick = { save(HomeShortcutPolicy.move(order, id, 1), hidden, rows) }, enabled = index < order.lastIndex) {
+                            Icon(Icons.Default.KeyboardArrowDown, "Descer ${byId.getValue(id).label}")
+                        }
+                    }
+                }
+            }
+        }, dismissButton = { TextButton(onClick = { save(HomeShortcutPolicy.defaults, emptySet(), 2) }) { Text("Restaurar padrão") } },
+        confirmButton = { TextButton(onClick = { panel = "" }) { Text("Concluir") } })
 }
 
 @Composable internal fun MainHome(projects: List<VideoProject>, onCreate: () -> Unit,
@@ -135,7 +198,7 @@ internal fun Heading(title: String, back: () -> Unit, accessory: @Composable (()
     onQuickAudio: () -> Unit = {}, onTextToVoice: () -> Unit = {},
     onEditAudio: () -> Unit = {}, onMusicLibrary: () -> Unit = {},
     onCompilation: () -> Unit = {}, onNarrationMode: () -> Unit = {},
-    onVoiceStudio: () -> Unit = {}) {
+    onVoiceStudio: () -> Unit = {}, onDuplicate: ((VideoProject) -> Unit)? = null) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -145,34 +208,27 @@ internal fun Heading(title: String, back: () -> Unit, accessory: @Composable (()
                 Text("ALStudio", fontSize = 23.sp, fontWeight = FontWeight.Bold)
                 AppVersionLabel()
             }
-            IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, "Configurações") }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal=20.dp)) {
             Spacer(Modifier.height(8.dp))
             HomePrimaryActions(onCreate,
                 onVoiceCenter = onVoiceCenter, onTextToVoice = onTextToVoice,
-                onEditAudio = onEditAudio, onQuickAudio = onQuickAudio, onQuickSplit = onQuickSplit)
-            Spacer(Modifier.height(6.dp))
-            Text("Deslize para o lado para ver todas as ferramentas",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(12.dp))
-            ItemCard(Icons.Default.GraphicEq, "Vozes IA", "Clonar, configurar e testar vozes sem abrir projeto", onClick = onVoiceStudio)
+                onEditAudio = onEditAudio, onQuickAudio = onQuickAudio, onQuickSplit = onQuickSplit,
+                onVoiceStudio = onVoiceStudio, onNarrationMode = onNarrationMode,
+                onCompilation = onCompilation, onMusicLibrary = onMusicLibrary)
             VoiceDownloadStatus()
             Spacer(Modifier.height(8.dp))
-            ItemCard(Icons.Default.RecordVoiceOver, "Modo Narração", "Produza vídeos narrados, do roteiro à exportação", onClick = onNarrationMode)
-            Spacer(Modifier.height(8.dp))
-            ItemCard(Icons.Default.Movie, "Nova compilação", "Una seus Shorts em um vídeo horizontal 16:9", onClick = onCompilation)
-            Spacer(Modifier.height(8.dp))
-            ItemCard(Icons.Default.LibraryMusic, "Biblioteca musical", "Player, playlists, organização e identificação", onClick = onMusicLibrary)
-            Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Edições recentes",fontSize=19.sp, fontWeight=FontWeight.SemiBold,
                     modifier=Modifier.weight(1f))
                 if (projects.isNotEmpty()) {
                     TextButton(onClick={ onTab("projects") }) { Text("Ver todos") }
-                    IconButton(onClick=onDeleteAll) {
-                        Icon(Icons.Default.DeleteSweep, "Excluir todos os projetos")
+                    var recentMenu by remember { mutableStateOf(false) }
+                    Box {
+                        IconButton(onClick = { recentMenu = true }) { Icon(Icons.Default.MoreVert, "Opções dos projetos") }
+                        DropdownMenu(expanded = recentMenu, onDismissRequest = { recentMenu = false }) {
+                            DropdownMenuItem(text = { Text("Excluir todos os projetos") }, onClick = { recentMenu = false; onDeleteAll() })
+                        }
                     }
                 }
             }
@@ -192,9 +248,9 @@ internal fun Heading(title: String, back: () -> Unit, accessory: @Composable (()
                     }
                 }
             }
-            projects.take(5).forEach { ProjectItem(it,onOpen,onRename,onDelete) }
+            projects.take(5).forEach { p -> key(p.id) { ProjectItem(p,onOpen,onRename,onDelete,onDuplicate) } }
         }
-        MainNav("home", onTab)
+        MainNav("home") { page -> if (page == "settings") onSettings() else onTab(page) }
     }
 }
 
@@ -214,8 +270,8 @@ internal fun Heading(title: String, back: () -> Unit, accessory: @Composable (()
 }
 
 @Composable internal fun ProjectItem(p:VideoProject,onOpen:(VideoProject)->Unit,
-    onRename:(VideoProject)->Unit,onDelete:(VideoProject)->Unit){
-    Row(Modifier.fillMaxWidth().clickable {onOpen(p)}.padding(vertical=12.dp), verticalAlignment=Alignment.CenterVertically) {
+    onRename:(VideoProject)->Unit,onDelete:(VideoProject)->Unit, onDuplicate: ((VideoProject) -> Unit)? = null){
+    Row(Modifier.fillMaxWidth().clickable {onOpen(p)}.padding(vertical=6.dp), verticalAlignment=Alignment.CenterVertically) {
         val context = LocalContext.current
         val first = p.clips.firstOrNull()
         val thumbnail by produceState<ImageBitmap?>(null, first?.uri, first?.startMs, p.id) {
@@ -252,7 +308,7 @@ internal fun Heading(title: String, back: () -> Unit, accessory: @Composable (()
                 }.getOrNull() }
             }
         }
-        Box(Modifier.size(70.dp).clip(RoundedCornerShape(10.dp))
+        Box(Modifier.size(56.dp).clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment=Alignment.Center) {
             if (thumbnail != null) Image(thumbnail!!, "Miniatura do projeto ${p.title}",
                 Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -264,23 +320,27 @@ internal fun Heading(title: String, back: () -> Unit, accessory: @Composable (()
             Text("Rascunho salvo · ${formatMs(p.durationMs)}",style=MaterialTheme.typography.bodySmall,
                 color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        IconButton(onClick={onRename(p)}) {
-            Icon(Icons.Default.Edit, "Renomear ${p.title}")
-        }
-        IconButton(onClick={onDelete(p)}) {
-            Icon(Icons.Default.DeleteOutline, "Excluir ${p.title}")
+        var menu by remember(p.id) { mutableStateOf(false) }
+        Box {
+            IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "Opções de ${p.title}") }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(text = { Text("Editar") }, onClick = { menu = false; onOpen(p) })
+                DropdownMenuItem(text = { Text("Renomear") }, onClick = { menu = false; onRename(p) })
+                if (onDuplicate != null) DropdownMenuItem(text = { Text("Duplicar") }, onClick = { menu = false; onDuplicate(p) })
+                DropdownMenuItem(text = { Text("Excluir") }, onClick = { menu = false; onDelete(p) })
+            }
         }
     }
     HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant.copy(alpha=0.45f))
 }
 
 @Composable internal fun ProjectsScreen(projects: List<VideoProject>,back:()->Unit,open:(VideoProject)->Unit,
-    rename:(VideoProject)->Unit, delete:(VideoProject)->Unit, onTab:(String)->Unit) {
+    rename:(VideoProject)->Unit, delete:(VideoProject)->Unit, onTab:(String)->Unit, onDuplicate: ((VideoProject) -> Unit)? = null) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Column(Modifier.weight(1f).padding(horizontal=18.dp)) {
             Heading("Projetos",back)
             if (projects.isEmpty()) Text("Nenhum projeto salvo.",modifier=Modifier.padding(24.dp))
-            LazyColumn { items(projects,key={it.id}) { ProjectItem(it,open,rename,delete) } }
+            LazyColumn { items(projects,key={it.id}) { ProjectItem(it,open,rename,delete,onDuplicate) } }
         }
         MainNav("projects",onTab)
     }

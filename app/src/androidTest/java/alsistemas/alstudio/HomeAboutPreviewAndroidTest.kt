@@ -37,7 +37,7 @@ class HomeAboutPreviewAndroidTest {
         rule.onNodeWithText("Novo projeto").assertExists()
         rule.onNodeWithText("Animar fotos").assertDoesNotExist()
         rule.onNodeWithText("Estúdio de Cenas").assertDoesNotExist()
-        rule.onNodeWithContentDescription("Configurações").performClick()
+        rule.onNodeWithText("Ajustes").performClick()
         rule.onNodeWithText(version).assertExists()
         rule.onNodeWithText("Verificar atualizações").performClick()
         rule.onNodeWithText("Ver novidades").assertDoesNotExist()
@@ -48,23 +48,24 @@ class HomeAboutPreviewAndroidTest {
         }
     }
 
-    @Test fun sixHomeShortcutsScrollAndKeepIndividualNavigation() {
-        val calls = IntArray(6)
+    @Test fun compactHomeKeepsIndividualNavigation() {
+        val calls = IntArray(10)
         rule.setContent {
             MaterialTheme {
                 HomePrimaryActions(
-                    onCreate = { calls[0]++ },
-                    onVoiceCenter = { calls[1]++ },
-                    onTextToVoice = { calls[2]++ },
-                    onEditAudio = { calls[3]++ },
-                    onQuickAudio = { calls[4]++ },
-                    onQuickSplit = { calls[5]++ })
+                    onCreate = { calls[0]++ }, onVoiceCenter = { calls[1]++ },
+                    onTextToVoice = { calls[2]++ }, onEditAudio = { calls[3]++ },
+                    onQuickAudio = { calls[4]++ }, onQuickSplit = { calls[5]++ },
+                    onVoiceStudio = { calls[6]++ }, onNarrationMode = { calls[7]++ },
+                    onCompilation = { calls[8]++ }, onMusicLibrary = { calls[9]++ })
             }
         }
-        listOf("Novo projeto", "Vozes Google",
-            "Texto para Voz", "Editar áudio", "Extrair áudio", "Dividir vídeo").forEach { label ->
+        rule.onNodeWithText("Novo projeto").performClick()
+        listOf("Vozes Google", "Texto para Voz", "Editar áudio", "Extrair áudio", "Dividir vídeo",
+            "Vozes IA", "Modo Narração", "Nova compilação", "Biblioteca musical").forEach { label ->
+            rule.onNodeWithText("Ver todas").performClick()
             rule.onNodeWithText(label).performScrollTo().performClick()
         }
-        rule.runOnIdle { org.junit.Assert.assertArrayEquals(IntArray(6) { 1 }, calls) }
+        rule.runOnIdle { org.junit.Assert.assertArrayEquals(IntArray(10) { 1 }, calls) }
     }
 }

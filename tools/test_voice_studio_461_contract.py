@@ -6,7 +6,7 @@ def read(name): return (SRC/(name+'.kt')).read_text()
 class VoiceStudio461(unittest.TestCase):
     def test_entry_points(self):
         home, main, nav = map(read, ('HomeScreens','MainActivity','EditorNavigation'))
-        for token in ('"Vozes IA", "Clonar, configurar e testar vozes sem abrir projeto"', 'onClick("voice_studio")'): self.assertIn(token, home)
+        for token in ('"Vozes IA", Icons.Default.GraphicEq, onVoiceStudio', 'onClick("voice_studio")'): self.assertIn(token, home)
         self.assertIn('onVoiceStudio = { navTo("voice_studio") }', main)
         self.assertIn('"voice_studio" -> OfflineVoiceStudioScreen(onBack = ::back)', main)
         self.assertIn('"voice_center", "voice_studio", "text_to_voice"', nav)

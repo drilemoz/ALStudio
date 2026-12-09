@@ -9,7 +9,7 @@ for file in ('AnimateImagesScreen', 'ImageAnimationEngine', 'ImageAnimationDraft
 for route in ('animate', 'flow_workspace', 'flow_prompt', 'animate_images'):
     assert f'"{route}"' not in read('MainActivity')
     assert f'"{route}"' not in read('EditorNavigation')
-assert read('HomeScreens').count('HomeActionTile(') == 7  # declaration plus six visible shortcuts
+assert 'HomeShortcutPolicy.visible(order, hidden, rows)' in read('HomeScreens')  # compact grid
 assert all(x not in read('HomeScreens') for x in ('Animar fotos', 'Estúdio de Cenas'))
 assert 'j.optJSONObject("flowPromptDraft")?.toString()' in read('ProjectStore')
 assert 'legacySceneDraftJson?.let' in read('ProjectStore')

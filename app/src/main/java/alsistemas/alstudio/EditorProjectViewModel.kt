@@ -151,6 +151,16 @@ internal class EditorProjectViewModel(
         }
     }
 
+    /** Duplica o cadastro salvo, sem abrir o editor nem sobrescrever o original. */
+    fun duplicateSaved(id: String) {
+        check(!hasPendingChanges) { "Conclua a edição atual antes de duplicar." }
+        val original = store.load().firstOrNull { it.id == id } ?: error("Projeto não encontrado")
+        val copy = original.copy(id = UUID.randomUUID().toString(),
+            title = ProjectNaming.title(original.title.take(72) + " (cópia)"), updated = System.currentTimeMillis())
+        store.save(copy)
+        publish(session.reload(activeProjectId))
+    }
+
     fun delete(id: String) {
         if (draft.current?.id == id) draft.discard()
         isEditingDraft = false

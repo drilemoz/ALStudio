@@ -11,10 +11,10 @@ library=(code/'StandaloneVoiceLibrary.kt').read_text()
 policy=(code/'StandaloneVoiceTextPolicy.kt').read_text()
 # v0.1.243: atalho mudou de ItemCard para HomeActionTile na faixa rolável.
 # Exigir rota do atalho atual sem restaurar o cartão antigo.
-assert 'HomeActionTile("Texto para Voz", Icons.Default.GraphicEq, onTextToVoice,' in home
+assert 'HomeTool("tts", "Texto para Voz", Icons.Default.GraphicEq, onTextToVoice)' in home
 assert 'HomePrimaryActions(onCreate,' in home
 assert 'onVoiceCenter = onVoiceCenter, onTextToVoice = onTextToVoice,' in home
-assert 'horizontalScroll(rememberScrollState())' in home
+assert 'allTools.take(3)' in home
 assert 'onTextToVoice = { navTo("text_to_voice") }' in main
 assert '"text_to_voice" -> StandaloneTextToVoiceScreen(' in main
 assert '"text_to_voice"' in nav and '"text_to_voice" -> "home"' in nav
