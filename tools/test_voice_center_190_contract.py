@@ -13,7 +13,8 @@ def source(name):
 class VoiceCenter190Contract(unittest.TestCase):
     def test_central_reused_across_screens(self):
         self.assertIn('"voice_center" -> GeminiVoiceCenterScreen(', source('MainActivity.kt'))
-        self.assertIn('Vozes Google', source('HomeScreens.kt'))
+        self.assertIn('Vozes Google', source('UnifiedVoiceCenterScreen.kt'))
+        self.assertIn('onCatalog = { navTo("voice_center") }', source('MainActivity.kt'))
         self.assertIn('GeminiVoiceCenterScreen(onBack', source('VoiceIaScreen.kt'))
         self.assertIn('GeminiVoiceCenterScreen(onBack', source('GeminiNarrationUi.kt'))
 

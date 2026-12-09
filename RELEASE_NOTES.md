@@ -1,3 +1,27 @@
+# ALStudio · versão 0.1.484 — Revisão da unificação
+
+Base exclusiva 0.1.483. Preserva o estado da Home com SaveableStateProvider, incluindo o menu de origem ao voltar das ferramentas de áudio, vídeo e voz; mantém a central aberta ao voltar da biblioteca musical. Reinicia o scroll ao trocar de painel e acrescenta descrições às ações. Atualiza os contratos de regressão e o teste Android da Home para a navegação unificada, incluindo retorno à origem. Preferências, projetos, motores, pacote, assinatura, SDK 36 e dependências preservados. VersionCode 485. Compilação Android e teste físico pendentes.
+
+# ALStudio · versão 0.1.483 — Catálogo por categorias
+
+Base exclusiva 0.1.482. Home com até quatro atalhos em uma linha (Áudio, Vozes, Vídeo, Músicas), sem Mais redundante. Ver todas permanece disponível mesmo com todos os atalhos ocultos. Catálogo apresenta as três centrais com descrições e acesso à personalização; biblioteca musical fica na Central de áudio e no atalho opcional. Personalização mantém ordem e visibilidade, retorna ao catálogo ao fechar; a preferência antiga de linhas não é mais usada nem removida. Novo projeto mantém os três modos de criação. Rotas, motores, projetos, pacote, assinatura, SDK 36 e dependências preservados. VersionCode 484. Compilação Android e teste físico pendentes.
+
+# ALStudio · versão 0.1.482 — Central de voz unificada
+
+Base exclusiva 0.1.481. A Home e o catálogo abrem a mesma Central de voz com abas Gerar áudio, Minhas vozes e Catálogo. Selecione explicitamente Gemini (internet/API) ou o laboratório Pocket TTS/Sherpa (offline). A engrenagem reúne os acessos aos modelos e configurações offline e Gemini. A biblioteca, laboratório e ajustes offline abrem diretamente na página correspondente, com retorno à central; o catálogo e estúdio Gemini permanecem intactos. Retorno dos ajustes Gemini ao estúdio ou central preservado; a aba permanece selecionada. Não há síntese automática, motor comum de geração, fallback entre motores ou envio novo; cadastro PT ainda manual. Atalhos, projetos, SDK 36, assinatura, pacote e dependências preservados. VersionCode 483. Compilação Android e teste físico pendentes.
+
+# ALStudio · versão 0.1.481 — Central de vídeo
+
+Base exclusiva 0.1.480. A Home e o catálogo abrem a mesma Central de vídeo, com divisão de vídeo e extração de áudio. A extração reaproveita a mesma ação da Central de áudio, sem duplicar rota, motor ou processamento. Fechar/Voltar retorna à origem do menu. Edição, compilação e narração continuam em Novo projeto. Atalhos, preferências, projetos, SDK 36, assinatura, pacote e dependências preservados. VersionCode 482. Compilação Android e teste físico pendentes.
+
+# ALStudio · versão 0.1.480 — Central de áudio
+
+Base exclusiva 0.1.479. A Home abre a Central de áudio com edição, extração de áudio de vídeo e biblioteca musical, reutilizando as rotas existentes. O catálogo direciona à mesma central e Voltar retorna ao catálogo quando aberto por ele. O atalho Extrair é removido da grade e das preferências; ocultá-lo anteriormente não oculta a central. Músicas permanece atalho opcional. Preserva a ordem/visibilidade dos demais atalhos, quantidade de linhas, projetos, SDK 36, assinatura, pacote e dependências. VersionCode 481. Compilação Android e testes físicos pendentes.
+
+# ALStudio · versão 0.1.479 — Criação de projetos unificada
+
+Base exclusiva 0.1.478. Novo projeto abre seletor de edição, compilação e vídeo narrado; reutiliza os fluxos originais de nome, mídia, abertura do editor, introdução/encerramento e seleção de projetos narrados. Remove atalhos duplicados de compilação e narração na grade, catálogo e personalização; preferências antigas são sanitizadas, mantendo ordem, visibilidade e número de linhas dos demais atalhos. Mais/Ver todas permanece nesta etapa; centrais de áudio, vídeo e voz ainda pendentes. SDK 36, versionCode 480, pacote, assinatura e dependências preservados. Compilação Android e teste físico pendentes.
+
 # ALStudio · versão 0.1.478 — Tela inicial compacta
 
 Base exclusiva 0.1.477. Home com Novo projeto em destaque, grade de até duas linhas, menu Mais/Ver todas, agrupamento das três funções de voz, personalização persistida (ordem, visibilidade, linhas e restaurar padrão), projetos recentes compactos e menu de ações. Duplicação cria novo ID de projeto e compartilha referências de mídia existentes, sem copiar arquivos físicos. Exclusão individual e global mantêm confirmação; ajustes apenas na navegação inferior. Preserva rotas, SDK 36, assinatura, pacote e dependências; versionCode 479. Compilação e teste visual Android pendentes.

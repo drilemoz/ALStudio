@@ -3,7 +3,7 @@ package alsistemas.alstudio
 /** Rotas e regras de recuperação em um único lugar para todas as ferramentas. */
 internal object EditorNavigation {
     private val routes = setOf(
-        "home", "narration_projects", "quick_split", "quick_audio", "edit_audio", "projects", "statistics", "api_center", "settings", "gemini_settings", "polly_settings", "elevenlabs_settings", "voice_center", "voice_studio", "text_to_voice", "general", "backup_settings", "appearance", "about", "whats_new", "diagnostics", "speech_model",
+        "home", "narration_projects", "quick_split", "quick_audio", "edit_audio", "projects", "statistics", "api_center", "settings", "gemini_settings", "polly_settings", "elevenlabs_settings", "voice_center", "voice_studio", "text_to_voice", "voice_hub", "general", "backup_settings", "appearance", "about", "whats_new", "diagnostics", "speech_model",
         "editor", "media_repair", "media", "pip", "audio", "voices", "clip_audio", "trim", "transition", "subtitles",
         "watermark", "publication", "export", "autosubtitle", "narration", "narration_voices", "narration_script", "narration_mode", "narration_preview"
     )
@@ -34,9 +34,13 @@ internal object EditorNavigation {
         "api_center" -> "settings"
         "settings" -> if (previous == "audio" || previous == "voices") previous else "home"
         "media" -> knownRoute(mediaOrigin)
-        "voice_center", "voice_studio" -> if (previous == "settings") "settings" else "home"
-        "text_to_voice" -> "home"
-        "gemini_settings" -> if (previous == "audio" || previous == "voices" || previous == "api_center" || previous == "text_to_voice" || previous == "narration" ||
+        "voice_hub" -> "home"
+        "voice_center", "voice_studio" -> when (previous) {
+            "settings", "voice_hub" -> previous
+            else -> "home"
+        }
+        "text_to_voice" -> "voice_hub"
+        "gemini_settings" -> if (previous == "audio" || previous == "voices" || previous == "api_center" || previous == "voice_hub" || previous == "text_to_voice" || previous == "narration" ||
             previous == "narration_voices" || previous == "narration_script" || previous == "statistics") previous else "settings"
         "polly_settings", "elevenlabs_settings" -> "api_center"
         "general", "backup_settings", "appearance", "about", "diagnostics" -> "settings"

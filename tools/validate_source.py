@@ -1206,7 +1206,8 @@ update_ui=(root/'app/src/main/java/alsistemas/alstudio/GitHubUpdateUi.kt').read_
 manifest=(root/'app/src/main/AndroidManifest.xml').read_text()
 for needle in ('releases?per_page=20', 'BuildConfig.GITHUB_RELEASE_REPOSITORY', 'showPrompt: Boolean = false', 'SHA-256', 'FileProvider.getUriForFile', 'getPackageArchiveInfo', 'GitHubUpdateCore.parseReleases'):
     assert needle in update_manager, needle
-assert 'githubUpdates.checkOnForeground()' in (root/'app/src/main/java/alsistemas/alstudio/MainActivity.kt').read_text()
+assert 'AppForegroundMaintenance(context, githubUpdates, importScope)' in main
+assert 'githubUpdates.checkOnForeground()' in (app_files/'AppForegroundMaintenance.kt').read_text()
 assert 'manager.download(release)' in update_ui and 'confirmDownload' in update_ui
 assert 'REQUEST_INSTALL_PACKAGES' in manifest
 assert '<cache-path name="atualizacoes" path="updates/" />' in (root/'app/src/main/res/xml/diagnostic_file_paths.xml').read_text()

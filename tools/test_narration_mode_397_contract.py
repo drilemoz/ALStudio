@@ -2,7 +2,7 @@ from pathlib import Path
 p = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/alstudio'
 read = lambda n: (p / (n+'.kt')).read_text()
 main, ui, home, route, state, studio, nav = map(read, ('MainActivity','NarrationModeScreen','HomeScreens','NarrationRoute','EditorWorkspaceState','StandaloneTextToVoiceScreen','EditorNavigation'))
-assert '"Modo Narração"' in home and 'navTo("narration_projects")' in main
+assert '"Vídeo narrado"' in read('HomeCreateProjectDialog') and 'onNarration = { panel = ""; onNarrationMode() }' in home and 'navTo("narration_projects")' in main
 assert 'NarrationProjectPicker(projects' in main and 'openProject(it.id, true)' in main
 assert 'projectSession.beginNew(ClipAudioBindings.pruneDeleted(updated))' in main
 assert 'workspace.narrationMode = mediaOrigin == "narration_projects"' in main

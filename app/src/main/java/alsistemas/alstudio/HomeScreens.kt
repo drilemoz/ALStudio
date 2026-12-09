@@ -86,36 +86,35 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
     }
 }
 
-/** A Home nunca cresce além de duas linhas de atalhos; Mais mantém acesso ao catálogo inteiro. */
+/** Uma linha de atalhos; Ver todas permanece acessível mesmo com a grade oculta. */
 @Composable internal fun HomePrimaryActions(onCreate: () -> Unit,
-    preview: Boolean = false, onVoiceCenter: () -> Unit = {},
-    onTextToVoice: () -> Unit = {}, onEditAudio: () -> Unit = {}, onQuickAudio: () -> Unit = {},
-    onQuickSplit: () -> Unit = {}, onVoiceStudio: () -> Unit = {}, onNarrationMode: () -> Unit = {},
+    preview: Boolean = false, onVoiceHub: () -> Unit = {}, onEditAudio: () -> Unit = {}, onQuickAudio: () -> Unit = {},
+    onQuickSplit: () -> Unit = {}, onNarrationMode: () -> Unit = {},
     onCompilation: () -> Unit = {}, onMusicLibrary: () -> Unit = {}) {
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("home_shortcuts", 0) }
     var order by remember(prefs) { mutableStateOf(HomeShortcutPolicy.order(prefs.getString("order", "").orEmpty().split(','))) }
     var hidden by remember(prefs) { mutableStateOf(HomeShortcutPolicy.hidden(prefs.getStringSet("hidden", emptySet()).orEmpty())) }
-    var rows by remember(prefs) { mutableIntStateOf(HomeShortcutPolicy.rows(prefs.getInt("rows", 2))) }
     var panel by rememberSaveable { mutableStateOf("") }
-    fun save(nextOrder: List<String>, nextHidden: Set<String>, nextRows: Int) {
+    var audioFromCatalog by rememberSaveable { mutableStateOf(false) }
+    var videoFromCatalog by rememberSaveable { mutableStateOf(false) }
+    fun openVideo(fromCatalog: Boolean) { videoFromCatalog = fromCatalog; panel = "video" }
+    fun dismissVideo() { panel = if (videoFromCatalog) "all" else ""; videoFromCatalog = false }
+    fun openAudio(fromCatalog: Boolean) { audioFromCatalog = fromCatalog; panel = "audio" }
+    fun dismissAudio() { panel = if (audioFromCatalog) "all" else ""; audioFromCatalog = false }
+    fun save(nextOrder: List<String>, nextHidden: Set<String>) {
         order = HomeShortcutPolicy.order(nextOrder)
         hidden = HomeShortcutPolicy.hidden(nextHidden)
-        rows = HomeShortcutPolicy.rows(nextRows)
-        prefs.edit().putString("order", order.joinToString(",")).putStringSet("hidden", hidden.toSet()).putInt("rows", rows).apply()
+        prefs.edit().putString("order", order.joinToString(",")).putStringSet("hidden", hidden.toSet()).apply()
     }
     val tools = listOf(
-        HomeTool("audio", "Áudio", Icons.Default.ContentCut, onEditAudio),
-        HomeTool("voices", "Vozes", Icons.Default.GraphicEq) { panel = "voices" },
-        HomeTool("narration", "Narração", Icons.Default.RecordVoiceOver, onNarrationMode),
-        HomeTool("video", "Vídeo", Icons.Default.Movie, onQuickSplit),
-        HomeTool("compilation", "Compilar", Icons.Default.MovieCreation, onCompilation),
-        HomeTool("music", "Músicas", Icons.Default.LibraryMusic, onMusicLibrary),
-        HomeTool("extract", "Extrair", Icons.Default.AudioFile, onQuickAudio),
-        HomeTool("more", "Mais", Icons.Default.Apps) { panel = "all" })
+        HomeTool("audio", "Áudio", Icons.Default.ContentCut) { openAudio(false) },
+        HomeTool("voices", "Vozes", Icons.Default.GraphicEq, onVoiceHub),
+        HomeTool("video", "Vídeo", Icons.Default.Movie) { openVideo(false) },
+        HomeTool("music", "Músicas", Icons.Default.LibraryMusic, onMusicLibrary))
     val byId = tools.associateBy { it.id }
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Button(onClick = onCreate, enabled = !preview, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        Button(onClick = { panel = "create" }, enabled = !preview, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             shape = ALStudioShapes.card, colors = ButtonDefaults.buttonColors(containerColor = Blue, contentColor = Color.White)) {
             Icon(Icons.Default.AddCircleOutline, null, Modifier.size(21.dp))
             Spacer(Modifier.width(8.dp)); Text("Novo projeto", fontWeight = FontWeight.SemiBold)
@@ -124,81 +123,105 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
             Text("Ferramentas", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             TextButton(onClick = { panel = "all" }, enabled = !preview) { Text("Ver todas") }
         }
-        HomeShortcutPolicy.visible(order, hidden, rows).chunked(4).forEach { line ->
+        HomeShortcutPolicy.visible(order, hidden).takeIf { it.isNotEmpty() }?.let { line ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 line.forEach { id -> HomeActionTile(byId.getValue(id), Modifier.weight(1f), enabled = !preview) }
                 repeat(4 - line.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
+    val catalogDescriptions = mapOf(
+        "voices" to "Gerar áudio, clonar vozes e catálogo Gemini",
+        "audio" to "Editar, extrair e biblioteca musical",
+        "video" to "Dividir vídeo e extrair áudio")
     val allTools = listOf(
-        HomeTool("voice_ai", "Vozes IA", Icons.Default.GraphicEq, onVoiceStudio),
-        HomeTool("voice_google", "Vozes Google", Icons.Default.RecordVoiceOver, onVoiceCenter),
-        HomeTool("tts", "Texto para Voz", Icons.Default.GraphicEq, onTextToVoice),
+        HomeTool("voices", "Central de voz", Icons.Default.GraphicEq, onVoiceHub),
+        HomeTool("audio", "Central de áudio", Icons.Default.ContentCut) { openAudio(true) },
+        HomeTool("video", "Central de vídeo", Icons.Default.Movie) { openVideo(true) })
+    val audioTools = listOf(
         HomeTool("audio", "Editar áudio", Icons.Default.ContentCut, onEditAudio),
         HomeTool("extract", "Extrair áudio", Icons.Default.AudioFile, onQuickAudio),
-        HomeTool("video", "Dividir vídeo", Icons.Default.ContentCut, onQuickSplit),
-        HomeTool("narration", "Modo Narração", Icons.Default.RecordVoiceOver, onNarrationMode),
-        HomeTool("compilation", "Nova compilação", Icons.Default.MovieCreation, onCompilation),
         HomeTool("music", "Biblioteca musical", Icons.Default.LibraryMusic, onMusicLibrary))
-    if (panel == "all" || panel == "voices") {
+    // A extração é a mesma operação nas duas centrais: não cria outra rota ou motor.
+    val videoTools = listOf(
+        HomeTool("split", "Dividir vídeo", Icons.Default.ContentCut, onQuickSplit),
+        audioTools.first { it.id == "extract" })
+    if (panel == "create") {
+        HomeCreateProjectDialog(onDismiss = { panel = "" }, onVideo = { panel = ""; onCreate() },
+            onCompilation = { panel = ""; onCompilation() }, onNarration = { panel = ""; onNarrationMode() })
+    }
+    if (panel == "all" || panel == "audio" || panel == "video") {
         val all = panel == "all"
-        AlertDialog(onDismissRequest = { panel = "" }, title = { Text(if (all) "Todas as ferramentas" else "Vozes") },
+        val audio = panel == "audio"
+        val video = panel == "video"
+        val dismiss = { if (audio) dismissAudio() else if (video) dismissVideo() else panel = "" }
+        key(panel) { AlertDialog(onDismissRequest = dismiss, title = { Text(if (all) "Todas as ferramentas" else if (audio) "Central de áudio" else "Central de vídeo") },
             text = {
                 Column(Modifier.heightIn(max = 430.dp).verticalScroll(rememberScrollState())) {
-                    if (all) TextButton(onClick = { panel = "customize" }) {
-                        Icon(Icons.Default.Tune, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Personalizar atalhos")
-                    }
-                    (if (all) allTools else allTools.take(3)).forEach { tool ->
-                        Row(Modifier.fillMaxWidth().clickable { panel = ""; tool.action() }.heightIn(min = 48.dp).padding(vertical = 8.dp),
+                    if (all) Text("Categorias", style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    (if (all) allTools else if (audio) audioTools else if (video) videoTools else emptyList()).forEach { tool ->
+                        Row(Modifier.fillMaxWidth().clickable { tool.action() }.heightIn(min = 48.dp).padding(vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             Icon(tool.icon, null, tint = MaterialTheme.colorScheme.primary)
-                            Spacer(Modifier.width(12.dp)); Text(tool.label, Modifier.weight(1f))
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(tool.label)
+                                (if (all) catalogDescriptions[tool.id] else when (tool.id) {
+                                    "audio" -> "Cortar, ajustar e exportar"
+                                    "extract" -> "Salvar o áudio de um vídeo"
+                                    "music" -> "Músicas, playlists e organização"
+                                    "split" -> "Separar o vídeo em clipes"
+                                    else -> null
+                                })?.let { description ->
+                                    Text(description, style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
                             Icon(Icons.Default.ChevronRight, null)
                         }
                     }
-                }
-            }, confirmButton = { TextButton(onClick = { panel = "" }) { Text("Fechar") } })
-    }
-    if (panel == "customize") AlertDialog(onDismissRequest = { panel = "" }, title = { Text("Personalizar atalhos") },
-        text = {
-            Column(Modifier.heightIn(max = 430.dp).verticalScroll(rememberScrollState())) {
-                Text("Linhas de ferramentas", fontWeight = FontWeight.Medium)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    (1..2).forEach { count ->
-                        RadioButton(selected = rows == count, onClick = { save(order, hidden, count) })
-                        Text("$count", Modifier.clickable { save(order, hidden, count) })
+                    if (all) {
+                        HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                        TextButton(onClick = { panel = "customize" }) {
+                            Icon(Icons.Default.Tune, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Personalizar atalhos")
+                        }
                     }
                 }
-                Text("Os atalhos ocultos ficam em Mais. Alterações salvas automaticamente.", style = MaterialTheme.typography.bodySmall)
+            }, confirmButton = { TextButton(onClick = dismiss) { Text(if ((audio && audioFromCatalog) || (video && videoFromCatalog)) "Voltar" else "Fechar") } }) }
+    }
+    if (panel == "customize") AlertDialog(onDismissRequest = { panel = "all" }, title = { Text("Personalizar atalhos") },
+        text = {
+            Column(Modifier.heightIn(max = 430.dp).verticalScroll(rememberScrollState())) {
+                Text("Até quatro atalhos em uma linha. As ferramentas ocultas continuam em Ver todas. Alterações salvas automaticamente.", style = MaterialTheme.typography.bodySmall)
                 order.forEachIndexed { index, id ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = id !in hidden, onCheckedChange = { checked ->
-                            save(order, if (checked) hidden - id else hidden + id, rows)
+                            save(order, if (checked) hidden - id else hidden + id)
                         })
                         Text(byId.getValue(id).label, Modifier.weight(1f), maxLines = 2)
-                        IconButton(onClick = { save(HomeShortcutPolicy.move(order, id, -1), hidden, rows) }, enabled = index > 0) {
+                        IconButton(onClick = { save(HomeShortcutPolicy.move(order, id, -1), hidden) }, enabled = index > 0) {
                             Icon(Icons.Default.KeyboardArrowUp, "Subir ${byId.getValue(id).label}")
                         }
-                        IconButton(onClick = { save(HomeShortcutPolicy.move(order, id, 1), hidden, rows) }, enabled = index < order.lastIndex) {
+                        IconButton(onClick = { save(HomeShortcutPolicy.move(order, id, 1), hidden) }, enabled = index < order.lastIndex) {
                             Icon(Icons.Default.KeyboardArrowDown, "Descer ${byId.getValue(id).label}")
                         }
                     }
                 }
             }
-        }, dismissButton = { TextButton(onClick = { save(HomeShortcutPolicy.defaults, emptySet(), 2) }) { Text("Restaurar padrão") } },
-        confirmButton = { TextButton(onClick = { panel = "" }) { Text("Concluir") } })
+        }, dismissButton = { TextButton(onClick = { save(HomeShortcutPolicy.defaults, emptySet()) }) { Text("Restaurar padrão") } },
+        confirmButton = { TextButton(onClick = { panel = "all" }) { Text("Concluir") } })
 }
 
 @Composable internal fun MainHome(projects: List<VideoProject>, onCreate: () -> Unit,
     onOpen: (VideoProject)->Unit, onRename: (VideoProject)->Unit,
     onDelete: (VideoProject)->Unit, onDeleteAll: ()->Unit,
     onSettings: ()->Unit, onTab:(String)->Unit,
-    onVoiceCenter: () -> Unit = {}, onQuickSplit: () -> Unit = {},
-    onQuickAudio: () -> Unit = {}, onTextToVoice: () -> Unit = {},
+    onVoiceHub: () -> Unit = {}, onQuickSplit: () -> Unit = {},
+    onQuickAudio: () -> Unit = {},
     onEditAudio: () -> Unit = {}, onMusicLibrary: () -> Unit = {},
     onCompilation: () -> Unit = {}, onNarrationMode: () -> Unit = {},
-    onVoiceStudio: () -> Unit = {}, onDuplicate: ((VideoProject) -> Unit)? = null) {
+    onDuplicate: ((VideoProject) -> Unit)? = null) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -212,9 +235,9 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal=20.dp)) {
             Spacer(Modifier.height(8.dp))
             HomePrimaryActions(onCreate,
-                onVoiceCenter = onVoiceCenter, onTextToVoice = onTextToVoice,
+                onVoiceHub = onVoiceHub,
                 onEditAudio = onEditAudio, onQuickAudio = onQuickAudio, onQuickSplit = onQuickSplit,
-                onVoiceStudio = onVoiceStudio, onNarrationMode = onNarrationMode,
+                onNarrationMode = onNarrationMode,
                 onCompilation = onCompilation, onMusicLibrary = onMusicLibrary)
             VoiceDownloadStatus()
             Spacer(Modifier.height(8.dp))

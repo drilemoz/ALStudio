@@ -16,11 +16,17 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.478"
-    const val VERSION_CODE = 479
+    const val VERSION_NAME = "0.1.484"
+    const val VERSION_CODE = 485
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.484", listOf(ReleaseFeature("home-return-484", "Navegação das centrais", "Retorne ao menu de origem ao sair das ferramentas; descrições compactas e catálogo preservado.", "check"))),
+        ReleaseSummary("0.1.483", listOf(ReleaseFeature("tool-catalog-483", "Ferramentas por categoria", "Até quatro atalhos em uma linha, catálogo de áudio, vídeo e voz em Ver todas, com personalização preservada.", "check"))),
+        ReleaseSummary("0.1.482", listOf(ReleaseFeature("voice-hub-482", "Central de voz", "Gere áudio, gerencie vozes clonadas e consulte o catálogo Gemini em uma central. Motores e ajustes existentes preservados.", "mic"))),
+        ReleaseSummary("0.1.481", listOf(ReleaseFeature("video-center-481", "Central de vídeo", "Divida vídeos ou extraia áudio no mesmo menu, reutilizando as ferramentas rápidas existentes. A criação de projetos continua em Novo projeto.", "film"))),
+        ReleaseSummary("0.1.480", listOf(ReleaseFeature("audio-center-480", "Central de áudio", "Edite, extraia áudio de vídeos ou abra a biblioteca musical em um único menu. Músicas continua como atalho opcional.", "music"))),
+        ReleaseSummary("0.1.479", listOf(ReleaseFeature("project-create-479", "Criação de projetos unificada", "Escolha edição, compilação ou vídeo narrado no botão Novo projeto. Os modos deixam a grade de ferramentas.", "check"))),
         ReleaseSummary("0.1.478", listOf(ReleaseFeature("home-compact-478", "Início mais compacto", "Novo projeto em destaque, ferramentas agrupadas em uma ou duas linhas personalizáveis e menu de ações dos projetos recentes.", "check"))),
         ReleaseSummary("0.1.477", listOf(ReleaseFeature("voice-review-477", "Revisão do assistente de voz", "Ajustes do motor recolhidos, navegação bloqueada durante seleção de destino e exportação WAV validada. Português ainda exige cadastro manual no auxiliar.", "music"))),
         ReleaseSummary("0.1.476", listOf(ReleaseFeature("voice-test-export-476", "Exportar testes de voz", "Salve uma cópia WAV do teste no assistente ou laboratório, e da referência quando disponível no assistente. Escolha o destino pelo Android.", "music"))),

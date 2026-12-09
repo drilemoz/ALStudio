@@ -23,15 +23,16 @@ import kotlinx.coroutines.withContext
 
 /** Standalone entry point; shares existing models and voice library, never opens a project. */
 @Composable
-internal fun OfflineVoiceStudioScreen(onBack: () -> Unit) {
+internal fun OfflineVoiceStudioScreen(onBack: () -> Unit, initialPage: String = "menu") {
+    val rootPage = initialPage.takeIf { it in setOf("menu", "library", "lab", "settings") } ?: "menu"
     val context = LocalContext.current
     val library = remember(context) { VoiceCloneLibrary(context) }
     val scope = rememberCoroutineScope()
     val download by VoiceModelDownloads.state.collectAsState()
-    var page by rememberSaveable { mutableStateOf("menu") }
+    var page by rememberSaveable(rootPage) { mutableStateOf(rootPage) }
     var returnToWizard by rememberSaveable { mutableStateOf(false) }
-    var labParent by rememberSaveable { mutableStateOf("menu") }
-    var wizardParent by rememberSaveable { mutableStateOf("menu") }
+    var labParent by rememberSaveable(rootPage) { mutableStateOf(rootPage) }
+    var wizardParent by rememberSaveable(rootPage) { mutableStateOf(rootPage) }
     var modelsParent by rememberSaveable { mutableStateOf("settings") }
     var wizardDraft by remember { mutableStateOf(VoiceWizardDraft()) }
     DisposableEffect(wizardDraft) { val owned = wizardDraft; onDispose { owned.clearRecording() } }
@@ -57,7 +58,7 @@ internal fun OfflineVoiceStudioScreen(onBack: () -> Unit) {
         page = next
     }
     fun back() { if (!busy) {
-        if (page == "menu") onBack()
+        if (page == rootPage) onBack()
         else if (page == "wizard" && wizardDraft.step.value in 1..2) { wizardDraft.step.value-- }
         else {
             val previous = when (page) {
@@ -65,7 +66,7 @@ internal fun OfflineVoiceStudioScreen(onBack: () -> Unit) {
                 "wizard" -> wizardParent
                 "models", "sherpa", "server" -> modelsParent
                 "diagnostics" -> modelsParent
-                else -> "menu"
+                else -> rootPage
             }
             if (page == "wizard") wizardDraft = VoiceWizardDraft()
             if (page in listOf("models", "sherpa") && returnToWizard) returnToWizard = false

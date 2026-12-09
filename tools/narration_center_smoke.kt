@@ -22,6 +22,6 @@ fun main() {
     check(EditorNavigation.back("narration", "gemini_settings", "home") == "subtitles")
     check(EditorNavigation.back("narration_voices", "gemini_settings", "home") == "narration")
     check(EditorNavigation.back("narration_script", "gemini_settings", "home") == "narration")
-    check(EditorNavigation.back("text_to_voice", "home", "home") == "home")
+    check(EditorNavigation.back("text_to_voice", "home", "home") == "voice_hub")
     println("OK: lotes locais, limites, ordenação, preservação de texto e rotas de narração")
 }

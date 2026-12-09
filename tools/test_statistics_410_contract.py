@@ -8,5 +8,6 @@ for token in ['"contentDetails"','"playlistItems"','nextPageToken','seenTokens',
 assert 'noBackupFilesDir' in store and 'AtomicFile' in store and 'YouTubeHistoryRules.fresh' in store and 'MAX_ROUNDS' in store
 assert 'Confirmar e salvar coleta' in ui and 'job?.cancel()' in ui and 'LazyColumn' in ui and 'ChannelThumbnail(video' in read('YouTubeVideoDetail') and 'distinct(), 640, retry)' in read('ChannelThumbnail') and 'maxDimension = dimension' in read('ChannelThumbnail') and 'attempt++' in read('ChannelThumbnail') and 'YouTubeVideoDetail(brandId, channelId' in ui
 assert 'youtubeProfile?.youtubeChannelId != null' in screen and 'YouTubeVideosDialog(brand.id' in screen
-assert 'YouTubeVideosStore(context).pruneExpired()' in main
+assert 'AppForegroundMaintenance(context, githubUpdates, importScope)' in main
+assert 'YouTubeVideosStore(context).pruneExpired()' in read('AppForegroundMaintenance')
 print('OK: paginação, canal, armazenamento, confirmação e interface')

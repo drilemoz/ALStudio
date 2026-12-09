@@ -2,6 +2,7 @@ package alsistemas.alstudio
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -49,23 +50,62 @@ class HomeAboutPreviewAndroidTest {
     }
 
     @Test fun compactHomeKeepsIndividualNavigation() {
-        val calls = IntArray(10)
+        val calls = IntArray(8)
         rule.setContent {
             MaterialTheme {
                 HomePrimaryActions(
-                    onCreate = { calls[0]++ }, onVoiceCenter = { calls[1]++ },
-                    onTextToVoice = { calls[2]++ }, onEditAudio = { calls[3]++ },
-                    onQuickAudio = { calls[4]++ }, onQuickSplit = { calls[5]++ },
-                    onVoiceStudio = { calls[6]++ }, onNarrationMode = { calls[7]++ },
-                    onCompilation = { calls[8]++ }, onMusicLibrary = { calls[9]++ })
+                    onCreate = { calls[0]++ }, onVoiceHub = { calls[1]++ },
+                    onEditAudio = { calls[2]++ }, onQuickAudio = { calls[3]++ },
+                    onQuickSplit = { calls[4]++ }, onNarrationMode = { calls[5]++ },
+                    onCompilation = { calls[6]++ }, onMusicLibrary = { calls[7]++ })
             }
         }
         rule.onNodeWithText("Novo projeto").performClick()
-        listOf("Vozes Google", "Texto para Voz", "Editar áudio", "Extrair áudio", "Dividir vídeo",
-            "Vozes IA", "Modo Narração", "Nova compilação", "Biblioteca musical").forEach { label ->
-            rule.onNodeWithText("Ver todas").performClick()
+        rule.onNodeWithText("Cancelar").performClick()
+        rule.runOnIdle { org.junit.Assert.assertArrayEquals(IntArray(8), calls) }
+        listOf("Edição de vídeo", "Compilação", "Vídeo narrado").forEach { mode ->
+            rule.onNodeWithText("Novo projeto").performClick()
+            rule.onNodeWithText(mode).performClick()
+        }
+        rule.onNodeWithText("Ver todas").performClick()
+        rule.onNodeWithText("Central de voz").performClick()
+        rule.onNodeWithText("Central de áudio").performClick()
+        listOf("Editar áudio", "Extrair áudio", "Biblioteca musical").forEach { label ->
             rule.onNodeWithText(label).performScrollTo().performClick()
         }
-        rule.runOnIdle { org.junit.Assert.assertArrayEquals(IntArray(10) { 1 }, calls) }
+        rule.onNodeWithText("Voltar").performClick()
+        rule.onNodeWithText("Central de vídeo").performClick()
+        rule.onNodeWithText("Dividir vídeo").performClick()
+        rule.onNodeWithText("Voltar").performClick()
+        rule.onNodeWithText("Fechar").performClick()
+        rule.runOnIdle { org.junit.Assert.assertArrayEquals(IntArray(8) { 1 }, calls) }
+    }
+
+    @Test fun returnRestoresMenuOfOriginAfterLeavingHome() {
+        rule.setContent {
+            var route by remember { mutableStateOf("home") }
+            val homeState = rememberSaveableStateHolder()
+            MaterialTheme {
+                if (route == "home") homeState.SaveableStateProvider("home") {
+                    HomePrimaryActions(onCreate = {}, onVoiceHub = { route = "voice" },
+                        onQuickAudio = { route = "extract" })
+                } else {
+                    androidx.compose.material3.TextButton(onClick = { route = "home" }) {
+                        androidx.compose.material3.Text("Retornar da ferramenta")
+                    }
+                }
+            }
+        }
+        rule.onNodeWithText("Ver todas").performClick()
+        rule.onNodeWithText("Central de vídeo").performClick()
+        rule.onNodeWithText("Extrair áudio").performClick()
+        rule.onNodeWithText("Retornar da ferramenta").performClick()
+        rule.onNodeWithText("Dividir vídeo").assertExists()
+        rule.onNodeWithText("Voltar").performClick()
+        rule.onNodeWithText("Central de voz").performClick()
+        rule.onNodeWithText("Retornar da ferramenta").performClick()
+        rule.onNodeWithText("Todas as ferramentas").assertExists()
+        rule.onNodeWithText("Fechar").performClick()
+        rule.onNodeWithText("Novo projeto").assertExists()
     }
 }

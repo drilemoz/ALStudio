@@ -6,12 +6,12 @@ def read(name): return (SRC/(name+'.kt')).read_text()
 class VoiceStudio461(unittest.TestCase):
     def test_entry_points(self):
         home, main, nav = map(read, ('HomeScreens','MainActivity','EditorNavigation'))
-        for token in ('"Vozes IA", Icons.Default.GraphicEq, onVoiceStudio', 'onClick("voice_studio")'): self.assertIn(token, home)
-        self.assertIn('onVoiceStudio = { navTo("voice_studio") }', main)
-        self.assertIn('"voice_studio" -> OfflineVoiceStudioScreen(onBack = ::back)', main)
+        for token in ('"Vozes", Icons.Default.GraphicEq, onVoiceHub', 'onClick("voice_studio")'): self.assertIn(token, home)
+        self.assertIn('onOffline = { entry -> offlineVoiceEntry = entry; navTo("voice_studio") }', main)
+        self.assertIn('"voice_studio" -> OfflineVoiceStudioScreen(onBack = ::back,', main)
         self.assertIn('"voice_center", "voice_studio", "text_to_voice"', nav)
         self.assertNotIn('voice_studio', nav.split('private val projectRoutes')[1].split('private val mediaActions')[0])
-        self.assertIn('"voice_center", "voice_studio" -> if (previous == "settings") "settings" else "home"', nav)
+        self.assertIn('"settings", "voice_hub" -> previous', nav)
     def test_separate_pages_and_shared_library(self):
         code = read('OfflineVoiceStudioScreen')
         for token in ('VoiceCloneLibrary(context)', 'library.load()', 'library.addCompanion(label, voice)', 'PocketCompanionPanel(', 'showModels = false', 'OfflineVoiceLab(profiles', 'BackHandler(enabled = busy || page != "menu")'):

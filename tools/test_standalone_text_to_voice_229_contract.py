@@ -9,15 +9,13 @@ nav=(code/'EditorNavigation.kt').read_text()
 screen=(code/'StandaloneTextToVoiceScreen.kt').read_text()
 library=(code/'StandaloneVoiceLibrary.kt').read_text()
 policy=(code/'StandaloneVoiceTextPolicy.kt').read_text()
-# v0.1.243: atalho mudou de ItemCard para HomeActionTile na faixa rolável.
-# Exigir rota do atalho atual sem restaurar o cartão antigo.
-assert 'HomeTool("tts", "Texto para Voz", Icons.Default.GraphicEq, onTextToVoice)' in home
+# v0.1.482: central unificada reutiliza o mesmo estúdio.
+assert 'HomeTool("voices", "Vozes", Icons.Default.GraphicEq, onVoiceHub)' in home
 assert 'HomePrimaryActions(onCreate,' in home
-assert 'onVoiceCenter = onVoiceCenter, onTextToVoice = onTextToVoice,' in home
-assert 'allTools.take(3)' in home
-assert 'onTextToVoice = { navTo("text_to_voice") }' in main
+assert 'onVoiceHub = onVoiceHub,' in home
+assert 'onGenerate = { navTo("text_to_voice") }' in main
 assert '"text_to_voice" -> StandaloneTextToVoiceScreen(' in main
-assert '"text_to_voice"' in nav and '"text_to_voice" -> "home"' in nav
+assert '"text_to_voice" -> "voice_hub"' in nav
 assert 'GeminiVoiceCenterScreen(' in screen and 'onChoose = { selected -> voice = selected' in screen
 assert 'GeminiTtsClient(ctx)' in screen and 'GeminiNarrationStyling.instruction(style)' in screen
 assert 'GeminiCredentialStore(ctx)' in screen and 'GeminiLocalPacing(ctx)' in screen

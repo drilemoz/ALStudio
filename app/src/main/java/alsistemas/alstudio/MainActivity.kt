@@ -23,9 +23,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
@@ -50,17 +48,7 @@ class MainActivity : ComponentActivity() {
     val githubUpdates = remember(context) { GitHubUpdateManager(context.applicationContext) }
     val mediaController = remember(context) { MediaImportController(context.applicationContext) }
     val importScope = rememberCoroutineScope()
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner, githubUpdates, importScope) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_START) {
-                importScope.launch { githubUpdates.checkOnForeground() }
-                importScope.launch(Dispatchers.IO) { runCatching { YouTubeMetricsStore(context).pruneExpired() }; runCatching { YouTubeVideosStore(context).pruneExpired() } }
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
+    AppForegroundMaintenance(context, githubUpdates, importScope)
     val mediaTasks = remember(mediaController) { MediaImportTasks(mediaController) }
     var activeMediaTask by remember { mutableStateOf<MediaTaskKind?>(null) }
     val mediaTaskCoordinator = remember(importScope) {
@@ -91,6 +79,9 @@ class MainActivity : ComponentActivity() {
     val project = projectSession.project
     val narrationDraft = remember(project?.id) { GeminiNarrationDraft() }
     val standaloneVoiceDraft = remember { StandaloneVoiceDraft() }
+    val homeState = rememberSaveableStateHolder()
+    var voiceHubTab by rememberSaveable { mutableIntStateOf(0) }
+    var offlineVoiceEntry by rememberSaveable { mutableStateOf("menu") }
     val projectNarrationScript = remember(project?.id) { StandaloneVoiceDraft() }
     var resumeVideoPreview by remember { mutableStateOf(false) }
     var protectingMedia by remember { mutableStateOf(false) }
@@ -468,7 +459,7 @@ class MainActivity : ComponentActivity() {
         } else Modifier
         Surface(modifier = Modifier.fillMaxSize().safeDrawingPadding().then(tapMonitor), color = MaterialTheme.colorScheme.background) {
             when (screen) {
-                "home" -> MainHome(projects, onCreate = { newCompilation = false; newProjectName = "Meu vídeo"; pendingNewProjectName = true },
+                "home" -> homeState.SaveableStateProvider("home") { MainHome(projects, onCreate = { newCompilation = false; newProjectName = "Meu vídeo"; pendingNewProjectName = true },
                     onNarrationMode = { navTo("narration_projects") }, onCompilation = { newCompilation = true; newProjectName = "Minha compilação"; pendingNewProjectName = true },
                     onOpen = { openProject(it.id) },
                     onRename = { pendingProjectRename = it; projectRenameInput = it.title },
@@ -476,13 +467,11 @@ class MainActivity : ComponentActivity() {
                     onDeleteAll = { pendingDeleteAll = true }, onDuplicate = { duplicateSavedProject(context, projectSession, it) },
                     onSettings = { previous = "home"; screen = "settings" },
                     onTab = { if (it == "settings") previous = "home"; screen = it },
-                    onVoiceCenter = { navTo("voice_center") },
-                    onVoiceStudio = { navTo("voice_studio") },
-                    onTextToVoice = { navTo("text_to_voice") },
+                    onVoiceHub = { navTo("voice_hub") },
                     onQuickSplit = { navTo("quick_split") },
                     onQuickAudio = { navTo("quick_audio") },
                     onEditAudio = { navTo("edit_audio") },
-                    onMusicLibrary = { context.startActivity(android.content.Intent(context, alsistemas.alstudio.music.MusicActivity::class.java)) })
+                    onMusicLibrary = { context.startActivity(android.content.Intent(context, alsistemas.alstudio.music.MusicActivity::class.java)) }) }
                 "narration_projects" -> NarrationProjectPicker(projects, ::back, { newCompilation = false; newProjectName = "Meu vídeo narrado"; pendingNewProjectName = true }, { openProject(it.id, true) })
                 "quick_split" -> QuickVideoToolsScreen(QuickToolMode.SPLIT_VIDEO, ::back)
                 "quick_audio" -> QuickVideoToolsScreen(QuickToolMode.EXTRACT_AUDIO, ::back)
@@ -506,8 +495,14 @@ class MainActivity : ComponentActivity() {
                 "gemini_settings" -> GeminiSettingsScreen(::back)
                 "polly_settings" -> PollySettingsScreen(::back)
                 "elevenlabs_settings" -> ElevenLabsSettingsScreen(::back)
+                "voice_hub" -> UnifiedVoiceCenterScreen(tab = voiceHubTab, onTab = { voiceHubTab = it },
+                    onBack = ::back, onGenerate = { navTo("text_to_voice") },
+                    onCatalog = { navTo("voice_center") },
+                    onOffline = { entry -> offlineVoiceEntry = entry; navTo("voice_studio") },
+                    onGeminiSettings = { navTo("gemini_settings") })
                 "voice_center" -> GeminiVoiceCenterScreen(onBack = ::back)
-                "voice_studio" -> OfflineVoiceStudioScreen(onBack = ::back)
+                "voice_studio" -> OfflineVoiceStudioScreen(onBack = ::back,
+                    initialPage = if (previous == "voice_hub") offlineVoiceEntry else "menu")
                 "text_to_voice" -> StandaloneTextToVoiceScreen(onBack = ::back,
                     onOpenGeminiSettings = { previous = "text_to_voice"; screen = "gemini_settings" },
                     draft = standaloneVoiceDraft, projectClipWindows = project?.clips?.map { it.durationMs }.orEmpty(),

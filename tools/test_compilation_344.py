@@ -1,7 +1,7 @@
 from pathlib import Path
 p=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/alstudio'
 h=(p/'HomeScreens.kt').read_text(); m=(p/'MainActivity.kt').read_text(); s=(p/'ProjectStore.kt').read_text(); g=(p/'MediaBrowser.kt').read_text(); e=(p/'ExportScreen.kt').read_text()
-assert '"Nova compilação"' in h and 'HomeTool("compilation", "Nova compilação", Icons.Default.MovieCreation, onCompilation)' in h
+assert '"Compilação"' in (p/'HomeCreateProjectDialog.kt').read_text() and 'onCompilation = { panel = ""; onCompilation() }' in h
 assert 'newCompilation = false; newProjectName' in m and 'newCompilation = true; newProjectName' in m
 assert 'VideoProject(compilation = newCompilation)' in m
 assert 'compilation = mediaAction == "new" && newCompilation' in m
