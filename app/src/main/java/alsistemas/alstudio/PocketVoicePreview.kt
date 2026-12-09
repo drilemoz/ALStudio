@@ -3,8 +3,8 @@ package alsistemas.alstudio
 import android.media.MediaPlayer
 import java.io.File
 
-/** Owns only temporary diagnostic audio; never changes a VideoProject. Main thread only. */
-internal class PocketVoicePreview {
+/** Owns temporary diagnostic audio by default; a borrowed reference is never deleted. Main thread only. */
+internal class PocketVoicePreview(private val ownsFile: Boolean = true) {
     private var file: File? = null
     private var player: MediaPlayer? = null
     private var closed = false
@@ -51,7 +51,7 @@ internal class PocketVoicePreview {
 
     fun clear() {
         stop()
-        file?.delete()
+        if (ownsFile) file?.delete()
         file = null
     }
 

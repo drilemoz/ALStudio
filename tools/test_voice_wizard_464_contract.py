@@ -13,7 +13,7 @@ class VoiceWizard464(unittest.TestCase):
         self.assertIn('selectedId = profile.id', editor)
     def test_reference_and_consent(self):
         code = read('VoiceCloneWizard')
-        for token in ['listOf("Motor", "Referência", "Identificação", "Teste")', 'rememberDeviceAudioPicker(wavOnly = true)', 'reference = uri; consent = false', 'selected = voice; consent = false', 'if (!consent || !hasReference || label.isBlank())', 'require(voice != null && voice in PocketPortugueseBridge.voices(context))', 'library.addCompanion(name, voice)', 'library.add(context, requireNotNull(uri), name, chosenEngine)', 'saved = profile; onSaved(profile); step = 3']:
+        for token in ['listOf("Motor", "Referência", "Identificação", "Teste")', 'VoiceReferenceRecorder(draft', 'reference = uri; consent = false', 'selected = voice; consent = false', 'if (!consent || !hasReference || label.isBlank())', 'require(voice != null && voice in PocketPortugueseBridge.voices(context))', 'library.addCompanion(name, voice)', 'library.add(context, requireNotNull(uri), name, chosenEngine)', 'saved = profile; onSaved(profile); step = 3']:
             self.assertIn(token, code)
     def test_test_offline_and_cleanup(self):
         code = read('VoiceCloneWizard')

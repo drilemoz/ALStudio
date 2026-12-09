@@ -30,7 +30,7 @@ routes = {
     'QuickAudioDialog': ('val choose = rememberDeviceAudioPicker()', 'choose()'),
     'AudioClipEditorScreen': ('val pickAudio = rememberDeviceAudioPicker()', 'pickAudio()'),
     'VoiceIaScreen': ('val externalPicker = rememberDeviceAudioPicker()', 'externalPicker()'),
-    'VoiceCloneWizard': ('rememberDeviceAudioPicker(wavOnly = true)', 'referencePicker()'),
+    'VoiceReferenceRecorder': ('rememberDeviceAudioPicker(wavOnly = false)', 'importAudio()'),
     'AudioReferenceAlignmentUi': ('rememberDeviceAudioPicker(includeVideoInFiles = true)', 'externalPicker()'),
     'MainActivity': ('val audioPicker = rememberDeviceAudioPicker(includeMusicLibrary = true)', 'audioPicker()'),
     'ProjectMediaRepairScreen': ('rememberDeviceAudioPicker(onResult = replaceMedia)', 'if (target.mimePrefix == "audio/") audioPicker()'),

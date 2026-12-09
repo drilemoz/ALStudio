@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="voice_recordings" path="voice_recordings/" />
     <cache-path name="music_reports" path="reports/" />
     <cache-path name="diagnosticos" path="diagnosticos/" />
     <cache-path name="atualizacoes" path="updates/" />

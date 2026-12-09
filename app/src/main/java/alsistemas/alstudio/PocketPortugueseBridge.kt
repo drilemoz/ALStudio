@@ -20,7 +20,7 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.UUID
 
-/** Optional third-party on-device engine. No model or reference is transferred by ALStudio. */
+/** Optional third-party on-device engine. No automatic model or reference transfer by ALStudio. */
 internal object PocketPortugueseBridge {
     private val synthesisMutex = Mutex()
     const val PACKAGE = "org.pockettts.android.engine"
@@ -42,6 +42,18 @@ internal object PocketPortugueseBridge {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         require(Settings.Global.getInt(context.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) == 1 &&
             cm.allNetworks.isEmpty()) { "Ative o modo avião e desligue Wi-Fi e outras conexões para testar o motor externo." }
+    }
+
+    internal fun verifyOfflineAccess(context: Context) {
+        verifyPackage(context)
+        requireDisconnected(context)
+    }
+
+    fun openRegistration(context: Context) {
+        verifyOfflineAccess(context)
+        val intent = context.packageManager.getLaunchIntentForPackage(PACKAGE)
+            ?: error("Não foi possível abrir o motor Pocket TTS.")
+        context.startActivity(intent)
     }
 
     private fun isPortugueseLocal(voice: Voice): Boolean =

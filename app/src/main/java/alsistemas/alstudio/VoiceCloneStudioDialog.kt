@@ -56,6 +56,7 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
     var settingsParent by remember { mutableStateOf("") }
     var wizardParent by remember { mutableStateOf("") }
     var wizardDraft by remember { mutableStateOf(VoiceWizardDraft()) }
+    DisposableEffect(wizardDraft) { val owned = wizardDraft; onDispose { owned.clearRecording() } }
     fun openWizard() {
         wizardParent = settingsPage
         wizardDraft = VoiceWizardDraft()
@@ -204,8 +205,10 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                         }
                         "settings" -> {
                             VoiceMenuRow(Icons.Default.FolderOpen, "Minhas vozes", "Pesquisar e gerenciar", enabled = !working) { openSettings("catalog") }
-                            VoiceMenuRow(Icons.Default.Download, "Português offline", "Motor auxiliar e idioma", enabled = !working) { openSettings("models") }
-                            VoiceMenuRow(Icons.Default.Storage, "Inglês offline", "Modelo local e importação", enabled = !working) { openSettings("sherpa") }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                VoiceMenuTile(Icons.Default.Download, "Português offline", "Motor auxiliar", Modifier.weight(1f), enabled = !working) { openSettings("models") }
+                                VoiceMenuTile(Icons.Default.Storage, "Inglês offline", "Modelo local", Modifier.weight(1f), enabled = !working) { openSettings("sherpa") }
+                            }
                             VoiceMenuRow(Icons.Default.Settings, "Servidor externo", "Endereço HTTPS opcional", enabled = !working) { openSettings("server") }
                             VoiceMenuRow(Icons.Default.Info, "Diagnóstico", "Verificar modelos e vozes", enabled = !working) { openSettings("diagnostics") }
                         }

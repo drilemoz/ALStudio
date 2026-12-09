@@ -1,3 +1,23 @@
+# ALStudio · versão 0.1.475 — Comparação original e clone
+
+Base exclusiva 0.1.474. Na etapa Teste do assistente compartilhado, compare o WAV original e o teste offline em cartões lado a lado, com duração e taxa de amostragem validadas, reprodução alternada (sem sobreposição), estados de preparação, parada, conclusão e erro. Original inglês usa referência da biblioteca; PT usa WAV temporário da sessão, quando disponível. O player não apaga referências emprestadas; o clone temporário continua descartado ao editar texto ou sair. Reprodução interrompida ao minimizar. Nenhuma nota automática de similaridade, transcrição ou exportação nova; vozes PT cadastradas sem WAV local não têm original disponível. Cadastro PT ainda manual no auxiliar. SDK 36, versionCode 476, pacote, assinatura e workflow preservados, sem dependências novas. Compilação Android e teste físico pendentes.
+
+# ALStudio · versão 0.1.474 — Cadastro guiado Pocket TTS
+
+Base exclusiva 0.1.473. No assistente PT, após gravar/importar/extrair, autorize explicitamente a exportação, prepare o motor e modo avião sem redes, toque Salvar WAV e abrir Pocket TTS, selecione pasta local pelo Android, importe o WAV no auxiliar e salve a voz. Volte ao assistente, busque vozes e confirme a seleção; novos IDs aparecem primeiro e são apenas sugestões, não prova de associação com o WAV. Referência privada e fluxo anterior preservados; cópia exportada permanece no destino até exclusão pelo usuário. Em caso de falha de escrita, confira e remova eventual arquivo parcial. Sem API pública de cadastro automático confirmada no Pocket TTS 0.5.7 (manifesto upstream expõe SEND apenas para texto); não há clonagem PT nativa nem importação automática. Nenhuma dependência nova; SDK 36, versionCode 475, assinatura, pacote e workflow preservados. Compilação e teste físico pendentes. Etapa 5 parcial.
+
+# ALStudio · versão 0.1.473 — Extração de referência de vídeo
+
+Base exclusiva 0.1.472. Assistente compartilhado ganha seletor de vídeo, ao lado de importar áudio, e extrai localmente somente a primeira faixa de áudio (sem decodificar imagens). Reutiliza conversão WAV PCM16 mono 16 kHz, pré-escuta, exportação, consentimento, cancelamento e preservação da referência em falhas. Vídeo com faixa de áudio decodificada de 3–30 s, até 128 MiB e prazo cooperativo de 45 s; áudio continua limitado a 32 MiB e rejeita vídeos no seletor de áudio. Rejeita vídeo sem áudio, arquivo sem faixa de vídeo e silêncio. Não há separação de falantes, remoção de música ou recorte automático; use trecho autorizado. Cadastro PT ainda manual no auxiliar. SDK 36, versionCode 474, pacote, assinatura e workflow preservados; compilação Android e teste físico pendentes.
+
+# ALStudio · versão 0.1.472 — Importação e conversão de referência
+
+Base exclusiva 0.1.471. Assistente compartilhado importa áudio pelo seletor existente (WAV, MP3, M4A/AAC e demais codecs Android compatíveis), converte localmente para PCM16 mono 16 kHz, permite ouvir/parar e salvar WAV. Limites: 3–30 segundos decodificados, 32 MiB de entrada, prazo cooperativo de 45 s, até 96 kHz e 8 canais; rejeita silêncio e vídeo. Não recorta áudio longo automaticamente. Cancelamento, limpeza de temporários, referência anterior preservada se falhar e consentimento renovado em substituições. Sem dependências novas, envio automático, extração de vídeo ou integração direta do cadastro PT. SDK 36, versionCode 473, pacote, assinatura e workflow preservados. Compilação Android e teste físico pendentes.
+
+# ALStudio · versão 0.1.471 — Gravador integrado de voz
+
+Base efetivamente fornecida 0.1.469; reconstrução das decisões da 0.1.470 (ZIP não fornecido), central compacta em duas colunas, ajustes e diagnóstico, mais gravador PCM16 mono 16 kHz, 3–30 s, permissão sob demanda, cronômetro, cancelamento e pré-escuta, WAV temporário e exportação explícita. O fluxo local inglês/servidor usa o WAV na biblioteca; português ainda exige importação manual e seleção da voz no auxiliar. Sem clonagem direta PT nova, sem dependências novas ou envio automático de áudio. SDK 36, versionCode 472, pacote, assinatura e workflow preservados. Compilação Android e teste físico pendentes.
+
 # ALStudio · versão 0.1.469 — Diagnóstico final de voz
 
 Base exclusiva 0.1.468. Diagnóstico local compartilhado entre ajustes da central e editor: arquitetura, assinatura do auxiliar, presença do ZIP (não confirma importação), estado estrutural do Sherpa, alerta de memória e busca explícita de vozes PT offline com cancelamento. Mostra perfis ainda disponíveis no motor sem sintetizar ou alterar projetos. Retorno aos ajustes preservado. Português nativo, compilação e teste físico pendentes. SDK 36, versionCode 470, pacote, assinatura e workflow preservados.

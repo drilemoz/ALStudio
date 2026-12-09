@@ -41,3 +41,17 @@ internal fun VoiceStudioHeading(title: String, back: () -> Unit, enabled: Boolea
         accessory()
     }
 }
+
+/** Equal-width tiles keep the main voice actions within two rows. */
+@Composable
+internal fun VoiceMenuTile(icon: ImageVector, title: String, subtitle: String,
+    modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    Surface(onClick = onClick, enabled = enabled, modifier = modifier,
+        shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
+        Column(Modifier.heightIn(min = 96.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Icon(icon, null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}

@@ -34,6 +34,8 @@ internal fun OfflineVoiceStudioScreen(onBack: () -> Unit) {
     var wizardParent by rememberSaveable { mutableStateOf("menu") }
     var modelsParent by rememberSaveable { mutableStateOf("settings") }
     var wizardDraft by remember { mutableStateOf(VoiceWizardDraft()) }
+    DisposableEffect(wizardDraft) { val owned = wizardDraft; onDispose { owned.clearRecording() } }
+    var menuExpanded by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
     var profiles by remember { mutableStateOf(library.load()) }
@@ -88,7 +90,16 @@ internal fun OfflineVoiceStudioScreen(onBack: () -> Unit) {
     }
     Column(Modifier.fillMaxSize()) {
         VoiceStudioHeading(title, ::back, enabled = !busy) {
-            if (page == "menu") IconButton(onClick = { open("settings") }, enabled = !busy) { Icon(Icons.Default.Settings, "Configurações de voz") }
+            if (page == "menu") {
+                IconButton(onClick = { open("settings") }, enabled = !busy) { Icon(Icons.Default.Settings, "Configurações de voz") }
+                Box {
+                    IconButton(onClick = { menuExpanded = true }, enabled = !busy) { Icon(Icons.Default.MoreVert, "Mais opções") }
+                    DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                        DropdownMenuItem(text = { Text("Diagnóstico") }, onClick = { menuExpanded = false; open("diagnostics") })
+                        DropdownMenuItem(text = { Text("Servidor externo") }, onClick = { menuExpanded = false; open("server") })
+                    }
+                }
+            }
         }
         key(page) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -146,10 +157,15 @@ internal fun OfflineVoiceStudioScreen(onBack: () -> Unit) {
                     }
                     else -> {
                         Text("Crie e teste vozes sem precisar de um vídeo.", style = MaterialTheme.typography.bodyMedium)
-                        VoiceMenuRow(Icons.Default.GraphicEq, "Laboratório de voz", "Gerar e ouvir uma voz offline salva") { open("lab") }
-                        VoiceMenuRow(Icons.Default.RecordVoiceOver, "Clonar nova voz", "Assistente passo a passo") { open("wizard") }
-                        VoiceMenuRow(Icons.Default.FolderOpen, "Minhas vozes", "${profiles.size} vozes na biblioteca compartilhada") { open("library") }
-                        VoiceMenuRow(Icons.Default.Settings, "Configurações de voz", "Modelos, idiomas, servidor e teste") { open("settings") }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            VoiceMenuTile(Icons.Default.RecordVoiceOver, "Clonar nova voz", "Gravar ou importar", Modifier.weight(1f)) { open("wizard") }
+                            VoiceMenuTile(Icons.Default.FolderOpen, "Minhas vozes", "${profiles.size} cadastradas", Modifier.weight(1f)) { open("library") }
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            VoiceMenuTile(Icons.Default.GraphicEq, "Laboratório de voz", "Testar e ouvir", Modifier.weight(1f)) { open("lab") }
+                            VoiceMenuTile(Icons.Default.Download, "Modelos", "Motor e idioma", Modifier.weight(1f)) { open("settings") }
+                        }
+                        VoiceMenuRow(Icons.Default.Memory, "Pocket TTS · Português", "Consultar estado do motor") { open("diagnostics") }
                         Text(if (download.active && download.model == VoiceModelDownloads.Model.EN) "Modelo Sherpa sendo baixado." else if (PocketVoiceLocal.installed(context)) "Modelo Sherpa local disponível." else "Modelo Sherpa local não instalado. Instale nos ajustes de voz, se desejar testar em inglês.", style = MaterialTheme.typography.bodySmall)
                         Text("Português offline requer motor auxiliar.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }

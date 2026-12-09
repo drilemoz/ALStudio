@@ -16,11 +16,17 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.469"
-    const val VERSION_CODE = 470
+    const val VERSION_NAME = "0.1.475"
+    const val VERSION_CODE = 476
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.475", listOf(ReleaseFeature("voice-compare-475", "Comparar original e clone", "Ouça alternadamente o WAV de referência e o teste offline no assistente, com duração e taxa de amostragem. Português ainda exige cadastro no auxiliar.", "music"))),
+        ReleaseSummary("0.1.474", listOf(ReleaseFeature("pocket-handoff-474", "Cadastro guiado de voz portuguesa", "Exporte a referência autorizada e abra o Pocket TTS; ao retornar, busque e selecione a voz cadastrada. O auxiliar ainda exige importação manual do WAV.", "music"))),
+        ReleaseSummary("0.1.473", listOf(ReleaseFeature("voice-video-473", "Referência de voz a partir de vídeo", "Extraia a primeira faixa de áudio de um vídeo curto, ouça e salve como WAV. Sem separação de falantes; português ainda exige cadastro no auxiliar.", "music"))),
+        ReleaseSummary("0.1.472", listOf(ReleaseFeature("voice-import-472", "Importação de referência de voz", "Converta áudio compatível em WAV mono 16 kHz, ouça e salve pelo assistente. Português ainda exige cadastro no auxiliar.", "music"))),
+        ReleaseSummary("0.1.471", listOf(ReleaseFeature("voice-recorder-471", "Gravador de referência", "Grave de 3 a 30 segundos, ouça e salve WAV. Português ainda exige cadastro no auxiliar.", "music"))),
+        ReleaseSummary("0.1.470", listOf(ReleaseFeature("voice-menu-470", "Central de voz compacta", "Atalhos em duas colunas, ajustes e acesso ao diagnóstico Pocket TTS.", "music"))),
         ReleaseSummary("0.1.469", listOf(ReleaseFeature("voice-diagnostics-469", "Diagnóstico de voz offline", "Verifique motor, arquivos, memória e vozes PT detectadas pelos ajustes, sem gerar áudio ou modificar projetos.", "music"))),
         ReleaseSummary("0.1.468", listOf(ReleaseFeature("voice-usability-468", "Navegação de voz simplificada", "Menus compactos, retorno à tela de origem e rascunho do assistente preservado ao preparar modelos, durante a sessão.", "music"))),
         ReleaseSummary("0.1.467", listOf(ReleaseFeature("voice-generate-467", "Geração de vozes organizada", "Separe a fala individual e o lote, escolha a voz em uma página própria e revise as próximas falas antes de confirmar.", "music"))),
