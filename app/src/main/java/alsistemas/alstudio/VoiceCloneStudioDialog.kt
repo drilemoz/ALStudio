@@ -1,10 +1,7 @@
 package alsistemas.alstudio
 
 import androidx.compose.foundation.layout.*
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import android.content.Intent
-import android.net.Uri
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -27,11 +24,10 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
     val context = LocalContext.current
     val latestProject by rememberUpdatedState(project)
     val scope = rememberCoroutineScope()
+    val download by VoiceModelDownloads.state.collectAsState()
     val library = remember(context) { VoiceCloneLibrary(context) }
     val prefs = remember(context) { context.getSharedPreferences("voice_clone_bridge_v1", 0) }
     var profiles by remember { mutableStateOf(library.load()) }
-    var voiceName by remember { mutableStateOf("") }
-    var engine by remember { mutableStateOf(if (PocketVoiceLocal.supported()) VoiceClonePolicy.POCKET else VoiceClonePolicy.CHATTERBOX) }
     val speaker = project.subtitleSpeakers.firstOrNull { it.id == cue?.speakerId }
     val assignedId = if (speaker != null) project.voiceIaVoices.speakerCloneProfiles[speaker.id]
         else cue?.id?.let { project.voiceIaVoices.cueCloneProfiles[it] }
@@ -39,7 +35,6 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
     val active = profiles.firstOrNull { it.id == selectedId }
     var origin by remember { mutableStateOf(prefs.getString("url", "") ?: "") }
     var token by remember { mutableStateOf("") }
-    var consent by remember { mutableStateOf(false) }
     var working by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var deleteTarget by remember { mutableStateOf<VoiceCloneProfile?>(null) }
@@ -49,108 +44,52 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
     var batchJob by remember { mutableStateOf<Job?>(null) }
     var batchProgress by remember { mutableStateOf(0f) }
     var confirmBatch by remember { mutableStateOf(false) }
+    var reviewedBatch by remember { mutableStateOf<List<PocketVoiceBatch.Item>>(emptyList()) }
+    var reviewedProject by remember { mutableStateOf<VideoProject?>(null) }
+    var generationMode by remember(project.id, cue?.id) { mutableStateOf(if (cue == null) "batch" else "single") }
+    var showTest by remember { mutableStateOf(false) }
     val batchPending = remember(project, profiles) { PocketVoiceBatch.pending(project, profiles) }
-    var downloadJob by remember { mutableStateOf<Job?>(null) }
-    var confirmDownload by remember { mutableStateOf(false) }
-    var confirmRemoveModel by remember { mutableStateOf(false) }
+    var settingsPage by remember { mutableStateOf("") }
+    var returnToWizard by remember { mutableStateOf(false) }
     var testText by remember { mutableStateOf("Olá, este é um teste de voz offline.") }
     var previewFile by remember { mutableStateOf<java.io.File?>(null) }
     val preview = remember { PocketVoicePreview() }
     DisposableEffect(preview) { onDispose { preview.close() } }
-    LaunchedEffect(selectedId, modelLabel) {
+    LaunchedEffect(download.active) {
+        if (!download.active) {
+            localInstalled = PocketVoiceLocal.installed(context)
+            modelLabel = PocketVoiceLocal.modelLabel(context)
+        }
+    }
+    LaunchedEffect(selectedId, modelLabel, settingsPage) {
         preview.clear()
         previewFile = null
     }
-    val modelPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null && !working) scope.launch {
-            working = true
-            preview.clear(); previewFile = null
-            message = "Importando modelo local…"
-            try {
-                PocketVoiceLocal.install(context, uri)
-                message = "Arquivos do modelo instalados. Compatibilidade será testada na geração."
-            } catch (e: CancellationException) { throw e }
-            catch (e: Exception) { message = e.message ?: "Falha ao importar modelo." }
-            finally { localInstalled = PocketVoiceLocal.installed(context); modelLabel = PocketVoiceLocal.modelLabel(context); working = false }
-        }
+    LaunchedEffect(generationMode, showTest, testText) {
+        preview.clear()
+        previewFile = null
     }
-    val zipPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null && !working) {
-            working = true
-            preview.clear(); previewFile = null
-            message = "Verificando ZIP do modelo Sherpa…"
-            downloadJob = scope.launch {
-                try {
-                    PocketVoiceLocal.installZip(context, uri)
-                    message = "ZIP instalado. Idioma e compatibilidade neural ainda precisam de teste."
-                } catch (e: CancellationException) { message = "Importação cancelada."; throw e }
-                catch (e: Exception) { message = e.message ?: "ZIP incompatível ou inválido." }
-                finally {
-                    localInstalled = PocketVoiceLocal.installed(context)
-                    modelLabel = PocketVoiceLocal.modelLabel(context)
-                    working = false; downloadJob = null
-                }
-            }
-        }
-    }
-    val referencePicker = rememberDeviceAudioPicker(wavOnly = true) { uri ->
-        if (uri != null && consent && !working) scope.launch {
-            working = true
-            try {
-                val profile = library.add(context, uri, voiceName, engine)
-                profiles = library.load()
-                selectedId = profile.id
-                message = "Referência privada salva: ${profile.name}. Selecione Vincular para fixá-la ao personagem."
-                voiceName = ""
-            } catch (e: CancellationException) { throw e }
-            catch (e: Exception) { message = e.message ?: "Falha ao importar referência." }
-            finally { working = false }
-        }
-    }
-    if (confirmRemoveModel) AlertDialog(onDismissRequest = { confirmRemoveModel = false },
-        title = { Text("Remover modelo Sherpa?") },
-        text = { Text("Libera os pesos do modelo local. Mantém as referências e falas existentes; será necessário baixar ou importar um modelo para novas gerações.") },
-        confirmButton = { TextButton(onClick = {
-            confirmRemoveModel = false; working = true
-            preview.clear(); previewFile = null
-            scope.launch {
-                try { PocketVoiceLocal.removeModel(context); message = "Modelo local removido." }
-                catch (e: CancellationException) { throw e }
-                catch (e: Exception) { message = e.message ?: "Falha ao remover modelo." }
-                finally { localInstalled = PocketVoiceLocal.installed(context); modelLabel = PocketVoiceLocal.modelLabel(context); working = false }
-            }
-        }) { Text("Remover") } },
-        dismissButton = { TextButton(onClick = { confirmRemoveModel = false }) { Text("Cancelar") } })
-    if (confirmDownload) AlertDialog(onDismissRequest = { confirmDownload = false },
-        title = { Text("Instalar modelo de teste em inglês?") },
-        text = { Text("Download gratuito de aproximadamente 198 MB. Use Wi-Fi. Substitui o modelo local somente após a instalação completa. Nenhuma voz ou texto é enviado; depois funciona offline. Português ainda não validado.") },
-        confirmButton = { TextButton(onClick = {
-            confirmDownload = false
-            working = true
-            preview.clear(); previewFile = null
-            message = "Preparando download…"
-            downloadJob = scope.launch {
-                try {
-                    PocketVoiceLocal.downloadOfficial(context) { status -> withContext(Dispatchers.Main) { message = status } }
-                    message = "Modelo inglês instalado. Faça o teste offline."
-                } catch (e: CancellationException) { message = "Download cancelado."; throw e }
-                catch (e: Exception) { message = e.message ?: "Falha ao baixar modelo." }
-                finally {
-                    localInstalled = PocketVoiceLocal.installed(context)
-                    modelLabel = PocketVoiceLocal.modelLabel(context)
-                    working = false; downloadJob = null
-                }
-            }
-        }) { Text("Baixar") } },
-        dismissButton = { TextButton(onClick = { confirmDownload = false }) { Text("Cancelar") } })
     if (confirmBatch) AlertDialog(onDismissRequest = { confirmBatch = false },
         title = { Text("Gerar lote offline?") },
-        text = { Text("Serão geradas até ${PocketVoiceBatch.LIMIT} falas pendentes por rodada, com as vozes vinculadas. Faixas existentes e escolhas de voz original ficam intactas. Se uma fala falhar, o lote não será salvo. Para português, mantenha o modo avião e as redes desligadas.") },
+        text = {
+            Column(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Gerar ${reviewedBatch.size} falas? Áudios existentes e escolhas de voz original ficam intactos. Se uma fala falhar, nenhuma nova faixa será salva.")
+                if (reviewedBatch.any { it.profile.engine == VoiceClonePolicy.POCKET_PT }) Text("Português: mantenha o modo avião e as redes desligadas.")
+                HorizontalDivider()
+                reviewedBatch.forEach { item ->
+                    Text("${item.profile.name}: ${item.cue.text}", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
         confirmButton = { TextButton(onClick = {
             confirmBatch = false
             val initial = latestProject
             val items = PocketVoiceBatch.pending(initial, profiles).take(PocketVoiceBatch.LIMIT)
-            if (items.isEmpty() || working) return@TextButton
+            if (items.isEmpty() || working || VoiceModelDownloads.state.value.active) return@TextButton
+            if (initial != reviewedProject || items != reviewedBatch) {
+                message = "O projeto ou as vozes mudaram. Revise o lote novamente."
+                return@TextButton
+            }
             preview.stop(); working = true; batchProgress = 0f
             message = "Preparando lote offline…"
             batchJob = scope.launch {
@@ -166,20 +105,48 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
             }
         }) { Text("Gerar") } },
         dismissButton = { TextButton(onClick = { confirmBatch = false }) { Text("Cancelar") } })
-    Dialog(onDismissRequest = { if (!working) onClose() }) {
+    Dialog(onDismissRequest = { if (!working) { if (returnToWizard && settingsPage in listOf("models", "sherpa")) { returnToWizard = false; settingsPage = "wizard" } else if (settingsPage.isNotEmpty()) settingsPage = "" else onClose() } }) {
         Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface,
             modifier = Modifier.fillMaxWidth().heightIn(max = 660.dp)) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Biblioteca de vozes clonadas", style = MaterialTheme.typography.titleMedium)
-                Text("Pocket TTS offline (experimental) ou motores de servidor · Referências privadas reutilizáveis.",
-                    style = MaterialTheme.typography.bodySmall)
-                HorizontalDivider()
-                var showPortuguese by remember { mutableStateOf(false) }
-                OutlinedButton(onClick = { showPortuguese = !showPortuguese }, enabled = !working) {
-                    Text(if (showPortuguese) "Recolher central offline" else "Central de modelos offline · Português")
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(when (settingsPage) {
+                    "pt" -> "Cadastrar voz em português"
+                    "wizard" -> "Clonar nova voz"
+                    "models" -> "Modelos offline · Português"
+                    "sherpa" -> "Modelo Sherpa local"
+                    "server" -> "Servidor externo"
+                    "catalog" -> "Minhas vozes"
+                    "settings" -> "Ajustes de voz"
+                    else -> "Gerar vozes clonadas"
+                }, style = MaterialTheme.typography.titleMedium)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (settingsPage.isNotEmpty() && settingsPage != "wizard") TextButton(onClick = { if (returnToWizard) { returnToWizard = false; settingsPage = "wizard" } else settingsPage = "" }, enabled = !working) { Text("Voltar") }
+                    else if (settingsPage.isEmpty()) {
+                        FilterChip(selected = generationMode == "single", onClick = { generationMode = "single" }, enabled = !working && cue != null, label = { Text("Esta fala") })
+                        FilterChip(selected = generationMode == "batch", onClick = { generationMode = "batch" }, enabled = !working, label = { Text("Lote (${batchPending.size})") })
+                        TextButton(onClick = { settingsPage = "settings" }, enabled = !working) { Text("Ajustes") }
+                    }
                 }
-                if (showPortuguese) {
+                if (settingsPage !in listOf("models", "sherpa")) VoiceDownloadStatus()
+                HorizontalDivider()
+                key(settingsPage) {
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    when (settingsPage) {
+                        "models" -> {
+                            PocketCompanionPanel(onBusy = { working = it }, enabled = !working)
+                        }
+                        "sherpa" -> {
+                            SherpaModelSettings(enabled = !working, onBusy = { working = it }, onChanged = {
+                                localInstalled = PocketVoiceLocal.installed(context)
+                                modelLabel = PocketVoiceLocal.modelLabel(context)
+                            })
+                        }
+                        "wizard" -> VoiceCloneWizard(library, allowServer = true, onBusy = { working = it },
+                            onModels = { returnToWizard = true; settingsPage = it }, onSaved = { profile ->
+                                profiles = library.load(); selectedId = profile.id
+                                message = "Voz salva: ${profile.name}. Vincule ao personagem para gerar."
+                            }, onFinish = { settingsPage = "" })
+                        "pt" -> {
                     PocketPortuguesePanel(onBusy = { working = it }, enabled = !working,
                         onRegister = { label, voice ->
                             working = true
@@ -194,65 +161,39 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                                 catch (e: Exception) { message = e.message ?: "Falha ao cadastrar voz PT." }
                                 finally { working = false }
                             }
-                        })
-                    HorizontalDivider()
-                }
-                Text("1. Criar referência", fontWeight = FontWeight.SemiBold)
-                OutlinedTextField(value = voiceName, onValueChange = { voiceName = it.take(60) },
-                    label = { Text("Nome do personagem / voz") }, singleLine = true,
-                    modifier = Modifier.fillMaxWidth(), enabled = !working)
-                FilterChip(selected = engine == VoiceClonePolicy.POCKET,
-                    onClick = { engine = VoiceClonePolicy.POCKET },
-                    label = { Text("Pocket TTS · offline") }, enabled = !working && PocketVoiceLocal.supported())
-                if (engine == VoiceClonePolicy.POCKET || active?.engine == VoiceClonePolicy.POCKET) {
-                    Text(modelLabel, style = MaterialTheme.typography.bodySmall)
-                    Text("Baixe o modelo inglês para testar o motor ou importe um pacote Sherpa compatível. Português ainda não validado.", style = MaterialTheme.typography.bodySmall)
-                    OutlinedButton(onClick = { confirmDownload = true }, enabled = !working && PocketVoiceLocal.supported()) {
-                        Text("Baixar modelo inglês (~198 MB)")
-                    }
-                    if (localInstalled) TextButton(onClick = { confirmRemoveModel = true }, enabled = !working) { Text("Remover modelo Sherpa") }
-                    if (downloadJob != null) TextButton(onClick = { downloadJob?.cancel() }) { Text("Cancelar operação") }
-                    OutlinedButton(onClick = { modelPicker.launch(null) }, enabled = !working && PocketVoiceLocal.supported()) { Text("Importar pasta do modelo") }
-                    OutlinedButton(onClick = { zipPicker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }, enabled = !working && PocketVoiceLocal.supported()) { Text("Importar ZIP Sherpa") }
-                    Text("ZIP do motor auxiliar português não é um modelo Sherpa. Importar não certifica a geração. Teste o áudio e confira idioma e timbre antes de usar.", style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = {
-                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PocketVoiceLocal.MODEL_PAGE))) }
-                            .onFailure { message = "Abra ${PocketVoiceLocal.MODEL_PAGE} no navegador." }
-                    }, enabled = !working) { Text("Modelo oficial e instruções") }
-                    if (!PocketVoiceLocal.supported()) Text("Requer APK e processo de 64 bits.")
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(selected = engine == VoiceClonePolicy.CHATTERBOX,
-                        onClick = { engine = VoiceClonePolicy.CHATTERBOX },
-                        label = { Text("Chatterbox V3") }, enabled = !working)
-                    FilterChip(selected = engine == VoiceClonePolicy.COQUI,
-                        onClick = { engine = VoiceClonePolicy.COQUI },
-                        label = { Text("Coqui XTTS-v2") }, enabled = !working)
-                }
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Checkbox(checked = consent, onCheckedChange = { consent = it }, enabled = !working)
-                    Text("Tenho autorização para clonar e usar esta voz.",
-                        style = MaterialTheme.typography.bodySmall)
-                }
-                OutlinedButton(onClick = { referencePicker() },
-                    enabled = !working && consent && voiceName.isNotBlank()) {
-                    Text("Importar WAV de 3 a 30 segundos")
-                }
-                HorizontalDivider()
-                Text("2. Escolher voz salva", fontWeight = FontWeight.SemiBold)
-                if (profiles.isEmpty()) Text("Nenhuma voz cadastrada.")
-                profiles.forEach { profile ->
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()) {
-                        RadioButton(selected = selectedId == profile.id,
-                            onClick = { selectedId = profile.id }, enabled = !working)
-                        Column(Modifier.weight(1f)) {
-                            Text(profile.name, style = MaterialTheme.typography.bodyMedium)
-                            Text(VoiceClonePolicy.label(profile.engine),
-                                style = MaterialTheme.typography.labelSmall)
+                        }, showModels = false)
                         }
-                        TextButton(onClick = { deleteTarget = profile }, enabled = !working) { Text("Excluir") }
-                    }
+                        "catalog" -> {
+                            Button(onClick = { settingsPage = "wizard" }, enabled = !working, modifier = Modifier.fillMaxWidth()) { Text("Clonar nova voz") }
+                Text("Escolher voz salva", fontWeight = FontWeight.SemiBold)
+                VoiceCloneCatalog(profiles, enabled = !working, selectedId = selectedId, assignedId = assignedId,
+                    onSelect = { profile -> selectedId = profile.id; settingsPage = "" },
+                    onRename = { profile, name ->
+                        runCatching { library.rename(profile.id, name) }.onSuccess {
+                            profiles = library.load(); message = "Voz renomeada."
+                        }.onFailure { message = it.message ?: "Falha ao renomear." }
+                    }, onDelete = { deleteTarget = it })
+                        }
+                        "settings" -> {
+                            OutlinedButton(onClick = { settingsPage = "catalog" }, enabled = !working, modifier = Modifier.fillMaxWidth()) { Text("Minhas vozes") }
+                            OutlinedButton(onClick = { settingsPage = "models" }, enabled = !working, modifier = Modifier.fillMaxWidth()) { Text("Modelos offline · Português") }
+                            OutlinedButton(onClick = { settingsPage = "sherpa" }, enabled = !working, modifier = Modifier.fillMaxWidth()) { Text("Modelo local · Inglês") }
+                            OutlinedButton(onClick = { settingsPage = "server" }, enabled = !working, modifier = Modifier.fillMaxWidth()) { Text("Servidor externo") }
+                        }
+                        "server" -> {
+                            CloneServerSettings(origin, { origin = it }, token, { token = it }, enabled = !working)
+                        }
+                        else -> {
+                if (generationMode == "single") {
+                Text("Voz selecionada", fontWeight = FontWeight.SemiBold)
+                OutlinedButton(onClick = { settingsPage = "catalog" }, enabled = !working, modifier = Modifier.fillMaxWidth()) {
+                    Text(active?.name ?: "Escolher voz salva")
+                }
+                if (active != null) Text(VoiceClonePolicy.label(active.engine), style = MaterialTheme.typography.labelSmall)
+                TextButton(onClick = { settingsPage = "wizard" }, enabled = !working) { Text("Clonar nova voz") }
+                if (active?.engine == VoiceClonePolicy.POCKET && !localInstalled) {
+                    Text(modelLabel, style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = { settingsPage = "sherpa" }, enabled = !working) { Text("Preparar modelo offline") }
                 }
                 if (cue != null) {
                     Text("Fala: ${cue.text.take(110)}", style = MaterialTheme.typography.bodySmall)
@@ -283,9 +224,16 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                 HorizontalDivider()
                 val local = active?.engine == VoiceClonePolicy.POCKET
                 val companion = active?.engine == VoiceClonePolicy.POCKET_PT
-                Text(if (local || companion) "3. Gerar fala offline" else "3. Gerar fala no servidor", fontWeight = FontWeight.SemiBold)
+                Text(if (active == null) "3. Selecione uma voz" else if (local || companion) "3. Gerar fala offline" else "3. Gerar fala no servidor", fontWeight = FontWeight.SemiBold)
+                val hasExisting = cue != null && project.audioTracks.any { it.kind == VoiceIaPolicy.KIND && it.subtitleId == cue.id }
+                if (hasExisting) Text("Esta fala já tem áudio IA. Gerar novamente substituirá somente essa faixa.", style = MaterialTheme.typography.bodySmall)
+                if (cue != null && active != null && (cue.text.isBlank() || cue.text.length > (if (local || companion) 400 else 800))) {
+                    Text("Texto vazio ou acima do limite do motor.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
                 if (local) Text("O texto e a referência permanecem no aparelho. Use WAV PCM 16 bits; até 400 caracteres por fala.", style = MaterialTheme.typography.bodySmall)
                 if (local) {
+                    TextButton(onClick = { showTest = !showTest }, enabled = !working) { Text(if (showTest) "Ocultar teste" else "Testar voz (opcional)") }
+                    if (showTest) {
                     Text("Teste do modelo · sem alterar o projeto", fontWeight = FontWeight.SemiBold)
                     OutlinedTextField(value = testText, onValueChange = { testText = it.take(400) },
                         label = { Text("Texto para testar a voz") }, modifier = Modifier.fillMaxWidth(),
@@ -311,7 +259,7 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                             catch (e: Exception) { message = e.message ?: "Falha no teste offline." }
                             finally { generated?.delete(); working = false }
                         }
-                    }, enabled = !working && localInstalled && PocketVoiceLocal.supported() && testText.isNotBlank()) {
+                    }, enabled = !working && !download.active && localInstalled && PocketVoiceLocal.supported() && testText.isNotBlank()) {
                         Text("Gerar teste offline")
                     }
                     if (previewFile != null) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -319,19 +267,12 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                         TextButton(onClick = { preview.stop() }) { Text("Parar") }
                         TextButton(onClick = { preview.clear(); previewFile = null }, enabled = !working) { Text("Apagar") }
                     }
+                    }
                 } else if (companion) {
                     Text("Português experimental: mantenha modo avião e todas as redes desligadas. O motor auxiliar precisa manter a voz cadastrada e ser o TTS preferencial. Até 400 caracteres por fala.", style = MaterialTheme.typography.bodySmall)
-                } else {
-                Text("Configuração do servidor", fontWeight = FontWeight.SemiBold)
-                Text("Serviço Python externo, HTTPS com certificado válido. O áudio de referência e o texto serão enviados somente ao servidor configurado após confirmar.",
-                    style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(value = origin, onValueChange = { origin = it.take(200) },
-                    label = { Text("Servidor HTTPS (ex.: https://voz.exemplo.com)") },
-                    modifier = Modifier.fillMaxWidth(), singleLine = true, enabled = !working)
-                OutlinedTextField(value = token, onValueChange = { token = it.take(256) },
-                    label = { Text("Token do servidor (somente nesta sessão)") },
-                    modifier = Modifier.fillMaxWidth(), singleLine = true, enabled = !working,
-                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+                } else if (active != null) {
+                    Text(if (origin.isBlank() || token.isBlank()) "Servidor não configurado nesta sessão." else "Servidor configurado.", style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = { settingsPage = "server" }, enabled = !working) { Text("Configurar servidor") }
                 }
                 Button(onClick = {
                     preview.stop()
@@ -370,32 +311,49 @@ internal fun VoiceCloneStudioDialog(project: VideoProject, cue: SubtitleCue?,
                             if (!onSave(revised)) throw IllegalStateException("Falha ao salvar a faixa no projeto.")
                             output = null // Arquivo agora pertence ao projeto; não apagar.
                             message = "WAV inserido. O áudio original dos clipes com esta voz fica em até 10%."
-                        } catch (e: CancellationException) { throw e }
+                        } catch (e: CancellationException) { message = "Geração cancelada."; throw e }
                         catch (e: Exception) {
                             message = (e.message ?: "Falha ao gerar a voz.") +
                                 " Nenhuma repetição automática foi feita."
                         } finally { output?.delete(); working = false; generationJob = null }
                     }
-                }, enabled = !working && active != null && cue != null && (if (local) localInstalled && PocketVoiceLocal.supported() else if (companion) cue.text.isNotBlank() && cue.text.length <= 400 else origin.isNotBlank() && token.isNotBlank())) {
-                    Text(if (working) "Gerando…" else "Gerar e inserir esta fala")
+                }, enabled = !working && (!download.active || (!local && !companion)) && active != null && cue != null && (if (local) localInstalled && PocketVoiceLocal.supported() && cue.text.isNotBlank() && cue.text.length <= 400 else if (companion) cue.text.isNotBlank() && cue.text.length <= 400 else origin.isNotBlank() && token.isNotBlank() && cue.text.isNotBlank() && cue.text.length <= 800), modifier = Modifier.fillMaxWidth()) {
+                    Text(if (generationJob != null) "Gerando…" else "Gerar e inserir esta fala")
                 }
-                if (generationJob != null && companion) TextButton(onClick = { generationJob?.cancel() }) { Text("Cancelar geração PT") }
-                HorizontalDivider()
-                Text("4. Lote de vozes offline", fontWeight = FontWeight.SemiBold)
-                Text("${batchPending.size} falas pendentes com voz offline vinculada. Até ${PocketVoiceBatch.LIMIT} por rodada, sem substituir áudios existentes.", style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(onClick = { confirmBatch = true }, enabled = !working && batchPending.isNotEmpty()) {
-                    Text("Gerar lote offline")
+                if (generationJob != null && (local || companion)) TextButton(onClick = { generationJob?.cancel() }) { Text("Cancelar geração offline") }
+                } else {
+                val nextItems = batchPending.take(PocketVoiceBatch.LIMIT)
+                Text("Lote de vozes offline", fontWeight = FontWeight.SemiBold)
+                Text("${batchPending.size} pendentes · ${nextItems.size} nesta rodada. Áudios existentes e voz original são preservados.", style = MaterialTheme.typography.bodySmall)
+                if (nextItems.isEmpty()) Text("Vincule uma voz offline ao personagem ou à fala para gerar o lote.", style = MaterialTheme.typography.bodySmall)
+                Button(onClick = {
+                    reviewedProject = project; reviewedBatch = nextItems; confirmBatch = true
+                }, enabled = !working && !download.active && nextItems.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
+                    Text("Gerar lote offline · ${nextItems.size}")
+                }
+                nextItems.forEach { item ->
+                    key(item.cue.id) {
+                        Card(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(10.dp)) {
+                                Text(item.profile.name, style = MaterialTheme.typography.titleSmall)
+                                Text(item.cue.text.take(120), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+                if (batchPending.size > nextItems.size) Text("Outras ${batchPending.size - nextItems.size} falas ficarão para a próxima rodada.", style = MaterialTheme.typography.labelSmall)
+                }
+                        }
+                    }
+                    }
                 }
                 if (batchJob != null) {
                     LinearProgressIndicator(progress = { batchProgress }, modifier = Modifier.fillMaxWidth())
                     TextButton(onClick = { batchJob?.cancel() }) { Text("Cancelar lote offline") }
                 }
                 if (working && batchJob == null) LinearProgressIndicator(Modifier.fillMaxWidth())
-                if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary)
-                Text("A voz clonada é uma aproximação. Coqui XTTS-v2 tem licença de modelo com restrições comerciais; verifique o uso antes de monetizar.",
-                    style = MaterialTheme.typography.labelSmall)
-                TextButton(onClick = onClose, enabled = !working) { Text("Fechar") }
+                if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                if (settingsPage.isEmpty()) TextButton(onClick = onClose, enabled = !working) { Text("Fechar") }
             }
         }
     }

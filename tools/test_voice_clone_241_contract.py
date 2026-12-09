@@ -14,13 +14,14 @@ class VoiceClone241(unittest.TestCase):
 
     def test_dialog_and_character_binding(self):
         dialog = self.read('VoiceCloneStudioDialog.kt')
+        wizard = self.read('VoiceCloneWizard.kt')
         data = self.read('VoiceIaVoiceAssignments.kt')
         ui = self.read('VoiceIaScreen.kt')
         for key in ('VoiceClonePolicy.CHATTERBOX', 'VoiceClonePolicy.COQUI',
-            'referencePicker()', 'rememberDeviceAudioPicker(wavOnly = true)', 'consent && !working', 'onSave(project.copy(voiceIaVoices = revised))',
+            'referencePicker()', 'rememberDeviceAudioPicker(wavOnly = true)', 'hasReference && consent && label.isNotBlank()', 'onSave(project.copy(voiceIaVoices = revised))',
             'VoiceCloneClient.synthesize(', 'VoiceCloneAudio.prepare(',
             '"Gerar e inserir esta fala"', 'VoiceCloneStudioDialog('):
-            self.assertIn(key, dialog + ui)
+            self.assertIn(key, dialog + ui + wizard)
         self.assertIn('speakerCloneProfiles', data)
         self.assertIn('cueCloneProfiles', data)
         self.assertIn('"speakerCloneProfiles"', data)

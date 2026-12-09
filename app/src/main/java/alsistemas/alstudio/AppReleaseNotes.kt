@@ -16,11 +16,18 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.460"
-    const val VERSION_CODE = 461
+    const val VERSION_NAME = "0.1.467"
+    const val VERSION_CODE = 468
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.467", listOf(ReleaseFeature("voice-generate-467", "Geração de vozes organizada", "Separe a fala individual e o lote, escolha a voz em uma página própria e revise as próximas falas antes de confirmar.", "music"))),
+        ReleaseSummary("0.1.466", listOf(ReleaseFeature("voice-lab-466", "Laboratório de voz compacto", "Selecione vozes por busca, acompanhe a reprodução real e confira duração, tempo de geração, velocidade e formato WAV.", "music"))),
+        ReleaseSummary("0.1.465", listOf(ReleaseFeature("voice-catalog-465", "Biblioteca visual de vozes", "Pesquise e filtre vozes, renomeie sem perder vínculos, exclua com confirmação e abra o laboratório com uma voz offline selecionada.", "music"))),
+        ReleaseSummary("0.1.464", listOf(ReleaseFeature("voice-wizard-464", "Assistente de clonagem", "Crie vozes em quatro etapas pela Home ou editor: motor, referência, identificação autorizada e teste opcional após salvar. Português usa o auxiliar.", "music"))),
+        ReleaseSummary("0.1.463", listOf(ReleaseFeature("voice-downloads-463", "Downloads de voz independentes", "Baixe motor e modelos sem permanecer na tela, acompanhe o progresso na Home e cancele pela central. Requer o processo do aplicativo ativo.", "music"))),
+        ReleaseSummary("0.1.462", listOf(ReleaseFeature("voice-settings-462", "Configurações de voz separadas", "Gerencie modelos em português e Sherpa, servidor HTTPS e laboratório em páginas próprias, sem abrir projeto.", "music"))),
+        ReleaseSummary("0.1.461", listOf(ReleaseFeature("offline-voice-studio-461", "Central independente de Vozes IA", "Abra pela Home ou pelos ajustes; organize modelos portugueses, biblioteca compartilhada e teste de vozes offline sem projeto. O motor português ainda exige auxiliar.", "music"))),
         ReleaseSummary("0.1.460", listOf(ReleaseFeature("ci63-voice-mix-460", "Correção do CI de clonagem", "Atualiza o teste de volume da voz clonada para verificar o snapshot mais recente e a proteção contra alterações concorrentes do projeto.", "check"))),
         ReleaseSummary("0.1.459", listOf(ReleaseFeature("pocket-output-459", "Validação de voz offline", "Valida WAV PCM16 gerado pelos dois motores, rejeitando silêncio e truncamento antes de inserir na timeline. Português nativo pendente.", "music"))),
         ReleaseSummary("0.1.458", listOf(ReleaseFeature("pocket-probe-458", "Diagnóstico de modelos offline", "Rejeita áudio silencioso ou inválido; inclui ferramenta de teste local de modelos Sherpa no computador. Português nativo ainda pendente.", "music"))),

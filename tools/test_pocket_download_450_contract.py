@@ -13,7 +13,7 @@ class PocketDownload450(unittest.TestCase):
         self.assertNotIn('referenceAudio',code)
     def test_transaction_and_ui(self):
         local = (SRC/'PocketVoiceLocal.kt').read_text()
-        dialog = (SRC/'VoiceCloneStudioDialog.kt').read_text()
+        dialog = (SRC/'SherpaModelSettings.kt').read_text()
         download = local.split('suspend fun downloadOfficial')[1].split('private fun commitModel')[0]
         self.assertLess(download.index('PocketModelDownload.fetch'),download.index('commitModel(base, stage)'))
         self.assertIn('finally { stage.deleteRecursively() }',download)

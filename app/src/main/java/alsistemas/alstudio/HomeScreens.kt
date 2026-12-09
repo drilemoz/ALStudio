@@ -134,7 +134,8 @@ internal fun Heading(title: String, back: () -> Unit, accessory: @Composable (()
     onVoiceCenter: () -> Unit = {}, onQuickSplit: () -> Unit = {},
     onQuickAudio: () -> Unit = {}, onTextToVoice: () -> Unit = {},
     onEditAudio: () -> Unit = {}, onMusicLibrary: () -> Unit = {},
-    onCompilation: () -> Unit = {}, onNarrationMode: () -> Unit = {}) {
+    onCompilation: () -> Unit = {}, onNarrationMode: () -> Unit = {},
+    onVoiceStudio: () -> Unit = {}) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -156,6 +157,9 @@ internal fun Heading(title: String, back: () -> Unit, accessory: @Composable (()
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(12.dp))
+            ItemCard(Icons.Default.GraphicEq, "Vozes IA", "Clonar, configurar e testar vozes sem abrir projeto", onClick = onVoiceStudio)
+            VoiceDownloadStatus()
+            Spacer(Modifier.height(8.dp))
             ItemCard(Icons.Default.RecordVoiceOver, "Modo Narração", "Produza vídeos narrados, do roteiro à exportação", onClick = onNarrationMode)
             Spacer(Modifier.height(8.dp))
             ItemCard(Icons.Default.Movie, "Nova compilação", "Una seus Shorts em um vídeo horizontal 16:9", onClick = onCompilation)
@@ -293,6 +297,8 @@ internal fun Heading(title: String, back: () -> Unit, accessory: @Composable (()
         ItemCard(Icons.Default.Palette,"Tela","Sistema, claro, escuro e AMOLED") {onClick("appearance")}
         ItemCard(Icons.Default.RecordVoiceOver,"Reconhecimento de voz",
             "Instalar modelo offline de legendas em português") { onClick("speech_model") }
+        ItemCard(Icons.Default.GraphicEq,"Vozes IA offline",
+            "Modelos, biblioteca e laboratório de voz") { onClick("voice_studio") }
         ItemCard(Icons.Default.SettingsEthernet,"IA e voz",
             "Google Gemini, Amazon Polly e ElevenLabs") { onClick("api_center") }
         ItemCard(Icons.Default.AutoAwesome,"Google Gemini — API de IA",

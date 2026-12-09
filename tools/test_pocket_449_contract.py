@@ -13,7 +13,7 @@ class Pocket449(unittest.TestCase):
         self.assertIn('if (profile.engine == VoiceClonePolicy.POCKET) {\n                                PocketVoiceLocal.synthesize', dialog)
         self.assertIn('require(VoiceClonePolicy.remoteEngine(profile.engine))', client)
         self.assertIn('if (local) localInstalled && PocketVoiceLocal.supported()', dialog)
-        self.assertIn('consent && !working', dialog)
+        self.assertIn('hasReference && consent && label.isNotBlank()', (SRC/'VoiceCloneWizard.kt').read_text())
     def test_model_guard_and_native_cleanup(self):
         local = (SRC/'PocketVoiceLocal.kt').read_text()
         for needle in ['mutex.withLock', 'MAX_MODEL = 512L', 'require(complete(stage))', 'stage.renameTo(current)', 'tts.free()', 'referenceAudio = ref.samples', 'Process.is64Bit()', 'numThreads = 2', 'size % (channels * 2)', 'output.delete()']:

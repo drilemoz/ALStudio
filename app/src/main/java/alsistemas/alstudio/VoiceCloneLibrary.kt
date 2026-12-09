@@ -155,6 +155,16 @@ internal class VoiceCloneLibrary(context: Context) {
         return profile
     }
 
+    /** Preserve ID, reference, engine and existing project bindings when renaming. */
+    @Synchronized fun rename(id: String, label: String): VoiceCloneProfile {
+        val name = VoiceCloneCatalogPolicy.validName(label)
+        val existing = load()
+        val current = existing.firstOrNull { it.id == id } ?: error("Voz não encontrada.")
+        val renamed = current.copy(name = name)
+        persist(existing.map { if (it.id == id) renamed else it })
+        return renamed
+    }
+
     @Synchronized fun remove(profile: VoiceCloneProfile) {
         val existing = load()
         require(existing.any { it.id == profile.id }) { "Voz não encontrada." }

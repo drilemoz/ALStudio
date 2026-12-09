@@ -477,6 +477,7 @@ class MainActivity : ComponentActivity() {
                     onSettings = { previous = "home"; screen = "settings" },
                     onTab = { if (it == "settings") previous = "home"; screen = it },
                     onVoiceCenter = { navTo("voice_center") },
+                    onVoiceStudio = { navTo("voice_studio") },
                     onTextToVoice = { navTo("text_to_voice") },
                     onQuickSplit = { navTo("quick_split") },
                     onQuickAudio = { navTo("quick_audio") },
@@ -506,6 +507,7 @@ class MainActivity : ComponentActivity() {
                 "polly_settings" -> PollySettingsScreen(::back)
                 "elevenlabs_settings" -> ElevenLabsSettingsScreen(::back)
                 "voice_center" -> GeminiVoiceCenterScreen(onBack = ::back)
+                "voice_studio" -> OfflineVoiceStudioScreen(onBack = ::back)
                 "text_to_voice" -> StandaloneTextToVoiceScreen(onBack = ::back,
                     onOpenGeminiSettings = { previous = "text_to_voice"; screen = "gemini_settings" },
                     draft = standaloneVoiceDraft, projectClipWindows = project?.clips?.map { it.durationMs }.orEmpty(),

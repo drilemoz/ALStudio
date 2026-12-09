@@ -13,7 +13,7 @@ class PocketArchive457(unittest.TestCase):
         for term in ['MAX_BYTES = 512L', 'MAX_JSON = 2L', '++entries <= 256', 'it != ".."', 'File(stage, leaf)', 'seen.add(leaf)', 'parent == directory', 'decoders.count', 'total <= MAX_BYTES', 'checkpoint()']:
             self.assertIn(term,source)
     def test_ui_and_no_claim_of_compatibility(self):
-        source = (SRC/'VoiceCloneStudioDialog.kt').read_text()
+        source = (SRC/'SherpaModelSettings.kt').read_text()
         self.assertIn('PocketVoiceLocal.installZip(context, uri)',source)
         self.assertIn('Importar ZIP Sherpa',source)
         self.assertIn('downloadJob?.cancel()',source)

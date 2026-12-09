@@ -23,13 +23,13 @@ class Pocket451(unittest.TestCase):
                     else: verify(path, (abi,), abi)
     def test_preview_isolated(self):
         dialog = (SRC/'VoiceCloneStudioDialog.kt').read_text()
-        section = dialog.split('Text("Teste do modelo · sem alterar o projeto"')[1].split('Text("Configuração do servidor"')[0]
+        section = dialog.split('Text("Teste do modelo · sem alterar o projeto"')[1].split('Button(onClick = {\n                    preview.stop()')[0]
         for token in ('PocketVoiceLocal.synthesize(context, profile, text)', 'preview.setFile(file)', 'preview.play()', 'preview.clear()', 'generated?.delete()', 'testText.isNotBlank()', 'localInstalled'):
             self.assertIn(token, section)
         for token in ('onSave(', 'audioTracks', 'VoiceCloneClient', 'VoiceCloneAudio.prepare'):
             self.assertNotIn(token, section)
         self.assertIn('onDispose { preview.close() }', dialog)
-        self.assertIn('LaunchedEffect(selectedId, modelLabel)', dialog)
+        self.assertIn('LaunchedEffect(selectedId, modelLabel, settingsPage)', dialog)
         preview = (SRC/'PocketVoicePreview.kt').read_text()
         for token in ('current?.release()', 'file?.delete()', 'prepareAsync()', 'closed = true; clear()'):
             self.assertIn(token, preview)

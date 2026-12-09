@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.464 — Assistente de clonagem de voz
+
+Base exclusiva 0.1.463. Assistente compartilhado na Home/central e editor, com quatro etapas: motor, referência, nome e autorização, teste opcional após salvar. Português usa referência cadastrada no auxiliar, busca offline e revalidação na gravação do perfil; inglês e servidores opcionais do editor usam importação WAV existente. Testes offline com pré-escuta temporária, duração, tempo e cancelamento, sem alterar projetos. Modelos continuam nos ajustes; voltar da preparação reabre o assistente sem preservar rascunho. Sem gravação de microfone ou extração de vídeo no wizard nesta versão. SDK 36, versionCode 465, assinatura e workflow preservados. Compilação Android e testes físicos pendentes.
+
 # ALStudio · versão 0.1.459 — Validação WAV dos motores offline
 
 Base exclusiva 0.1.458. Valida WAV PCM16 gerado pelos motores Sherpa e português auxiliar antes de retornar o arquivo, incluindo RIFF, tamanho, formato, quadros completos e sinal audível, com leitura de 16 KiB e cancelamento cooperativo; validação do auxiliar em dispatcher IO. Em falha mantém limpeza e preserva timeline. Sem pesos, dependências novas ou fallback online. Investigação do runtime multilíngue: o motor auxiliar usa PocketTTS.cpp com JNI e ONNX Runtime; o código remoto não pôde ser obtido neste ambiente para compilação, e o português nativo permanece pendente. SDK 36, versionCode 460, pacote, assinatura e workflow preservados. Compilação Android e teste físico pendentes.
@@ -73,3 +77,7 @@ O [motor Android auxiliar](https://github.com/The-unknown-Shadowman/PocketTTS-An
 Critérios antes de incorporar: revisar código e licenças do snapshot v0.5.7 e dependências; identificar interfaces de inicialização, cancelamento e síntese com referência WAV; confirmar possibilidade de compartilhar ONNX Runtime com Sherpa ou isolar símbolos; compilar primeiro para ARM64 com SDK 36; preservar builds de 32 bits sem o motor; validar geração com referência autorizada no Moto G60 em modo avião, medir memória e tempo, comparar pronúncia/timbre; verificar cancelamento, lote e timeline. Manter o auxiliar como caminho experimental até esses critérios serem satisfeitos. A API MediaPipe PocketTTS documenta voz fixa pt-BR Rafael, mas não oferece evidência de clonagem de referência arbitrária; não substitui a meta de clonagem.
 
 Referências: https://github.com/The-unknown-Shadowman/PocketTTS-Android-Engine ; https://github.com/VolgaGerm/PocketTTS.cpp ; https://developers.google.com/edge/mediapipe/solutions/audio/text_to_speech/index .
+
+### 0.1.463 — Downloads independentes
+
+Os três downloads usam `VoiceModelDownloads`, compartilhado no processo. Pode voltar à Home e acompanhar ou cancelar; voltar aos modelos atualiza o estado. Se o Android encerrar o processo, será necessário reiniciar o download. A importação do ZIP português no motor auxiliar permanece manual.

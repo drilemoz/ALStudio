@@ -36,7 +36,8 @@ class PocketCompanion453(unittest.TestCase):
             self.assertIn(item, code)
         self.assertIn('PocketCompanionPanel(onBusy = onBusy, enabled = enabled)', (SRC/'PocketPortuguesePanel.kt').read_text())
         dialog = (SRC/'VoiceCloneStudioDialog.kt').read_text()
-        self.assertIn('Central de modelos offline · Português', dialog)
+        self.assertIn('PocketCompanionPanel(onBusy = { working = it }', dialog)
+        dialog = (SRC/'SherpaModelSettings.kt').read_text()
         self.assertIn('PocketVoiceLocal.removeModel(context)', dialog)
         self.assertIn('confirmRemoveModel', dialog)
 

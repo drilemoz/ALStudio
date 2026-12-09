@@ -15,7 +15,7 @@ import kotlinx.coroutines.Job
 /** Separate diagnostic for the multilingual companion, with explicit registration into the ALStudio library. */
 @Composable
 internal fun PocketPortuguesePanel(onBusy: (Boolean) -> Unit, enabled: Boolean,
-    onRegister: (String, String) -> Unit) {
+    onRegister: (String, String) -> Unit, showModels: Boolean = true) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val preview = remember { PocketVoicePreview() }
@@ -28,8 +28,10 @@ internal fun PocketPortuguesePanel(onBusy: (Boolean) -> Unit, enabled: Boolean,
     var label by remember { mutableStateOf("") }
     var consent by remember { mutableStateOf(false) }
     DisposableEffect(preview) { onDispose { preview.close() } }
-    PocketCompanionPanel(onBusy = onBusy, enabled = enabled)
-    HorizontalDivider()
+    if (showModels) {
+        PocketCompanionPanel(onBusy = onBusy, enabled = enabled)
+        HorizontalDivider()
+    }
     Text("Pocket TTS português · motor auxiliar experimental", style = MaterialTheme.typography.titleSmall)
     Text("Instale o motor auxiliar oficial, importe o pacote português e cadastre nele um WAV autorizado. Defina-o como motor TTS preferencial do Android. Depois desligue todas as conexões e ative o modo avião. Nenhum texto é enviado pelo ALStudio à internet; o texto é entregue ao motor auxiliar instalado.", style = MaterialTheme.typography.bodySmall)
     TextButton(onClick = {
