@@ -64,6 +64,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
     val captureScope = rememberCoroutineScope()
     var savingFrame by remember { mutableStateOf(false) }
     var captureAtMs by remember { mutableLongStateOf(0L) }
+    var frameFilterOpen by remember(p.id) { mutableStateOf(false) }
     // Só oferecer o original explicitamente quando a composição PiP/legendas falhar.
     var frameOriginalFallback by remember(p.id) {
         mutableStateOf<Pair<FrameCaptureTarget, String>?>(null)
@@ -554,8 +555,17 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                     .coerceIn(0L, p.durationMs.coerceAtLeast(0L))
                 player.pause()
                 onPosition(frozenMs)
-                val title = p.title
                 captureAtMs = frozenMs
+                frameFilterOpen = true
+            }, enabled = p.clips.getOrNull(activeFrameIndex)?.isImage == false && !savingFrame && !frameFilterOpen,
+                modifier = Modifier.size(42.dp)) {
+                if (savingFrame) CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                else Icon(Icons.Default.PhotoCamera, "Renderizar quadro e salvar PNG na galeria")
+            }
+            if (frameFilterOpen) FrameTreatmentDialog(onDismiss = { frameFilterOpen = false }, onSave = { treatment ->
+                frameFilterOpen = false
+                val frozenMs = captureAtMs
+                val title = p.title
                 savingFrame = true
                 captureScope.launch {
                     var sourceOnFailure: FrameCaptureTarget? = null
@@ -575,7 +585,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                         sourceOnFailure = job.sourceFrame
                         nameOnFailure = name
                         isComposedFrame = !job.directSourceFrame
-                        FrameSnapshotRenderer.save(context.applicationContext, job, name)
+                        FrameSnapshotRenderer.save(context.applicationContext, job, name, treatment)
                         Toast.makeText(context,
                             "Quadro salvo em Imagens/ALStudio, sem bordas do editor",
                             Toast.LENGTH_LONG).show()
@@ -592,11 +602,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                         savingFrame = false
                     }
                 }
-            }, enabled = p.clips.getOrNull(activeFrameIndex)?.isImage == false && !savingFrame,
-                modifier = Modifier.size(42.dp)) {
-                if (savingFrame) CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
-                else Icon(Icons.Default.PhotoCamera, "Renderizar quadro e salvar PNG na galeria")
-            }
+            })
         }
         if (savingFrame) Text("Renderizando quadro em ${formatPipMs(captureAtMs)}… Aguarde; o vídeo está pausado.",
             modifier=Modifier.fillMaxWidth().padding(horizontal=20.dp),

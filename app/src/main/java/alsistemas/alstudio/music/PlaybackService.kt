@@ -26,8 +26,11 @@ class PlaybackService : MediaSessionService() {
     private var savedTracks: List<SavedTrack> = emptyList()
     private var checkpointListener: Player.Listener? = null
     private var suspended = false
+    private var remoteHost: RemoteMusicHost? = null
     companion object {
         private var running: PlaybackService? = null
+        internal fun enableRemote(): Boolean = running?.remoteHost?.let { it.start(); true } ?: false
+        internal fun disableRemote() { running?.remoteHost?.stop() }
         internal fun modifiesFiles(mode: String) = mode in setOf("Mover", "Renomear", "Metadados", "Desfazer", "Restaurar tags")
         // Called on the main thread before the file worker starts.
         internal fun suspendForFiles() { running?.let { service -> service.session?.player?.let(service::suspendPlayer) } }
@@ -105,6 +108,27 @@ class PlaybackService : MediaSessionService() {
                     return Futures.immediateFuture(resolved)
                 }
             }).build()
+        remoteHost = RemoteMusicHost(applicationContext, scope) { command ->
+            val blocked = suspended || OperationStore.get(applicationContext).state.value.active
+            val hasTracks = player.mediaItemCount > 0
+            val accepted = command == "status" || (!blocked && hasTracks && when (command) {
+                "play" -> {
+                    if (player.playbackState == Player.STATE_ENDED) player.seekToDefaultPosition(player.currentMediaItemIndex)
+                    if (player.playbackState == Player.STATE_IDLE || player.playerError != null) player.prepare()
+                    player.play(); true
+                }
+                "pause" -> { player.pause(); true }
+                "previous" -> if (player.hasPreviousMediaItem()) { player.seekToPreviousMediaItem(); true } else false
+                "next" -> if (player.hasNextMediaItem()) { player.seekToNextMediaItem(); true } else false
+                else -> false
+            })
+            org.json.JSONObject().put("accepted", accepted).put("blocked", blocked)
+                .put("title", player.mediaMetadata.title?.toString().orEmpty().take(300))
+                .put("artist", player.mediaMetadata.artist?.toString().orEmpty().take(300))
+                .put("playing", player.playWhenReady && player.playbackState != Player.STATE_ENDED && player.playerError == null)
+                .put("count", player.mediaItemCount).put("previous", player.hasPreviousMediaItem())
+                .put("next", player.hasNextMediaItem()).toString()
+        }
         running = this
         scope.launch {
             OperationStore.get(applicationContext).state.collect { operation ->
@@ -121,6 +145,7 @@ class PlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onDestroy() {
+        remoteHost?.stop(); remoteHost = null
         if (running === this) running = null
         scope.cancel()
         session?.let {

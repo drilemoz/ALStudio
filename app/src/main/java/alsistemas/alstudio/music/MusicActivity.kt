@@ -398,6 +398,7 @@ class MusicActivity: ComponentActivity() {
             browse(label); query=""; showSearch=false; screen="Biblioteca"
             if(selectAll) { val ids=quality.ids(label); selected=songs.filter { it.uri.toString() in ids }.map { it.uri }.toSet(); selectionMode=selected.isNotEmpty() }
         }
+        BackHandler(screen=="Controle remoto") { screen="Início" }
         BackHandler(screen=="Estatísticas") { screen="Início" }
         BackHandler(screen=="Listas inteligentes") { if(openedSmart!=null) openedSmart=null else { openedPlaylist=null;screen="Playlists" } }
         var smartNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -612,7 +613,9 @@ class MusicActivity: ComponentActivity() {
                     }
                 }
                 when(screen) {
+                    "Controle remoto" -> { item { RemoteMusicPanel() } }
                     "Player" -> {
+                        if (!picking) item { Action("Controle remoto","Controlar a música em outro celular",R.drawable.ic_music_note) { screen="Controle remoto" } }
                         item { PlaybackPanel(playbackController,playerView,playerSong,coverCache,operation.active) { screen="Biblioteca" } }
                     }
                     "Listas inteligentes" -> {
@@ -663,6 +666,7 @@ class MusicActivity: ComponentActivity() {
                                 HomeShortcut("Playlists","${favoriteIds.size} favoritas · ${playlists.count { it.id!=PlaylistRules.FAVORITES }} listas",R.drawable.ic_favorite,Modifier.weight(1f)) { openedPlaylist=null;screen="Playlists" }
                             }
                         }
+                        if (!picking) item { Action("Controle remoto","Conectar dois celulares pelo Wi-Fi",R.drawable.ic_music_note) { screen="Controle remoto" } }
                         item { Action("Playlists inteligentes","Regras dinâmicas para ouvir sua coleção",R.drawable.ic_playlist) { openedSmart=null;screen="Listas inteligentes" } }
                         item { Text("Organize sua coleção",style=MaterialTheme.typography.titleMedium,modifier=Modifier.padding(top=4.dp)) }
                         item { Action("Organização inteligente","Pastas por artista e álbum",R.drawable.ic_folder) { screen="Organizar" } }

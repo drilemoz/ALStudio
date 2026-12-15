@@ -37,7 +37,7 @@ import kotlin.math.roundToLong
 
 /** Ferramenta independente. Uma fonte, um intervalo e um arquivo M4A por operação. */
 @Composable
-internal fun AudioClipEditorScreen(onBack: () -> Unit) {
+internal fun AudioClipEditorScreen(onBack: () -> Unit, initialUri: Uri? = null, initialIsVideo: Boolean = false) {
     val context = LocalContext.current
     val player = remember(context) { ExoPlayer.Builder(context.applicationContext).build() }
     val exporter = remember(context) { AudioClipExportEngine(context.applicationContext) }
@@ -90,6 +90,10 @@ internal fun AudioClipEditorScreen(onBack: () -> Unit) {
         player.setMediaItem(MediaItem.fromUri(uri))
         player.prepare()
         DiagnosticRecorder.action("audio_editor", if (fromVideo) "video_audio_selected" else "source_selected")
+    }
+
+    LaunchedEffect(initialUri, initialIsVideo) {
+        if (initialUri != null && source == null) changeSource(initialUri, fromVideo = initialIsVideo)
     }
 
     val pickAudio = rememberDeviceAudioPicker() { uri ->

@@ -13,7 +13,7 @@ import java.io.File
 
 /** Captura o quadro do ARQUIVO ORIGINAL no instante indicado, não um screenshot da interface. */
 internal object VideoFrameSaver {
-    fun save(context: Context, target: FrameCaptureTarget, displayName: String): Uri {
+    fun save(context: Context, target: FrameCaptureTarget, displayName: String, treatment: FrameTreatment = FrameTreatment()): Uri {
         require(displayName.endsWith(".png", ignoreCase = true)) { "Nome PNG inválido" }
         val retriever = MediaMetadataRetriever()
         val bitmap = try {
@@ -24,7 +24,7 @@ internal object VideoFrameSaver {
         } finally {
             retriever.release()
         }
-        return saveBitmap(context, bitmap, displayName)
+        return saveTreated(context, bitmap, displayName, treatment)
     }
 
     /** Quadro mais próximo em ARGB_8888 (o padrão antigo do Android podia ser RGB_565, com faixas nos degradês). */
@@ -54,7 +54,7 @@ internal object VideoFrameSaver {
     /** Quadro do MP4 temporário produzido pelo MESMO compositor de exportação:
      * inclui PiP, legendas, marca d'água e resolução final sem margens de UI.
      */
-    fun saveRenderedFrame(context: Context, file: File, frameMs: Long, name: String): Uri {
+    fun saveRenderedFrame(context: Context, file: File, frameMs: Long, name: String, treatment: FrameTreatment = FrameTreatment()): Uri {
         val retriever = MediaMetadataRetriever()
         val bitmap = try {
             retriever.setDataSource(file.absolutePath)
@@ -63,7 +63,14 @@ internal object VideoFrameSaver {
         } finally {
             retriever.release()
         }
-        return saveBitmap(context, bitmap, name)
+        return saveTreated(context, bitmap, name, treatment)
+    }
+
+    private fun saveTreated(context: Context, bitmap: Bitmap, name: String, treatment: FrameTreatment): Uri {
+        if (treatment.filter == FrameFilter.ORIGINAL || treatment.strength <= 0)
+            return saveBitmap(context, bitmap, name)
+        val treated = try { FrameEnhancement.apply(bitmap, treatment) } finally { bitmap.recycle() }
+        return saveBitmap(context, treated, name)
     }
 
     /** Salva um bitmap renderizado. A origem nunca é ampliada a partir da tela. */

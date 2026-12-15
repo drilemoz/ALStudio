@@ -55,7 +55,7 @@ private val minutesPresets = listOf(
 
 /** Tela independente: arquivos originais e projetos nunca são modificados. */
 @Composable
-internal fun QuickVideoToolsScreen(mode: QuickToolMode, onBack: () -> Unit) {
+internal fun QuickVideoToolsScreen(mode: QuickToolMode, onBack: () -> Unit, initialUri: Uri? = null) {
     val context = LocalContext.current
     val splitEngine = remember(context) { QuickVideoSplitEngine(context.applicationContext) }
     val audioEngine = remember(context) { AudioExtractionEngine(context.applicationContext) }
@@ -137,6 +137,9 @@ internal fun QuickVideoToolsScreen(mode: QuickToolMode, onBack: () -> Unit) {
                 audioMode = "keep"
         }
         galleryOpen = false
+    }
+    LaunchedEffect(initialUri) {
+        if (initialUri != null && sourceText.isBlank()) useVideo(initialUri, persistDocumentAccess = false)
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) useVideo(uri, persistDocumentAccess = true)

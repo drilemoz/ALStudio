@@ -133,11 +133,15 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
     val catalogDescriptions = mapOf(
         "voices" to "Gerar áudio, clonar vozes e catálogo Gemini",
         "audio" to "Editar, extrair e biblioteca musical",
-        "video" to "Dividir vídeo e extrair áudio")
+        "video" to "Dividir vídeo e extrair áudio",
+        "files" to "Enviar e receber arquivos por Wi-Fi")
     val allTools = listOf(
         HomeTool("voices", "Central de voz", Icons.Default.GraphicEq, onVoiceHub),
         HomeTool("audio", "Central de áudio", Icons.Default.ContentCut) { openAudio(true) },
-        HomeTool("video", "Central de vídeo", Icons.Default.Movie) { openVideo(true) })
+        HomeTool("video", "Central de vídeo", Icons.Default.Movie) { openVideo(true) },
+        HomeTool("files", "Compartilhar arquivos", Icons.Default.Share) {
+            context.startActivity(android.content.Intent(context, LocalFileShareActivity::class.java))
+        })
     val audioTools = listOf(
         HomeTool("audio", "Editar áudio", Icons.Default.ContentCut, onEditAudio),
         HomeTool("extract", "Extrair áudio", Icons.Default.AudioFile, onQuickAudio),

@@ -1,3 +1,19 @@
+# ALStudio · versão 0.1.488 — Tratamento de quadros PNG
+
+Base exclusiva 0.1.487. A câmera no editor abre seleção de filtro e intensidade, com Original como padrão. Melhoria automática, redução de ruído, nitidez, suavização, contraste e saturação; processamento local por linhas depois da decodificação do quadro direto ou composto. Mantém dimensões e PNG; vídeo e projeto intactos. Sem prévia comparativa, reconstrução generativa, recuperação de detalhes ausentes ou alterações de dependências. Se composição falhar, a confirmação existente salva somente o original sem tratamento. SDK 36, versionCode 489. Compilação Android e teste físico pendentes.
+
+# ALStudio · versão 0.1.487 — Compartilhamento nativo de áudio e vídeo
+
+Base exclusiva 0.1.486. O ALStudio aparece no menu Compartilhar do Android para audio/* e video/* (SEND e SEND_MULTIPLE). Recebe URIs content com concessão explícita de leitura, inspeciona as faixas e oferece as ferramentas existentes: ouvir e recortar áudio, dividir vídeo, extrair áudio M4A. Vídeos sem faixa de áudio oferecem somente divisão. Até 32 itens de mídia compartilhados com seleção individual na sessão, sem processamento em lote. Não recebe links, imagens, documentos ou arquivos genéricos. Sem cópia automática, envio externo ou alteração de projetos/originais. As permissões de compartilhamento são temporárias; formatos e limites dos motores atuais permanecem. A central de transferência Wi-Fi da versão anterior permanece separada. SDK 36, versionCode 488, pacote, assinatura, dependências e workflow preservados. Compilação Android e teste físico pendentes.
+
+# ALStudio · versão 0.1.486 — Compartilhar arquivos
+
+Base exclusiva 0.1.485. Home → Ver todas → Compartilhar arquivos. Envio individual pelo seletor Android, até 512 MiB, Wi-Fi privado, código independente de 256 bits, sessão de um envio, espera de até dois minutos, blocos autenticados AES-GCM, SHA-256 e confirmação de recepção. Recebimento temporário no cache; salvar pelo seletor Android ou descartar. Sem acesso remoto a pastas, sincronização automática, internet, retomada ou transferência em segundo plano garantida. Mantenha as telas abertas. SDK 36, versionCode 487, pacote, assinatura, dependências e workflow preservados. Compilação Android e teste físico pendentes.
+
+# ALStudio · versão 0.1.485 — Controle musical remoto
+
+Base exclusiva 0.1.484. Músicas → Controle remoto na Home e no Player. O aparelho receptor autoriza sessão temporária (até uma hora), vinculada ao IPv4 privado Wi-Fi, com código aleatório de 256 bits e comandos/respostas autenticados e cifrados AES-GCM. O controlador consulta título e artista, toca/pausa e avança/retrocede na fila existente. Não envia áudio nem controla outros apps, não funciona pela internet; não persistimos o código. Revogação encerra a autorização, e o serviço de mídia precisa permanecer ativo. Operações de arquivos bloqueiam comandos de reprodução. SDK 36, versionCode 486, pacote, assinatura, dependências e workflow preservados. Compilação Android e teste físico pendentes.
+
 # ALStudio · versão 0.1.484 — Revisão da unificação
 
 Base exclusiva 0.1.483. Preserva o estado da Home com SaveableStateProvider, incluindo o menu de origem ao voltar das ferramentas de áudio, vídeo e voz; mantém a central aberta ao voltar da biblioteca musical. Reinicia o scroll ao trocar de painel e acrescenta descrições às ações. Atualiza os contratos de regressão e o teste Android da Home para a navegação unificada, incluindo retorno à origem. Preferências, projetos, motores, pacote, assinatura, SDK 36 e dependências preservados. VersionCode 485. Compilação Android e teste físico pendentes.

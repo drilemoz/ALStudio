@@ -16,11 +16,15 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.484"
-    const val VERSION_CODE = 485
+    const val VERSION_NAME = "0.1.488"
+    const val VERSION_CODE = 489
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.488", listOf(ReleaseFeature("frame-treatment-488", "Filtros para quadros", "Escolha tratamento local e intensidade ao salvar o quadro PNG, sem alterar o vídeo.", "film"))),
+        ReleaseSummary("0.1.487", listOf(ReleaseFeature("android-share-487", "Receber áudio e vídeo", "Compartilhe mídia pelo menu Android, escolha recortar áudio, dividir vídeo ou extrair áudio, com o arquivo já selecionado.", "film"))),
+        ReleaseSummary("0.1.486", listOf(ReleaseFeature("local-file-486", "Compartilhar arquivos", "Envie e receba um arquivo por Wi-Fi com código temporário independente, verificação de integridade e escolha do destino.", "check"))),
+        ReleaseSummary("0.1.485", listOf(ReleaseFeature("remote-music-485", "Controle musical remoto", "Conecte dois celulares na mesma rede Wi-Fi com um código privado temporário e controle a fila do ALStudio.", "music"))),
         ReleaseSummary("0.1.484", listOf(ReleaseFeature("home-return-484", "Navegação das centrais", "Retorne ao menu de origem ao sair das ferramentas; descrições compactas e catálogo preservado.", "check"))),
         ReleaseSummary("0.1.483", listOf(ReleaseFeature("tool-catalog-483", "Ferramentas por categoria", "Até quatro atalhos em uma linha, catálogo de áudio, vídeo e voz em Ver todas, com personalização preservada.", "check"))),
         ReleaseSummary("0.1.482", listOf(ReleaseFeature("voice-hub-482", "Central de voz", "Gere áudio, gerencie vozes clonadas e consulte o catálogo Gemini em uma central. Motores e ajustes existentes preservados.", "mic"))),

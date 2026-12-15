@@ -14,12 +14,14 @@ import kotlinx.coroutines.withContext
  * O MP4 é temporário, e só o PNG final é publicado na galeria do Android.
  */
 internal object FrameSnapshotRenderer {
-    suspend fun save(context: Context, job: FrameSnapshotJob, fileName: String): Uri {
+    suspend fun save(context: Context, job: FrameSnapshotJob, fileName: String, treatment: FrameTreatment = FrameTreatment()): Uri {
         if (job.directSourceFrame) {
             // Sem PiP, legenda nem marca d'água no instante: decodificar diretamente
             // o quadro original evita recodificação, muxer e perda de qualidade.
             return withContext(Dispatchers.IO) {
-                VideoFrameSaver.save(context.applicationContext, job.sourceFrame, fileName)
+                if (treatment.filter == FrameFilter.ORIGINAL)
+                    VideoFrameSaver.save(context.applicationContext, job.sourceFrame, fileName)
+                else VideoFrameSaver.save(context.applicationContext, job.sourceFrame, fileName, treatment)
             }
         }
         return suspendCancellableCoroutine { continuation ->
@@ -43,7 +45,7 @@ internal object FrameSnapshotRenderer {
                     onRenderedFrame = { file ->
                         // Executado em thread de IO pelo ExportEngine, nunca no Compose.
                         val saved = VideoFrameSaver.saveRenderedFrame(
-                            context.applicationContext, file, job.targetInVideoMs, fileName)
+                            context.applicationContext, file, job.targetInVideoMs, fileName, treatment)
                         if (continuation.isActive) continuation.resume(saved)
                         else runCatching { context.contentResolver.delete(saved, null, null) }
                     })
