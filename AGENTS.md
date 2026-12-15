@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.489 — Correção CI 71
+
+Base exclusiva 0.1.488. O log do workflow 71 de 15/12/2026 registrou 307/308 regressões aprovadas; test_music_integration_336.py falhou na contagem antiga de Activities com intent-filter. O teste passa a validar exatamente MainActivity (MAIN/LAUNCHER) e SharedMediaActivity (SEND/SEND_MULTIPLE, DEFAULT, audio/* e video/*), incluindo cinco casos negativos. Manifesto, código funcional, filtros PNG, controle musical remoto, dependências, assinatura e etapas do workflow preservados. SDK 36, versionCode 490. Compilação Android e testes físicos pendentes.
+
 # ALStudio · versão 0.1.488 — Tratamento de quadros PNG
 
 Base exclusiva 0.1.487. A câmera no editor abre seleção de filtro e intensidade, com Original como padrão. Melhoria automática, redução de ruído, nitidez, suavização, contraste e saturação; processamento local por linhas depois da decodificação do quadro direto ou composto. Mantém dimensões e PNG; vídeo e projeto intactos. Sem prévia comparativa, reconstrução generativa, recuperação de detalhes ausentes ou alterações de dependências. Se composição falhar, a confirmação existente salva somente o original sem tratamento. SDK 36, versionCode 489. Compilação Android e teste físico pendentes.

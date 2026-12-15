@@ -7,7 +7,52 @@ root=Path(__file__).resolve().parents[1]
 base=root/'app/src/main/java/alsistemas/alstudio'
 manifest=ET.parse(root/'app/src/main/AndroidManifest.xml').getroot(); ns='{http://schemas.android.com/apk/res/android}'
 app=manifest.find('application')
-assert len([x for x in app.findall('activity') if x.find('intent-filter') is not None])==1
+# Preserve a single launcher and explicitly allow the audio/video share entry.
+def validate_activity_filters(application):
+    activities = application.findall('activity')
+    filtered = [a for a in activities if a.findall('intent-filter')]
+    assert sorted(a.get(ns+'name') for a in filtered) == ['.MainActivity', '.SharedMediaActivity']
+    assert not application.findall('activity-alias')
+    expected = {
+        '.MainActivity': ({'android.intent.action.MAIN'}, {'android.intent.category.LAUNCHER'}, set()),
+        '.SharedMediaActivity': ({'android.intent.action.SEND', 'android.intent.action.SEND_MULTIPLE'}, {'android.intent.category.DEFAULT'}, {'audio/*', 'video/*'}),
+    }
+    for a in filtered:
+        assert a.get(ns+'exported') == 'true'
+        filters = a.findall('intent-filter')
+        assert len(filters) == 1
+        f = filters[0]
+        actions, categories, mimes = expected[a.get(ns+'name')]
+        assert {x.get(ns+'name') for x in f.findall('action')} == actions
+        assert {x.get(ns+'name') for x in f.findall('category')} == categories
+        assert {x.get(ns+'mimeType') for x in f.findall('data')} == mimes
+        assert all(set(x.attrib) == {ns+'mimeType'} for x in f.findall('data'))
+    assert {a.get(ns+'name') for a in activities if a.get(ns+'exported') == 'true'} == set(expected)
+
+validate_activity_filters(app)
+from copy import deepcopy
+for case in ('extra_launcher', 'wildcard', 'extra_filter', 'missing_share', 'exported_music'):
+    altered = deepcopy(app)
+    share = next(a for a in altered.findall('activity') if a.get(ns+'name') == '.SharedMediaActivity')
+    if case == 'extra_launcher':
+        launcher = next(a for a in altered.findall('activity') if a.get(ns+'name') == '.MainActivity')
+        duplicate = deepcopy(launcher)
+        duplicate.set(ns+'name', '.UnexpectedActivity')
+        altered.append(duplicate)
+    elif case == 'wildcard':
+        share.find('intent-filter/data').set(ns+'mimeType', '*/*')
+    elif case == 'extra_filter':
+        share.append(deepcopy(share.find('intent-filter')))
+    elif case == 'missing_share':
+        altered.remove(share)
+    else:
+        next(a for a in altered.findall('activity') if a.get(ns+'name') == '.music.MusicActivity').set(ns+'exported', 'true')
+    try:
+        validate_activity_filters(altered)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError(f'Manifesto inválido aceito: {case}')
 assert any(x.get(ns+'name')=='.music.MusicActivity' and x.get(ns+'exported')=='false' for x in app.findall('activity'))
 assert len(app.findall('provider'))==1
 assert {x.get(ns+'name') for x in app.findall('service')} >= {'.music.OperationService','.music.OnlineOperationService','.music.PlaybackService'}
