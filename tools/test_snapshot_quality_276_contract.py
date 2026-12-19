@@ -10,5 +10,5 @@ assert 'VideoExportQuality' not in rd('FrameSnapshotProject.kt')
 assert 'ExportBitratePreset.MAXIMUM' in rd('FrameSnapshotRenderer.kt')
 assert 'SNAPSHOT_KEYFRAME_INTERVAL_SECONDS' in rd('ExportEngine.kt')
 saver = rd('VideoFrameSaver.kt')
-assert 'Bitmap.Config.ARGB_8888' in saver and saver.count('frameAt(retriever,') == 2
+assert 'Bitmap.Config.ARGB_8888' in saver and 'decode(uriSource(' in saver and 'decode(fileSource(' in saver and 'FrameDecodePolicy.attempts' in saver
 print('OK: v0.1.276 print com resolução válida, bitrate máximo e ARGB_8888')

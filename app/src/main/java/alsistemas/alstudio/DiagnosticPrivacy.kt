@@ -8,6 +8,12 @@ object DiagnosticPrivacy {
     fun safeIdentifier(value: String): String = value.replace(allowedScope, "_").take(56)
 
     fun errorCategory(raw: String): String = when {
+        raw.contains("FRAME_SOURCE_OPEN_FAILED") -> "FRAME_SOURCE_OPEN_FAILED"
+        raw.contains("FRAME_DECODE_FAILED") -> "FRAME_DECODE_FAILED"
+        raw.contains("FRAME_FILTER_FAILED") -> "FRAME_FILTER_FAILED"
+        raw.contains("FRAME_PNG_ENCODE_FAILED") -> "FRAME_PNG_ENCODE_FAILED"
+        raw.contains("FRAME_PNG_STORE_FAILED") -> "FRAME_PNG_STORE_FAILED"
+        raw.contains("FRAME_MEMORY_FAILED") -> "FRAME_MEMORY_FAILED"
         raw.contains("width and height must be > 0", ignoreCase = true) -> "INVALID_FRAME_DIMENSIONS"
         raw.contains("asset loader", ignoreCase = true) -> "ASSET_LOADER"
         raw.contains("permission", ignoreCase = true) || raw.contains("securityexception", ignoreCase = true) -> "MEDIA_PERMISSION"

@@ -46,7 +46,7 @@ internal object AudioClipWaveform {
     private inline fun <T> MediaExtractor.useSafely(block: (MediaExtractor) -> T): T =
         try { block(this) } finally { release() }
 
-    suspend fun inspect(context: Context, uri: Uri): Inspection = withContext(Dispatchers.IO) {
+    suspend fun inspect(context: Context, uri: Uri, bars: Int = AudioClipSelectionPolicy.WAVEFORM_BARS): Inspection = withContext(Dispatchers.IO) {
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
         try {
@@ -65,7 +65,7 @@ internal object AudioClipWaveform {
             // Vídeos grandes são editáveis, mas não se deve decodificar horas só para desenhar ondas.
             if (durationMs > 30L * 60L * 1_000L) return@withContext Inspection(durationMs, emptyList())
             extractor.selectTrack(index)
-            val peaks = FloatArray(AudioClipSelectionPolicy.WAVEFORM_BARS)
+            val peaks = FloatArray(bars.coerceIn(1, 8192))
             codec = MediaCodec.createDecoderByType(mime)
             val decoder = codec
             decoder.configure(format, null, null, 0)
@@ -132,7 +132,7 @@ internal object AudioClipWaveform {
                     outIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> Unit
                 }
             }
-            // Retorno contendo apenas 160 amplitudes, independentemente do tamanho da fonte.
+            // Retorno contendo um número limitado de amplitudes, independentemente do tamanho da fonte.
             Inspection(durationMs, peaks.map { it.coerceIn(0.02f, 1f) })
         } finally {
             runCatching { codec?.stop() }

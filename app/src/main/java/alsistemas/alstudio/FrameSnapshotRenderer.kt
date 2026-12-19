@@ -44,8 +44,13 @@ internal object FrameSnapshotRenderer {
                     },
                     onRenderedFrame = { file ->
                         // Executado em thread de IO pelo ExportEngine, nunca no Compose.
-                        val saved = VideoFrameSaver.saveRenderedFrame(
-                            context.applicationContext, file, job.targetInVideoMs, fileName, treatment)
+                        val saved = try {
+                            VideoFrameSaver.saveRenderedFrame(
+                                context.applicationContext, file, job.targetInVideoMs, fileName, treatment)
+                        } catch (e: FrameCaptureFailure) {
+                            if (continuation.isActive) continuation.resumeWithException(e)
+                            throw e // O motor ainda limpa o MP4 temporário.
+                        }
                         if (continuation.isActive) continuation.resume(saved)
                         else runCatching { context.contentResolver.delete(saved, null, null) }
                     })

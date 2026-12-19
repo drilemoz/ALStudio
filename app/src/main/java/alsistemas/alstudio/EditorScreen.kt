@@ -37,6 +37,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -45,6 +46,9 @@ import android.widget.Toast
 import java.util.UUID
 
 // Extraído da MainActivity na v0.1.53 para reutilização de componentes.
+
+private data class FrameRecoveryCandidate(val source: FrameCaptureTarget, val pngName: String,
+    val treatment: FrameTreatment, val renderJob: FrameSnapshotJob? = null)
 
 @OptIn(UnstableApi::class)
 @kotlin.OptIn(ExperimentalMaterial3Api::class)
@@ -68,6 +72,9 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
     // Só oferecer o original explicitamente quando a composição PiP/legendas falhar.
     var frameOriginalFallback by remember(p.id) {
         mutableStateOf<Pair<FrameCaptureTarget, String>?>(null)
+    }
+    var frameKeyframeFallback by remember(p.id) {
+        mutableStateOf<FrameRecoveryCandidate?>(null)
     }
     val playbackVm: EditorPlaybackViewModel = viewModel()
     LaunchedEffect(p.id) { playbackVm.selectProject(p.id) }
@@ -571,6 +578,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                     var sourceOnFailure: FrameCaptureTarget? = null
                     var nameOnFailure = ""
                     var isComposedFrame = false
+                    var jobOnFailure: FrameSnapshotJob? = null
                     try {
                         val target = FrameCapturePlan.locate(p.clips.map {
                             FrameCaptureClip(it.uri, it.startMs, it.endMs)
@@ -583,6 +591,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                         val name = FrameCapturePlan.filename(title,
                             System.currentTimeMillis(), target.sourceTimeMs)
                         sourceOnFailure = job.sourceFrame
+                        jobOnFailure = job
                         nameOnFailure = name
                         isComposedFrame = !job.directSourceFrame
                         FrameSnapshotRenderer.save(context.applicationContext, job, name, treatment)
@@ -590,13 +599,22 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                             "Quadro salvo em Imagens/ALStudio, sem bordas do editor",
                             Toast.LENGTH_LONG).show()
                         DiagnosticRecorder.action("editor", "rendered_frame_saved")
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
-                        Toast.makeText(context,
-                            "Falha ao salvar quadro. Confira o diagnóstico e tente outro instante.",
-                            Toast.LENGTH_LONG).show()
                         DiagnosticRecorder.exception("rendered_frame_capture", e)
-                        if (isComposedFrame && sourceOnFailure != null && nameOnFailure.isNotBlank()) {
-                            frameOriginalFallback = sourceOnFailure to nameOnFailure
+                        val kind = (e as? FrameCaptureFailure)?.kind
+                        Toast.makeText(context,
+                            kind?.detail ?: "Falha ao salvar quadro. Confira o diagnóstico e tente outro instante.",
+                            Toast.LENGTH_LONG).show()
+                        val source = sourceOnFailure
+                        if (source != null && nameOnFailure.isNotBlank()) {
+                            if (!isComposedFrame && kind == FrameFailureKind.DECODE) {
+                                frameKeyframeFallback = FrameRecoveryCandidate(source, nameOnFailure, treatment, jobOnFailure)
+                            } else if (isComposedFrame && (kind == null || kind == FrameFailureKind.DECODE ||
+                                    kind == FrameFailureKind.SOURCE)) {
+                                frameOriginalFallback = source to nameOnFailure
+                            }
                         }
                     } finally {
                         savingFrame = false
@@ -715,6 +733,69 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
             color=MaterialTheme.colorScheme.primary, style=MaterialTheme.typography.bodySmall)
     }
     if (narrationPreview) return
+    frameKeyframeFallback?.let { candidate ->
+        val (source, pngName, treatment, renderJob) = candidate
+        AlertDialog(
+            onDismissRequest = { frameKeyframeFallback = null },
+            shape = ALStudioShapes.dialog,
+            title = { Text("Alternativas de captura") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("O aparelho não conseguiu ler o instante pedido. O filtro escolhido será preservado.")
+                    if (renderJob != null) {
+                        Text("Renderização compatível: tenta o mesmo instante usando o compositor de vídeo. " +
+                            "A recodificação pode mudar a qualidade e a resolução (até 1080p no lado menor).")
+                        OutlinedButton(onClick = {
+                            frameKeyframeFallback = null
+                            savingFrame = true
+                            captureScope.launch {
+                                try {
+                                    FrameSnapshotRenderer.save(context.applicationContext,
+                                        renderJob.copy(directSourceFrame = false),
+                                        pngName.substringBeforeLast(".") + "_render_compat.png", treatment)
+                                    Toast.makeText(context, "Quadro renderizado salvo.", Toast.LENGTH_LONG).show()
+                                    DiagnosticRecorder.action("editor", "compatible_frame_saved")
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    val kind = (e as? FrameCaptureFailure)?.kind
+                                    DiagnosticRecorder.exception("compatible_frame_fallback", e)
+                                    Toast.makeText(context, kind?.detail ?: "Falha na renderização compatível.",
+                                        Toast.LENGTH_LONG).show()
+                                    if (kind == null || kind == FrameFailureKind.DECODE || kind == FrameFailureKind.SOURCE)
+                                        frameKeyframeFallback = candidate.copy(renderJob = null)
+                                } finally { savingFrame = false }
+                            }
+                        }, modifier = Modifier.fillMaxWidth(), enabled = !savingFrame) {
+                            Text("Tentar renderização compatível")
+                        }
+                    }
+                    Text("Quadro-chave: mantém as dimensões da fonte, mas pode mostrar outro instante, " +
+                        "inclusive fora do trecho cortado.")
+                }
+            },
+            confirmButton = { Button(onClick = {
+                frameKeyframeFallback = null
+                savingFrame = true
+                captureScope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            VideoFrameSaver.saveNearestKeyframe(context.applicationContext, source, pngName, treatment)
+                        }
+                        Toast.makeText(context, "Quadro-chave aproximado salvo.", Toast.LENGTH_LONG).show()
+                        DiagnosticRecorder.action("editor", "keyframe_fallback_saved")
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        DiagnosticRecorder.exception("keyframe_fallback", e)
+                        Toast.makeText(context, (e as? FrameCaptureFailure)?.kind?.detail
+                            ?: "Não foi possível salvar o quadro-chave.", Toast.LENGTH_LONG).show()
+                    } finally { savingFrame = false }
+                }
+            }, enabled = !savingFrame, shape = ALStudioShapes.button) { Text("Tentar quadro-chave") } },
+            dismissButton = { TextButton(onClick = { frameKeyframeFallback = null }) { Text("Cancelar") } }
+        )
+    }
     frameOriginalFallback?.let { (source, pngName) ->
         AlertDialog(
             onDismissRequest = { frameOriginalFallback = null }, shape = ALStudioShapes.dialog,
@@ -733,10 +814,15 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                         Toast.makeText(context,
                             "Quadro original salvo sem legendas ou PiP.", Toast.LENGTH_LONG).show()
                         DiagnosticRecorder.action("editor", "source_frame_fallback_saved")
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         DiagnosticRecorder.exception("source_frame_fallback", e)
-                        Toast.makeText(context, "Falha ao salvar o quadro original.",
+                        val kind = (e as? FrameCaptureFailure)?.kind
+                        Toast.makeText(context, kind?.detail ?: "Falha ao salvar o quadro original.",
                             Toast.LENGTH_LONG).show()
+                        if (kind == FrameFailureKind.DECODE)
+                            frameKeyframeFallback = FrameRecoveryCandidate(source, pngName, FrameTreatment())
                     } finally { savingFrame = false }
                 }
             }, enabled = !savingFrame, shape = ALStudioShapes.button) {

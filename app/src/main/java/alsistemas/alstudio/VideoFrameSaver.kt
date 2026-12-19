@@ -10,113 +10,198 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import java.io.File
+import java.io.FileInputStream
+import java.util.concurrent.CancellationException
 
-/** Captura o quadro do ARQUIVO ORIGINAL no instante indicado, não um screenshot da interface. */
+/** Captura a mídia original ou o vídeo composto, sem screenshot nem redimensionamento. */
 internal object VideoFrameSaver {
+    private interface Source {
+        fun <T> read(path: FrameDecodePolicy.Source, block: (MediaMetadataRetriever) -> T): T
+    }
+
+    private fun <T> retriever(block: (MediaMetadataRetriever) -> T): T {
+        val value = MediaMetadataRetriever()
+        return try { block(value) }
+        finally { runCatching { value.release() } }
+    }
+
+    private fun fileSource(file: File): Source = object : Source {
+        override fun <T> read(path: FrameDecodePolicy.Source, block: (MediaMetadataRetriever) -> T): T =
+            if (path == FrameDecodePolicy.Source.PRIMARY) retriever {
+                it.setDataSource(file.absolutePath)
+                block(it)
+            } else FileInputStream(file).use { input ->
+                retriever {
+                    it.setDataSource(input.fd)
+                    block(it)
+                }
+            }
+    }
+
+    private fun uriSource(context: Context, uri: Uri): Source = object : Source {
+        override fun <T> read(path: FrameDecodePolicy.Source, block: (MediaMetadataRetriever) -> T): T {
+            if (path == FrameDecodePolicy.Source.PRIMARY) return retriever {
+                it.setDataSource(context, uri)
+                block(it)
+            }
+            return context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { asset ->
+                retriever {
+                    val length = asset.declaredLength
+                    if (length >= 0L) it.setDataSource(asset.fileDescriptor, asset.startOffset, length)
+                    else {
+                        check(asset.startOffset == 0L) { "Descritor sem comprimento e com deslocamento." }
+                        it.setDataSource(asset.fileDescriptor)
+                    }
+                    block(it)
+                }
+            } ?: error("Descritor indisponível")
+        }
+    }
+
+    private inline fun <T> stage(kind: FrameFailureKind, block: () -> T): T = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: FrameCaptureFailure) {
+        throw e
+    } catch (e: OutOfMemoryError) {
+        throw FrameCaptureFailure(FrameFailureKind.MEMORY, e)
+    } catch (e: Exception) {
+        throw FrameCaptureFailure(kind, e)
+    }
+
+    private fun decode(source: Source, requestedMs: Long, keyframe: Boolean = false): Bitmap {
+        var opened = false
+        var last: Exception? = null
+        for (attempt in FrameDecodePolicy.attempts(Build.VERSION.SDK_INT)) {
+            val bitmap = try {
+                source.read(attempt.source) { retriever ->
+                    opened = true
+                    val duration = runCatching {
+                        retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
+                    }.getOrNull()
+                    val timeUs = FrameDecodePolicy.timeUs(requestedMs, duration)
+                    val option = if (keyframe) MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+                        else MediaMetadataRetriever.OPTION_CLOSEST
+                    val frame = frameAt(retriever, timeUs, option, attempt.preferArgb)
+                    if (frame == null) DiagnosticRecorder.action("frame_capture", "empty_${attempt.code}")
+                    frame
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: OutOfMemoryError) {
+                throw FrameCaptureFailure(FrameFailureKind.MEMORY, e)
+            } catch (e: Exception) {
+                last = e
+                // Diagnóstico usa identificadores e categorias, nunca URI ou texto livre.
+                DiagnosticRecorder.exception("frame_${attempt.code}", e)
+                null
+            }
+            if (bitmap != null) {
+                DiagnosticRecorder.action("frame_capture",
+                    "${if (keyframe) "keyframe" else "closest"}_${attempt.code}")
+                return bitmap
+            }
+        }
+        throw FrameCaptureFailure(if (opened) FrameFailureKind.DECODE else FrameFailureKind.SOURCE, last)
+    }
+
+    private fun frameAt(retriever: MediaMetadataRetriever, timeUs: Long, option: Int, preferArgb: Boolean): Bitmap? =
+        if (preferArgb && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val params = MediaMetadataRetriever.BitmapParams()
+            params.setPreferredConfig(Bitmap.Config.ARGB_8888)
+            retriever.getFrameAtTime(timeUs, option, params)
+        } else retriever.getFrameAtTime(timeUs, option)
+
     fun save(context: Context, target: FrameCaptureTarget, displayName: String, treatment: FrameTreatment = FrameTreatment()): Uri {
         require(displayName.endsWith(".png", ignoreCase = true)) { "Nome PNG inválido" }
-        val retriever = MediaMetadataRetriever()
-        val bitmap = try {
-            retriever.setDataSource(context, Uri.parse(target.uri))
-            // OPTION_CLOSEST busca o quadro solicitado, não apenas o keyframe mais próximo.
-            frameAt(retriever, target.sourceTimeMs * 1_000L)
-                ?: error("Não foi possível extrair o quadro do vídeo. Verifique o acesso ao arquivo.")
-        } finally {
-            retriever.release()
-        }
+        val bitmap = decode(uriSource(context, Uri.parse(target.uri)), target.sourceTimeMs)
         return saveTreated(context, bitmap, displayName, treatment)
     }
 
-    /** Quadro mais próximo em ARGB_8888 (o padrão antigo do Android podia ser RGB_565, com faixas nos degradês). */
-    private fun frameAt(retriever: MediaMetadataRetriever, timeUs: Long): Bitmap? =
-        // OPTION_CLOSEST: o quadro pedido, não apenas o keyframe mais próximo.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val params = MediaMetadataRetriever.BitmapParams()
-            params.setPreferredConfig(Bitmap.Config.ARGB_8888)
-            retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST, params)
-        } else retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST)
-
-    /** Lado menor da mídia real. Não inventar 1080p para uma origem 480p. */
-    fun sourceShortSide(context: Context, uri: String): Int {
-        val retriever = MediaMetadataRetriever()
-        return try {
-            retriever.setDataSource(context, Uri.parse(uri))
-            val w = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
-                ?.toIntOrNull() ?: return 720
-            val h = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
-                ?.toIntOrNull() ?: return 720
-            minOf(w, h).takeIf { it > 0 }?.coerceIn(360, 1080) ?: 720
-        } finally {
-            retriever.release()
-        }
+    /** Só chamada após confirmação: o quadro-chave pode corresponder a outro instante. */
+    fun saveNearestKeyframe(context: Context, target: FrameCaptureTarget, displayName: String, treatment: FrameTreatment): Uri {
+        val name = displayName.substringBeforeLast(".") + "_quadro_chave.png"
+        val bitmap = decode(uriSource(context, Uri.parse(target.uri)), target.sourceTimeMs, keyframe = true)
+        return saveTreated(context, bitmap, name, treatment)
     }
 
-    /** Quadro do MP4 temporário produzido pelo MESMO compositor de exportação:
-     * inclui PiP, legendas, marca d'água e resolução final sem margens de UI.
-     */
-    fun saveRenderedFrame(context: Context, file: File, frameMs: Long, name: String, treatment: FrameTreatment = FrameTreatment()): Uri {
-        val retriever = MediaMetadataRetriever()
-        val bitmap = try {
-            retriever.setDataSource(file.absolutePath)
-            frameAt(retriever, frameMs.coerceAtLeast(0L) * 1000L)
-                ?: error("O vídeo temporário não contém um quadro decodificável.")
-        } finally {
-            retriever.release()
+    /** Lado menor da mídia real para o compositor. A captura direta não é redimensionada. */
+    fun sourceShortSide(context: Context, uri: String): Int {
+        val source = uriSource(context, Uri.parse(uri))
+        for (path in FrameDecodePolicy.Source.entries) {
+            val side = runCatching {
+                source.read(path) { retriever ->
+                    val w = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull()
+                    val h = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull()
+                    if (w != null && h != null && w > 0 && h > 0) minOf(w, h).coerceIn(360, 1080)
+                    else null
+                }
+            }.getOrNull()
+            if (side != null) return side
         }
+        // A leitura do quadro ainda pode funcionar mesmo se a metadata falhar.
+        return 720
+    }
+
+    fun saveRenderedFrame(context: Context, file: File, frameMs: Long, name: String, treatment: FrameTreatment = FrameTreatment()): Uri {
+        val bitmap = decode(fileSource(file), frameMs)
         return saveTreated(context, bitmap, name, treatment)
     }
 
     private fun saveTreated(context: Context, bitmap: Bitmap, name: String, treatment: FrameTreatment): Uri {
         if (treatment.filter == FrameFilter.ORIGINAL || treatment.strength <= 0)
             return saveBitmap(context, bitmap, name)
-        val treated = try { FrameEnhancement.apply(bitmap, treatment) } finally { bitmap.recycle() }
+        val treated = try {
+            stage(FrameFailureKind.FILTER) { FrameEnhancement.apply(bitmap, treatment) }
+        } finally { bitmap.recycle() }
         return saveBitmap(context, treated, name)
     }
 
-    /** Salva um bitmap renderizado. A origem nunca é ampliada a partir da tela. */
+    private fun encode(bitmap: Bitmap, output: java.io.OutputStream) = stage(FrameFailureKind.ENCODE) {
+        check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) { "Codificação PNG falhou." }
+    }
+
+    /** Publica apenas PNG completo e sempre libera o bitmap. */
     fun saveBitmap(context: Context, bitmap: Bitmap, displayName: String): Uri {
-        require(displayName.endsWith(".png", ignoreCase = true)) { "Nome PNG inválido" }
         try {
-            // Android 10+: escrita segura e imediata na galeria; nenhuma permissão adicional.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val resolver = context.contentResolver
-                val values = ContentValues().apply {
-                    put(MediaStore.Images.Media.DISPLAY_NAME, displayName)
-                    put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-                    put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/ALStudio")
-                    put(MediaStore.Images.Media.IS_PENDING, 1)
+            require(displayName.endsWith(".png", ignoreCase = true)) { "Nome PNG inválido" }
+            return stage(FrameFailureKind.STORAGE) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    val resolver = context.contentResolver
+                    val values = ContentValues().apply {
+                        put(MediaStore.Images.Media.DISPLAY_NAME, displayName)
+                        put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                        put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/ALStudio")
+                        put(MediaStore.Images.Media.IS_PENDING, 1)
+                    }
+                    val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                        ?: error("Não foi possível criar a imagem na galeria")
+                    try {
+                        resolver.openOutputStream(uri, "w")?.use { encode(bitmap, it) }
+                            ?: error("Não foi possível gravar a imagem")
+                        check(resolver.update(uri, ContentValues().apply {
+                            put(MediaStore.Images.Media.IS_PENDING, 0)
+                        }, null, null) > 0) { "Falha ao finalizar a imagem na galeria" }
+                        return@stage uri
+                    } catch (e: Throwable) {
+                        runCatching { resolver.delete(uri, null, null) }
+                        throw e
+                    }
                 }
-                val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                    ?: error("Não foi possível criar a imagem na galeria")
+                // Android 8/9: pasta privada, sem permissões perigosas.
+                val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
+                    ?: error("Armazenamento externo indisponível"), "ALStudio")
+                check(dir.exists() || dir.mkdirs()) { "Não foi possível criar a pasta de imagens" }
+                val file = File(dir, displayName)
+                val partial = File.createTempFile("alstudio-frame-", ".tmp", dir)
                 try {
-                    resolver.openOutputStream(uri, "w")?.use { output ->
-                        check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, output)) {
-                            "Falha ao codificar a imagem PNG"
-                        }
-                    } ?: error("Não foi possível gravar a imagem")
-                    check(resolver.update(uri, ContentValues().apply {
-                        put(MediaStore.Images.Media.IS_PENDING, 0)
-                    }, null, null) > 0) { "Falha ao finalizar a imagem na galeria" }
-                    return uri
-                } catch (e: Exception) {
-                    runCatching { resolver.delete(uri, null, null) }
-                    throw e
-                }
+                    partial.outputStream().use { encode(bitmap, it) }
+                    check(!file.exists() && partial.renameTo(file)) { "Não foi possível finalizar o PNG." }
+                } finally { partial.delete() }
+                MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("image/png"), null)
+                Uri.fromFile(file)
             }
-            // Android 8/9: salva em pasta acessível ao aplicativo, sem pedir permissões perigosas.
-            val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
-                ?: error("Armazenamento externo indisponível"), "ALStudio")
-            check(dir.exists() || dir.mkdirs()) { "Não foi possível criar a pasta de imagens" }
-            val file = File(dir, displayName)
-            file.outputStream().use { output ->
-                check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, output)) {
-                    "Falha ao codificar a imagem PNG"
-                }
-            }
-            MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("image/png"), null)
-            return Uri.fromFile(file)
-        } finally {
-            bitmap.recycle()
-        }
+        } finally { bitmap.recycle() }
     }
 }

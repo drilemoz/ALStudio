@@ -6,8 +6,16 @@ import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.delay
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -21,7 +29,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -63,35 +70,49 @@ internal fun TrimVisualTimeline(
     uri: String, clipStartMs: Long, clipEndMs: Long,
     cursorMs: Long, rangeStartMs: Long, rangeEndMs: Long,
     handleStartMs: Long, handleEndMs: Long, removing: Boolean, onSeek: (Long) -> Unit,
+    onDragBegin: () -> Unit,
     onRangeChange: (Long, Long, Long) -> Unit
 ) {
     val context = LocalContext.current
     val durationMs = (clipEndMs - clipStartMs).coerceAtLeast(1L)
-    val frames by produceState<List<ImageBitmap?>>(List(12) { null }, uri, clipStartMs, clipEndMs) {
+    var view by remember(uri, clipStartMs, clipEndMs) { mutableStateOf(TrimWindow(clipStartMs, clipEndMs)) }
+    val full = TrimWindow(clipStartMs, clipEndMs)
+    val wave by produceState<AudioClipWaveform.Inspection?>(null, uri) {
+        value = null
+        try { value = AudioClipWaveform.inspect(context.applicationContext, Uri.parse(uri), 4096) }
+        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { value = null }
+    }
+    val frames by produceState<List<ImageBitmap?>>(emptyList(), uri, view) {
+        value = emptyList()
+        val visible = view
+        delay(110L)
         value = withContext(Dispatchers.IO) {
             val retriever = MediaMetadataRetriever()
             try {
                 retriever.setDataSource(context, Uri.parse(uri))
-                (0 until 12).map { i ->
+                (0 until 8).map { i ->
+                    coroutineContext.ensureActive()
                     runCatching {
-                        val frameUs = (clipStartMs + durationMs * (i * 2L + 1L) / 24L) * 1000L
+                        val frameUs = (visible.startMs + visible.durationMs * (i * 2L + 1L) / 16L) * 1000L
                         val bitmap = if (Build.VERSION.SDK_INT >= 27) {
                             retriever.getScaledFrameAtTime(frameUs,
-                                MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 128, 90)
+                                MediaMetadataRetriever.OPTION_CLOSEST, 224, 224)
                         } else retriever.getFrameAtTime(frameUs,
                             MediaMetadataRetriever.OPTION_CLOSEST_SYNC)?.let { original ->
-                                val scaled = android.graphics.Bitmap.createScaledBitmap(original, 128, 90, true)
+                                val scaled = android.graphics.Bitmap.createScaledBitmap(original, 224, 224, true)
                                 if (scaled !== original) original.recycle()
                                 scaled
                             }
                         bitmap?.asImageBitmap()
                     }.getOrNull()
                 }
-            } catch (_: Exception) { List(12) { null } }
+            } catch (_: Exception) { List(8) { null } }
             finally { runCatching { retriever.release() } }
         }
     }
     val currentSeek by rememberUpdatedState(onSeek)
+    val startDrag by rememberUpdatedState(onDragBegin)
     val currentRange by rememberUpdatedState(onRangeChange)
     val currentBegin by rememberUpdatedState(rangeStartMs)
     val currentEnd by rememberUpdatedState(rangeEndMs)
@@ -101,75 +122,135 @@ internal fun TrimVisualTimeline(
     val currentHandles by rememberUpdatedState(handlesEnabled)
     val density = LocalDensity.current
     val hitPx = with(density) { 28.dp.toPx() }
-    val selectionColor = if (removing) Color(0xFFF59E0B) else Color(0xFFB599FF)
-    var dragTarget by remember(uri) { mutableIntStateOf(0) }
-    BoxWithConstraints(Modifier.fillMaxWidth().height(78.dp)
-        .clip(RoundedCornerShape(14.dp)).background(Color(0xFF141418))) {
+    val selectionColor = if (removing) Color(0xFFFF805C) else Color(0xFFFFD54F)
+    var touching by remember { mutableStateOf(false) }
+    LaunchedEffect(cursorMs) {
+        if (!touching && cursorMs !in view.startMs..view.endMs) {
+            val start = (cursorMs - view.durationMs / 2).coerceIn(clipStartMs, clipEndMs - view.durationMs)
+            view = TrimWindow(start, start + view.durationMs)
+        }
+    }
+    val audio = wave?.takeIf { it.peaks.isNotEmpty() }
+    val waveHeight = if (audio == null) 0.dp else 34.dp
+    BoxWithConstraints(Modifier.fillMaxWidth().height(86.dp + waveHeight)
+        .clip(RoundedCornerShape(10.dp)).background(Color(0xFF171B25))) {
         val widthPx = constraints.maxWidth.toFloat().coerceAtLeast(1f)
-        Row(Modifier.fillMaxSize()) {
-            repeat(12) { index ->
-                Box(Modifier.weight(1f).fillMaxHeight()) {
-                    val frame = frames.getOrNull(index)
-                    if (frame != null) Image(frame, "Quadro ${index + 1}",
-                        Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                    else Box(Modifier.fillMaxSize().background(Color(0xFF252530))) {
-                        Icon(Icons.Default.Movie, null, tint = Color(0xFF777788),
-                            modifier = Modifier.size(14.dp))
-                    }
+        Row(Modifier.fillMaxWidth().height(86.dp)) {
+            repeat(8) { i ->
+                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    val frame = frames.getOrNull(i)
+                    if (frame != null) Image(frame, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    else Icon(Icons.Default.Movie, null, tint = Color.Gray)
                 }
             }
         }
         Canvas(Modifier.fillMaxSize()) {
-            val x0 = TrimVisualMath.fraction(rangeStartMs - clipStartMs, durationMs) * size.width
-            val x1 = TrimVisualMath.fraction(rangeEndMs - clipStartMs, durationMs) * size.width
-            if (removing) drawRect(Color.Black.copy(alpha = .63f), topLeft = Offset(x0, 0f),
-                size = Size((x1 - x0).coerceAtLeast(0f), size.height))
-            else {
-                if (x0 > 0f) drawRect(Color.Black.copy(alpha = .63f), size = Size(x0, size.height))
-                if (x1 < size.width) drawRect(Color.Black.copy(alpha = .63f),
-                    topLeft = Offset(x1, 0f), size = Size(size.width - x1, size.height))
-            }
-            drawRect(selectionColor, topLeft = Offset(x0, 0f),
-                size = Size((x1 - x0).coerceAtLeast(0f), size.height),
-                style = Stroke(width = 3.dp.toPx()))
-            if (handlesEnabled) {
-                listOf(x0, x1).forEach { x ->
-                    drawRoundRect(selectionColor,
-                        topLeft = Offset((x - 7.dp.toPx()).coerceIn(0f, (size.width - 14.dp.toPx()).coerceAtLeast(0f)), 9.dp.toPx()),
-                        size = Size(14.dp.toPx(), size.height - 18.dp.toPx()),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx()))
+            val left = view.startMs
+            val span = view.durationMs.coerceAtLeast(1L)
+            fun px(ms: Long) = ((ms - left).toDouble() / span * size.width).toFloat()
+            if (audio != null) {
+                val count = (size.width / 3.dp.toPx()).toInt().coerceAtLeast(1)
+                val mid = size.height - waveHeight.toPx() / 2
+                val peaks = audio.peaks
+                for (i in 0 until count) {
+                    val first = ((left + span * i / count) * peaks.size / audio.durationMs).toInt()
+                    if (first !in peaks.indices) continue
+                    val last = ((left + span * (i + 1) / count) * peaks.size / audio.durationMs).toInt()
+                    var peak = peaks[first]
+                    for (j in first + 1 until minOf(last, peaks.size)) peak = maxOf(peak, peaks[j])
+                    val h = maxOf(1f, peak * 15.dp.toPx())
+                    val x = (i + .5f) * size.width / count
+                    drawLine(Color(0xFF80DAFF), Offset(x, mid-h), Offset(x, mid+h), 2.dp.toPx())
                 }
             }
-            val cursorX = TrimVisualMath.fraction(cursorMs - clipStartMs, durationMs) * size.width
-            drawLine(Color(0xFF4EE3E2), Offset(cursorX, 0f),
-                Offset(cursorX, size.height), strokeWidth = 3.dp.toPx())
+            val a = px(rangeStartMs)
+            val b = px(rangeEndMs)
+            val x0 = a.coerceIn(0f, size.width)
+            val x1 = b.coerceIn(0f, size.width)
+            val shade = Color.Black.copy(alpha = .68f)
+            if (removing) drawRect(shade, Offset(x0,0f), Size(x1-x0,size.height))
+            else {
+                drawRect(shade, size = Size(x0,size.height))
+                drawRect(shade, Offset(x1,0f), Size(size.width-x1,size.height))
+            }
+            if (x1 > x0) {
+                for (y in listOf(0f, size.height)) drawLine(selectionColor, Offset(x0,y), Offset(x1,y), 5.dp.toPx())
+            }
+            if (handlesEnabled) for (x in listOf(a,b)) {
+                if (x !in 0f..size.width) continue
+                val w = 20.dp.toPx()
+                val edge = (x-w/2).coerceIn(0f, (size.width-w).coerceAtLeast(0f))
+                drawRoundRect(selectionColor, Offset(edge,0f), Size(w,size.height),
+                    androidx.compose.ui.geometry.CornerRadius(5.dp.toPx()))
+                drawLine(Color(0xFF382900),Offset(edge+w/2, size.height*.39f),
+                    Offset(edge+w/2,size.height*.61f), 2.dp.toPx())
+            }
+            val cursorX = px(cursorMs)
+            drawLine(Color.Black.copy(alpha=.65f),Offset(cursorX,0f),Offset(cursorX,size.height),4.dp.toPx())
+            drawLine(Color.White,Offset(cursorX,0f),Offset(cursorX,size.height),2.dp.toPx())
         }
         Box(Modifier.fillMaxSize().semantics {
-            contentDescription = "Linha do tempo. Toque para mover o cursor ou arraste as alças de início e fim."
-        }.pointerInput(uri, durationMs, clipStartMs, clipEndMs) {
-            detectDragGestures(onDragStart = { offset ->
-                val startX = TrimVisualMath.fraction(currentBegin - clipStartMs, durationMs) * widthPx
-                val endX = TrimVisualMath.fraction(currentEnd - clipStartMs, durationMs) * widthPx
-                dragTarget = if (currentHandles) {
-                    when {
-                        abs(offset.x - startX) <= hitPx && abs(offset.x - startX) <= abs(offset.x - endX) -> 1
-                        abs(offset.x - endX) <= hitPx -> 2
+            contentDescription = "Arraste as alças para cortar. Use dois dedos para ampliar ou deslocar a linha do tempo."
+        }.pointerInput(uri, clipStartMs, clipEndMs, removing) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                touching = true
+                try {
+                    val initial = view
+                    val startX = (currentBegin-initial.startMs).toFloat()/initial.durationMs*widthPx
+                    val endX = (currentEnd-initial.startMs).toFloat()/initial.durationMs*widthPx
+                    val x = down.position.x
+                    val target = when {
+                        !currentHandles -> 0
+                        startX in 0f..widthPx && abs(x-startX) <= hitPx && abs(x-startX) <= abs(x-endX) -> 1
+                        endX in 0f..widthPx && abs(x-endX) <= hitPx -> 2
                         else -> 0
                     }
-                } else 0
-                if (dragTarget == 0) currentSeek(TrimVisualMath.timeInClip(offset.x, widthPx, clipStartMs, clipEndMs))
-            }, onDrag = { change, _ ->
-                change.consume()
-                val touched = TrimVisualMath.timeInClip(change.position.x, widthPx, clipStartMs, clipEndMs)
-                if (dragTarget == 0) currentSeek(touched)
-                else {
-                    val (begin, end) = TrimVisualMath.selection(currentBegin, currentEnd,
-                        touched, dragTarget, minStart, maxEnd)
-                    currentRange(begin, end, if (dragTarget == 1) begin else end)
-                }
-            }, onDragEnd = { dragTarget = 0 }, onDragCancel = { dragTarget = 0 })
-        }.pointerInput(uri, clipStartMs, clipEndMs) {
-            detectTapGestures { offset -> currentSeek(TrimVisualMath.timeInClip(offset.x, widthPx, clipStartMs, clipEndMs)) }
+                    var multi = false
+                    var drag = false
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val fingers = event.changes.filter { it.pressed }
+                        if (fingers.size >= 2) {
+                            multi = true
+                            val center = event.calculateCentroid(false)
+                            if (center != Offset.Unspecified) {
+                                val scale = event.calculateZoom().takeIf { it.isFinite() && it > 0f } ?: 1f
+                                val span = (view.durationMs / scale).toLong().coerceIn(
+                                    minOf(durationMs, maxOf(durationMs/16, 500L)), durationMs)
+                                val anchor = view.startMs + (center.x/widthPx * view.durationMs).toLong()
+                                val left = (anchor - ((center.x + event.calculatePan().x)/widthPx * span).toLong())
+                                    .coerceIn(clipStartMs, clipEndMs-span)
+                                view = TrimWindow(left, left+span)
+                            }
+                            event.changes.forEach { it.consume() }
+                            continue
+                        }
+                        if (multi) { if (fingers.isEmpty()) break else continue }
+                        val change = event.changes.first()
+                        if (change.isConsumed) break
+                        val delta = change.position - down.position
+                        if (!drag && abs(delta.y) > viewConfiguration.touchSlop && abs(delta.y) > abs(delta.x)) break
+                        if (!drag && abs(delta.x) > viewConfiguration.touchSlop) {
+                            drag = true
+                            if (target != 0) startDrag()
+                        }
+                        if (drag || !change.pressed) {
+                            change.consume()
+                            val touched = TrimVisualMath.timeInClip(change.position.x, widthPx, initial.startMs, initial.endMs)
+                            if (!drag || target == 0) currentSeek(touched)
+                            else {
+                                val (begin,end) = TrimVisualMath.selection(currentBegin,currentEnd,touched,target,minStart,maxEnd)
+                                currentRange(begin,end,if (target == 1) begin else end)
+                            }
+                        }
+                        if (!change.pressed) break
+                    }
+                } finally { touching = false }
+            }
         })
+    }
+    if (view != full) TextButton(onClick = { view = full }, modifier = Modifier.fillMaxWidth()) {
+        Text("Ver tudo · ${trimClock(view.startMs-clipStartMs)} – ${trimClock(view.endMs-clipStartMs)}")
     }
 }

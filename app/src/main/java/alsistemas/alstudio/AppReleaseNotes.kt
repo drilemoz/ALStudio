@@ -16,11 +16,13 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.492"
-    const val VERSION_CODE = 493
+    const val VERSION_NAME = "0.1.494"
+    const val VERSION_CODE = 495
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.494", listOf(ReleaseFeature("frame-retry-494", "Captura de quadros mais compatível", "Repete a leitura no mesmo instante por APIs alternativas e oferece renderização compatível ou quadro-chave aproximado mediante confirmação. Erros de PNG e filtros têm diagnóstico separado.", "film"))),
+        ReleaseSummary("0.1.493", listOf(ReleaseFeature("trim-493", "Corte de vídeo", "Ajuste as alças com zoom e onda sonora, digite tempos em milissegundos e repita a seleção antes de concluir.", "film"))),
         ReleaseSummary("0.1.492", listOf(ReleaseFeature("audio-player-492", "Ouvir no ALStudio", "Abra áudios pelo Android ou ouça o M4A extraído direto no player. A extração rápida mostra o progresso de cada etapa quando disponível.", "music"))),
         ReleaseSummary("0.1.491", listOf(ReleaseFeature("music-cards-491", "Cards de Músicas", "Mais espaço entre os ícones e textos na tela inicial de Músicas. Os cards crescem com o conteúdo.", "music"))),
         ReleaseSummary("0.1.490", listOf(ReleaseFeature("ending-laugh-490", "Risadas no final do vídeo", "Importe e ouça risadas de uma biblioteca local reutilizável; ajuste duração e volume e salve no final do vídeo, sem alongá-lo.", "music"))),
