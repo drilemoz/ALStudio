@@ -316,6 +316,7 @@ internal fun AudioScreen(p:VideoProject,back:()->Unit,update:(VideoProject)->Uni
     var outputExtension by remember { mutableStateOf("m4a") }
     var addAfterExtract by remember { mutableStateOf(false) }
     var exporting by remember { mutableStateOf(false) }
+    var savedExtraction by remember(p.id) { mutableStateOf<Uri?>(null) }
     val saveAudio = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("audio/mp4")) { destination ->
         if (destination != null) {
             val chosen = if (externalClip != null) listOf(externalClip!!.copy(
@@ -323,9 +324,11 @@ internal fun AudioScreen(p:VideoProject,back:()->Unit,update:(VideoProject)->Uni
                 endMs=(externalClip!!.sourceDurationMs*trimEnd).toLong()))
                 else if (sourceIndex == -1) p.clips else listOfNotNull(p.clips.getOrNull(sourceIndex))
             exporting = true
+            savedExtraction = null
             runCatching {
                 engine.start(chosen, destination, onSuccess = {
                     exporting = false
+                    savedExtraction = destination
                     message = "Áudio extraído e salvo no local escolhido."
                     if (addAfterExtract) {
                         runCatching { context.contentResolver.takePersistableUriPermission(destination,
@@ -767,6 +770,17 @@ internal fun AudioScreen(p:VideoProject,back:()->Unit,update:(VideoProject)->Uni
                 if(exporting) {
                     LinearProgressIndicator(modifier=Modifier.fillMaxWidth())
                     Text("Extraindo áudio... mantenha esta tela aberta.",fontSize=12.sp)
+                }
+                savedExtraction?.let { saved ->
+                    OutlinedButton(onClick = {
+                        mixPlayer.pause(); mixPlaying = false
+                        previewPlayer.pause(); previewPlaying = false
+                        trackPlayer.pause(); trackPlaying = false
+                        isolatedPlayer.pause(); isolatedPlaying = false
+                        voicePreviewPlayer?.release(); voicePreviewPlayer = null; voicePreviewKey = ""
+                        runCatching { openMusicPlayer(context, saved, "Áudio extraído") }
+                            .onFailure { message = "Não foi possível iniciar o player." }
+                    }, modifier = Modifier.fillMaxWidth()) { Text("Ouvir no ALStudio") }
                 }
                 } // As opções são exibidas somente após a expansão manual.
         }

@@ -242,7 +242,15 @@ internal fun QuickVideoToolsScreen(mode: QuickToolMode, onBack: () -> Unit, init
             allowMultiple = false
         )
     } else if (mode == QuickToolMode.EXTRACT_AUDIO && splitView == SplitView.RUNNING) {
+        var percent by remember(phase) { mutableStateOf<Int?>(null) }
+        LaunchedEffect(audioEngine, phase) {
+            while (processing && splitView == SplitView.RUNNING) {
+                percent = audioEngine.progressOrNull()
+                kotlinx.coroutines.delay(180L)
+            }
+        }
         QuickAudioProgressScreen(
+            percent = percent,
             sourceName = sourceName,
             durationMs = sourceDurationMs,
             phase = phase,
@@ -258,12 +266,21 @@ internal fun QuickVideoToolsScreen(mode: QuickToolMode, onBack: () -> Unit, init
             incompleteUri = incompleteAudioUri,
             deletingIncomplete = deletingIncomplete,
             onRemoveIncomplete = { deleteIncompleteConfirm = true },
+            onPlay = { uri ->
+                openFileError = ""
+                runCatching { openMusicPlayer(context, uri, extractedAudioName) }
+                    .onFailure { openFileError = "Não foi possível iniciar o player do ALStudio." }
+            },
             onOpen = { uri ->
                 openFileError = ""
                 runCatching {
-                    context.startActivity(Intent(Intent.ACTION_VIEW).apply {
+                    val view = Intent(Intent.ACTION_VIEW).apply {
                         setDataAndType(uri, "audio/mp4")
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    context.startActivity(Intent.createChooser(view, "Abrir áudio com").apply {
+                        putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(
+                            android.content.ComponentName(context, SharedMediaActivity::class.java)))
                     })
                 }.onFailure { openFileError = "Não foi possível abrir o M4A com os aplicativos instalados." }
             },

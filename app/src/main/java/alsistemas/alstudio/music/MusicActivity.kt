@@ -61,6 +61,19 @@ class MusicActivity: ComponentActivity() {
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var playerNavigation by mutableIntStateOf(0)
     private var operationNavigation by mutableIntStateOf(0)
+    private var pendingAudio by mutableStateOf<SavedTrack?>(null)
+
+    private fun receiveAudio(request: Intent) {
+        val uri = request.data ?: return
+        if (!request.getBooleanExtra("player", false) || !PlaybackRules.isLocalId(uri.toString())) return
+        pendingAudio = SavedTrack(uri.toString(), request.getStringExtra("audioTitle").orEmpty().ifBlank { "Áudio" })
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("audioHandled", pendingAudio == null)
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onStart() {
         super.onStart()
         val future = MediaController.Builder(this, SessionToken(this, ComponentName(this, PlaybackService::class.java))).buildAsync()
@@ -75,11 +88,13 @@ class MusicActivity: ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        receiveAudio(intent)
         if (intent.getBooleanExtra("player", false)) playerNavigation++
         if (intent.getBooleanExtra("operations", false)) operationNavigation++
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState?.getBoolean("audioHandled") != true) receiveAudio(intent)
         setContent {
             val theme = remember { alsistemas.alstudio.ProjectStore(this).theme() }
             val darkMode = when (theme) {
@@ -196,6 +211,25 @@ class MusicActivity: ComponentActivity() {
         val focusManager=LocalFocusManager.current
         fun browse(mode: String) { group=mode; albumFilter=null; artistFilter=null; dupFilter=false; selected=emptySet(); selectionMode=false }
         val coverCache = remember(songs) { CoverCache(applicationContext) }
+        LaunchedEffect(playbackController, pendingAudio) {
+            val track = pendingAudio ?: return@LaunchedEffect
+            val controller = playbackController ?: return@LaunchedEffect
+            pendingAudio = null
+            if (OperationStore.get(applicationContext).state.value.active) {
+                Toast.makeText(this@MusicActivity, "Aguarde o fim da operação de arquivos.", Toast.LENGTH_LONG).show()
+                return@LaunchedEffect
+            }
+            runCatching {
+                val index = (0 until controller.mediaItemCount).firstOrNull {
+                    controller.getMediaItemAt(it).mediaId == track.id
+                } ?: controller.mediaItemCount.also { controller.addMediaItem(track.mediaItem()) }
+                controller.seekTo(index, 0L)
+                controller.prepare()
+                controller.play()
+            }.onFailure {
+                Toast.makeText(this@MusicActivity, "Não foi possível tocar o áudio.", Toast.LENGTH_LONG).show()
+            }
+        }
         val playerView by rememberPlayback(playbackController)
         val playerSong = remember(songs,playerView.id) { songs.firstOrNull { it.uri.toString()==playerView.id } }
         LaunchedEffect(playerNavigation) { if(playerNavigation>0 || intent.getBooleanExtra("player",false)) screen="Player" }
@@ -535,7 +569,7 @@ class MusicActivity: ComponentActivity() {
             }
         }) { insets ->
             Box(Modifier.fillMaxSize().padding(insets).pullToRefresh(isRefreshing=screen=="Biblioteca" && localBusy,state=refreshGesture,enabled=screen=="Biblioteca" && source!=null && !libraryBusy,onRefresh={source?.let { scan(it) }})) {
-            LazyColumn(state=listState,modifier=Modifier.fillMaxSize().padding(horizontal=if(screen=="Biblioteca") 12.dp else 16.dp),verticalArrangement=Arrangement.spacedBy(when(screen){"Biblioteca"->2.dp;"Início"->6.dp;else->8.dp}),contentPadding=PaddingValues(top=if(screen=="Início") 6.dp else 10.dp,bottom=if(screen=="Início") 12.dp else 20.dp)) {
+            LazyColumn(state=listState,modifier=Modifier.fillMaxSize().padding(horizontal=if(screen=="Biblioteca") 12.dp else 16.dp),verticalArrangement=Arrangement.spacedBy(when(screen){"Biblioteca"->2.dp;"Início"->8.dp;else->8.dp}),contentPadding=PaddingValues(top=if(screen=="Início") 6.dp else 10.dp,bottom=if(screen=="Início") 12.dp else 20.dp)) {
                 stickyHeader {
                     Row(Modifier.fillMaxWidth().background(scheme.background).padding(vertical=4.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                         IconButton(onClick={finish()}) { Icon(Icons.Default.ArrowBack,contentDescription="Voltar ao ALStudio") }
@@ -661,18 +695,18 @@ class MusicActivity: ComponentActivity() {
                         if (operation.active) item { Text("Pause ou finalize a operação para trocar ou atualizar a biblioteca.",style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant) }
                         item { Text("Ouvir",style=MaterialTheme.typography.titleMedium,modifier=Modifier.padding(top=4.dp)) }
                         item {
-                            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                HomeShortcut("Player","Fila de reprodução",R.drawable.ic_play,Modifier.weight(1f)) { screen="Player" }
-                                HomeShortcut("Playlists","${favoriteIds.size} favoritas · ${playlists.count { it.id!=PlaylistRules.FAVORITES }} listas",R.drawable.ic_favorite,Modifier.weight(1f)) { openedPlaylist=null;screen="Playlists" }
+                            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                HomeShortcut("Player","Fila de reprodução",R.drawable.ic_play,Modifier.weight(1f).fillMaxHeight()) { screen="Player" }
+                                HomeShortcut("Playlists","${favoriteIds.size} favoritas · ${playlists.count { it.id!=PlaylistRules.FAVORITES }} listas",R.drawable.ic_favorite,Modifier.weight(1f).fillMaxHeight()) { openedPlaylist=null;screen="Playlists" }
                             }
                         }
-                        if (!picking) item { Action("Controle remoto","Conectar dois celulares pelo Wi-Fi",R.drawable.ic_music_note) { screen="Controle remoto" } }
-                        item { Action("Playlists inteligentes","Regras dinâmicas para ouvir sua coleção",R.drawable.ic_playlist) { openedSmart=null;screen="Listas inteligentes" } }
+                        if (!picking) item { HomeAction("Controle remoto","Conectar dois celulares pelo Wi-Fi",R.drawable.ic_music_note) { screen="Controle remoto" } }
+                        item { HomeAction("Playlists inteligentes","Regras dinâmicas para ouvir sua coleção",R.drawable.ic_playlist) { openedSmart=null;screen="Listas inteligentes" } }
                         item { Text("Organize sua coleção",style=MaterialTheme.typography.titleMedium,modifier=Modifier.padding(top=4.dp)) }
-                        item { Action("Organização inteligente","Pastas por artista e álbum",R.drawable.ic_folder) { screen="Organizar" } }
-                        item { Action("Qualidade da biblioteca",if(quality.total==0) "Consulte as informações da coleção" else "${quality.percent}% de completude · ${quality.priorityCount} prioritárias",R.drawable.ic_info) { screen="Qualidade" } }
-                        item { Action("Central de duplicatas","Comparação de arquivos e qualidade técnica",R.drawable.ic_copies) { screen="Duplicatas" } }
-                        item { Action("Estatísticas da biblioteca","Formatos, artistas, décadas e armazenamento",R.drawable.ic_info) { screen="Estatísticas" } }
+                        item { HomeAction("Organização inteligente","Pastas por artista e álbum",R.drawable.ic_folder) { screen="Organizar" } }
+                        item { HomeAction("Qualidade da biblioteca",if(quality.total==0) "Consulte as informações da coleção" else "${quality.percent}% de completude · ${quality.priorityCount} prioritárias",R.drawable.ic_info) { screen="Qualidade" } }
+                        item { HomeAction("Central de duplicatas","Comparação de arquivos e qualidade técnica",R.drawable.ic_copies) { screen="Duplicatas" } }
+                        item { HomeAction("Estatísticas da biblioteca","Formatos, artistas, décadas e armazenamento",R.drawable.ic_info) { screen="Estatísticas" } }
                     }
                     "Estatísticas" -> {
                         libraryStatistics?.let { stats -> statisticsContent(stats,technicalStatistics,indexDirty||operation.active,statisticsJob!=null,!libraryBusy&&!indexDirty&&source!=null,statisticsProgress,onScan={scanStatistics()},onCancel={statisticsJob?.cancel()},onBack={screen="Início"}) }
@@ -1131,7 +1165,7 @@ class MusicActivity: ComponentActivity() {
         val heroStart=Color(0xFF6818B5)
         val heroEnd=Color(0xFF461086)
         Surface(shape=MaterialTheme.shapes.large,contentColor=Color.White,modifier=Modifier.fillMaxWidth()) {
-            Column(Modifier.background(Brush.linearGradient(listOf(heroStart,heroEnd))).padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.background(Brush.linearGradient(listOf(heroStart,heroEnd))).padding(14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) {
                         Text("Minha biblioteca",style=MaterialTheme.typography.titleLarge)
@@ -1139,40 +1173,50 @@ class MusicActivity: ComponentActivity() {
                     }
                     Icon(painterResource(R.drawable.ic_album),contentDescription=null,modifier=Modifier.size(30.dp),tint=Color(0xFFF2E7FF))
                 }
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                    HomeMetric("Músicas",count,R.drawable.ic_music_note,Modifier.weight(1f)) { onBrowse("Todas") }
-                    HomeMetric("Artistas",artists,R.drawable.ic_artist,Modifier.weight(1f)) { onBrowse("Artistas") }
-                    HomeMetric("Álbuns",albums,R.drawable.ic_album,Modifier.weight(1f)) { onBrowse("Álbuns") }
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    HomeMetric("Músicas",count,R.drawable.ic_music_note,Modifier.weight(1f).fillMaxHeight()) { onBrowse("Todas") }
+                    HomeMetric("Artistas",artists,R.drawable.ic_artist,Modifier.weight(1f).fillMaxHeight()) { onBrowse("Artistas") }
+                    HomeMetric("Álbuns",albums,R.drawable.ic_album,Modifier.weight(1f).fillMaxHeight()) { onBrowse("Álbuns") }
                 }
             }
         }
     }
     @Composable private fun HomeMetric(label:String,value:Int,icon:Int,modifier:Modifier,onClick:()->Unit) {
         Surface(onClick=onClick,modifier=modifier,shape=MaterialTheme.shapes.small,color=Color.White.copy(alpha=.13f),contentColor=Color.White) {
-            Column(Modifier.fillMaxWidth().heightIn(min=76.dp).padding(horizontal=8.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.fillMaxWidth().heightIn(min=88.dp).padding(horizontal=8.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
                 Icon(painterResource(icon),contentDescription=null,modifier=Modifier.size(19.dp))
                 Text(value.toString(),style=MaterialTheme.typography.titleLarge)
-                Text(label,style=MaterialTheme.typography.labelMedium,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Text(label,style=MaterialTheme.typography.labelMedium)
             }
         }
     }
     @Composable private fun HomeShortcut(title:String,subtitle:String,icon:Int,modifier:Modifier,onClick:()->Unit) {
         val scheme=MaterialTheme.colorScheme
         OutlinedCard(onClick=onClick,modifier=modifier,colors=CardDefaults.outlinedCardColors(containerColor=scheme.surface),border=BorderStroke(1.dp,scheme.outlineVariant)) {
-            Column(Modifier.fillMaxWidth().heightIn(min=92.dp).padding(10.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.fillMaxWidth().heightIn(min=108.dp).padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {
                 Icon(painterResource(icon),contentDescription=null,modifier=Modifier.size(22.dp),tint=scheme.primary)
-                Text(title,style=MaterialTheme.typography.titleMedium,maxLines=1,overflow=TextOverflow.Ellipsis)
-                Text(subtitle,style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant,maxLines=2,overflow=TextOverflow.Ellipsis)
+                Text(title,style=MaterialTheme.typography.titleMedium)
+                Text(subtitle,style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
             }
         }
     }
-    @Composable private fun Action(title:String,subtitle:String,icon:Int=R.drawable.ic_folder,onClick:()->Unit) {
+
+    @Composable private fun HomeAction(title:String,subtitle:String,icon:Int,onClick:()->Unit) {
+        Action(title, subtitle, icon, home = true, onClick = onClick)
+    }
+    @Composable private fun Action(title:String,subtitle:String,icon:Int=R.drawable.ic_folder,home:Boolean=false,onClick:()->Unit) {
         val scheme=MaterialTheme.colorScheme
         val (bg,fg)=when(icon){R.drawable.ic_info->scheme.tertiaryContainer to scheme.onTertiaryContainer;R.drawable.ic_copies->scheme.secondaryContainer to scheme.onSecondaryContainer;else->scheme.primaryContainer to scheme.onPrimaryContainer}
         OutlinedCard(onClick=onClick,modifier=Modifier.fillMaxWidth(),colors=CardDefaults.outlinedCardColors(containerColor=scheme.surface),border=BorderStroke(1.dp,scheme.outlineVariant)) {
-            Row(Modifier.padding(9.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                Surface(color=bg,contentColor=fg,shape=RoundedCornerShape(13.dp),modifier=Modifier.size(36.dp)) { Box(contentAlignment=Alignment.Center){Icon(painterResource(icon),contentDescription=null,modifier=Modifier.size(23.dp))} }
-                Column(Modifier.weight(1f)){Text(title,style=MaterialTheme.typography.titleMedium);Text(subtitle,style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant,maxLines=2,overflow=TextOverflow.Ellipsis)}
+            val rowModifier = if (home) Modifier.fillMaxWidth().heightIn(min=72.dp)
+                .padding(horizontal=12.dp, vertical=14.dp) else Modifier.padding(9.dp)
+            Row(rowModifier,verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                Surface(color=bg,contentColor=fg,shape=RoundedCornerShape(13.dp),modifier=Modifier.size(if (home) 40.dp else 36.dp)) { Box(contentAlignment=Alignment.Center){Icon(painterResource(icon),contentDescription=null,modifier=Modifier.size(23.dp))} }
+                Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(if (home) 4.dp else 0.dp)) {
+                    Text(title,style=MaterialTheme.typography.titleMedium)
+                    Text(subtitle,style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant,
+                        maxLines=if (home) Int.MAX_VALUE else 2,overflow=TextOverflow.Ellipsis)
+                }
                 Icon(painterResource(R.drawable.ic_chevron),contentDescription=null,tint=scheme.onSurfaceVariant,modifier=Modifier.size(20.dp))
             }
         }

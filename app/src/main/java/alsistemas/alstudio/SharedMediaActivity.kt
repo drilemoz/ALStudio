@@ -30,6 +30,14 @@ class SharedMediaActivity : ComponentActivity() {
     @Suppress("DEPRECATION")
     private fun incomingUris(): List<Uri> {
         val request = intent
+        if (request.action == Intent.ACTION_VIEW) {
+            val uri = request.data ?: return emptyList()
+            val type = request.resolveType(contentResolver).orEmpty()
+            if (!type.startsWith("audio/") || uri.scheme != "content" || uri.authority.isNullOrBlank()) return emptyList()
+            if (checkUriPermission(uri, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                != PackageManager.PERMISSION_GRANTED) return emptyList()
+            return listOf(uri)
+        }
         if (request.action != Intent.ACTION_SEND && request.action != Intent.ACTION_SEND_MULTIPLE) return emptyList()
         val mime = request.type.orEmpty()
         if (!mime.startsWith("audio/") && !mime.startsWith("video/")) return emptyList()
@@ -88,7 +96,14 @@ class SharedMediaActivity : ComponentActivity() {
             media = null; error = ""
             val uri = selected ?: return@LaunchedEffect
             checking = true
-            try { media = withContext(Dispatchers.IO) { inspect(uri) } }
+            try {
+                val info = withContext(Dispatchers.IO) { inspect(uri) }
+                if (intent.action == Intent.ACTION_VIEW) {
+                    require(info.audio && !info.video)
+                    openMusicPlayer(this@SharedMediaActivity, info.uri, info.name)
+                    finish()
+                } else media = info
+            }
             catch (e: CancellationException) { throw e }
             catch (e: Exception) { error = "Não foi possível abrir este áudio ou vídeo. Confira o formato e a permissão de acesso." }
             finally { checking = false }
@@ -133,6 +148,10 @@ class SharedMediaActivity : ComponentActivity() {
                     Text("Escolha o que deseja fazer. O arquivo original não será alterado.")
                     if (item.video) Button(onClick = { tool = Tool.SPLIT_VIDEO }, modifier = Modifier.fillMaxWidth()) { Text("Dividir vídeo") }
                     if (item.video && item.audio) Button(onClick = { tool = Tool.EXTRACT_AUDIO }, modifier = Modifier.fillMaxWidth()) { Text("Extrair áudio (M4A)") }
+                    if (item.audio && !item.video) Button(onClick = {
+                        runCatching { openMusicPlayer(this@SharedMediaActivity, item.uri, item.name) }
+                            .onFailure { error = "Não foi possível iniciar o player." }
+                    }, modifier = Modifier.fillMaxWidth()) { Text("Ouvir no ALStudio") }
                     if (item.audio) OutlinedButton(onClick = { tool = Tool.EDIT_AUDIO }, modifier = Modifier.fillMaxWidth()) { Text("Ouvir e recortar áudio") }
                 }
             }

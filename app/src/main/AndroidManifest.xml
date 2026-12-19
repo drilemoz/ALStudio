@@ -36,6 +36,11 @@
                 <data android:mimeType="audio/*"/>
                 <data android:mimeType="video/*"/>
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="audio/*"/>
+            </intent-filter>
         </activity>
         <activity android:name=".LocalFileShareActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden"/>
         <activity android:name=".music.MusicActivity" android:exported="false"/>

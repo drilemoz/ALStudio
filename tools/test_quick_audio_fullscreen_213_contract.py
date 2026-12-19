@@ -24,13 +24,15 @@ assert 'if (processing && splitView == SplitView.RUNNING)' in ui
 assert ui.index('extractedAudioUri = uri') > ui.index('onSuccess = {')
 for token in (
     'fun QuickAudioProgressScreen(', 'fun QuickAudioResultScreen(',
-    'CircularProgressIndicator(', 'LinearProgressIndicator(modifier = Modifier.fillMaxWidth())',
+    'if (percent == null)', 'LinearProgressIndicator(modifier = Modifier.fillMaxWidth())',
     '"Cancelar extração"', '"Áudio extraído com sucesso"',
-    '"Nova extração"', '"Ouvir áudio"', '"Nenhum M4A concluído foi confirmado',
+    '"Nova extração"', '"Ouvir no ALStudio"', '"Nenhum M4A concluído foi confirmado',
     'onOpen(savedUri!!)',
 ): assert token in flow, token
 assert 'savedUri != null && issue.isBlank()' in flow
-assert 'progress = {' not in flow # indeterminate, no internal percentages
+assert 'progress = { percent / 100f }' in flow
+assert 'Transformer.PROGRESS_STATE_AVAILABLE' in engine and 'written * 100L / size' in engine
+assert 'audioEngine.progressOrNull()' in ui
 for token in (
     'onPhase: (String) -> Unit = {}',
     'onPhase("Extraindo faixa de áudio")',

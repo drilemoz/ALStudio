@@ -1,3 +1,11 @@
+# ALStudio · versão 0.1.492 — Extração e player de áudio
+
+Base 0.1.491. A extração rápida mostra as etapas de processamento e gravação do M4A, com percentual do Media3 quando disponível e avanço por bytes na gravação. O resultado permite ouvir no player de Músicas ou abrir em outro aplicativo. O editor de áudio também oferece ouvir após salvar. O Android pode oferecer o ALStudio em Abrir com para content:// com MIME audio/* e leitura concedida. Compartilhar continua aceitando áudio e vídeo, com opção de ouvir arquivos de áudio. A reprodução usa a fila do serviço existente e reaproveita a faixa por URI. Abertura externa não importa o arquivo para a biblioteca. Acesso temporário sujeito ao provedor de origem. SDK 36, versionCode 493. Compilação e validação em aparelho pendentes.
+
+# ALStudio · versão 0.1.491 — Altura dos cards de Músicas
+
+Base 0.1.490. Na tela inicial de Músicas, os cards de ação têm altura mínima de 72 dp, os atalhos de Player e Playlists de 108 dp e os indicadores da biblioteca de 88 dp. Os itens de uma mesma linha acompanham o mais alto. Espaçamento ampliado e textos com quebra de linha. Mantida a rolagem. SDK 36, versionCode 492. Compilação e validação visual em aparelho pendentes.
+
 # ALStudio · versão 0.1.490 — Risadas no final do vídeo
 
 Base exclusiva 0.1.489. Editor → Áudio → Risadas no final → Adicionar risada. Importe um arquivo de áudio local pelo seletor Android para a biblioteca privada reutilizável, selecione, ouça e ajuste duração e volume. Padrões: até 3 segundos e 55% de volume, ajustáveis. O trecho começa no zero do áudio e é alinhado automaticamente ao fim da timeline no momento de salvar, sem estender o vídeo. Salvar no vídeo registra uma faixa de áudio adicional e retorna ao editor; exporte normalmente em MP4. A mixagem original, clipes e mídia de origem são preservados. Não inclui risadas de fábrica, não requer internet nem dependências novas. Edição posterior da duração da timeline usa as regras existentes de faixas de áudio. SDK 36, versionCode 491, assinatura e etapas do workflow preservadas. Compilação Android, testes unitários Kotlin e teste físico pendentes.

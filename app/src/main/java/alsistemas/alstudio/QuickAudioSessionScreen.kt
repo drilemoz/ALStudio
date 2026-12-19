@@ -18,12 +18,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-/** A extração não expõe avanço por bytes/quadros. Indicador é indeterminado. */
+/** Percentual da etapa atual, quando fornecido pelo motor. */
 @Composable
 internal fun QuickAudioProgressScreen(
     sourceName: String,
     durationMs: Long,
     phase: String,
+    percent: Int?,
     onCancel: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
@@ -34,20 +35,26 @@ internal fun QuickAudioProgressScreen(
                 .padding(horizontal = 22.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            Spacer(Modifier.height(12.dp))
+            val saving = phase == "Salvando arquivo M4A"
             Surface(shape = ALStudioShapes.card, color = colors.primaryContainer) {
-                Icon(Icons.Default.GraphicEq, contentDescription = null,
-                    modifier = Modifier.padding(24.dp).size(42.dp), tint = colors.onPrimaryContainer)
+                Column(Modifier.fillMaxWidth().padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Icon(Icons.Default.GraphicEq, null, Modifier.size(30.dp))
+                        Text(if (saving) "Etapa 2 de 2" else "Etapa 1 de 2",
+                            modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                        if (percent != null) Text("$percent%", fontWeight = FontWeight.Bold)
+                    }
+                    Text(phase.ifBlank { "Preparando extração" },
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    if (percent == null) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    else LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
+                    Text(if (saving) "Gravando no local escolhido…" else "Em seguida, o ALStudio salvará o M4A.",
+                        style = MaterialTheme.typography.bodyMedium)
+                }
             }
-            Row(verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-                CircularProgressIndicator(modifier = Modifier.size(25.dp), strokeWidth = 3.dp)
-                Text(phase.ifBlank { "Preparando extração" },
-                    style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            }
-            Text("Transformando a faixa sonora em M4A", style = MaterialTheme.typography.titleMedium,
-                color = colors.primary)
             Surface(shape = ALStudioShapes.card, color = colors.surfaceVariant.copy(alpha = 0.55f)) {
                 Column(Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -59,11 +66,6 @@ internal fun QuickAudioProgressScreen(
                         color = colors.onSurfaceVariant)
                 }
             }
-            Text("Etapas: extrair áudio → salvar M4A no local escolhido.",
-                style = MaterialTheme.typography.bodyMedium)
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            Text("A duração do processamento depende do vídeo. O progresso interno não é estimado.",
-                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             Text("O vídeo original não será alterado.",
                 style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
@@ -91,6 +93,7 @@ internal fun QuickAudioResultScreen(
     incompleteUri: Uri?,
     deletingIncomplete: Boolean,
     onRemoveIncomplete: () -> Unit,
+    onPlay: (Uri) -> Unit,
     onOpen: (Uri) -> Unit,
     onNew: () -> Unit,
     onFinish: () -> Unit
@@ -129,16 +132,20 @@ internal fun QuickAudioResultScreen(
                                 color = colors.onSurfaceVariant, maxLines = 3,
                                 overflow = TextOverflow.Ellipsis)
                         }
-                        IconButton(onClick = { onOpen(savedUri!!) }) {
-                            Icon(Icons.Default.OpenInNew, contentDescription = "Abrir arquivo M4A")
-                        }
+
                     }
                 }
-                OutlinedButton(onClick = { onOpen(savedUri!!) },
+                Button(onClick = { onPlay(savedUri!!) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = ALStudioShapes.button) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Ouvir áudio")
+                    Text("Ouvir no ALStudio")
+                }
+                OutlinedButton(onClick = { onOpen(savedUri!!) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = ALStudioShapes.button) {
+                    Icon(Icons.Default.OpenInNew, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Abrir com outro aplicativo")
                 }
                 Text("Salvo no destino escolhido no Android. O arquivo original foi preservado.",
                     style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)

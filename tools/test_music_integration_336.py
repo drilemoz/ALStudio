@@ -20,7 +20,14 @@ def validate_activity_filters(application):
     for a in filtered:
         assert a.get(ns+'exported') == 'true'
         filters = a.findall('intent-filter')
-        assert len(filters) == 1
+        if a.get(ns+'name') == '.SharedMediaActivity':
+            assert len(filters) == 2
+            view = filters[1]
+            assert [x.get(ns+'name') for x in view.findall('action')] == ['android.intent.action.VIEW']
+            assert [x.get(ns+'name') for x in view.findall('category')] == ['android.intent.category.DEFAULT']
+            assert [x.attrib for x in view.findall('data')] == [{ns+'scheme':'content',ns+'mimeType':'audio/*'}]
+        else:
+            assert len(filters) == 1
         f = filters[0]
         actions, categories, mimes = expected[a.get(ns+'name')]
         assert {x.get(ns+'name') for x in f.findall('action')} == actions
@@ -31,7 +38,7 @@ def validate_activity_filters(application):
 
 validate_activity_filters(app)
 from copy import deepcopy
-for case in ('extra_launcher', 'wildcard', 'extra_filter', 'missing_share', 'exported_music'):
+for case in ('extra_launcher', 'wildcard', 'extra_filter', 'missing_share', 'view_video', 'view_web', 'exported_music'):
     altered = deepcopy(app)
     share = next(a for a in altered.findall('activity') if a.get(ns+'name') == '.SharedMediaActivity')
     if case == 'extra_launcher':
@@ -43,6 +50,10 @@ for case in ('extra_launcher', 'wildcard', 'extra_filter', 'missing_share', 'exp
         share.find('intent-filter/data').set(ns+'mimeType', '*/*')
     elif case == 'extra_filter':
         share.append(deepcopy(share.find('intent-filter')))
+    elif case == 'view_video':
+        share.findall('intent-filter')[1].find('data').set(ns+'mimeType', 'video/*')
+    elif case == 'view_web':
+        share.findall('intent-filter')[1].find('data').set(ns+'scheme', 'https')
     elif case == 'missing_share':
         altered.remove(share)
     else:

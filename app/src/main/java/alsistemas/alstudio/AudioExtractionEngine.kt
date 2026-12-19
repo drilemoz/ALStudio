@@ -28,9 +28,20 @@ class AudioExtractionEngine(private val context: Context) {
     private var stoppedCopyWorker: Thread? = null
     private val generation = AtomicInteger(0)
 
+    private val progressHolder = androidx.media3.transformer.ProgressHolder()
+    @Volatile private var copyPercent: Int? = null
+
+    fun progressOrNull(): Int? {
+        copyPercent?.let { return it }
+        val active = transformer ?: return null
+        return if (active.getProgress(progressHolder) == Transformer.PROGRESS_STATE_AVAILABLE)
+            progressHolder.progress.coerceIn(0, 100) else null
+    }
+
     fun cancel() {
         // Descarta callbacks atrasados do Transformer e de salvamentos anteriores.
         generation.incrementAndGet()
+        copyPercent = null
         transformer?.cancel(); transformer = null
         stoppedCopyWorker = copyWorker?.also { it.interrupt() }
         copyWorker = null
@@ -89,6 +100,7 @@ class AudioExtractionEngine(private val context: Context) {
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                     if (!isCurrent()) { output.delete(); return }
+                    copyPercent = 0
                     onPhase("Salvando arquivo M4A")
                     val worker = Thread {
                         val result = runCatching {
@@ -96,6 +108,9 @@ class AudioExtractionEngine(private val context: Context) {
                             if (!isCurrent()) throw InterruptedIOException("Extração cancelada")
                             output.inputStream().use { input ->
                                 context.contentResolver.openOutputStream(destination, "w")?.use { out ->
+                                    val size = output.length().coerceAtLeast(1L)
+                                    var written = 0L
+                                    var lastPercent = 0
                                     val buffer = ByteArray(64 * 1024)
                                     while (true) {
                                         if (!isCurrent() || Thread.currentThread().isInterrupted)
@@ -103,6 +118,12 @@ class AudioExtractionEngine(private val context: Context) {
                                         val count = input.read(buffer)
                                         if (count < 0) break
                                         out.write(buffer, 0, count)
+                                        written += count
+                                        val percent = (written * 100L / size).coerceAtMost(99L).toInt()
+                                        if (percent > lastPercent) {
+                                            lastPercent = percent
+                                            main.post { if (isCurrent() && copyWorker != null) copyPercent = percent }
+                                        }
                                     }
                                     out.flush()
                                     if (!isCurrent()) throw InterruptedIOException("Extração cancelada")
@@ -112,6 +133,7 @@ class AudioExtractionEngine(private val context: Context) {
                         output.delete()
                         main.post {
                             if (!isCurrent()) return@post
+                            copyPercent = null
                             copyWorker = null; transformer = null; temporary = null
                             result.fold({ onSuccess() },
                                 { onError(it.message ?: "Erro ao salvar áudio") })
