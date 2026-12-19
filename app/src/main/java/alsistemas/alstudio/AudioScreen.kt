@@ -89,6 +89,7 @@ internal fun AudioScreen(p:VideoProject,back:()->Unit,update:(VideoProject)->Uni
     var sourceIndex by remember(p.id) { mutableIntStateOf(-1) } // -1 = all clips
     var message by remember { mutableStateOf("") }
     var saveReturnError by remember(p.id) { mutableStateOf("") }
+    var endingLaughOpen by remember(p.id) { mutableStateOf(false) }
     // A extração é uma ferramenta opcional: não ocupa a tela inteira ao abrir Áudio.
     var extractionExpanded by remember(p.id) { mutableStateOf(false) }
     var volumesExpanded by remember(p.id) { mutableStateOf(false) }
@@ -628,6 +629,25 @@ internal fun AudioScreen(p:VideoProject,back:()->Unit,update:(VideoProject)->Uni
 
         }
         AudioPanelCard {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.LibraryMusic, null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(9.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Risadas no final", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("Biblioteca de efeitos reutilizáveis", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Button(onClick = {
+                mixPlayer.pause(); mixPlaying = false
+                previewPlayer.pause(); previewPlaying = false
+                trackPlayer.pause(); trackPlaying = false
+                isolatedPlayer.pause(); isolatedPlaying = false
+                voicePreviewPlayer?.release(); voicePreviewPlayer = null; voicePreviewKey = ""
+                endingLaughOpen = true
+            }, enabled = !exporting && editingAudioId == null && p.durationMs >= AudioTrackTiming.MIN_TRIM_MS,
+                modifier = Modifier.fillMaxWidth()) { Text("Adicionar risada") }
+        }
+        AudioPanelCard {
                 Row(Modifier.fillMaxWidth().clickable(enabled = !exporting) {
                     extractionExpanded = !extractionExpanded
                     if (!extractionExpanded) { previewPlayer.pause(); previewPlaying = false }
@@ -792,6 +812,8 @@ internal fun AudioScreen(p:VideoProject,back:()->Unit,update:(VideoProject)->Uni
         }
     }
     } // Conteúdo rolável e ação fixa no rodapé da tela Áudio.
+    if (endingLaughOpen) EndingLaughDialog(p, onDismiss = { endingLaughOpen = false },
+        onSave = onSaveAndReturn)
     pendingAudioDeleteId?.let { id ->
         val candidate=p.audioTracks.firstOrNull { it.id==id }
         if(candidate!=null) AlertDialog(onDismissRequest={pendingAudioDeleteId=null},

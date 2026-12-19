@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.489"
-    const val VERSION_CODE = 490
+    const val VERSION_NAME = "0.1.490"
+    const val VERSION_CODE = 491
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.490", listOf(ReleaseFeature("ending-laugh-490", "Risadas no final do vídeo", "Importe e ouça risadas de uma biblioteca local reutilizável; ajuste duração e volume e salve no final do vídeo, sem alongá-lo.", "music"))),
         ReleaseSummary("0.1.489", listOf(ReleaseFeature("ci-manifest-489", "Correção da validação de compilação", "Atualiza o teste do manifesto para reconhecer o compartilhamento Android de áudio e vídeo, mantendo a entrada principal única.", "check"))),
         ReleaseSummary("0.1.488", listOf(ReleaseFeature("frame-treatment-488", "Filtros para quadros", "Escolha tratamento local e intensidade ao salvar o quadro PNG, sem alterar o vídeo.", "film"))),
         ReleaseSummary("0.1.487", listOf(ReleaseFeature("android-share-487", "Receber áudio e vídeo", "Compartilhe mídia pelo menu Android, escolha recortar áudio, dividir vídeo ou extrair áudio, com o arquivo já selecionado.", "film"))),

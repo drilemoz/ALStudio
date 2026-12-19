@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.490 — Risadas no final do vídeo
+
+Base exclusiva 0.1.489. Editor → Áudio → Risadas no final → Adicionar risada. Importe um arquivo de áudio local pelo seletor Android para a biblioteca privada reutilizável, selecione, ouça e ajuste duração e volume. Padrões: até 3 segundos e 55% de volume, ajustáveis. O trecho começa no zero do áudio e é alinhado automaticamente ao fim da timeline no momento de salvar, sem estender o vídeo. Salvar no vídeo registra uma faixa de áudio adicional e retorna ao editor; exporte normalmente em MP4. A mixagem original, clipes e mídia de origem são preservados. Não inclui risadas de fábrica, não requer internet nem dependências novas. Edição posterior da duração da timeline usa as regras existentes de faixas de áudio. SDK 36, versionCode 491, assinatura e etapas do workflow preservadas. Compilação Android, testes unitários Kotlin e teste físico pendentes.
+
 # ALStudio · versão 0.1.489 — Correção CI 71
 
 Base exclusiva 0.1.488. O log do workflow 71 de 15/12/2026 registrou 307/308 regressões aprovadas; test_music_integration_336.py falhou na contagem antiga de Activities com intent-filter. O teste passa a validar exatamente MainActivity (MAIN/LAUNCHER) e SharedMediaActivity (SEND/SEND_MULTIPLE, DEFAULT, audio/* e video/*), incluindo cinco casos negativos. Manifesto, código funcional, filtros PNG, controle musical remoto, dependências, assinatura e etapas do workflow preservados. SDK 36, versionCode 490. Compilação Android e testes físicos pendentes.
