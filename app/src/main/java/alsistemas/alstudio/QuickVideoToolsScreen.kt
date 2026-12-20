@@ -641,7 +641,7 @@ internal fun QuickVideoToolsScreen(mode: QuickToolMode, onBack: () -> Unit, init
                         Icon(Icons.Default.FolderOpen, null, modifier = Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(6.dp))
-                        Text("MP4: Filmes/ALStudio/Divididos · M4A: Música/ALStudio/Divididos",
+                        Text("MP4: Filmes/ALStudio Vídeos/Divididos · M4A: Música/ALStudio Áudios/Divididos",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }

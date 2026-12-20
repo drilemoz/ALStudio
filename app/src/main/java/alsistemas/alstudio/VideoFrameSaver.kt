@@ -189,7 +189,7 @@ internal object VideoFrameSaver {
                     val values = ContentValues().apply {
                         put(MediaStore.Images.Media.DISPLAY_NAME, displayName)
                         put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-                        put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/ALStudio")
+                        put(MediaStore.Images.Media.RELATIVE_PATH, MediaOutputFolders.imagePath)
                         put(MediaStore.Images.Media.IS_PENDING, 1)
                     }
                     val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
@@ -208,7 +208,7 @@ internal object VideoFrameSaver {
                 }
                 // Android 8/9: pasta privada, sem permissões perigosas.
                 val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
-                    ?: error("Armazenamento externo indisponível"), "ALStudio")
+                    ?: error("Armazenamento externo indisponível"), MediaOutputFolders.IMAGE_DIR)
                 check(dir.exists() || dir.mkdirs()) { "Não foi possível criar a pasta de imagens" }
                 val file = File(dir, displayName)
                 val partial = File.createTempFile("alstudio-frame-", ".tmp", dir)

@@ -68,6 +68,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
     val captureScope = rememberCoroutineScope()
     var savingFrame by remember { mutableStateOf(false) }
     var captureAtMs by remember { mutableLongStateOf(0L) }
+    var savedFrameUri by remember(p.id) { mutableStateOf<android.net.Uri?>(null) }
     var frameFilterOpen by remember(p.id) { mutableStateOf(false) }
     var framePreviewSession by remember(p.id) { mutableStateOf<FramePreviewSession?>(null) }
     var frameCaptureProject by remember(p.id) { mutableStateOf<VideoProject?>(null) }
@@ -579,14 +580,14 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                 val frozenProject = frameCaptureProject ?: p
                 val frozenMs = captureAtMs
                 FrameTreatmentDialog(captureMs = frozenMs, session = session,
-                    loadPreview = {
+                    loadPreview = { captureMode ->
                         val target = FrameCapturePlan.locate(frozenProject.clips.map {
                             FrameCaptureClip(it.uri, it.startMs, it.endMs)
                         }, frozenMs) ?: error("Quadro indisponível neste instante.")
                         val shortSide = withContext(Dispatchers.IO) {
                             VideoFrameSaver.sourceShortSide(context, target.uri)
                         }
-                        val job = FrameSnapshotProject.prepare(frozenProject, frozenMs, shortSide)
+                        val job = FrameSnapshotProject.prepare(frozenProject, frozenMs, shortSide, captureMode)
                             ?: error("Quadro indisponível durante uma transição. Avance alguns quadros.")
                         FrameSnapshotRenderer.preview(context.applicationContext, job, session)
                     },
@@ -595,7 +596,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                         session.close()
                         framePreviewSession = null
                         frameCaptureProject = null
-                    }, onSave = { treatment, preview ->
+                    }, onSave = { treatment, preview, captureMode ->
                         frameFilterOpen = false
                         val title = frozenProject.title
                         savingFrame = true
@@ -612,7 +613,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                                     val shortSide = withContext(Dispatchers.IO) {
                                         VideoFrameSaver.sourceShortSide(context, target.uri)
                                     }
-                                    FrameSnapshotProject.prepare(frozenProject, frozenMs, shortSide)
+                                    FrameSnapshotProject.prepare(frozenProject, frozenMs, shortSide, captureMode)
                                         ?: error("Quadro indisponível durante uma transição. Avance alguns quadros.")
                                 }
                                 val name = FrameCapturePlan.filename(title,
@@ -621,12 +622,9 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                                 jobOnFailure = job
                                 nameOnFailure = name
                                 isComposedFrame = !job.directSourceFrame
-                                if (preview != null) withContext(Dispatchers.IO) {
+                                savedFrameUri = if (preview != null) withContext(Dispatchers.IO) {
                                     session.save(name, treatment)
                                 } else FrameSnapshotRenderer.save(context.applicationContext, job, name, treatment)
-                                Toast.makeText(context,
-                                    "Quadro salvo em Imagens/ALStudio, sem bordas do editor",
-                                    Toast.LENGTH_LONG).show()
                                 DiagnosticRecorder.action("editor", "rendered_frame_saved")
                             } catch (e: CancellationException) {
                                 throw e
@@ -768,6 +766,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
             color=MaterialTheme.colorScheme.primary, style=MaterialTheme.typography.bodySmall)
     }
     if (narrationPreview) return
+    savedFrameUri?.let { uri -> SavedFrameDialog(uri) { savedFrameUri = null } }
     frameKeyframeFallback?.let { candidate ->
         val (source, pngName, treatment, renderJob) = candidate
         AlertDialog(
@@ -785,7 +784,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                             savingFrame = true
                             captureScope.launch {
                                 try {
-                                    FrameSnapshotRenderer.save(context.applicationContext,
+                                    savedFrameUri = FrameSnapshotRenderer.save(context.applicationContext,
                                         renderJob.copy(directSourceFrame = false),
                                         pngName.substringBeforeLast(".") + "_render_compat.png", treatment)
                                     Toast.makeText(context, "Quadro renderizado salvo.", Toast.LENGTH_LONG).show()
@@ -814,7 +813,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                 savingFrame = true
                 captureScope.launch {
                     try {
-                        withContext(Dispatchers.IO) {
+                        savedFrameUri = withContext(Dispatchers.IO) {
                             VideoFrameSaver.saveNearestKeyframe(context.applicationContext, source, pngName, treatment)
                         }
                         Toast.makeText(context, "Quadro-chave aproximado salvo.", Toast.LENGTH_LONG).show()
@@ -843,7 +842,7 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                 savingFrame = true
                 captureScope.launch {
                     try {
-                        withContext(Dispatchers.IO) {
+                        savedFrameUri = withContext(Dispatchers.IO) {
                             VideoFrameSaver.save(context.applicationContext, source, pngName)
                         }
                         Toast.makeText(context,

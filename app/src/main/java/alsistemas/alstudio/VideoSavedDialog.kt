@@ -194,7 +194,7 @@ internal fun VideoSavedDialog(
                         Icon(Icons.Default.Folder, null, Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(5.dp))
-                        Text("Galeria / Filmes/ALStudio",
+                        Text("Galeria / Filmes/ALStudio Vídeos",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }

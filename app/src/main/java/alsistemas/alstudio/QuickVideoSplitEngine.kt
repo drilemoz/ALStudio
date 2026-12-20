@@ -29,7 +29,7 @@ internal object QuickSplitAudioStore {
         val metadata = ContentValues().apply {
             put(MediaStore.Audio.Media.DISPLAY_NAME, name)
             put(MediaStore.Audio.Media.MIME_TYPE, "audio/mp4")
-            put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/ALStudio/Divididos")
+            put(MediaStore.Audio.Media.RELATIVE_PATH, MediaOutputFolders.audioPath + "/Divididos")
             put(MediaStore.Audio.Media.IS_PENDING, 1)
         }
         return context.contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, metadata)

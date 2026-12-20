@@ -426,10 +426,10 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
             "ou 18 Mb/s em 1080p; o valor obtido depende do codificador e da origem.",
             style=MaterialTheme.typography.bodySmall,
             color=MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(24.dp));Text("Os vídeos são salvos em Filmes/ALStudio.", color=MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(24.dp));Text("Os vídeos são salvos em Filmes/ALStudio Vídeos.", color=MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp)); Text("Novas mídias importadas são copiadas para o armazenamento privado do aplicativo. " +
             "Cópias de versões antigas podem continuar nas pastas públicas Filmes, Música e Imagens/ALStudio/Projetos. " +
-            "Os vídeos exportados permanecem em Filmes/ALStudio.",
+            "Os vídeos exportados permanecem em Filmes/ALStudio Vídeos.",
             style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp)); Text("Essas cópias não substituem backup externo. Excluir o aplicativo pode remover dados privados; evite apagar as cópias em uso.",
             style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.onSurfaceVariant)

@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.500"
-    const val VERSION_CODE = 501
+    const val VERSION_NAME = "0.1.501"
+    const val VERSION_CODE = 502
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.501", listOf(ReleaseFeature("frame-clean-501", "Captura sem PiP", "Salve um quadro limpo, sem PiP ou completo. Imagens, vídeos e áudios divididos ganham pastas próprias.", "film"))),
         ReleaseSummary("0.1.500", listOf(ReleaseFeature("ending-500", "Encerramento padrão", "Escolha vídeo final e risadas em Ajustes. Em Novo projeto, marque um, ambos ou nenhum.", "film"))),
         ReleaseSummary("0.1.499", listOf(ReleaseFeature("subtitle-translate-499", "Idiomas e tradução", "Identifique o idioma original e traduza legendas pelo Gemini, com horários das frases preservados.", "check"))),
         ReleaseSummary("0.1.498", listOf(ReleaseFeature("pip-automatic-498", "Logo automática", "Escolha uma imagem permanente para o PiP padrão, aplicada do início ao fim dos novos projetos. A duração acompanha os cortes e novos clipes; o vínculo é opcional em cada camada.", "layers"))),

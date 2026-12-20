@@ -208,7 +208,7 @@ internal fun ProjectBackupSettingsScreen(
         }
         Text("⚠️ Backups contêm configurações e referências, não os vídeos, fotos ou áudios originais. " +
             "Apagar mídias de Download pode impedir a reabertura de projetos que as utilizam. " +
-            "Os MP4s exportados ficam em Filmes/ALStudio.",
+            "Os MP4s exportados ficam em Filmes/ALStudio Vídeos.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
         Spacer(Modifier.height(16.dp))

@@ -30,7 +30,7 @@ internal object GalleryVideoSaver {
             "Nome inválido para vídeo MP4."
         }
         require(subfolder.isEmpty() || subfolder == "Divididos") { "Subpasta de vídeo não permitida." }
-        val folder = Environment.DIRECTORY_MOVIES + "/ALStudio" +
+        val folder = MediaOutputFolders.videoPath +
             (if (subfolder.isEmpty()) "" else "/$subfolder")
         val values = ContentValues().apply {
             put(MediaStore.Video.Media.DISPLAY_NAME, displayName)

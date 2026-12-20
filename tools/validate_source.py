@@ -1011,7 +1011,8 @@ assert all(x in backup_policy for x in ['15, 30, 60, 120, 300', '3, 5, 10', 'SHA
 assert '"backup_settings" -> ProjectBackupSettingsScreen(' in main
 assert 'ProjectBackupLifecycle(backupStore, if (projectSession.isEditingDraft) "" else activeProjectId, screen)' in main
 assert 'Lifecycle.Event.ON_STOP' in (app_files/'ProjectBackupLifecycle.kt').read_text()
-assert 'Environment.DIRECTORY_MOVIES + "/ALStudio"' in (root/'app/src/main/java/alsistemas/alstudio/GalleryVideoSaver.kt').read_text()
+assert 'MediaOutputFolders.videoPath' in (root/'app/src/main/java/alsistemas/alstudio/GalleryVideoSaver.kt').read_text()
+assert 'ALStudio Vídeos' in (root/'app/src/main/java/alsistemas/alstudio/MediaOutputFolders.kt').read_text()
 assert '"backup_settings"' in nav
 assert 'ProjectBackupCodecTest.kt' in {p.name for p in (root/'app/src/test/java/alsistemas/alstudio').glob('*.kt')}
 print('OK: v0.1.88 histórico de projetos, configurações, SAF e destino Filmes/ALStudio')

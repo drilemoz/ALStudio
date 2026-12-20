@@ -537,6 +537,8 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                         Text(safeName, fontWeight = FontWeight.SemiBold,
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
+                    Text("Destino · Filmes/" + MediaOutputFolders.VIDEO_DIR,
+                        style = MaterialTheme.typography.bodySmall)
                     HorizontalDivider()
                     Text("Som: ${activeAudios.size} faixa(s) adicional(is), " +
                         "${if (musicEnabled) "música ativa" else "música ausente/silenciada"}, " +

@@ -28,6 +28,29 @@ class FrameSnapshotProjectTest {
         assertEquals(2000L, pip.startAtMs)
     }
 
+    @Test fun captureModesNeverChangeSavedProject() {
+        val clip = Clip(uri = "content://local/video", title = "V", sourceDurationMs = 8000L)
+        val pip = Overlay(uri = "content://local/logo", isImage = true,
+            startAtMs = 0L, durationMs = 8000L)
+        val subtitle = SubtitleCue(text = "fala", startMs = 0L, endMs = 8000L)
+        val original = VideoProject(clips = listOf(clip), overlays = listOf(pip),
+            subtitles = listOf(subtitle))
+        val clean = FrameSnapshotProject.prepare(original, 3200L, 1080, FrameCaptureMode.CLEAN)!!
+        val noPip = FrameSnapshotProject.prepare(original, 3200L, 1080, FrameCaptureMode.NO_PIP)!!
+        val full = FrameSnapshotProject.prepare(original, 3200L, 1080, FrameCaptureMode.COMPLETE)!!
+        assertTrue(clean.directSourceFrame)
+        assertTrue(clean.project.overlays.isEmpty())
+        assertTrue(clean.project.subtitles.isEmpty())
+        assertNull(clean.project.textWatermark)
+        assertFalse(noPip.directSourceFrame)
+        assertTrue(noPip.project.overlays.isEmpty())
+        assertEquals(1, noPip.project.subtitles.size)
+        assertEquals(1, full.project.overlays.size)
+        assertEquals(1, original.overlays.size)
+        assertEquals(1, original.subtitles.size)
+        assertEquals(clean.sourceFrame.sourceTimeMs, full.sourceFrame.sourceTimeMs)
+    }
+
     @Test fun frameAtBoundaryUsesPreviousClipSameAsSeekCoordinator() {
         val first = Clip(uri = "content://local/a", title = "A", sourceDurationMs = 4000L)
         val second = Clip(uri = "content://local/b", title = "B", sourceDurationMs = 5000L)
@@ -57,5 +80,6 @@ class FrameSnapshotProjectTest {
         val project = VideoProject(clips = listOf(a, b),
             transitions = listOf(ClipTransition(a.id, b.id, "Dissolver", 700L)))
         assertNull(FrameSnapshotProject.prepare(project, 3990L, 1080))
+        assertTrue(FrameSnapshotProject.prepare(project, 3990L, 1080, FrameCaptureMode.CLEAN)!!.directSourceFrame)
     }
 }

@@ -53,8 +53,10 @@ private fun FrameFilter.description(): String = when (this) {
 
 @Composable
 internal fun FrameTreatmentDialog(captureMs: Long, session: FramePreviewSession,
-    loadPreview: suspend () -> FramePreviewData,
-    onDismiss: () -> Unit, onSave: (FrameTreatment, FramePreviewData?) -> Unit) {
+    loadPreview: suspend (FrameCaptureMode) -> FramePreviewData,
+    onDismiss: () -> Unit, onSave: (FrameTreatment, FramePreviewData?, FrameCaptureMode) -> Unit) {
+    var captureMode by remember(session) { mutableStateOf(FrameCaptureMode.CLEAN) }
+    var modeMenu by remember(session) { mutableStateOf(false) }
     var filter by remember(session) { mutableStateOf(FrameFilter.ORIGINAL) }
     var strength by remember(session) { mutableFloatStateOf(35f) }
     var showOriginal by remember(session) { mutableStateOf(false) }
@@ -67,12 +69,12 @@ internal fun FrameTreatmentDialog(captureMs: Long, session: FramePreviewSession,
     val currentTreatment = FrameTreatment(filter, strength.roundToInt())
     val originalTreatment = filter == FrameFilter.ORIGINAL || currentTreatment.strength == 0
 
-    LaunchedEffect(session, retry) {
+    LaunchedEffect(session, retry, captureMode) {
         loading = true
         preview = null
         failure = null
         try {
-            preview = loadPreview()
+            preview = loadPreview(captureMode)
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -136,6 +138,34 @@ internal fun FrameTreatmentDialog(captureMs: Long, session: FramePreviewSession,
                         modifier = Modifier.padding(end = 10.dp))
                 }
                 HorizontalDivider()
+                Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp)) {
+                    OutlinedButton(onClick = { modeMenu = true }, enabled = !loading,
+                        modifier = Modifier.fillMaxWidth()) {
+                        Text(captureMode.label, Modifier.weight(1f))
+                        Icon(Icons.Default.ArrowDropDown, "Modo de captura")
+                    }
+                    DropdownMenu(expanded = modeMenu, onDismissRequest = { modeMenu = false }) {
+                        FrameCaptureMode.entries.forEach { mode ->
+                            DropdownMenuItem(text = {
+                                Column {
+                                    Text(mode.label)
+                                    Text(mode.detail, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }, onClick = {
+                                modeMenu = false
+                                if (mode != captureMode) {
+                                    loading = true
+                                    preview = null
+                                    processed = null
+                                    filterError = null
+                                    captureMode = mode
+                                }
+                            }, leadingIcon = {
+                                if (mode == captureMode) Icon(Icons.Default.Check, null)
+                            })
+                        }
+                    }
+                }
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     val compactHeight = maxHeight < 430.dp
                     val previewHeight = (maxHeight * .40f).coerceIn(120.dp, 300.dp)
@@ -262,13 +292,18 @@ internal fun FrameTreatmentDialog(captureMs: Long, session: FramePreviewSession,
                 Surface(tonalElevation = 2.dp) {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text("Destino · " + MediaOutputFolders.imageLabel, style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (showOriginal && !originalTreatment)
+                            Text("Comparação Antes: o PNG será salvo com o filtro selecionado.",
+                                style = MaterialTheme.typography.bodySmall)
                         Text("O vídeo original não será alterado.", style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                                 shape = ALStudioShapes.button) { Text("Cancelar") }
-                            Button(onClick = { onSave(currentTreatment, preview) },
+                            Button(onClick = { onSave(currentTreatment, preview, captureMode) },
                                 enabled = !loading && !waitingForFilter,
                                 modifier = Modifier.weight(1.6f).heightIn(min = 52.dp),
                                 shape = ALStudioShapes.button) {

@@ -1,5 +1,18 @@
 package alsistemas.alstudio
 
+internal enum class FrameCaptureMode(val label: String, val detail: String) {
+    CLEAN("Imagem limpa", "Quadro original, sem PiP, legendas, marca-d’água ou transições."),
+    NO_PIP("Sem PiP", "Mantém legendas e marca-d’água."),
+    COMPLETE("Imagem completa", "Inclui PiP, legendas e marca-d’água.");
+
+    fun captureProject(project: VideoProject): VideoProject = when (this) {
+        CLEAN -> project.copy(overlays = emptyList(), subtitles = emptyList(),
+            textWatermark = null, transitions = emptyList())
+        NO_PIP -> project.copy(overlays = emptyList())
+        COMPLETE -> project
+    }
+}
+
 internal data class FrameSnapshotJob(
     val project: VideoProject,
     val targetInVideoMs: Long,
@@ -12,7 +25,9 @@ internal data class FrameSnapshotJob(
  * mantendo as camadas PiP e textos nos tempos corretos.
  */
 internal object FrameSnapshotProject {
-    fun prepare(project: VideoProject, atMs: Long, sourceShortSide: Int): FrameSnapshotJob? {
+    fun prepare(original: VideoProject, atMs: Long, sourceShortSide: Int,
+        mode: FrameCaptureMode = FrameCaptureMode.COMPLETE): FrameSnapshotJob? {
+        val project = mode.captureProject(original)
         if (project.clips.isEmpty()) return null
         val durations = project.clips.map { it.durationMs }
         // Usar a mesma política de seek do player: na borda exata entre clipes,
