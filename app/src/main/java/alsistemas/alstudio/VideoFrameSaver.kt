@@ -3,6 +3,7 @@ package alsistemas.alstudio
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.media.MediaScannerConnection
 import android.net.Uri
@@ -146,6 +147,22 @@ internal object VideoFrameSaver {
 
     fun saveRenderedFrame(context: Context, file: File, frameMs: Long, name: String, treatment: FrameTreatment = FrameTreatment()): Uri {
         val bitmap = decode(fileSource(file), frameMs)
+        return saveTreated(context, bitmap, name, treatment)
+    }
+
+    /** Leitura interna para preparar a captura privada, sem escrever na galeria. */
+    fun readSourceFrame(context: Context, target: FrameCaptureTarget): Bitmap =
+        decode(uriSource(context, Uri.parse(target.uri)), target.sourceTimeMs)
+
+    fun readRenderedFrame(file: File, frameMs: Long): Bitmap = decode(fileSource(file), frameMs)
+
+    /** Reaproveita a captura completa exibida na prévia, sem renderizar novamente o vídeo. */
+    fun savePrepared(context: Context, file: File, name: String, treatment: FrameTreatment): Uri {
+        val bitmap = stage(FrameFailureKind.DECODE) {
+            BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply {
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }) ?: error("Captura temporária indisponível.")
+        }
         return saveTreated(context, bitmap, name, treatment)
     }
 

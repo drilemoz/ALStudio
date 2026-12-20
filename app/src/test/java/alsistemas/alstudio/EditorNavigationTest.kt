@@ -8,6 +8,8 @@ class EditorNavigationTest {
         assertEquals("editor", EditorNavigation.back("pip", "home", "home"))
         assertEquals("subtitles", EditorNavigation.back("autosubtitle", "home", "home"))
         assertEquals("settings", EditorNavigation.back("diagnostics", "home", "home"))
+        assertEquals("settings", EditorNavigation.back("pip_defaults", "home", "home"))
+        assertEquals("pip_defaults", EditorNavigation.restoreRoute("pip_defaults", false, "home", "add"))
     }
 
     @Test fun geminiSettingsReturnToTheirOrigin() {

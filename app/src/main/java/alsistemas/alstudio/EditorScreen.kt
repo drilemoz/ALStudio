@@ -69,6 +69,9 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
     var savingFrame by remember { mutableStateOf(false) }
     var captureAtMs by remember { mutableLongStateOf(0L) }
     var frameFilterOpen by remember(p.id) { mutableStateOf(false) }
+    var framePreviewSession by remember(p.id) { mutableStateOf<FramePreviewSession?>(null) }
+    var frameCaptureProject by remember(p.id) { mutableStateOf<VideoProject?>(null) }
+    DisposableEffect(p.id) { onDispose { framePreviewSession?.close() } }
     // Só oferecer o original explicitamente quando a composição PiP/legendas falhar.
     var frameOriginalFallback by remember(p.id) {
         mutableStateOf<Pair<FrameCaptureTarget, String>?>(null)
@@ -563,66 +566,98 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                 player.pause()
                 onPosition(frozenMs)
                 captureAtMs = frozenMs
+                framePreviewSession?.close()
+                framePreviewSession = FramePreviewSession(context)
+                frameCaptureProject = p
                 frameFilterOpen = true
             }, enabled = p.clips.getOrNull(activeFrameIndex)?.isImage == false && !savingFrame && !frameFilterOpen,
                 modifier = Modifier.size(42.dp)) {
                 if (savingFrame) CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
                 else Icon(Icons.Default.PhotoCamera, "Renderizar quadro e salvar PNG na galeria")
             }
-            if (frameFilterOpen) FrameTreatmentDialog(onDismiss = { frameFilterOpen = false }, onSave = { treatment ->
-                frameFilterOpen = false
+            if (frameFilterOpen) framePreviewSession?.let { session ->
+                val frozenProject = frameCaptureProject ?: p
                 val frozenMs = captureAtMs
-                val title = p.title
-                savingFrame = true
-                captureScope.launch {
-                    var sourceOnFailure: FrameCaptureTarget? = null
-                    var nameOnFailure = ""
-                    var isComposedFrame = false
-                    var jobOnFailure: FrameSnapshotJob? = null
-                    try {
-                        val target = FrameCapturePlan.locate(p.clips.map {
+                FrameTreatmentDialog(captureMs = frozenMs, session = session,
+                    loadPreview = {
+                        val target = FrameCapturePlan.locate(frozenProject.clips.map {
                             FrameCaptureClip(it.uri, it.startMs, it.endMs)
                         }, frozenMs) ?: error("Quadro indisponível neste instante.")
                         val shortSide = withContext(Dispatchers.IO) {
                             VideoFrameSaver.sourceShortSide(context, target.uri)
                         }
-                        val job = FrameSnapshotProject.prepare(p, frozenMs, shortSide)
+                        val job = FrameSnapshotProject.prepare(frozenProject, frozenMs, shortSide)
                             ?: error("Quadro indisponível durante uma transição. Avance alguns quadros.")
-                        val name = FrameCapturePlan.filename(title,
-                            System.currentTimeMillis(), target.sourceTimeMs)
-                        sourceOnFailure = job.sourceFrame
-                        jobOnFailure = job
-                        nameOnFailure = name
-                        isComposedFrame = !job.directSourceFrame
-                        FrameSnapshotRenderer.save(context.applicationContext, job, name, treatment)
-                        Toast.makeText(context,
-                            "Quadro salvo em Imagens/ALStudio, sem bordas do editor",
-                            Toast.LENGTH_LONG).show()
-                        DiagnosticRecorder.action("editor", "rendered_frame_saved")
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        DiagnosticRecorder.exception("rendered_frame_capture", e)
-                        val kind = (e as? FrameCaptureFailure)?.kind
-                        Toast.makeText(context,
-                            kind?.detail ?: "Falha ao salvar quadro. Confira o diagnóstico e tente outro instante.",
-                            Toast.LENGTH_LONG).show()
-                        val source = sourceOnFailure
-                        if (source != null && nameOnFailure.isNotBlank()) {
-                            if (!isComposedFrame && kind == FrameFailureKind.DECODE) {
-                                frameKeyframeFallback = FrameRecoveryCandidate(source, nameOnFailure, treatment, jobOnFailure)
-                            } else if (isComposedFrame && (kind == null || kind == FrameFailureKind.DECODE ||
-                                    kind == FrameFailureKind.SOURCE)) {
-                                frameOriginalFallback = source to nameOnFailure
+                        FrameSnapshotRenderer.preview(context.applicationContext, job, session)
+                    },
+                    onDismiss = {
+                        frameFilterOpen = false
+                        session.close()
+                        framePreviewSession = null
+                        frameCaptureProject = null
+                    }, onSave = { treatment, preview ->
+                        frameFilterOpen = false
+                        val title = frozenProject.title
+                        savingFrame = true
+                        captureScope.launch {
+                            var sourceOnFailure: FrameCaptureTarget? = null
+                            var nameOnFailure = ""
+                            var isComposedFrame = false
+                            var jobOnFailure: FrameSnapshotJob? = null
+                            try {
+                                val job = preview?.job ?: run {
+                                    val target = FrameCapturePlan.locate(frozenProject.clips.map {
+                                        FrameCaptureClip(it.uri, it.startMs, it.endMs)
+                                    }, frozenMs) ?: error("Quadro indisponível neste instante.")
+                                    val shortSide = withContext(Dispatchers.IO) {
+                                        VideoFrameSaver.sourceShortSide(context, target.uri)
+                                    }
+                                    FrameSnapshotProject.prepare(frozenProject, frozenMs, shortSide)
+                                        ?: error("Quadro indisponível durante uma transição. Avance alguns quadros.")
+                                }
+                                val name = FrameCapturePlan.filename(title,
+                                    System.currentTimeMillis(), job.sourceFrame.sourceTimeMs)
+                                sourceOnFailure = job.sourceFrame
+                                jobOnFailure = job
+                                nameOnFailure = name
+                                isComposedFrame = !job.directSourceFrame
+                                if (preview != null) withContext(Dispatchers.IO) {
+                                    session.save(name, treatment)
+                                } else FrameSnapshotRenderer.save(context.applicationContext, job, name, treatment)
+                                Toast.makeText(context,
+                                    "Quadro salvo em Imagens/ALStudio, sem bordas do editor",
+                                    Toast.LENGTH_LONG).show()
+                                DiagnosticRecorder.action("editor", "rendered_frame_saved")
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                DiagnosticRecorder.exception("rendered_frame_capture", e)
+                                val kind = (e as? FrameCaptureFailure)?.kind
+                                Toast.makeText(context,
+                                    kind?.detail ?: "Falha ao salvar quadro. Confira o diagnóstico e tente outro instante.",
+                                    Toast.LENGTH_LONG).show()
+                                val source = sourceOnFailure
+                                if (source != null && nameOnFailure.isNotBlank()) {
+                                    if (!isComposedFrame && kind == FrameFailureKind.DECODE) {
+                                        frameKeyframeFallback = FrameRecoveryCandidate(source, nameOnFailure, treatment, jobOnFailure)
+                                    } else if (isComposedFrame && (kind == null || kind == FrameFailureKind.DECODE ||
+                                            kind == FrameFailureKind.SOURCE)) {
+                                        frameOriginalFallback = source to nameOnFailure
+                                    }
+                                }
+                            } finally {
+                                session.close()
+                                if (framePreviewSession === session) {
+                                    framePreviewSession = null
+                                    frameCaptureProject = null
+                                }
+                                savingFrame = false
                             }
                         }
-                    } finally {
-                        savingFrame = false
-                    }
-                }
-            })
+                    })
+            }
         }
-        if (savingFrame) Text("Renderizando quadro em ${formatPipMs(captureAtMs)}… Aguarde; o vídeo está pausado.",
+        if (savingFrame) Text("Salvando quadro em ${formatPipMs(captureAtMs)}… Aguarde; o vídeo está pausado.",
             modifier=Modifier.fillMaxWidth().padding(horizontal=20.dp),
             style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.primary)
         // Um toque seleciona; arrastar o centro move, puxar uma borda apara.

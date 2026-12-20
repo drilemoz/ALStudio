@@ -220,7 +220,8 @@ class MainActivity : ComponentActivity() {
             ?.let { mediaAspect(context, it.uri, it.isImage) } ?: 16f / 9f
         when (val insertion = OverlayOperations.insert(current, uri.toString(), isImage,
                 mediaMs, selectedOverlayId, mediaAction == "replace", positionMs, allowTimeOverlap,
-                canvasAspect, mediaAspect(context, uri.toString(), isImage))) {
+                canvasAspect, mediaAspect(context, uri.toString(), isImage),
+                defaults = PipDefaultsStore(context).load())) {
             OverlayInsertion.LimitReached -> {
                 DiagnosticRecorder.editorMedia(Target.pip(isImage), MediaStage.IMPORT_BLOCKED, MediaResult.LIMIT)
                 android.widget.Toast.makeText(context, "Limite de quatro PiPs atingido",
@@ -491,6 +492,7 @@ class MainActivity : ComponentActivity() {
                 "whats_new" -> WhatsNewScreen(::back)
                 "diagnostics" -> DiagnosticScreen(::back, onEnabledChanged = { diagnosticsEnabled = it })
                 "general" -> GeneralScreen(store, ::back)
+                "pip_defaults" -> PipDefaultsScreen(::back)
                 "backup_settings" -> ProjectBackupSettingsScreen(backupStore, projects,
                     onRestore = { restored -> runCatching { projectSession.persistRestored(restored); true }
                         .getOrElse { DiagnosticRecorder.exception("project_restore_failure", it); false } }, back = ::back)

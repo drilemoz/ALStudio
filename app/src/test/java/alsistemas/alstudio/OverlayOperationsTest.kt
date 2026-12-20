@@ -39,6 +39,37 @@ class OverlayOperationsTest {
         }
     }
 
+    @Test fun customGlobalPresetFitsAllOrientationsAndPreservesReplacementGeometry() {
+        val defaults = PipDefaults(sizePercent = 35, row = 2, column = 0, marginPercent = 4)
+        for (canvas in listOf(9f / 16f, 16f / 9f, 1f)) {
+            for (asset in listOf(.5f, 1f, 3f)) {
+                val created = OverlayOperations.insert(p(), "logo", true, 5000, "", false, 0,
+                    canvasAspect = canvas, overlayAspect = asset, defaults = defaults) as OverlayInsertion.Proposed
+                val layer = created.requested.single()
+                val (w, h) = OverlayEditorLogic.dimensions(layer.scale, asset, canvas)
+                val (mx, my) = OverlayEditorLogic.shortSideFractions(.04f, canvas)
+                assertEquals(.35f, layer.scale, .0001f)
+                assertEquals(mx, layer.x - w / 2f, .0001f)
+                assertEquals(my, 1f - layer.y - h / 2f, .0001f)
+                val replaced = OverlayOperations.insert(p(listOf(layer)), "new", true, 5000,
+                    layer.id, true, 0, canvasAspect = canvas, overlayAspect = asset,
+                    defaults = PipDefaults()) as OverlayInsertion.Proposed
+                assertEquals(layer.copy(uri = "new"), replaced.requested.single())
+            }
+        }
+    }
+
+    @Test fun globalPresetClampsInvalidValuesAndAllNinePositionsFit() {
+        assertEquals(PipDefaults(5, 0, 2, 10), PipDefaults(0, -1, 9, 999).normalized())
+        for (r in 0..2) for (c in 0..2) {
+            val preset = PipDefaults(100, r, c, 10)
+            val (w, h) = OverlayEditorLogic.dimensions(preset.scale, 4f / 3f, 9f / 16f)
+            val (x, y) = preset.position(4f / 3f, 9f / 16f)
+            assertTrue(x - w / 2f >= -.0001f && x + w / 2f <= 1.0001f)
+            assertTrue(y - h / 2f >= -.0001f && y + h / 2f <= 1.0001f)
+        }
+    }
+
     @Test fun replacementMaintainsIdAndBlocksFifthPip() {
         val layers = (1..4).map { Overlay(uri="img$it", isImage=true, durationMs=2000, id="pip$it") }
         val project = p(layers)

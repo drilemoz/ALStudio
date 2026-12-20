@@ -914,7 +914,7 @@ assert 'Rodapé · 8%' in full_ui and 'SubtitleAutoFit.factor(' in full_ui
 assert 'SubtitleAutoFit.factor(' in (root/'app/src/main/java/alsistemas/alstudio/SubtitleExportSizing.kt').read_text()
 assert 'val frozenMs = projectPosition(player, p.clips, p.durationMs)' in full_ui
 assert 'player.pause()' in full_ui and 'val frozenMs = projectPosition' in full_ui
-assert 'Renderizando quadro em' in full_ui and 'FrameSnapshotProject.prepare' in full_ui
+assert 'Salvando quadro em' in full_ui and 'FrameSnapshotProject.prepare' in full_ui
 timeline_source = (app_files/'UnifiedEditorTimeline.kt').read_text()
 assert 'UnifiedTimelinePolicy.mainSpans(project.clips,false)' in timeline_source
 assert 'UnifiedTimelinePolicy.mainSpans(project.clips,true)' in timeline_source

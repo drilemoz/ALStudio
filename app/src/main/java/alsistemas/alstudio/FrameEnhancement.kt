@@ -4,7 +4,7 @@ import android.graphics.Bitmap
 
 /** Processa por linhas, sem matrizes de pixels do tamanho da imagem. Não redimensiona. */
 internal object FrameEnhancement {
-    fun apply(source: Bitmap, treatment: FrameTreatment): Bitmap {
+    fun apply(source: Bitmap, treatment: FrameTreatment, checkCancelled: () -> Unit = {}): Bitmap {
         if (treatment.filter == FrameFilter.ORIGINAL || treatment.strength <= 0) return source
         val width = source.width
         val height = source.height
@@ -20,6 +20,7 @@ internal object FrameEnhancement {
             current.copyInto(previous)
             source.getPixels(next, 0, width, 0, minOf(1,height-1), width, 1)
             for (y in 0 until height) {
+                checkCancelled()
                 for (x in 0 until width) {
                     output[x] = FrameEnhanceKernel.pixel(current[x], current[maxOf(0,x-1)],
                         current[minOf(width-1,x+1)], previous[x], next[x], treatment)

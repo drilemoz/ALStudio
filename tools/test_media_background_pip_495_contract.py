@@ -37,7 +37,9 @@ assert "keepInBackground: Boolean = false" in read("AudioExtractionEngine.kt")
 assert "MediaProcessingService.begin" not in read("ExportEngine.kt")  # previews and samples
 assert "DEFAULT_PIP_SCALE = 0.20f" in read("OverlayEditorLogic.kt")
 assert "DEFAULT_PIP_MARGIN = 0.01f" in read("OverlayEditorLogic.kt")
-assert "quickPreset(0, 2, width, height, canvasAspect)" in read("OverlayOperations.kt")
+assert "defaults: PipDefaults = PipDefaults()" in read("OverlayOperations.kt")
+assert "preset.position(overlayAspect, canvasAspect)" in read("OverlayOperations.kt")
+assert "val row: Int = 0" in read("PipDefaults.kt") and "val column: Int = 2" in read("PipDefaults.kt")
 assert 'j.optDouble("scale", 0.36)' in read("ProjectStore.kt")  # legacy fallback retained
 assert "listOf(0, 1, 2, 4, 6, 10)" in read("PipPrecisionControls.kt")
 print("OK: serviço de mídia, promoção antes do motor, ciclo de vida, PiP novo e compatibilidade de projetos")

@@ -47,7 +47,8 @@ internal object OverlayOperations {
     fun insert(project: VideoProject, uri: String, isImage: Boolean, mediaMs: Long,
                selectedId: String, replacing: Boolean, positionMs: Long,
                allowTimeOverlap: Boolean = false,
-               canvasAspect: Float = 16f / 9f, overlayAspect: Float = canvasAspect): OverlayInsertion {
+               canvasAspect: Float = 16f / 9f, overlayAspect: Float = canvasAspect,
+               defaults: PipDefaults = PipDefaults()): OverlayInsertion {
         val previous = if (replacing) project.overlays.firstOrNull { it.id == selectedId } else null
         if (previous == null && project.overlays.size >= OverlayPlacement.MAX_PIPS)
             return OverlayInsertion.LimitReached
@@ -63,9 +64,9 @@ internal object OverlayOperations {
         val length = (if (isImage) previous?.durationMs ?: 5000L else mediaMs).coerceIn(1L, remaining)
         val inserted = previous?.copy(uri = uri, isImage = isImage, durationMs = length, sourceStartMs = 0L)
             ?: run {
-                val scale = OverlayEditorLogic.DEFAULT_PIP_SCALE
-                val (width, height) = OverlayEditorLogic.dimensions(scale, overlayAspect, canvasAspect)
-                val (x, y) = OverlayEditorLogic.quickPreset(0, 2, width, height, canvasAspect)
+                val preset = defaults.normalized()
+                val scale = preset.scale
+                val (x, y) = preset.position(overlayAspect, canvasAspect)
                 Overlay(uri, isImage, length, startAtMs = start, x = x, y = y, scale = scale)
             }
         val requested = if (previous != null) project.overlays.map {

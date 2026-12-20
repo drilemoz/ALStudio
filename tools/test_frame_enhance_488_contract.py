@@ -7,7 +7,7 @@ assert 'frameFilterOpen = true' in editor and 'FrameTreatmentDialog(' in editor
 assert 'job, name, treatment' in editor
 assert 'job.targetInVideoMs, fileName, treatment' in renderer
 assert 'job.sourceFrame, fileName, treatment' in renderer
-assert saver.count('return saveTreated(') == 3
+assert saver.count('return saveTreated(') == 4  # inclui captura preparada no cache privado
 assert 'FrameEnhancement.apply(bitmap, treatment)' in saver
 assert 'bitmap.recycle()' in saver and 'CompressFormat.PNG' in saver
 assert 'VideoFrameSaver.save(context.applicationContext, source, pngName)' in editor
