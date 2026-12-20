@@ -13,10 +13,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.PointerId
-import kotlin.math.abs
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -116,6 +112,8 @@ class MainActivity : ComponentActivity() {
     var projectRenameInput by rememberSaveable { mutableStateOf("") }
     var pendingDeleteAll by remember { mutableStateOf(false) }
     var pendingExitEditor by remember { mutableStateOf(false) }
+    var useEndingVideo by rememberSaveable { mutableStateOf(false) }
+    var useEndingLaugh by rememberSaveable { mutableStateOf(false) }
     var pendingNewProjectName by rememberSaveable { mutableStateOf(false) }
     var newProjectName by rememberSaveable { mutableStateOf("Meu vídeo") }
     var newCompilation by rememberSaveable { mutableStateOf(false) }
@@ -258,7 +256,11 @@ class MainActivity : ComponentActivity() {
         val importTarget = if (request.createNew) VideoProject(compilation = newCompilation) else project ?: VideoProject()
         val selectedBeforePicker = selectedClip
         val intro = introUri.takeIf { request.createNew && importTarget.compilation && includeIntro && it.isNotBlank() }
-        val outro = outroUri.takeIf { request.createNew && importTarget.compilation && includeOutro && it.isNotBlank() }
+        val ending = if (request.createNew && (useEndingVideo || useEndingLaugh))
+            EndingDefaultsStore(context).load() else EndingDefaults()
+        val selectedLaugh = request.createNew && useEndingLaugh
+        val outro = ending.video.takeIf { request.createNew && useEndingVideo && it.isNotBlank() }
+            ?: outroUri.takeIf { request.createNew && importTarget.compilation && includeOutro && it.isNotBlank() }
         val origin = MediaTaskOrigin(project?.id.orEmpty(), screen, mediaAction)
         startMediaTask(MediaTaskKind.VIDEO, origin) {
             val imported = mediaTasks.videos(uris, persistDocumentAccess, importTarget.id)
@@ -295,7 +297,16 @@ class MainActivity : ComponentActivity() {
             if (head?.rejected == 1 || tail?.rejected == 1) android.widget.Toast.makeText(context,
                 "Abertura ou encerramento indisponível; revise os clipes.", android.widget.Toast.LENGTH_LONG).show()
             val ordered = head?.clips.orEmpty() + imported.clips + tail?.clips.orEmpty()
-            val base = projectSession.append(importTarget, ordered, createNew = false)
+            val assembled = projectSession.append(importTarget, ordered, createNew = false)
+            val base = if (selectedLaugh) {
+                val available = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    ending.laugh?.let { ProjectMediaAvailability.canOpen(context, it.uri) } == true
+                }
+                val mixed = if (available) ending.applyLaugh(assembled, tail?.clips?.size ?: 0, selectedLaugh) else null
+                if (mixed == null) android.widget.Toast.makeText(context,
+                    "Risada indisponível ou vídeo curto demais. Confira o áudio no editor.", android.widget.Toast.LENGTH_LONG).show()
+                mixed ?: assembled
+            } else assembled
             val updated = if (request.createNew) AutomaticPipMedia.forNewProject(context, base.copy(title = ProjectNaming.title(newProjectName))) else base
             if (!origin.matches(project?.id.orEmpty(), screen, mediaAction)) return@startMediaTask
             if (request.createNew) projectSession.beginNew(ClipAudioBindings.pruneDeleted(updated))
@@ -439,32 +450,11 @@ class MainActivity : ComponentActivity() {
             }
         },
         onCancel = { pendingVideoInsertion = null })
-        val tapMonitor = if (diagnosticsEnabled) Modifier.pointerInput(screen) {
-            val touches = mutableMapOf<PointerId, androidx.compose.ui.geometry.Offset>()
-            val tolerance = viewConfiguration.touchSlop * 1.5f
-            awaitPointerEventScope {
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Final)
-                    event.changes.forEach { change ->
-                        when {
-                            !change.previousPressed && change.pressed -> touches[change.id] = change.position
-                            change.previousPressed && !change.pressed -> {
-                                val start = touches.remove(change.id)
-                                if (start != null && abs(start.x - change.position.x) <= tolerance &&
-                                    abs(start.y - change.position.y) <= tolerance) {
-                                    DiagnosticRecorder.tap(screen, change.position.x, change.position.y,
-                                        size.width, size.height)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        } else Modifier
+        val tapMonitor = editorTapMonitor(screen, diagnosticsEnabled)
         Surface(modifier = Modifier.fillMaxSize().safeDrawingPadding().then(tapMonitor), color = MaterialTheme.colorScheme.background) {
             when (screen) {
-                "home" -> homeState.SaveableStateProvider("home") { MainHome(projects, onCreate = { newCompilation = false; newProjectName = "Meu vídeo"; pendingNewProjectName = true },
-                    onNarrationMode = { navTo("narration_projects") }, onCompilation = { newCompilation = true; newProjectName = "Minha compilação"; pendingNewProjectName = true },
+                "home" -> homeState.SaveableStateProvider("home") { MainHome(projects, onCreate = { newCompilation = false; newProjectName = "Meu vídeo"; useEndingVideo = false; useEndingLaugh = false; pendingNewProjectName = true },
+                    onNarrationMode = { navTo("narration_projects") }, onCompilation = { newCompilation = true; newProjectName = "Minha compilação"; useEndingVideo = false; useEndingLaugh = false; pendingNewProjectName = true },
                     onOpen = { openProject(it.id) },
                     onRename = { pendingProjectRename = it; projectRenameInput = it.title },
                     onDelete = { pendingProjectDelete = it },
@@ -476,7 +466,7 @@ class MainActivity : ComponentActivity() {
                     onQuickAudio = { navTo("quick_audio") },
                     onEditAudio = { navTo("edit_audio") },
                     onMusicLibrary = { context.startActivity(android.content.Intent(context, alsistemas.alstudio.music.MusicActivity::class.java)) }) }
-                "narration_projects" -> NarrationProjectPicker(projects, ::back, { newCompilation = false; newProjectName = "Meu vídeo narrado"; pendingNewProjectName = true }, { openProject(it.id, true) })
+                "narration_projects" -> NarrationProjectPicker(projects, ::back, { newCompilation = false; newProjectName = "Meu vídeo narrado"; useEndingVideo = false; useEndingLaugh = false; pendingNewProjectName = true }, { openProject(it.id, true) })
                 "quick_split" -> QuickVideoToolsScreen(QuickToolMode.SPLIT_VIDEO, ::back)
                 "quick_audio" -> QuickVideoToolsScreen(QuickToolMode.EXTRACT_AUDIO, ::back)
                 "edit_audio" -> AudioClipEditorScreen(::back)
@@ -493,6 +483,7 @@ class MainActivity : ComponentActivity() {
                 "diagnostics" -> DiagnosticScreen(::back, onEnabledChanged = { diagnosticsEnabled = it })
                 "general" -> GeneralScreen(store, ::back)
                 "pip_defaults" -> PipDefaultsScreen(::back)
+                "ending_defaults" -> EndingDefaultsScreen(::back)
                 "backup_settings" -> ProjectBackupSettingsScreen(backupStore, projects,
                     onRestore = { restored -> runCatching { projectSession.persistRestored(restored); true }
                         .getOrElse { DiagnosticRecorder.exception("project_restore_failure", it); false } }, back = ::back)
@@ -719,6 +710,8 @@ class MainActivity : ComponentActivity() {
         }
         if (pendingNewProjectName) CreateProjectNameDialog(newProjectName,
             onNameChange = { newProjectName = it },
+            endingVideo = useEndingVideo, endingLaugh = useEndingLaugh,
+            onVideo = { useEndingVideo = it }, onLaugh = { useEndingLaugh = it },
             onConfirm = {
                 newProjectName = ProjectNaming.title(newProjectName)
                 pendingNewProjectName = false
@@ -726,7 +719,7 @@ class MainActivity : ComponentActivity() {
                 else { pendingPicker = "new"; selectedClip = ""; openGallery(if (screen == "narration_projects") "narration_projects" else "home", "new") }
             }, onCancel = { pendingNewProjectName = false })
         if (showBookends) CompilationBookendsDialog(
-            introUri, outroUri, includeIntro, includeOutro,
+            introUri, outroUri, includeIntro, includeOutro, standardEnding = useEndingVideo,
             onIntro = { includeIntro = it; compilationPrefs.edit().putBoolean("include_intro", it).apply() },
             onOutro = { includeOutro = it; compilationPrefs.edit().putBoolean("include_outro", it).apply() },
             choose = { isIntro -> pickingIntro = isIntro; bookendPicker.launch(arrayOf("video/*")) },

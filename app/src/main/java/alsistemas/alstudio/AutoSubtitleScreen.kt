@@ -54,6 +54,13 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
     var draftTrack by remember(project.id) { mutableStateOf<String?>(null) }
     var results by remember(project.id) { mutableStateOf<List<SubtitleCue>>(emptyList()) }
     var needsReview by remember(project.id) { mutableStateOf(emptySet<String>()) }
+    var autoTranslate by remember(project.id) { mutableStateOf(true) }
+    var destination by remember(project.id) { mutableStateOf("pt-BR") }
+    var detectedLanguages by remember(project.id) { mutableStateOf<Set<String>>(emptySet()) }
+    var translationOriginal by remember(project.id) { mutableStateOf<List<SubtitleCue>?>(null) }
+    var translatedTo by remember(project.id) { mutableStateOf<String?>(null) }
+    var originalReview by remember(project.id) { mutableStateOf<Set<String>>(emptySet()) }
+    var confirmRestore by remember { mutableStateOf(false) }
     var replace by remember(project.id) { mutableStateOf(false) }
     var detectSpeakers by remember(project.id) { mutableStateOf(true) }
     var showDetails by remember { mutableStateOf(false) }
@@ -129,6 +136,9 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
                 }
                 val meta = saved.subtitleSource
                 results = subtitles
+                detectedLanguages = emptySet()
+                translationOriginal = null
+                translatedTo = null
                 draftTrack = meta?.trackId?.takeIf { id -> sources.any { it.id == id } }
                 draftRange = meta?.let { SubtitleSpeechRange(it.startMs, it.endMs) }
                     ?.takeIf { it.startMs >= 0 && it.endMs <= full.endMs && it.durationMs > 0 } ?: full
@@ -139,7 +149,7 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
                 page = if (subtitles.isEmpty()) AutoSubtitleRoute.SETUP else AutoSubtitleRoute.REVIEW
                 message = if (subtitles.isEmpty()) "A transcrição salva não encontrou fala."
                     else if (saved.model == GeminiLiteTranscription.MODEL) GeminiLiteTranscription.NOTICE
-                    else "Transcrição recuperada sem nova chamada."
+                    else "Transcrição original recuperada sem nova chamada. Identifique ou traduza novamente se desejar."
             } catch (cancel: CancellationException) {
                 page = AutoSubtitleRoute.SETUP
                 throw cancel
@@ -150,10 +160,56 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
         }
     }
 
+    suspend fun identifyOrTranslate(target: String?) {
+        val before = results
+        if (before.isEmpty()) return
+        try {
+            val key = withContext(Dispatchers.IO) { geminiStore.read() ?: error("Chave ausente") }
+            val parsed = geminiClient.translateTranscript(before, key, target) { pct, step ->
+                withContext(Dispatchers.Main.immediate) { progress = pct; message = step }
+            }
+            detectedLanguages = parsed.languages
+            if (target != null && parsed.cues != before) {
+                translationOriginal = before
+                originalReview = needsReview
+                results = parsed.cues
+                translatedTo = target
+                needsReview = emptySet()
+            }
+            message = if (target == null) "Idioma identificado pelo texto reconhecido."
+                else if (translatedTo != null) "Tradução concluída. Horários das frases preservados; revise o texto."
+                else "Texto mantido; confira o idioma e as legendas."
+        } catch (cancel: CancellationException) {
+            message = "Identificação/tradução cancelada. Legendas anteriores mantidas."
+            throw cancel
+        } catch (_: Exception) {
+            message = "Não foi possível identificar ou traduzir. Legendas originais mantidas; a chamada pode ter consumido cota."
+        }
+    }
+
+    fun runTranslation(target: String?) {
+        if (busy || results.isEmpty() || !geminiConfigured || translationOriginal != null) return
+        page = AutoSubtitleRoute.GENERATING
+        busy = true
+        runningCloud = true
+        progress = null
+        elapsed = 0L
+        processingStarted = SystemClock.elapsedRealtime()
+        task = scope.launch {
+            try { identifyOrTranslate(target) }
+            finally { busy = false; task = null; page = AutoSubtitleRoute.REVIEW }
+        }
+    }
+
     fun generate(engine: SubtitleEngine, range: SubtitleSpeechRange, cue: SubtitleCue? = null,
         align: Boolean = false, retry: Boolean = false) {
         if (busy || range.durationMs <= 0L) return
         val partial = cue != null || retry
+        if (partial && translationOriginal != null) {
+            message = "Restaure a transcrição original antes de refazer ou sincronizar pelo áudio."
+            page = AutoSubtitleRoute.REVIEW
+            return
+        }
         val trackId = if (partial) draftTrack else referenceId
         val track = sources.firstOrNull { it.id == trackId }
         val detect = detectSpeakers && engine == SubtitleEngine.GEMINI && !partial
@@ -249,6 +305,9 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
                         else -> retained
                     }
                     results = combined
+                    detectedLanguages = emptySet()
+                    translationOriginal = null
+                    translatedTo = null
                     if (!partial) {
                         draftRange = actual; draftTrack = trackId; lastEngine = engine
                         replace = false; voiceDecisions = emptyMap(); voiceNames = emptyMap()
@@ -270,6 +329,13 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
                     }
                 }
                 DiagnosticRecorder.subtitleGeneration(sourceEngine, "ready", placed.size)
+                // A transcrição original já foi preservada no checkpoint. A tradução é revisão em memória.
+                if (cloud && !align && results.isNotEmpty() && results == combined && combined != original) {
+                    recorded = false
+                    val generationNotice = message
+                    identifyOrTranslate(if (autoTranslate) destination else null)
+                    message = "$generationNotice $message"
+                }
             } catch (cancel: CancellationException) {
                 DiagnosticRecorder.subtitleGeneration(sourceEngine, "cancelled")
                 if (recorded) {
@@ -279,7 +345,8 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
                     savedGeminiTask = GeminiTaskCheckpoint(mediaFingerprint, SUBTITLE_GEMINI_MODEL,
                         GeminiTaskStage.REVIEW, System.currentTimeMillis())
                 }
-                message = "Transcrição cancelada. Nada foi aplicado ao projeto."
+                if (!message.startsWith("Identificação/tradução cancelada"))
+                    message = "Transcrição cancelada. Nada foi aplicado ao projeto."
                 throw cancel
             } catch (error: Exception) {
                 DiagnosticRecorder.subtitleGeneration(sourceEngine, "failed")
@@ -334,7 +401,8 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
             candidates.map { cue ->
                 val styled = SubtitleAppearancePolicy.generated(cue, appearanceMode, generatedSize)
                 // O modo leve só mede frases. Não renderizar karaokê com palavras inferidas do texto.
-                if (lastEngine == SubtitleEngine.GEMINI && cue.wordTimings.isEmpty())
+                if (translatedTo != null) styled.copy(animation = SubtitleAnimations.NONE, wordTimings = emptyList())
+                else if (lastEngine == SubtitleEngine.GEMINI && cue.wordTimings.isEmpty())
                     styled.copy(animation = SubtitleAnimations.NONE) else styled
             },
             false, voiceDecisions, voiceNames)
@@ -361,6 +429,19 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
             openEngine(SubtitleEngine.GEMINI)
         }
     }
+
+    if (confirmRestore) AlertDialog(onDismissRequest = { confirmRestore = false },
+        title = { Text("Restaurar transcrição original?") },
+        text = { Text("A tradução e as alterações feitas nela serão descartadas. Os horários e o texto original serão recuperados.") },
+        confirmButton = { TextButton(onClick = {
+            translationOriginal?.let { results = it }
+            needsReview = originalReview
+            translationOriginal = null
+            translatedTo = null
+            message = "Transcrição original restaurada."
+            confirmRestore = false
+        }) { Text("Restaurar") } },
+        dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text("Cancelar") } })
 
     open?.let { engine ->
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true,
@@ -401,6 +482,13 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
                                     Text("Identificar vozes", modifier = Modifier.weight(1f))
                                     Switch(checked = detectSpeakers, onCheckedChange = { detectSpeakers = it })
                                 }
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Traduzir automaticamente", modifier = Modifier.weight(1f))
+                                    Switch(checked = autoTranslate, onCheckedChange = { autoTranslate = it })
+                                }
+                                if (autoTranslate) SubtitleTranslationDestination(destination) { destination = it }
+                                Text("O Gemini identifica o idioma original pelo texto; identificação e tradução podem consumir cota adicional.",
+                                    style = MaterialTheme.typography.bodySmall)
                                 if (savedGeminiTask?.stage == GeminiTaskStage.READY && lastEngine != engine)
                                     TextButton(onClick = ::restoreCloud) { Text("Continuar revisão") }
                             }
@@ -447,7 +535,28 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
                             onDecision = { id, decision -> voiceDecisions = voiceDecisions + (id to decision) },
                             onName = { id, name -> voiceNames = voiceNames + (id to name) },
                             onNew = { page = AutoSubtitleRoute.SETUP; message = ""; showDetails = false },
-                            onRedo = { page = AutoSubtitleRoute.REDO },
+                            onRedo = { if (translationOriginal == null) page = AutoSubtitleRoute.REDO
+                                else message = "Restaure o original antes de refazer o intervalo." },
+                            translationControls = {
+                                if (engine == SubtitleEngine.GEMINI) {
+                                    Text("Idioma original: " + (if (detectedLanguages.isEmpty()) "Ainda não identificado"
+                                        else SubtitleTranslationPolicy.label(detectedLanguages)),
+                                        style = MaterialTheme.typography.titleSmall)
+                                    translatedTo?.let { Text("Traduzido para: ${SubtitleTranslationPolicy.destinations[it]}",
+                                        style = MaterialTheme.typography.bodySmall) }
+                                    if (translationOriginal != null) {
+                                        TextButton(onClick = { confirmRestore = true }) { Text("Restaurar original") }
+                                    } else {
+                                        SubtitleTranslationDestination(destination) { destination = it }
+                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            TextButton(onClick = { runTranslation(null) }, enabled = geminiConfigured,
+                                                modifier = Modifier.weight(1f)) { Text("Identificar idioma") }
+                                            TextButton(onClick = { runTranslation(destination) }, enabled = geminiConfigured,
+                                                modifier = Modifier.weight(1f)) { Text("Traduzir legendas") }
+                                        }
+                                    }
+                                }
+                            },
                             onEdit = { cue -> selectedCueId = cue.id; cueText = cue.text; page = AutoSubtitleRoute.CUE },
                             onMerge = { cue ->
                                 val index = results.indexOfFirst { it.id == cue.id }
@@ -479,7 +588,12 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
                                 engine == SubtitleEngine.GEMINI, cue.id in needsReview, geminiConfigured,
                                 onSave = { updateText(); page = AutoSubtitleRoute.REVIEW },
                                 onBack = { page = AutoSubtitleRoute.REVIEW },
-                                onLips = { updateText(); lipsReturn = AutoSubtitleRoute.CUE; page = AutoSubtitleRoute.LIPS },
+                                onLips = {
+                                    if (translationOriginal != null) {
+                                        message = "Restaure o original antes de sincronizar pela boca."
+                                        page = AutoSubtitleRoute.REVIEW
+                                    } else { updateText(); lipsReturn = AutoSubtitleRoute.CUE; page = AutoSubtitleRoute.LIPS }
+                                },
                                 onRun = { window, align ->
                                     updateText()
                                     val fresh = results.firstOrNull { it.id == cue.id } ?: cue

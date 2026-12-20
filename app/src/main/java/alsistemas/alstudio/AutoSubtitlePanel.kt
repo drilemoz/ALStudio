@@ -101,7 +101,8 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
     project: VideoProject, range: SubtitleSpeechRange, decisions: Map<String, String>, names: Map<String, String>,
     onDecision: (String, String) -> Unit, onName: (String, String) -> Unit,
     onNew: () -> Unit, onRedo: () -> Unit, onEdit: (SubtitleCue) -> Unit,
-    onMerge: (SubtitleCue) -> Unit = {}, onSplit: (SubtitleCue, Int) -> Unit = { _, _ -> }) {
+    onMerge: (SubtitleCue) -> Unit = {}, onSplit: (SubtitleCue, Int) -> Unit = { _, _ -> },
+    translationControls: @Composable () -> Unit = {}) {
     var appearanceOpen by remember { mutableStateOf(false) }
     var previewCueId by remember { mutableStateOf<String?>(null) }
     val previewCue = remember(results, previewCueId) { results.firstOrNull { it.id == previewCueId } }
@@ -135,6 +136,7 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
                 TextButton(onClick = onNew, modifier = Modifier.weight(1f)) { Text("Nova transcrição") }
                 TextButton(onClick = onRedo, modifier = Modifier.weight(1f)) { Text("Refazer intervalo") }
             }
+            translationControls()
             GeminiVoiceReviewUi(results, project.subtitleSpeakers, decisions, names, onDecision, onName)
             TextButton(onClick = { appearanceOpen = !appearanceOpen }) {
                 Text(if (appearanceOpen) "Ocultar aparência" else "Aparência · $size sp")
@@ -334,4 +336,20 @@ private fun AutoSubtitlePlayback(project: VideoProject, cue: SubtitleCue, text: 
             modifier = Modifier.fillMaxSize(), update = { it.player = engine })
         if (playAt >= cue.startMs && playAt < cue.endMs) SubtitleOverlayOnFrame(cue.copy(text = text), editable = false, playbackMs = playAt)
     } else Text("Reproduzindo a fonte escolhida…", style = MaterialTheme.typography.labelSmall)
+}
+
+
+@Composable
+internal fun SubtitleTranslationDestination(value: String, onChange: (String) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("Destino · ${SubtitleTranslationPolicy.destinations[value]}")
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            SubtitleTranslationPolicy.destinations.forEach { (code, label) ->
+                DropdownMenuItem(text = { Text(label) }, onClick = { onChange(code); expanded = false })
+            }
+        }
+    }
 }

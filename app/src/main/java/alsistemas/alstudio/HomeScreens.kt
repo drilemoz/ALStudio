@@ -1,4 +1,8 @@
 package alsistemas.alstudio
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerId
+import kotlin.math.abs
 
 import android.net.Uri
 import android.os.Build
@@ -383,6 +387,8 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
         ItemCard(Icons.Default.Tune,"Geral","Qualidade e armazenamento") {onClick("general")}
         ItemCard(Icons.Default.Layers, "PiP padrão",
             (if (pipDefaults.automatic) "Automático · " else "") + "${pipDefaults.sizePercent}% · ${pipDefaults.positionLabel} · margem ${pipDefaults.marginPercent}%") { onClick("pip_defaults") }
+        ItemCard(Icons.Default.Movie, "Encerramento padrão",
+            "Vídeo final, duração e volume das risadas") { onClick("ending_defaults") }
         ItemCard(Icons.Default.Backup,"Salvamento e segurança",
             "Cópias automáticas, restauração e backup externo") { onClick("backup_settings") }
         ItemCard(Icons.Default.Palette,"Tela","Sistema, claro, escuro e AMOLED") {onClick("appearance")}
@@ -526,3 +532,27 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
         }
     }
 }
+
+internal fun editorTapMonitor(screen: String, diagnosticsEnabled: Boolean): Modifier =
+    if (diagnosticsEnabled) Modifier.pointerInput(screen) {
+            val touches = mutableMapOf<PointerId, androidx.compose.ui.geometry.Offset>()
+            val tolerance = viewConfiguration.touchSlop * 1.5f
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Final)
+                    event.changes.forEach { change ->
+                        when {
+                            !change.previousPressed && change.pressed -> touches[change.id] = change.position
+                            change.previousPressed && !change.pressed -> {
+                                val start = touches.remove(change.id)
+                                if (start != null && abs(start.x - change.position.x) <= tolerance &&
+                                    abs(start.y - change.position.y) <= tolerance) {
+                                    DiagnosticRecorder.tap(screen, change.position.x, change.position.y,
+                                        size.width, size.height)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else Modifier

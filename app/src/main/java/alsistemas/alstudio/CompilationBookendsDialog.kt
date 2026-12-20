@@ -17,7 +17,7 @@ internal fun CompilationBookendsDialog(
     intro: String, outro: String, includeIntro: Boolean, includeOutro: Boolean,
     onIntro: (Boolean) -> Unit, onOutro: (Boolean) -> Unit,
     choose: (Boolean) -> Unit, clear: (Boolean) -> Unit,
-    onContinue: () -> Unit, onCancel: () -> Unit
+    onContinue: () -> Unit, onCancel: () -> Unit, standardEnding: Boolean = false
 ) {
     AlertDialog(onDismissRequest = onCancel, title = { Text("Abertura e encerramento") },
         text = {
@@ -25,7 +25,8 @@ internal fun CompilationBookendsDialog(
                 Text("Escolha vídeos reutilizáveis para a identidade do canal. Ambos são opcionais.")
                 BookendRow("Introdução", intro, includeIntro, onIntro, { choose(true) }, { clear(true) })
                 HorizontalDivider()
-                BookendRow("Encerramento", outro, includeOutro, onOutro, { choose(false) }, { clear(false) })
+                if (standardEnding) Text("O vídeo final escolhido em Novo projeto substitui o encerramento desta compilação.")
+                else BookendRow("Encerramento", outro, includeOutro, onOutro, { choose(false) }, { clear(false) })
                 Text("A duração na galeria considera somente os vídeos selecionados. Os modelos entram no editor como clipes normais.", style = MaterialTheme.typography.bodySmall)
             }
         }, confirmButton = { TextButton(onClick = onContinue) { Text("Selecionar vídeos") } },

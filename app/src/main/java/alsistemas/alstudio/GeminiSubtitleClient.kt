@@ -301,6 +301,53 @@ internal class GeminiSubtitleClient(context: Context? = null) {
         SubtitleProofreadPolicy.apply(cues, acceptedChanges)
     }
 
+    /** Envia somente texto já reconhecido. Resultado integral ou nenhuma alteração. */
+    suspend fun translateTranscript(cues: List<SubtitleCue>, key: String, target: String?,
+        onProgress: suspend (Int?, String) -> Unit): SubtitleTranslationPolicy.Batch = withContext(Dispatchers.IO) {
+        val valid = GeminiKeyParser.validate(key)
+        val model = GeminiLiteTranscription.MODEL
+        val languages = linkedSetOf<String>()
+        val output = mutableListOf<SubtitleCue>()
+        var offset = 0
+        while (offset < cues.size) {
+            currentCoroutineContext().ensureActive()
+            val group = SubtitleProofreadPolicy.batch(cues, offset)
+            require(group.isNotEmpty() && group == cues.subList(offset, offset + group.size)) { "Legenda acima do limite de tradução." }
+            onProgress(null, if (target == null) "Identificando idioma…" else "Identificando e traduzindo (${offset + 1}/${cues.size})…")
+            val content = JSONObject().put("role", "user")
+                .put("parts", org.json.JSONArray().put(JSONObject().put("text", SubtitleTranslationPolicy.prompt(group, target))))
+            val config = JSONObject().put("responseMimeType", "application/json")
+                .put("maxOutputTokens", 8192)
+                .put("thinkingConfig", JSONObject().put("thinkingLevel", "MINIMAL"))
+            val payload = JSONObject().put("contents", org.json.JSONArray().put(content))
+                .put("generationConfig", config)
+            val started = System.nanoTime()
+            val operation = if (target == null) "subtitle_language" else "subtitle_translate"
+            val response = try { post("models/$model:generateContent", payload, valid) }
+            catch (failure: GeminiHttpException) {
+                usage?.safeRecord(valid, model, operation, status = "erro_${failure.statusCode}",
+                    latencyMs = (System.nanoTime() - started) / 1_000_000L)
+                throw failure
+            }
+            usage?.safeRecord(valid, model, operation, response,
+                latencyMs = (System.nanoTime() - started) / 1_000_000L)
+            currentCoroutineContext().ensureActive()
+            val candidate = response.getJSONArray("candidates").getJSONObject(0)
+            require(candidate.getString("finishReason") == "STOP")
+            val parts = candidate.getJSONObject("content").getJSONArray("parts")
+            val answer = (0 until parts.length()).joinToString("") {
+                val part = parts.getJSONObject(it)
+                if (part.optBoolean("thought")) "" else part.optString("text")
+            }
+            val parsed = SubtitleTranslationPolicy.parse(group, JSONObject(answer), target)
+            languages.addAll(parsed.languages)
+            output.addAll(parsed.cues)
+            offset += group.size
+        }
+        require(output.size == cues.size)
+        SubtitleTranslationPolicy.Batch(languages, output)
+    }
+
     suspend fun transcribe(context: Context, project: VideoProject, key: String,
         withSpeakerLabels: Boolean,
         onProgress: suspend (Int?,String) -> Unit): List<SubtitleCue> = withContext(Dispatchers.IO) {
