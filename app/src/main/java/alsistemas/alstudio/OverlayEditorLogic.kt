@@ -5,6 +5,8 @@ import kotlin.math.max
 
 /** Geometria normalizada da sobreposição: independente de resolução e densidade. */
 object OverlayEditorLogic {
+    const val DEFAULT_PIP_SCALE = 0.20f
+    const val DEFAULT_PIP_MARGIN = 0.01f
     const val MIN_SCALE = 0.05f
     const val MAX_SCALE = 1.50f
     const val FIT = "fit"
@@ -46,7 +48,7 @@ object OverlayEditorLogic {
 
     /** Só o atalho visual ganha margem. Arraste e posições salvas não são reinterpretados. */
     fun quickPreset(row: Int, col: Int, width: Float, height: Float, canvasAspect: Float,
-                    margin: Float = .04f): Pair<Float, Float> {
+                    margin: Float = DEFAULT_PIP_MARGIN): Pair<Float, Float> {
         require(row in 0..2 && col in 0..2)
         val aspect = canvasAspect.coerceAtLeast(.05f)
         val (xMargin, yMargin) = shortSideFractions(margin.coerceIn(0f, .10f), aspect)

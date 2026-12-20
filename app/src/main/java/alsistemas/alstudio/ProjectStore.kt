@@ -53,7 +53,7 @@ data class Clip(
 data class Overlay(
     val uri: String, val isImage: Boolean, val durationMs: Long,
     val startAtMs: Long = 0, val x: Float = 0.5f, val y: Float = 0.5f,
-    val scale: Float = 0.36f, val volume: Float = 0.5f,
+    val scale: Float = OverlayEditorLogic.DEFAULT_PIP_SCALE, val volume: Float = 0.5f,
     val muted: Boolean = false,
     val overlapWith: List<String> = emptyList(),
     val id: String = UUID.randomUUID().toString(),

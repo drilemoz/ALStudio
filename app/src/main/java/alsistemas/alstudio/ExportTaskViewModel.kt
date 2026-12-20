@@ -20,6 +20,7 @@ internal class ExportTaskViewModel(application: Application) : AndroidViewModel(
     private val engine = ExportEngine(application.applicationContext)
     private val coordinator = ExportTaskCoordinator()
     private var polling: Job? = null
+    private var background: MediaProcessingService.Ticket? = null
     private var projectId: String? = null
     private var lastProgressBucket = -1
 
@@ -71,53 +72,72 @@ internal class ExportTaskViewModel(application: Application) : AndroidViewModel(
         DiagnosticRecorder.exportEvent("start", quality)
         lastProgressBucket = -1
         try {
-            engine.start(project, quality, requestedName, preset = preset,
-                destination = destination, frameMode = frameMode, balanceClipAudio = balanceClipAudio,
-                onSaving = {
-                    if (coordinator.saving(id)) {
-                        DiagnosticRecorder.exportEvent("saving", quality)
-                        publish()
-                    }
-                },
-                onSuccess = { uri, report ->
-                    if (coordinator.success(id)) {
+            background = MediaProcessingService.begin(getApplication<Application>(), "Exportando vídeo",
+                progress = { if (task.phase == ExportPhase.RENDERING) engine.progressOrNull() else null },
+                interrupted = { reason ->
+                    // A publicação MediaStore já iniciada deve terminar ou fazer rollback.
+                    if (task.phase != ExportPhase.SAVING && coordinator.failure(id, reason)) {
+                        runCatching { engine.cancel() }
                         polling?.cancel()
-                        lastExportVideo = uri
-                        savedVideo = uri
-                        savedName = requestedName
-                        qualityReport = report
-                        DiagnosticRecorder.exportQuality(report)
-                        DiagnosticRecorder.action("export", "export_success")
-                        DiagnosticRecorder.exportEvent("success", quality,
-                            elapsedMs = SystemClock.elapsedRealtime() - task.startedAtMs)
-                        publish()
-                    }
-                },
-                onError = { error ->
-                    if (coordinator.failure(id, error)) {
-                        polling?.cancel()
-                        DiagnosticRecorder.failure("export", error)
-                        DiagnosticRecorder.exportEvent("failure", quality)
+                        background = null
+                        DiagnosticRecorder.failure("export_background", reason)
                         publish()
                     }
                 })
-            if (coordinator.rendering(id)) publish()
-            polling?.cancel()
-            polling = viewModelScope.launch {
-                while (task.working) {
-                    val percent = if (task.phase == ExportPhase.RENDERING)
-                        engine.progressOrNull() else null
-                    if (coordinator.tick(id, percent, SystemClock.elapsedRealtime())) publish()
-                    val bucket = percent?.coerceIn(0,100)?.div(10)
-                    if (bucket != null && bucket > lastProgressBucket) {
-                        lastProgressBucket = bucket
-                        DiagnosticRecorder.exportEvent("rendering", quality, percent)
+            background?.whenReady {
+                if (!task.working || task.id != id) return@whenReady
+                engine.start(project, quality, requestedName, preset = preset,
+                    destination = destination, frameMode = frameMode, balanceClipAudio = balanceClipAudio,
+                    onSaving = {
+                        if (coordinator.saving(id)) {
+                            DiagnosticRecorder.exportEvent("saving", quality)
+                            background?.phase("Salvando MP4 na galeria")
+                            publish()
+                        }
+                    },
+                    onSuccess = { uri, report ->
+                        if (coordinator.success(id)) {
+                            background?.finish(true); background = null
+                            polling?.cancel()
+                            lastExportVideo = uri
+                            savedVideo = uri
+                            savedName = requestedName
+                            qualityReport = report
+                            DiagnosticRecorder.exportQuality(report)
+                            DiagnosticRecorder.action("export", "export_success")
+                            DiagnosticRecorder.exportEvent("success", quality,
+                                elapsedMs = SystemClock.elapsedRealtime() - task.startedAtMs)
+                            publish()
+                        }
+                    },
+                    onError = { error ->
+                        if (coordinator.failure(id, error)) {
+                            background?.finish(false); background = null
+                            polling?.cancel()
+                            DiagnosticRecorder.failure("export", error)
+                            DiagnosticRecorder.exportEvent("failure", quality)
+                            publish()
+                        }
+                    })
+                if (coordinator.rendering(id)) { background?.phase("Codificando vídeo"); publish() }
+                polling?.cancel()
+                polling = viewModelScope.launch {
+                    while (task.working) {
+                        val percent = if (task.phase == ExportPhase.RENDERING)
+                            engine.progressOrNull() else null
+                        if (coordinator.tick(id, percent, SystemClock.elapsedRealtime())) publish()
+                        val bucket = percent?.coerceIn(0,100)?.div(10)
+                        if (bucket != null && bucket > lastProgressBucket) {
+                            lastProgressBucket = bucket
+                            DiagnosticRecorder.exportEvent("rendering", quality, percent)
+                        }
+                        delay(400)
                     }
-                    delay(400)
                 }
             }
         } catch (error: Exception) {
-            engine.cancel() // libera arquivo temporário também se o início falhar parcialmente
+            runCatching { engine.cancel() } // libera arquivo temporário também se o início falhar parcialmente
+            background?.finish(false); background = null
             if (coordinator.failure(id, error.message ?: "Falha ao iniciar a exportação")) {
                 DiagnosticRecorder.exception("export_start", error)
                 publish()
@@ -130,7 +150,8 @@ internal class ExportTaskViewModel(application: Application) : AndroidViewModel(
         val id = task.id
         val cancelled = coordinator.cancel(id)
         if (cancelled) {
-            engine.cancel() // invalida o ticket antes do cancelamento assíncrono do Media3
+            runCatching { engine.cancel() } // invalida o ticket antes do cancelamento assíncrono do Media3
+            background?.finish(); background = null
             polling?.cancel()
             DiagnosticRecorder.action("export", "export_cancelled")
             DiagnosticRecorder.exportEvent("cancel", task.quality)
@@ -145,7 +166,7 @@ internal class ExportTaskViewModel(application: Application) : AndroidViewModel(
 
     override fun onCleared() {
         polling?.cancel()
-        if (task.working && ExportProgressUi.canCancel(task.phase)) engine.cancel()
+        if (task.working && ExportProgressUi.canCancel(task.phase)) cancel()
         // Durante a cópia MediaStore, o engine mantém ApplicationContext até finalizar.
         super.onCleared()
     }

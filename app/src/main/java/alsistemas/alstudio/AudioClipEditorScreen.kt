@@ -123,7 +123,7 @@ internal fun AudioClipEditorScreen(onBack: () -> Unit, initialUri: Uri? = null, 
             processing = true; errorMessage = ""; savedUri = null
             incompleteUri = destination; phase = "Preparando recorte"
             DiagnosticRecorder.action("audio_editor", "export_start")
-            exporter.export(uri, durationMs, chosen.first, chosen.second, destination,
+            runCatching { exporter.export(uri, durationMs, chosen.first, chosen.second, destination,
                 onPhase = { phase = it },
                 onDone = {
                     processing = false; phase = ""
@@ -133,7 +133,11 @@ internal fun AudioClipEditorScreen(onBack: () -> Unit, initialUri: Uri? = null, 
                 onError = {
                     processing = false; phase = ""; errorMessage = it
                     DiagnosticRecorder.action("audio_editor", "export_failure")
-                })
+                }) }.onFailure { error ->
+                    exporter.cancel(); processing = false; phase = ""
+                    errorMessage = error.message ?: "Não foi possível iniciar o recorte."
+                    DiagnosticRecorder.exception("audio_editor_export", error)
+                }
         }
     }
 
@@ -321,6 +325,7 @@ internal fun AudioClipEditorScreen(onBack: () -> Unit, initialUri: Uri? = null, 
             if (processing) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 Text(phase, style=MaterialTheme.typography.bodyMedium)
+                BackgroundMediaButton()
                 OutlinedButton(onClick = { exporter.cancel(); processing=false; errorMessage="Exportação cancelada. O arquivo incompleto pode ser excluído abaixo." },
                     modifier=Modifier.fillMaxWidth()) { Text("Cancelar exportação") }
             }

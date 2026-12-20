@@ -4,7 +4,7 @@ src=root/'app/src/main/java/alsistemas/alstudio'
 read=lambda name:(src/name).read_text()
 ui=read('PipPrecisionControls.kt')
 assert 'PipPrecisionControls(pip, sourceAspect, canvasAspect, onChange)' in read('PipScreen.kt')
-assert 'listOf(0, 2, 4, 6, 10)' in ui
+assert 'listOf(0, 1, 2, 4, 6, 10)' in ui
 assert 'OverlayEditorLogic.nearestPreset' in ui and 'OverlayEditorLogic.nudge' in ui
 assert 'onChange(pip.copy(x = point.first, y = point.second, freePosition = free))' in ui
 assert 'Maior tamanho sem corte' in read('PipScreen.kt')

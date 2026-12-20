@@ -20,6 +20,25 @@ class OverlayOperationsTest {
         assertTrue(OverlayOperations.insert(full, "next", true, 5000L, "", false, 0, true) is OverlayInsertion.Proposed)
     }
 
+    @Test fun newPipUsesTwentyPercentAndOnePercentInsetInRealCanvas() {
+        for (canvas in listOf(9f/16f, 16f/9f, 1f)) {
+            for (asset in listOf(.5f, 1f, 3f)) {
+                val project = p()
+                val insertion = OverlayOperations.insert(project, "logo", true, 5000, "", false, 0,
+                    canvasAspect = canvas, overlayAspect = asset) as OverlayInsertion.Proposed
+                val layer = insertion.requested.single()
+                val (w, h) = OverlayEditorLogic.dimensions(layer.scale, asset, canvas)
+                val (mx, my) = OverlayEditorLogic.shortSideFractions(.01f, canvas)
+                assertEquals(.20f, layer.scale, .0001f)
+                assertEquals(mx, 1f - layer.x - w / 2f, .0001f)
+                assertEquals(my, layer.y - h / 2f, .0001f)
+                val result = OverlayOperations.apply(project, insertion.requested, layer.id, canvas, { asset })
+                    as OverlayUpdate.Applied
+                assertEquals(layer, result.project.overlays.single())
+            }
+        }
+    }
+
     @Test fun replacementMaintainsIdAndBlocksFifthPip() {
         val layers = (1..4).map { Overlay(uri="img$it", isImage=true, durationMs=2000, id="pip$it") }
         val project = p(layers)
@@ -30,6 +49,9 @@ class OverlayOperationsTest {
         assertEquals(4, replace.requested.size)
         assertEquals("updated", replace.requested[1].uri)
         assertEquals("pip2", replace.selectedId)
+        assertEquals(layers[1].scale, replace.requested[1].scale)
+        assertEquals(layers[1].x, replace.requested[1].x)
+        assertEquals(layers[1].y, replace.requested[1].y)
         assertEquals(OverlayInsertion.LimitReached,
             OverlayOperations.insert(project, "updated", true, 5000, "nonexistent", true, 0))
     }

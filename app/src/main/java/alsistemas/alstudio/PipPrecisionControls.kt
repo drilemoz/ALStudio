@@ -16,7 +16,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun PipPrecisionControls(pip: Overlay, sourceAspect: Float, canvasAspect: Float,
                                   onChange: (Overlay) -> Unit) {
-    var margin by remember(pip.id) { mutableStateOf(.04f) }
+    var margin by remember(pip.id) { mutableStateOf(OverlayEditorLogic.DEFAULT_PIP_MARGIN) }
     var step by remember(pip.id) { mutableStateOf(.01f) }
     val (wf, hf) = OverlayEditorLogic.dimensions(pip.scale, sourceAspect, canvasAspect, pip.fitMode)
     val x = OverlayEditorLogic.position(pip.x, wf, pip.freePosition)
@@ -28,7 +28,7 @@ internal fun PipPrecisionControls(pip: Overlay, sourceAspect: Float, canvasAspec
         canvasAspect, dx, dy, step, pip.freePosition), pip.freePosition)
     Text("Margem dos atalhos · lado curto", style = MaterialTheme.typography.titleSmall)
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        listOf(0, 2, 4, 6, 10).forEach { percent ->
+        listOf(0, 1, 2, 4, 6, 10).forEach { percent ->
             FilterChip(selected = margin == percent / 100f, onClick = { margin = percent / 100f },
                 label = { Text("$percent%") })
         }

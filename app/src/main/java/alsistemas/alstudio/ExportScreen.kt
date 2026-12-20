@@ -689,10 +689,11 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                     }
                     Column(horizontalAlignment=Alignment.CenterHorizontally,
                         verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                        Text("Mantenha o aplicativo aberto até a conclusão.",
+                        Text("Você pode usar outro aplicativo ou bloquear a tela enquanto o vídeo é gerado.",
                             textAlign=TextAlign.Center,
                             style=MaterialTheme.typography.bodySmall,
                             color=MaterialTheme.colorScheme.onSurfaceVariant)
+                        BackgroundMediaButton()
                         OutlinedButton(onClick={confirmCancelExport=true},
                             enabled=ExportProgressUi.canCancel(exportPhase),
                             modifier=Modifier.fillMaxWidth().heightIn(min=52.dp),

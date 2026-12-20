@@ -23,6 +23,7 @@ import java.util.concurrent.atomic.AtomicInteger
 @androidx.annotation.OptIn(UnstableApi::class)
 class AudioExtractionEngine(private val context: Context) {
     private var transformer: Transformer? = null
+    private var background: MediaProcessingService.Ticket? = null
     private var temporary: File? = null
     private var copyWorker: Thread? = null
     private var stoppedCopyWorker: Thread? = null
@@ -41,6 +42,7 @@ class AudioExtractionEngine(private val context: Context) {
     fun cancel() {
         // Descarta callbacks atrasados do Transformer e de salvamentos anteriores.
         generation.incrementAndGet()
+        background?.finish(); background = null
         copyPercent = null
         transformer?.cancel(); transformer = null
         stoppedCopyWorker = copyWorker?.also { it.interrupt() }
@@ -80,7 +82,7 @@ class AudioExtractionEngine(private val context: Context) {
 
     fun start(clips: List<Clip>, destination: Uri,
               onSuccess: () -> Unit, onError: (String) -> Unit,
-              onPhase: (String) -> Unit = {}) {
+              onPhase: (String) -> Unit = {}, keepInBackground: Boolean = false) {
         require(clips.any { !it.isImage }) { "Nenhum clipe de vídeo com áudio foi selecionado." }
         cancel()
         val session = generation.get()
@@ -101,6 +103,7 @@ class AudioExtractionEngine(private val context: Context) {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                     if (!isCurrent()) { output.delete(); return }
                     copyPercent = 0
+                    background?.phase("Salvando arquivo M4A")
                     onPhase("Salvando arquivo M4A")
                     val worker = Thread {
                         val result = runCatching {
@@ -135,6 +138,7 @@ class AudioExtractionEngine(private val context: Context) {
                             if (!isCurrent()) return@post
                             copyPercent = null
                             copyWorker = null; transformer = null; temporary = null
+                            background?.finish(result.isSuccess); background = null
                             result.fold({ onSuccess() },
                                 { onError(it.message ?: "Erro ao salvar áudio") })
                         }
@@ -147,10 +151,25 @@ class AudioExtractionEngine(private val context: Context) {
                     output.delete()
                     if (!isCurrent()) return
                     transformer = null; temporary = null
+                    background?.finish(false); background = null
                     onError(exportException.message ?: "Falha na extração; confirme se a fonte contém áudio")
                 }
             }).build()
-        onPhase("Extraindo faixa de áudio")
-        transformer!!.start(composition, output.absolutePath)
+        try {
+            if (keepInBackground) {
+                background = MediaProcessingService.begin(context, "Extraindo áudio",
+                    progress = ::progressOrNull, interrupted = { reason ->
+                        if (isCurrent()) { cancel(); onError(reason) }
+                    })
+                background?.phase("Extraindo faixa de áudio")
+            }
+            onPhase("Extraindo faixa de áudio")
+            val launch: () -> Unit = { if (isCurrent()) transformer!!.start(composition, output.absolutePath) }
+            if (keepInBackground) background?.whenReady(launch) else launch()
+        } catch (error: Exception) {
+            background?.finish(false); background = null
+            cancel()
+            throw error
+        }
     }
 }

@@ -216,8 +216,11 @@ class MainActivity : ComponentActivity() {
     }
     fun insertOverlay(uri: Uri, isImage: Boolean, mediaMs: Long, allowTimeOverlap: Boolean = false) {
         val current = project ?: return
+        val canvasAspect = current.outputDestination.aspectRatio ?: current.clips.firstOrNull()
+            ?.let { mediaAspect(context, it.uri, it.isImage) } ?: 16f / 9f
         when (val insertion = OverlayOperations.insert(current, uri.toString(), isImage,
-                mediaMs, selectedOverlayId, mediaAction == "replace", positionMs, allowTimeOverlap)) {
+                mediaMs, selectedOverlayId, mediaAction == "replace", positionMs, allowTimeOverlap,
+                canvasAspect, mediaAspect(context, uri.toString(), isImage))) {
             OverlayInsertion.LimitReached -> {
                 DiagnosticRecorder.editorMedia(Target.pip(isImage), MediaStage.IMPORT_BLOCKED, MediaResult.LIMIT)
                 android.widget.Toast.makeText(context, "Limite de quatro PiPs atingido",

@@ -25,6 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger
 internal class AudioClipExportEngine(private val context: Context) {
     private val generation = AtomicInteger(0)
     private var transformer: Transformer? = null
+    private var background: MediaProcessingService.Ticket? = null
     private var temporary: File? = null
     private var worker: Thread? = null
     private var stoppedWorker: Thread? = null
@@ -32,6 +33,7 @@ internal class AudioClipExportEngine(private val context: Context) {
 
     fun cancel() {
         generation.incrementAndGet()
+        background?.finish(); background = null
         transformer?.cancel()
         transformer = null
         stoppedWorker = worker?.also { it.interrupt() }
@@ -78,6 +80,7 @@ internal class AudioClipExportEngine(private val context: Context) {
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                     if (!isActive()) { output.delete(); return }
+                    background?.phase("Salvando arquivo M4A")
                     onPhase("Salvando arquivo M4A")
                     worker = Thread {
                         val result = runCatching {
@@ -100,6 +103,7 @@ internal class AudioClipExportEngine(private val context: Context) {
                         main.post {
                             if (!isActive()) return@post
                             worker = null; transformer = null; temporary = null
+                            background?.finish(result.isSuccess); background = null
                             result.fold({ onDone() }, { onError("Não foi possível salvar o M4A.") })
                         }
                     }.also { it.start() }
@@ -109,15 +113,21 @@ internal class AudioClipExportEngine(private val context: Context) {
                     output.delete()
                     if (!isActive()) return
                     transformer = null; temporary = null
+                    background?.finish(false); background = null
                     onError("Não foi possível gerar o trecho. Verifique o formato do áudio.")
                 }
             }).build()
         transformer = engine
-        onPhase("Recortando e codificando áudio")
-        try { engine.start(composition, output.absolutePath) }
-        catch (error: Exception) {
-            output.delete(); transformer = null; temporary = null
-            onError("Não foi possível iniciar a exportação.")
+        try {
+            background = MediaProcessingService.begin(context, "Recortando áudio",
+                interrupted = { reason -> if (isActive()) { cancel(); onError(reason) } })
+            background?.phase("Recortando e codificando áudio")
+            onPhase("Recortando e codificando áudio")
+            background?.whenReady { if (isActive()) engine.start(composition, output.absolutePath) }
+        } catch (error: Exception) {
+            background?.finish(false); background = null
+            cancel()
+            onError(error.message ?: "Não foi possível iniciar a exportação.")
         }
     }
 }

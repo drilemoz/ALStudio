@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.494"
-    const val VERSION_CODE = 495
+    const val VERSION_NAME = "0.1.495"
+    const val VERSION_CODE = 496
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.495", listOf(ReleaseFeature("media-background-495", "Processamento em segundo plano", "Exporte MP4, divida vídeos e extraia ou recorte áudio enquanto usa outro aplicativo. Novos PiPs começam com 20% no canto superior direito, com margem de 1%.", "film"))),
         ReleaseSummary("0.1.494", listOf(ReleaseFeature("frame-retry-494", "Captura de quadros mais compatível", "Repete a leitura no mesmo instante por APIs alternativas e oferece renderização compatível ou quadro-chave aproximado mediante confirmação. Erros de PNG e filtros têm diagnóstico separado.", "film"))),
         ReleaseSummary("0.1.493", listOf(ReleaseFeature("trim-493", "Corte de vídeo", "Ajuste as alças com zoom e onda sonora, digite tempos em milissegundos e repita a seleção antes de concluir.", "film"))),
         ReleaseSummary("0.1.492", listOf(ReleaseFeature("audio-player-492", "Ouvir no ALStudio", "Abra áudios pelo Android ou ouça o M4A extraído direto no player. A extração rápida mostra o progresso de cada etapa quando disponível.", "music"))),

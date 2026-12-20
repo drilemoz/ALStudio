@@ -75,11 +75,14 @@ internal fun QuickSplitProgressScreen(
             Spacer(Modifier.height(14.dp))
         }
         Surface(tonalElevation = 3.dp, color = colors.surface) {
-            OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth().navigationBarsPadding()
+            Column {
+                BackgroundMediaButton(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp))
+                OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth().navigationBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 14.dp).heightIn(min = 54.dp), shape = ALStudioShapes.button) {
                 Icon(Icons.Default.Close, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text("Cancelar divisão")
+            }
             }
         }
     }

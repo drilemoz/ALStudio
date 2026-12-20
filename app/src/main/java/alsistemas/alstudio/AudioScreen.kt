@@ -338,8 +338,8 @@ internal fun AudioScreen(p:VideoProject,back:()->Unit,update:(VideoProject)->Uni
                         update(p.copy(audioTracks=p.audioTracks+track))
                         message += " Adicionado à linha do tempo."
                     }
-                },onError={error->exporting=false; DiagnosticRecorder.failure("audio_extract",error);message="Falha: $error"})
-            }.onFailure { exporting=false; DiagnosticRecorder.exception("audio_extract_start", it);message="Falha: ${it.message}" }
+                },onError={error->exporting=false; DiagnosticRecorder.failure("audio_extract",error);message="Falha: $error"}, keepInBackground = true)
+            }.onFailure { engine.cancel(); exporting=false; DiagnosticRecorder.exception("audio_extract_start", it);message="Falha: ${it.message}" }
         }
     }
     DisposableEffect(engine) { onDispose { engine.cancel() } }
@@ -769,7 +769,9 @@ internal fun AudioScreen(p:VideoProject,back:()->Unit,update:(VideoProject)->Uni
                 }
                 if(exporting) {
                     LinearProgressIndicator(modifier=Modifier.fillMaxWidth())
-                    Text("Extraindo áudio... mantenha esta tela aberta.",fontSize=12.sp)
+                    Text("O áudio será salvo mesmo com outro aplicativo aberto.",fontSize=12.sp)
+                    BackgroundMediaButton()
+                    OutlinedButton(onClick = { engine.cancel(); exporting = false; message = "Extração cancelada. Confira o arquivo no destino escolhido." }, modifier = Modifier.fillMaxWidth()) { Text("Cancelar extração") }
                 }
                 savedExtraction?.let { saved ->
                     OutlinedButton(onClick = {

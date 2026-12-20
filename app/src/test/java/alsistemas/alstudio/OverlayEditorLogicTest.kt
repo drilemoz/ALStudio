@@ -15,11 +15,11 @@ class OverlayEditorLogicTest {
             assertTrue(y + h / 2 <= 1)
         }
     }
-    @Test fun quickCornersUseFourPercentOfShortSideOnBothAxes() {
+    @Test fun quickCornersUseOnePercentOfShortSideOnBothAxes() {
         for ((widthPx, heightPx) in listOf(1080f to 1920f, 1920f to 1080f, 1080f to 1080f)) {
             val aspect = widthPx / heightPx
             val (w, h) = OverlayEditorLogic.dimensions(.30f, 3f, aspect)
-            val margin = minOf(widthPx, heightPx) * .04f
+            val margin = minOf(widthPx, heightPx) * .01f
             for (row in listOf(0, 2)) for (col in listOf(0, 2)) {
                 val (x, y) = OverlayEditorLogic.quickPreset(row, col, w, h, aspect)
                 assertEquals(margin, ((if (col == 0) x else 1f - x) - w / 2) * widthPx, .001f)

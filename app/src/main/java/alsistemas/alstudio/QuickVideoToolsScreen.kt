@@ -171,7 +171,7 @@ internal fun QuickVideoToolsScreen(mode: QuickToolMode, onBack: () -> Unit, init
                     },
                     onPhase = { step ->
                         if (processing && splitView == SplitView.RUNNING) phase = step
-                    })
+                    }, keepInBackground = true)
             }.onFailure {
                 audioEngine.cancel()
                 processing = false; error = it.message ?: "Não foi possível extrair o áudio."
@@ -624,6 +624,7 @@ internal fun QuickVideoToolsScreen(mode: QuickToolMode, onBack: () -> Unit, init
                                 },
                                 onSaved = { saved -> savedSplitFiles.add(saved) })
                         }.onFailure {
+                            splitEngine.cancel()
                             processing = false; error = it.message ?: "Não foi possível iniciar a divisão."
                             splitView = SplitView.RESULT
                         }
