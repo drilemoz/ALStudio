@@ -1,9 +1,9 @@
 {
   "displayName": "ALStudio",
-  "version": "0.1.502",
+  "version": "0.1.504",
   "android": {
     "applicationId": "alsistemas.alstudio",
-    "versionName": "0.1.502",
-    "versionCode": 503
+    "versionName": "0.1.504",
+    "versionCode": 505
   }
 }

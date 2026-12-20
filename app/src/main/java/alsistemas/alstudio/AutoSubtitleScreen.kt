@@ -478,19 +478,24 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
                             if (engine == SubtitleEngine.GEMINI) {
                                 Text("Áudio selecionado · ${formatPipMs(effectiveRange.durationMs)} · Pode consumir cota",
                                     style = MaterialTheme.typography.labelSmall)
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text("Identificar vozes", modifier = Modifier.weight(1f))
-                                    Switch(checked = detectSpeakers, onCheckedChange = { detectSpeakers = it })
+                                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    CompactIconTile("Identificar vozes", Icons.Default.People, Modifier.weight(1f).fillMaxHeight(),
+                                        selected = detectSpeakers, detail = if (detectSpeakers) "Ativado" else "Desativado") {
+                                        detectSpeakers = !detectSpeakers
+                                    }
+                                    CompactIconTile("Traduzir automaticamente", Icons.Default.Translate, Modifier.weight(1f).fillMaxHeight(),
+                                        selected = autoTranslate, detail = if (autoTranslate) "Ativado" else "Desativado") {
+                                        autoTranslate = !autoTranslate
+                                    }
+                                    SubtitleTranslationDestination(destination, Modifier.weight(1f).fillMaxHeight(), enabled = autoTranslate) { destination = it }
                                 }
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text("Traduzir automaticamente", modifier = Modifier.weight(1f))
-                                    Switch(checked = autoTranslate, onCheckedChange = { autoTranslate = it })
-                                }
-                                if (autoTranslate) SubtitleTranslationDestination(destination) { destination = it }
-                                Text("O Gemini identifica o idioma original pelo texto; identificação e tradução podem consumir cota adicional.",
+                                Text("Detecção de idioma e tradução podem consumir cota adicional.",
                                     style = MaterialTheme.typography.bodySmall)
                                 if (savedGeminiTask?.stage == GeminiTaskStage.READY && lastEngine != engine)
-                                    TextButton(onClick = ::restoreCloud) { Text("Continuar revisão") }
+                                    TextButton(onClick = ::restoreCloud) {
+                                        Icon(Icons.Default.History, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
+                                        Text("Continuar revisão")
+                                    }
                             }
                             if (engine == SubtitleEngine.GEMINI) {
                                 cloudIssue?.let { issue ->
@@ -545,14 +550,18 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
                                     translatedTo?.let { Text("Traduzido para: ${SubtitleTranslationPolicy.destinations[it]}",
                                         style = MaterialTheme.typography.bodySmall) }
                                     if (translationOriginal != null) {
-                                        TextButton(onClick = { confirmRestore = true }) { Text("Restaurar original") }
+                                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                                            CompactIconTile("Restaurar original", Icons.Default.Restore, Modifier.weight(1f).fillMaxHeight()) {
+                                                confirmRestore = true
+                                            }
+                                        }
                                     } else {
-                                        SubtitleTranslationDestination(destination) { destination = it }
-                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                            TextButton(onClick = { runTranslation(null) }, enabled = geminiConfigured,
-                                                modifier = Modifier.weight(1f)) { Text("Identificar idioma") }
-                                            TextButton(onClick = { runTranslation(destination) }, enabled = geminiConfigured,
-                                                modifier = Modifier.weight(1f)) { Text("Traduzir legendas") }
+                                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            CompactIconTile("Identificar idioma", Icons.Default.Search, Modifier.weight(1f).fillMaxHeight(),
+                                                enabled = geminiConfigured) { runTranslation(null) }
+                                            CompactIconTile("Traduzir legendas", Icons.Default.Translate, Modifier.weight(1f).fillMaxHeight(),
+                                                enabled = geminiConfigured) { runTranslation(destination) }
+                                            SubtitleTranslationDestination(destination, Modifier.weight(1f).fillMaxHeight()) { destination = it }
                                         }
                                     }
                                 }

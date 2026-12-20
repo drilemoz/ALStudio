@@ -1,21 +1,18 @@
 package alsistemas.alstudio
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Mood
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -34,7 +31,8 @@ import androidx.compose.ui.unit.dp
 internal fun CreateProjectNameDialog(name: String, onNameChange: (String)->Unit,
     onConfirm: ()->Unit, onCancel: ()->Unit,
     endingVideo: Boolean = false, endingLaugh: Boolean = false,
-    onVideo: (Boolean) -> Unit = {}, onLaugh: (Boolean) -> Unit = {}) {
+    onVideo: (Boolean) -> Unit = {}, onLaugh: (Boolean) -> Unit = {},
+    onConfigureEnding: () -> Unit = {}) {
     val context = LocalContext.current
     val ending = remember(context) { EndingDefaultsStore(context).load() }
     val colors = MaterialTheme.colorScheme
@@ -49,12 +47,7 @@ internal fun CreateProjectNameDialog(name: String, onNameChange: (String)->Unit,
             }
         },
         title = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Novo projeto", style = MaterialTheme.typography.headlineSmall)
-                Text("Escolha um nome inicial para organizar sua edição.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant)
-            }
+            Text("Novo projeto", style = MaterialTheme.typography.headlineSmall)
         },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -65,20 +58,24 @@ internal fun CreateProjectNameDialog(name: String, onNameChange: (String)->Unit,
                     placeholder = { Text("Meu vídeo") },
                     singleLine = true,
                     isError = !ProjectNaming.validTitle(name),
-                    supportingText = {
-                        Text(if (ProjectNaming.validTitle(name))
-                            "Você poderá renomear depois, sem perder o conteúdo."
-                        else "Digite um nome válido com até 80 caracteres.")
-                    },
+                    supportingText = if (!ProjectNaming.validTitle(name)) {
+                        { Text("Digite um nome válido com até 80 caracteres.") }
+                    } else null,
                     modifier = Modifier.fillMaxWidth()
                 )
-                EndingChoice("Vídeo final", endingVideo, ending.video.isNotBlank(), onVideo)
-                EndingChoice("Risadas" + if (ending.laugh == null) "" else
-                    " · " + String.format(java.util.Locale("pt", "BR"), "%.2f s", ending.length / 1000.0),
-                    endingLaugh, ending.laugh != null, onLaugh)
-                if (ending.video.isBlank() || ending.laugh == null)
-                    Text("Configure os arquivos em Ajustes → Encerramento padrão.",
-                        style = MaterialTheme.typography.bodySmall)
+                Text("Encerramento automático", style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(top = 8.dp))
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    EndingChoice("Vídeo final", Icons.Default.Movie, endingVideo, ending.video.isNotBlank(),
+                        Modifier.weight(1f).fillMaxHeight(), onVideo)
+                    EndingChoice("Risadas", Icons.Default.Mood, endingLaugh, ending.laugh != null,
+                        Modifier.weight(1f).fillMaxHeight(), onLaugh,
+                        duration = if (ending.laugh == null) null else String.format(java.util.Locale("pt", "BR"), "%.2f s", ending.length / 1000.0))
+                }
+                TextButton(onClick = onConfigureEnding) {
+                    Icon(Icons.Default.Settings, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp)); Text("Configurar encerramento")
+                }
             }
         },
         confirmButton = {
@@ -126,12 +123,9 @@ internal fun DeleteAllProjectsDialog(count: Int, onConfirm: ()->Unit, onCancel: 
 }
 
 @Composable
-private fun EndingChoice(label: String, checked: Boolean, enabled: Boolean, change: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().toggleable(value = checked && enabled, enabled = enabled,
-        role = Role.Checkbox, onValueChange = change).padding(vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Checkbox(checked = checked && enabled, enabled = enabled, onCheckedChange = null)
-        Text(label, style = MaterialTheme.typography.bodyMedium,
-            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = .45f))
-    }
+private fun EndingChoice(label: String, icon: ImageVector, checked: Boolean, enabled: Boolean,
+    modifier: Modifier, change: (Boolean) -> Unit, duration: String? = null) {
+    val state = if (!enabled) "Não configurado" else if (checked) "Selecionado" else "Desativado"
+    CompactIconTile(label, icon, modifier, detail = listOfNotNull(state, duration).joinToString(" · "),
+        selected = checked && enabled, enabled = enabled) { change(!checked) }
 }

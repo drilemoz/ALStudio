@@ -15,9 +15,9 @@ assert 'onDismissRequest = ::closePanel' in sheet and 'key(section, pip.id)' in 
 assert 'modifier.heightIn(min = 58.dp)' in read('LayersTabs.kt')
 review=read('AutoSubtitlePanel.kt').split('itemsIndexed(results, key = { _, cue -> cue.id })',1)[1].split('internal fun AutoSubtitleCueReview',1)[0]
 assert 'Modifier.weight(1f).clickable' in review and 'Icons.Default.PlayArrow' in review
-assert 'DropdownMenu(expanded = menuOpen' in review and 'onEdit(cue)' in review
-assert 'if (canSplit) DropdownMenuItem' in review and 'onSplit(cue' in read('AutoSubtitlePanel.kt')
-assert 'if (canMerge) DropdownMenuItem' in review and 'cue.speakerId == next.speakerId' in review
+assert 'if (expanded)' in review and 'onEdit(cue)' in review and 'DropdownMenu(' not in review
+assert 'enabled = canSplit' in review and 'onSplit(cue' in read('AutoSubtitlePanel.kt')
+assert 'enabled = canMerge' in review and 'cue.speakerId == next.speakerId' in review
 assert 'onMerge(cue)' in review and 'previewCue?.id == cue.id' in review
 assert 'TextButton(' not in review
 screen=read('AutoSubtitleScreen.kt')

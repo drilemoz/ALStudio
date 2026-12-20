@@ -115,6 +115,7 @@ class MainActivity : ComponentActivity() {
     var useEndingVideo by rememberSaveable { mutableStateOf(false) }
     var useEndingLaugh by rememberSaveable { mutableStateOf(false) }
     var pendingNewProjectName by rememberSaveable { mutableStateOf(false) }
+    var endingSetupOrigin by rememberSaveable { mutableStateOf<String?>(null) }
     var newProjectName by rememberSaveable { mutableStateOf("Meu vídeo") }
     var newCompilation by rememberSaveable { mutableStateOf(false) }
     val compilationPrefs = remember(context) { context.getSharedPreferences("compilation_bookends", 0) }
@@ -391,6 +392,11 @@ class MainActivity : ComponentActivity() {
             overlayLibraryOpen = false; loadOverlay(uri)
         })
     fun back() {
+        if (screen == "ending_defaults") endingSetupOrigin?.let { origin ->
+            val ending = EndingDefaultsStore(context).load()
+            useEndingVideo = useEndingVideo && ending.video.isNotBlank(); useEndingLaugh = useEndingLaugh && ending.laugh != null
+            screen = origin; endingSetupOrigin = null; return
+        }
         if (screen == "whats_new" && !whatsNewSeen.markViewed()) {
             android.widget.Toast.makeText(context, "Não foi possível registrar a leitura das novidades",
                 android.widget.Toast.LENGTH_SHORT).show()
@@ -708,10 +714,11 @@ class MainActivity : ComponentActivity() {
             previous = screen
             screen = "updates"
         }
-        if (pendingNewProjectName) CreateProjectNameDialog(newProjectName,
+        if (pendingNewProjectName && endingSetupOrigin == null) CreateProjectNameDialog(newProjectName,
             onNameChange = { newProjectName = it },
             endingVideo = useEndingVideo, endingLaugh = useEndingLaugh,
             onVideo = { useEndingVideo = it }, onLaugh = { useEndingLaugh = it },
+            onConfigureEnding = { endingSetupOrigin = screen; screen = "ending_defaults" },
             onConfirm = {
                 newProjectName = ProjectNaming.title(newProjectName)
                 pendingNewProjectName = false

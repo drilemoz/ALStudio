@@ -7,9 +7,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -67,13 +65,15 @@ internal fun AutoSubtitleSetup(sources: List<AudioTrack>, selected: String?, onS
             }
         }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(!custom, { onCustom(false) }, label = { Text("Projeto inteiro") })
-        FilterChip(custom, {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        CompactIconTile("Projeto inteiro", Icons.Default.Movie, Modifier.weight(1f).fillMaxHeight(),
+            selected = !custom, exclusive = true) { onCustom(false) }
+        CompactIconTile("Escolher trecho", Icons.Default.ContentCut, Modifier.weight(1f).fillMaxHeight(),
+            selected = custom, exclusive = true, enabled = full.durationMs > 0L) {
             if (!custom && range.durationMs > SubtitleSpeechDraft.MAX_OPERATION_MS)
                 onRange(SubtitleSpeechRange(0L, SubtitleSpeechDraft.MAX_OPERATION_MS))
             onCustom(true)
-        }, label = { Text("Escolher trecho") }, enabled = full.durationMs > 0L)
+        }
     }
     if (custom) SubtitleSpeechRangeFields(range, full, onRange)
     if (selected == null && range.durationMs > SubtitleSpeechDraft.MAX_OPERATION_MS)
@@ -104,6 +104,7 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
     onMerge: (SubtitleCue) -> Unit = {}, onSplit: (SubtitleCue, Int) -> Unit = { _, _ -> },
     translationControls: @Composable () -> Unit = {}) {
     var appearanceOpen by remember { mutableStateOf(false) }
+    var expandedCueId by remember { mutableStateOf<String?>(null) }
     var previewCueId by remember { mutableStateOf<String?>(null) }
     val previewCue = remember(results, previewCueId) { results.firstOrNull { it.id == previewCueId } }
     var splitCue by remember { mutableStateOf<SubtitleCue?>(null) }
@@ -132,15 +133,14 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
             if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall)
             if (review.isNotEmpty()) Text("${review.size} com palavra alterada · confira o tempo pelo áudio",
                 color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                TextButton(onClick = onNew, modifier = Modifier.weight(1f)) { Text("Nova transcrição") }
-                TextButton(onClick = onRedo, modifier = Modifier.weight(1f)) { Text("Refazer intervalo") }
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                CompactIconTile("Nova transcrição", Icons.Default.Refresh, Modifier.weight(1f).fillMaxHeight(), onClick = onNew)
+                CompactIconTile("Refazer intervalo", Icons.Default.ContentCut, Modifier.weight(1f).fillMaxHeight(), onClick = onRedo)
+                CompactIconTile("Aparência", Icons.Default.TextFields, Modifier.weight(1f).fillMaxHeight(),
+                    detail = "$size sp", selected = appearanceOpen) { appearanceOpen = !appearanceOpen }
             }
             translationControls()
             GeminiVoiceReviewUi(results, project.subtitleSpeakers, decisions, names, onDecision, onName)
-            TextButton(onClick = { appearanceOpen = !appearanceOpen }) {
-                Text(if (appearanceOpen) "Ocultar aparência" else "Aparência · $size sp")
-            }
             if (appearanceOpen) {
                 listOf(SubtitleAppearanceMode.KARAOKE_ROSA to "Rosa do vídeo",
                     SubtitleAppearanceMode.CLASSIC_SRT to "Clássica (SRT)",
@@ -158,7 +158,15 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
             }
         }
         itemsIndexed(results, key = { _, cue -> cue.id }) { index, cue ->
-            var menuOpen by remember(cue.id) { mutableStateOf(false) }
+            val expanded = expandedCueId == cue.id
+            fun selectCue() {
+                if (expanded) { expandedCueId = null; previewCueId = null }
+                else { expandedCueId = cue.id; if (previewCueId != cue.id) previewCueId = null }
+            }
+            fun togglePreview() {
+                expandedCueId = cue.id
+                previewCueId = if (previewCueId == cue.id) null else cue.id
+            }
             val next = results.getOrNull(index + 1)
             val canSplit = SubtitleWordEffects.wordRanges(cue.text).size >= 2 && cue.endMs - cue.startMs >= 2
             val canMerge = next != null && cue.speakerId == next.speakerId && cue.endMs <= next.startMs
@@ -167,7 +175,7 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
                 Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f).clickable(onClickLabel = "Editar legenda") { onEdit(cue) }
+                        Column(Modifier.weight(1f).clickable(onClickLabel = "Selecionar legenda") { selectCue() }
                             .padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             if (hasSpeakers) {
                                 Text(GeminiDiarizationPolicy.reviewLabel(cue.speakerId, project.subtitleSpeakers,
@@ -180,28 +188,26 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
                             if (cue.id in review) Text("Confira o karaokê", color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.labelSmall)
                         }
-                        if (cue.endMs > cue.startMs) {
-                            IconButton(onClick = { previewCueId = if (previewCueId == cue.id) null else cue.id }) {
-                                Icon(if (previewCueId == cue.id) Icons.Default.Close else Icons.Default.PlayArrow,
-                                    if (previewCueId == cue.id) "Fechar prévia" else "Ver trecho",
-                                    tint = MaterialTheme.colorScheme.primary)
+                        if (!expanded && cue.endMs > cue.startMs) {
+                            IconButton(onClick = { togglePreview() }) {
+                                Icon(Icons.Default.PlayArrow, "Ver trecho", tint = MaterialTheme.colorScheme.primary)
                             }
                         }
-                        Box {
-                            IconButton(onClick = { menuOpen = true }) {
-                                Icon(Icons.Default.MoreVert, "Opções da legenda")
-                            }
-                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                                DropdownMenuItem(text = { Text("Editar legenda") }, onClick = {
-                                    menuOpen = false; onEdit(cue)
-                                })
-                                if (canSplit) DropdownMenuItem(text = { Text("Dividir legenda") }, onClick = {
-                                    menuOpen = false; splitCue = cue
-                                })
-                                if (canMerge) DropdownMenuItem(text = { Text("Unir à próxima") }, onClick = {
-                                    menuOpen = false; onMerge(cue)
-                                })
-                            }
+                        IconButton(onClick = { selectCue() }) {
+                            Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                if (expanded) "Recolher ações da legenda" else "Mostrar ações da legenda")
+                        }
+                    }
+                    if (expanded) {
+                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            CompactIconTile(if (previewCueId == cue.id) "Fechar prévia" else "Ver trecho",
+                                if (previewCueId == cue.id) Icons.Default.Close else Icons.Default.PlayArrow,
+                                Modifier.weight(1f).fillMaxHeight(), enabled = cue.endMs > cue.startMs) { togglePreview() }
+                            CompactIconTile("Editar", Icons.Default.Edit, Modifier.weight(1f).fillMaxHeight()) { onEdit(cue) }
+                            CompactIconTile("Dividir legenda", Icons.Default.ContentCut, Modifier.weight(1f).fillMaxHeight(),
+                                enabled = canSplit) { splitCue = cue }
+                            CompactIconTile("Unir à próxima", Icons.Default.CallMerge, Modifier.weight(1f).fillMaxHeight(),
+                                enabled = canMerge) { onMerge(cue) }
                         }
                     }
                     if (previewCue?.id == cue.id) {
@@ -340,13 +346,13 @@ private fun AutoSubtitlePlayback(project: VideoProject, cue: SubtitleCue, text: 
 
 
 @Composable
-internal fun SubtitleTranslationDestination(value: String, onChange: (String) -> Unit) {
+internal fun SubtitleTranslationDestination(value: String, modifier: Modifier = Modifier,
+    enabled: Boolean = true, onChange: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-    Box {
-        OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
-            Text("Destino · ${SubtitleTranslationPolicy.destinations[value]}")
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+    Box(modifier, propagateMinConstraints = true) {
+        CompactIconTile("Destino", Icons.Default.Language, Modifier.fillMaxSize(),
+            detail = SubtitleTranslationPolicy.destinations[value] ?: value, enabled = enabled) { expanded = true }
+        DropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }) {
             SubtitleTranslationPolicy.destinations.forEach { (code, label) ->
                 DropdownMenuItem(text = { Text(label) }, onClick = { onChange(code); expanded = false })
             }
