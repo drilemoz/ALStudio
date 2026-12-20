@@ -5,7 +5,7 @@ src = Path(__file__).resolve().parents[1] / 'app/src/main/java/alsistemas/alstud
 read = lambda name: (src / (name + '.kt')).read_text()
 home, main, hub, nav, offline = map(read, ('HomeScreens', 'MainActivity', 'UnifiedVoiceCenterScreen', 'EditorNavigation', 'OfflineVoiceStudioScreen'))
 assert 'HomeTool("voices", "Vozes", Icons.Default.GraphicEq, onVoiceHub)' in home
-assert 'HomeTool("voices", "Central de voz", Icons.Default.GraphicEq, onVoiceHub)' in home
+assert 'byId.getValue("voices")' in home
 for old in ('HomeTool("voice_ai"', 'HomeTool("voice_google"', 'HomeTool("tts"', 'allTools.take(3)'):
     assert old not in home
 assert 'onVoiceHub = { navTo("voice_hub") }' in main

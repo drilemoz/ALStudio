@@ -11,7 +11,8 @@ session=(src/'ProjectSessionCoordinator.kt').read_text()
 viewmodel=(src/'EditorProjectViewModel.kt').read_text()
 dialog=(src/'HomeProjectDialogs.kt').read_text()
 assert 'DropdownMenuItem(text = { Text("Renomear") }, onClick = { menu = false; onRename(p) })' in ui
-assert 'projects.take(5).forEach { p -> key(p.id) { ProjectItem(p,onOpen,onRename,onDelete,onDuplicate) } }' in ui
+assert 'items(projects, key = { "project_${it.id}" }) { p ->' in ui
+assert 'ProjectItem(p,onOpen,onRename,onDelete,onDuplicate)' in ui
 assert 'ProjectItem(it,open,rename,delete,onDuplicate)' in ui
 assert 'onRename = { pendingProjectRename = it; projectRenameInput = it.title }' in main
 assert '{ pendingProjectRename = it; projectRenameInput = it.title }' in main

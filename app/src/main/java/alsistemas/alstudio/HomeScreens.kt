@@ -100,21 +100,15 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
     var order by remember(prefs) { mutableStateOf(HomeShortcutPolicy.order(prefs.getString("order", "").orEmpty().split(','))) }
     var hidden by remember(prefs) { mutableStateOf(HomeShortcutPolicy.hidden(prefs.getStringSet("hidden", emptySet()).orEmpty())) }
     var panel by rememberSaveable { mutableStateOf("") }
-    var audioFromCatalog by rememberSaveable { mutableStateOf(false) }
-    var videoFromCatalog by rememberSaveable { mutableStateOf(false) }
-    fun openVideo(fromCatalog: Boolean) { videoFromCatalog = fromCatalog; panel = "video" }
-    fun dismissVideo() { panel = if (videoFromCatalog) "all" else ""; videoFromCatalog = false }
-    fun openAudio(fromCatalog: Boolean) { audioFromCatalog = fromCatalog; panel = "audio" }
-    fun dismissAudio() { panel = if (audioFromCatalog) "all" else ""; audioFromCatalog = false }
     fun save(nextOrder: List<String>, nextHidden: Set<String>) {
         order = HomeShortcutPolicy.order(nextOrder)
         hidden = HomeShortcutPolicy.hidden(nextHidden)
         prefs.edit().putString("order", order.joinToString(",")).putStringSet("hidden", hidden.toSet()).apply()
     }
     val tools = listOf(
-        HomeTool("audio", "Áudio", Icons.Default.ContentCut) { openAudio(false) },
+        HomeTool("audio", "Editar áudio", Icons.Default.ContentCut, onEditAudio),
         HomeTool("voices", "Vozes", Icons.Default.GraphicEq, onVoiceHub),
-        HomeTool("video", "Vídeo", Icons.Default.Movie) { openVideo(false) },
+        HomeTool("video", "Dividir vídeo", Icons.Default.Movie, onQuickSplit),
         HomeTool("music", "Músicas", Icons.Default.LibraryMusic, onMusicLibrary))
     val byId = tools.associateBy { it.id }
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -134,69 +128,56 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
             }
         }
     }
-    val catalogDescriptions = mapOf(
-        "voices" to "Gerar áudio, clonar vozes e catálogo Gemini",
-        "audio" to "Editar, extrair e biblioteca musical",
-        "video" to "Dividir vídeo e extrair áudio",
-        "files" to "Enviar e receber arquivos por Wi-Fi")
-    val allTools = listOf(
-        HomeTool("voices", "Central de voz", Icons.Default.GraphicEq, onVoiceHub),
-        HomeTool("audio", "Central de áudio", Icons.Default.ContentCut) { openAudio(true) },
-        HomeTool("video", "Central de vídeo", Icons.Default.Movie) { openVideo(true) },
-        HomeTool("files", "Compartilhar arquivos", Icons.Default.Share) {
+    val catalogGroups = listOf(
+        "Vídeo" to listOf(
+            byId.getValue("video"),
+            HomeTool("extract", "Extrair áudio", Icons.Default.AudioFile, onQuickAudio)),
+        "Áudio e voz" to listOf(byId.getValue("audio"), byId.getValue("voices"), byId.getValue("music")),
+        "Arquivos" to listOf(HomeTool("files", "Compartilhar arquivos", Icons.Default.Share) {
             context.startActivity(android.content.Intent(context, LocalFileShareActivity::class.java))
-        })
-    val audioTools = listOf(
-        HomeTool("audio", "Editar áudio", Icons.Default.ContentCut, onEditAudio),
-        HomeTool("extract", "Extrair áudio", Icons.Default.AudioFile, onQuickAudio),
-        HomeTool("music", "Biblioteca musical", Icons.Default.LibraryMusic, onMusicLibrary))
-    // A extração é a mesma operação nas duas centrais: não cria outra rota ou motor.
-    val videoTools = listOf(
-        HomeTool("split", "Dividir vídeo", Icons.Default.ContentCut, onQuickSplit),
-        audioTools.first { it.id == "extract" })
+        }))
+    val catalogDescriptions = mapOf(
+        "video" to "Separar o vídeo em clipes",
+        "extract" to "Salvar o áudio de um vídeo",
+        "audio" to "Cortar, ajustar e exportar",
+        "voices" to "Gerar áudio, clonar vozes e catálogo Gemini",
+        "music" to "Músicas, playlists e organização",
+        "files" to "Enviar e receber arquivos por Wi-Fi")
     if (panel == "create") {
         HomeCreateProjectDialog(onDismiss = { panel = "" }, onVideo = { panel = ""; onCreate() },
             onCompilation = { panel = ""; onCompilation() }, onNarration = { panel = ""; onNarrationMode() })
     }
+    // Estados restaurados das centrais antigas também abrem o catálogo unificado.
     if (panel == "all" || panel == "audio" || panel == "video") {
-        val all = panel == "all"
-        val audio = panel == "audio"
-        val video = panel == "video"
-        val dismiss = { if (audio) dismissAudio() else if (video) dismissVideo() else panel = "" }
-        key(panel) { AlertDialog(onDismissRequest = dismiss, title = { Text(if (all) "Todas as ferramentas" else if (audio) "Central de áudio" else "Central de vídeo") },
+        val dismiss = { panel = "" }
+        key(panel) { AlertDialog(onDismissRequest = dismiss, title = { Text("Todas as ferramentas") },
             text = {
                 Column(Modifier.heightIn(max = 430.dp).verticalScroll(rememberScrollState())) {
-                    if (all) Text("Categorias", style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    (if (all) allTools else if (audio) audioTools else if (video) videoTools else emptyList()).forEach { tool ->
-                        Row(Modifier.fillMaxWidth().clickable { tool.action() }.heightIn(min = 48.dp).padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Icon(tool.icon, null, tint = MaterialTheme.colorScheme.primary)
-                            Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(tool.label)
-                                (if (all) catalogDescriptions[tool.id] else when (tool.id) {
-                                    "audio" -> "Cortar, ajustar e exportar"
-                                    "extract" -> "Salvar o áudio de um vídeo"
-                                    "music" -> "Músicas, playlists e organização"
-                                    "split" -> "Separar o vídeo em clipes"
-                                    else -> null
-                                })?.let { description ->
-                                    Text(description, style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    catalogGroups.forEach { (category, entries) ->
+                        Text(category, style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+                        entries.forEach { tool ->
+                            Row(Modifier.fillMaxWidth().clickable { tool.action() }.heightIn(min = 48.dp).padding(vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Icon(tool.icon, null, tint = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(tool.label)
+                                    catalogDescriptions[tool.id]?.let { description ->
+                                        Text(description, style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
                                 }
+                                Icon(Icons.Default.ChevronRight, null)
                             }
-                            Icon(Icons.Default.ChevronRight, null)
                         }
                     }
-                    if (all) {
-                        HorizontalDivider(Modifier.padding(vertical = 6.dp))
-                        TextButton(onClick = { panel = "customize" }) {
-                            Icon(Icons.Default.Tune, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Personalizar atalhos")
-                        }
+                    HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                    TextButton(onClick = { panel = "customize" }) {
+                        Icon(Icons.Default.Tune, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Personalizar atalhos")
                     }
                 }
-            }, confirmButton = { TextButton(onClick = dismiss) { Text(if ((audio && audioFromCatalog) || (video && videoFromCatalog)) "Voltar" else "Fechar") } }) }
+            }, confirmButton = { TextButton(onClick = dismiss) { Text("Fechar") } }) }
     }
     if (panel == "customize") AlertDialog(onDismissRequest = { panel = "all" }, title = { Text("Personalizar atalhos") },
         text = {
@@ -240,7 +221,9 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
                 AppVersionLabel()
             }
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal=20.dp)) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {
+            item(key = "home_actions") {
+            Column {
             Spacer(Modifier.height(8.dp))
             HomePrimaryActions(onCreate,
                 onVoiceHub = onVoiceHub,
@@ -250,8 +233,11 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
             VoiceDownloadStatus()
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Edições recentes",fontSize=19.sp, fontWeight=FontWeight.SemiBold,
-                    modifier=Modifier.weight(1f))
+                Column(Modifier.weight(1f)) {
+                    Text("Edições recentes", fontSize=19.sp, fontWeight=FontWeight.SemiBold)
+                    Text("${projects.size} ${if (projects.size == 1) "projeto" else "projetos"}",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (projects.isNotEmpty()) {
                     TextButton(onClick={ onTab("projects") }) { Text("Ver todos") }
                     var recentMenu by remember { mutableStateOf(false) }
@@ -279,7 +265,11 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
                     }
                 }
             }
-            projects.take(5).forEach { p -> key(p.id) { ProjectItem(p,onOpen,onRename,onDelete,onDuplicate) } }
+            }
+            }
+            items(projects, key = { "project_${it.id}" }) { p ->
+                ProjectItem(p,onOpen,onRename,onDelete,onDuplicate)
+            }
         }
         MainNav("home") { page -> if (page == "settings") onSettings() else onTab(page) }
     }
@@ -377,6 +367,11 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
     }
 }
 
+@Composable private fun SettingsGroupHeading(label: String) {
+    Text(label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 8.dp, start = 4.dp))
+}
+
 @Composable internal fun SettingsScreen(back:()->Unit, onClick:(String)->Unit, onTab:(String)->Unit) {
     val context = LocalContext.current
     val pipDefaults = remember { PipDefaultsStore(context).load() }
@@ -384,14 +379,15 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())
             .padding(horizontal=18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Heading("Configurações",back)
+        SettingsGroupHeading("Geral e aparência")
         ItemCard(Icons.Default.Tune,"Geral","Qualidade e armazenamento") {onClick("general")}
+        ItemCard(Icons.Default.Palette,"Tela","Sistema, claro, escuro e AMOLED") {onClick("appearance")}
+        SettingsGroupHeading("Modelos automáticos")
         ItemCard(Icons.Default.Layers, "PiP padrão",
             (if (pipDefaults.automatic) "Automático · " else "") + "${pipDefaults.sizePercent}% · ${pipDefaults.positionLabel} · margem ${pipDefaults.marginPercent}%") { onClick("pip_defaults") }
         ItemCard(Icons.Default.Movie, "Encerramento padrão",
             "Vídeo final, duração e volume das risadas") { onClick("ending_defaults") }
-        ItemCard(Icons.Default.Backup,"Salvamento e segurança",
-            "Cópias automáticas, restauração e backup externo") { onClick("backup_settings") }
-        ItemCard(Icons.Default.Palette,"Tela","Sistema, claro, escuro e AMOLED") {onClick("appearance")}
+        SettingsGroupHeading("Inteligência artificial")
         ItemCard(Icons.Default.RecordVoiceOver,"Reconhecimento de voz",
             "Instalar modelo offline de legendas em português") { onClick("speech_model") }
         ItemCard(Icons.Default.GraphicEq,"Vozes IA offline",
@@ -400,6 +396,10 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
             "Google Gemini, Amazon Polly e ElevenLabs") { onClick("api_center") }
         ItemCard(Icons.Default.AutoAwesome,"Google Gemini — API de IA",
             "Chave, vozes e narrações") { onClick("gemini_settings") }
+        SettingsGroupHeading("Armazenamento e segurança")
+        ItemCard(Icons.Default.Backup,"Salvamento e segurança",
+            "Cópias automáticas, restauração e backup externo") { onClick("backup_settings") }
+        SettingsGroupHeading("Sobre e diagnóstico")
         ItemCard(Icons.Default.BugReport,"Diagnóstico","Capturar erros e toques, exportar relatório") {onClick("diagnostics")}
         ItemCard(Icons.Default.Info,"Identificação do aplicativo","Pacote, SHA-1 e SHA-256") {onClick("app_identity")}
         ItemCard(Icons.Default.Info,"Sobre","Versão e informações do aplicativo") {onClick("about")}

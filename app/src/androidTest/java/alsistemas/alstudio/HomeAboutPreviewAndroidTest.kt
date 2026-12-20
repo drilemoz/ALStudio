@@ -5,6 +5,12 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNode
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -49,6 +55,23 @@ class HomeAboutPreviewAndroidTest {
         }
     }
 
+    @Test fun homeScrollsToLastProjectWithoutDeletingOthers() {
+        val projects = (1..18).map { VideoProject(id = "test-$it", title = "Projeto $it") }
+        var opened: String? = null
+        rule.setContent {
+            MaterialTheme {
+                MainHome(projects, onCreate = {}, onOpen = { opened = it.id },
+                    onRename = {}, onDelete = {}, onDeleteAll = {}, onSettings = {}, onTab = {})
+            }
+        }
+        rule.onNodeWithText("18 projetos").assertExists()
+        rule.onNode(hasScrollAction()).performScrollToIndex(18)
+        rule.onNodeWithText("Projeto 18").performClick()
+        rule.runOnIdle { org.junit.Assert.assertEquals("test-18", opened) }
+        rule.onNode(hasScrollAction()).performScrollToIndex(0)
+        rule.onNodeWithText("18 projetos").assertExists()
+    }
+
     @Test fun compactHomeKeepsIndividualNavigation() {
         val calls = IntArray(8)
         rule.setContent {
@@ -68,15 +91,9 @@ class HomeAboutPreviewAndroidTest {
             rule.onNodeWithText(mode).performClick()
         }
         rule.onNodeWithText("Ver todas").performClick()
-        rule.onNodeWithText("Central de voz").performClick()
-        rule.onNodeWithText("Central de áudio").performClick()
-        listOf("Editar áudio", "Extrair áudio", "Biblioteca musical").forEach { label ->
-            rule.onNodeWithText(label).performScrollTo().performClick()
+        listOf("Vozes", "Editar áudio", "Extrair áudio", "Músicas", "Dividir vídeo").forEach { label ->
+            rule.onNode(hasText(label) and hasAnyAncestor(isDialog())).performScrollTo().performClick()
         }
-        rule.onNodeWithText("Voltar").performClick()
-        rule.onNodeWithText("Central de vídeo").performClick()
-        rule.onNodeWithText("Dividir vídeo").performClick()
-        rule.onNodeWithText("Voltar").performClick()
         rule.onNodeWithText("Fechar").performClick()
         rule.runOnIdle { org.junit.Assert.assertArrayEquals(IntArray(8) { 1 }, calls) }
     }
@@ -97,12 +114,10 @@ class HomeAboutPreviewAndroidTest {
             }
         }
         rule.onNodeWithText("Ver todas").performClick()
-        rule.onNodeWithText("Central de vídeo").performClick()
         rule.onNodeWithText("Extrair áudio").performClick()
         rule.onNodeWithText("Retornar da ferramenta").performClick()
-        rule.onNodeWithText("Dividir vídeo").assertExists()
-        rule.onNodeWithText("Voltar").performClick()
-        rule.onNodeWithText("Central de voz").performClick()
+        rule.onNodeWithText("Todas as ferramentas").assertExists()
+        rule.onNode(hasText("Vozes") and hasAnyAncestor(isDialog())).performScrollTo().performClick()
         rule.onNodeWithText("Retornar da ferramenta").performClick()
         rule.onNodeWithText("Todas as ferramentas").assertExists()
         rule.onNodeWithText("Fechar").performClick()

@@ -69,7 +69,7 @@ assert len(app.findall('provider'))==1
 assert {x.get(ns+'name') for x in app.findall('service')} >= {'.music.OperationService','.music.OnlineOperationService','.music.PlaybackService'}
 assert not any('UpdateJob' in x.get(ns+'name','') for x in app.findall('service'))
 main=(base/'MainActivity.kt').read_text(); picker=(base/'DeviceAudioPicker.kt').read_text(); music=(base/'music/MusicActivity.kt').read_text(); home=(base/'HomeScreens.kt').read_text()
-assert 'Biblioteca musical' in home and 'onMusicLibrary' in main
+assert 'HomeTool("music", "Músicas", Icons.Default.LibraryMusic, onMusicLibrary)' in home and 'onMusicLibrary' in main
 assert 'includeMusicLibrary = true' in main and 'mediaTasks.audio(uri' in main
 assert 'StartActivityForResult()' in picker and 'callback(result.data?.data)' in picker
 assert 'EXTRA_PICK_AUDIO' in picker and 'chooseForEditor(song)' in music and 'setResult(RESULT_OK' in music

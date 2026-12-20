@@ -10,7 +10,7 @@ assert 'TextButton(onClick = { panel = "all" }, enabled = !preview) { Text("Ver 
 assert home.index('Text("Ver todas")') < home.index('HomeShortcutPolicy.visible(order, hidden).takeIf')
 assert 'getInt("rows"' not in home and 'putInt("rows"' not in home
 assert 'putString("order"' in home and 'putStringSet("hidden"' in home
-assert 'Text("Categorias"' in home and 'catalogDescriptions[tool.id]' in home
+assert 'Text(category' in home and 'catalogDescriptions[tool.id]' in home
 assert 'if (panel == "customize") AlertDialog(onDismissRequest = { panel = "all" }' in home
 assert 'TextButton(onClick = { panel = "all" }) { Text("Concluir") }' in home
 assert 'save(HomeShortcutPolicy.defaults, emptySet())' in home

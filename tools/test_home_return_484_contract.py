@@ -12,8 +12,8 @@ assert 'var panel by rememberSaveable' in home
 assert 'key(panel) { AlertDialog' in home
 assert 'clickable { tool.action() }' in home
 assert 'panel = ""; tool.action()' not in home
-assert 'if (audioFromCatalog) "all" else ""' in home
-assert 'if (videoFromCatalog) "all" else ""' in home
+assert 'if (panel == "all" || panel == "audio" || panel == "video")' in home
+assert 'Text("Todas as ferramentas")' in home
 assert 'returnRestoresMenuOfOriginAfterLeavingHome' in test
 assert 'onVoiceHub =' in test
 assert all(legacy not in test for legacy in ('onVoiceCenter =', 'onVoiceStudio =', 'onTextToVoice ='))

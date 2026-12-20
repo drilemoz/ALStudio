@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -57,6 +58,7 @@ internal fun FrameTreatmentDialog(captureMs: Long, session: FramePreviewSession,
     onDismiss: () -> Unit, onSave: (FrameTreatment, FramePreviewData?, FrameCaptureMode) -> Unit) {
     var captureMode by remember(session) { mutableStateOf(FrameCaptureMode.CLEAN) }
     var modeMenu by remember(session) { mutableStateOf(false) }
+    var treatmentExpanded by remember(session) { mutableStateOf(false) }
     var filter by remember(session) { mutableStateOf(FrameFilter.ORIGINAL) }
     var strength by remember(session) { mutableFloatStateOf(35f) }
     var showOriginal by remember(session) { mutableStateOf(false) }
@@ -167,13 +169,14 @@ internal fun FrameTreatmentDialog(captureMs: Long, session: FramePreviewSession,
                     }
                 }
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                    val compactHeight = maxHeight < 430.dp
-                    val previewHeight = (maxHeight * .40f).coerceIn(120.dp, 300.dp)
+                    val compactHeight = maxHeight < 540.dp || LocalDensity.current.fontScale > 1.2f
+                    val previewHeight = if (treatmentExpanded) (maxHeight * .40f).coerceIn(120.dp, 300.dp)
+                    else (maxHeight * (if (originalTreatment) .70f else .58f)).coerceIn(120.dp, 500.dp)
                     val outerScroll = rememberScrollState()
                     val controlsScroll = rememberScrollState()
                     LaunchedEffect(filter) { if (!compactHeight) controlsScroll.scrollTo(0) }
                     Column(Modifier.fillMaxSize()
-                        .then(if (compactHeight) Modifier.verticalScroll(outerScroll) else Modifier)
+                        .then(if (compactHeight || !treatmentExpanded) Modifier.verticalScroll(outerScroll) else Modifier)
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.fillMaxWidth().height(previewHeight)
@@ -222,7 +225,7 @@ internal fun FrameTreatmentDialog(captureMs: Long, session: FramePreviewSession,
                                 }
                             }
                         }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (!originalTreatment) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(selected = showOriginal || originalTreatment,
                                 onClick = { showOriginal = true }, enabled = preview != null,
                                 label = { Text("Antes") }, modifier = Modifier.weight(1f))
@@ -235,16 +238,18 @@ internal fun FrameTreatmentDialog(captureMs: Long, session: FramePreviewSession,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        // Em telas altas, mantenha o quadro fixo ao rolar os ajustes.
-                        Column(Modifier.fillMaxWidth().then(if (compactHeight) Modifier
+                        // O tratamento é opcional; fechado, deixa mais espaço ao quadro.
+                        OutlinedButton(onClick = { treatmentExpanded = !treatmentExpanded },
+                            modifier = Modifier.fillMaxWidth(), shape = ALStudioShapes.button) {
+                            Text("Tratamento · ${filter.shortName()}", modifier = Modifier.weight(1f))
+                            Icon(if (treatmentExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                                if (treatmentExpanded) "Recolher tratamento" else "Expandir tratamento")
+                        }
+                        if (treatmentExpanded) Column(Modifier.fillMaxWidth().then(if (compactHeight) Modifier
                             else Modifier.weight(1f).verticalScroll(controlsScroll)),
                             verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text("Tratamento", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold)
-                                TextButton(onClick = { filter = FrameFilter.ORIGINAL; strength = 35f; showOriginal = true },
-                                    enabled = filter != FrameFilter.ORIGINAL || strength != 35f) { Text("Restaurar") }
-                            }
+                            TextButton(onClick = { filter = FrameFilter.ORIGINAL; strength = 35f; showOriginal = true },
+                                enabled = filter != FrameFilter.ORIGINAL || strength != 35f) { Text("Restaurar") }
                             Text("${filter.shortName()} · ${filter.description()}", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             if (filter != FrameFilter.ORIGINAL) {

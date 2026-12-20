@@ -9,7 +9,7 @@ assert 'HomeShortcutPolicy.visible(order, hidden).takeIf { it.isNotEmpty() }' in
 assert 'horizontalScroll(rememberScrollState())' not in ui
 assert 'heightIn(min = 64.dp)' in ui
 assert 'Button(onClick = { panel = "create" }, enabled = !preview' in ui
-for label, callback in [('Vozes','onVoiceHub'), ('Central de voz','onVoiceHub'), ('Editar áudio','onEditAudio'), ('Extrair áudio','onQuickAudio'), ('Dividir vídeo','onQuickSplit'), ('Biblioteca musical','onMusicLibrary')]:
+for label, callback in [('Vozes','onVoiceHub'), ('Editar áudio','onEditAudio'), ('Extrair áudio','onQuickAudio'), ('Dividir vídeo','onQuickSplit'), ('Músicas','onMusicLibrary')]:
     assert any(f'"{label}"' in line and callback in line for line in ui.splitlines()), label
 assert 'HomeCreateProjectDialog(onDismiss' in ui
 assert 'HomeTool("narration"' not in ui and 'HomeTool("compilation"' not in ui
