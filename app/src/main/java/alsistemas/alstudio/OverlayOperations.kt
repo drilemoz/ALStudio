@@ -52,17 +52,19 @@ internal object OverlayOperations {
         val previous = if (replacing) project.overlays.firstOrNull { it.id == selectedId } else null
         if (previous == null && project.overlays.size >= OverlayPlacement.MAX_PIPS)
             return OverlayInsertion.LimitReached
-        val sequential = if (project.overlays.isEmpty())
+        val timedLayers = project.overlays.filterNot { it.isImage && it.followProjectDuration }
+        val sequential = if (timedLayers.isEmpty())
             positionMs.coerceIn(0L, (project.durationMs - 1L).coerceAtLeast(0L))
-        else OverlayTiming.nextStart(project.overlays, project.durationMs)
+        else OverlayTiming.nextStart(timedLayers, project.durationMs)
         if (previous == null && sequential == null && !allowTimeOverlap)
             return OverlayInsertion.ConfirmSequential
         val start = (previous?.startAtMs ?: sequential ?:
-            OverlayTiming.suggestedOverlapStart(project.overlays, project.durationMs))
+            OverlayTiming.suggestedOverlapStart(timedLayers, project.durationMs))
             .coerceIn(0L, (project.durationMs - 1L).coerceAtLeast(0L))
         val remaining = (project.durationMs - start).coerceAtLeast(1L)
         val length = (if (isImage) previous?.durationMs ?: 5000L else mediaMs).coerceIn(1L, remaining)
-        val inserted = previous?.copy(uri = uri, isImage = isImage, durationMs = length, sourceStartMs = 0L)
+        val inserted = previous?.copy(uri = uri, isImage = isImage, durationMs = length, sourceStartMs = 0L,
+            followProjectDuration = previous?.followProjectDuration == true && isImage)
             ?: run {
                 val preset = defaults.normalized()
                 val scale = preset.scale

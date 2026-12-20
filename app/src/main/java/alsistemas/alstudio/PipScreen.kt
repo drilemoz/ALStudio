@@ -348,7 +348,18 @@ internal fun PipScreen(p: VideoProject, selectedId: String, onSelect: (String) -
                                 }
                             }
                             "duration" -> {
-                                if (pip != null) {
+                                if (pip != null && pip.isImage) {
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text("Acompanhar duração do projeto", modifier = Modifier.weight(1f))
+                                        Switch(checked = pip.followProjectDuration, onCheckedChange = { linked ->
+                                            onChange(if (linked) pip.copy(followProjectDuration = true, startAtMs = 0L, durationMs = total)
+                                                else pip.copy(followProjectDuration = false))
+                                        })
+                                    }
+                                }
+                                if (pip?.followProjectDuration == true) {
+                                    Text("Do início ao fim · ${formatPipMs(total)}. Desative para ajustar manualmente.")
+                                } else if (pip != null) {
                                     Box {
                                         OutlinedButton(onClick = { showTimePresets = true }) {
                                             Text("Aplicar a")

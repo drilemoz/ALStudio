@@ -63,7 +63,8 @@ data class Overlay(
     val sourceStartMs: Long = 0L,
     /** Enquadramento opcional: fit preserva a imagem completa; fill amplia e recorta. */
     val fitMode: String = OverlayEditorLogic.FIT,
-    val freePosition: Boolean = false
+    val freePosition: Boolean = false,
+    val followProjectDuration: Boolean = false
 ) {
     fun json() = JSONObject().put("uri", uri).put("isImage", isImage)
         .put("durationMs", durationMs).put("startAtMs", startAtMs)
@@ -71,7 +72,7 @@ data class Overlay(
         .put("volume", volume.toDouble()).put("muted", muted)
         .put("opacity", opacity.coerceIn(0f, 1f).toDouble())
         .put("sourceStartMs",sourceStartMs.coerceAtLeast(0L))
-        .put("fitMode",OverlayEditorLogic.fitMode(fitMode)).put("freePosition", freePosition)
+        .put("fitMode",OverlayEditorLogic.fitMode(fitMode)).put("freePosition", freePosition).put("followProjectDuration", followProjectDuration)
         .put("overlapWith", JSONArray().apply { overlapWith.forEach { put(it) } }).put("id", id)
     companion object {
         fun read(j: JSONObject) = Overlay(j.getString("uri"), j.optBoolean("isImage"),
@@ -87,7 +88,8 @@ data class Overlay(
             j.optString("id").ifBlank { UUID.randomUUID().toString() },
             j.optDouble("opacity", 1.0).toFloat().let { if (it.isFinite()) it.coerceIn(0f, 1f) else 1f },
             j.optLong("sourceStartMs",0L).coerceAtLeast(0L),
-            OverlayEditorLogic.fitMode(j.optString("fitMode")), j.optBoolean("freePosition", false))
+            OverlayEditorLogic.fitMode(j.optString("fitMode")), j.optBoolean("freePosition", false),
+            j.optBoolean("followProjectDuration", false) && j.optBoolean("isImage"))
     }
 }
 

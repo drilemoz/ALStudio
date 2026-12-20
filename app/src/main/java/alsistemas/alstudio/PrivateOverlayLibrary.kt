@@ -72,6 +72,7 @@ internal object PrivateOverlayLibrary {
         mutex.withLock {
             val file = requireEntry(context, id)
             // Recheck persisted and active references immediately before deletion, not from the UI cache.
+            check(PipDefaultsStore(context).load().logoId != id) { "Imagem definida como PiP padrão. Remova o vínculo nas Configurações antes de excluir." }
             val usage = references.scan(active)
             check(usage[id].isNullOrEmpty()) { "Mídia usada por projeto ou recuperação. Exclusão bloqueada." }
             check(file.delete()) { "Não foi possível excluir a mídia" }

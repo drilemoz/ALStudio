@@ -65,8 +65,9 @@ internal class EditorProjectViewModel(
 
     /** Aplicação de gesto/ferramenta; não grava prefs, catálogo ou backup. */
     fun stage(edited: VideoProject) {
-        draft.stage(edited)
-        project = edited
+        val adjusted = AutomaticPip.follow(edited)
+        draft.stage(adjusted)
+        project = adjusted
         activeProjectId = edited.id
         isEditingDraft = true
         hasPendingChanges = draft.dirty

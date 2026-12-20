@@ -7,13 +7,19 @@ internal data class PipDefaults(
     val sizePercent: Int = (OverlayEditorLogic.DEFAULT_PIP_SCALE * 100).roundToInt(),
     val row: Int = 0,
     val column: Int = 2,
-    val marginPercent: Int = (OverlayEditorLogic.DEFAULT_PIP_MARGIN * 100).roundToInt()
+    val marginPercent: Int = (OverlayEditorLogic.DEFAULT_PIP_MARGIN * 100).roundToInt(),
+    val logoId: String? = null,
+    val automatic: Boolean = false,
+    val opacityPercent: Int = 100
 ) {
     fun normalized(): PipDefaults = copy(
         sizePercent = sizePercent.coerceIn(5, 100),
         row = row.coerceIn(0, 2),
         column = column.coerceIn(0, 2),
-        marginPercent = marginPercent.coerceIn(0, 10)
+        marginPercent = marginPercent.coerceIn(0, 10),
+        logoId = logoId?.takeIf { it.matches(Regex("[a-f0-9]{64}\\.[a-z0-9]{1,8}")) },
+        automatic = automatic && logoId?.matches(Regex("[a-f0-9]{64}\\.[a-z0-9]{1,8}")) == true,
+        opacityPercent = opacityPercent.coerceIn(0, 100)
     )
 
     val scale: Float get() = normalized().sizePercent / 100f

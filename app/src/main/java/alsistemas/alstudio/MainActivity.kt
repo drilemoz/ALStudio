@@ -292,12 +292,12 @@ class MainActivity : ComponentActivity() {
             }
             val head = loadBookend(intro)
             val tail = loadBookend(outro)
-            if (!origin.matches(project?.id.orEmpty(), screen, mediaAction)) return@startMediaTask
             if (head?.rejected == 1 || tail?.rejected == 1) android.widget.Toast.makeText(context,
                 "Abertura ou encerramento indisponível; revise os clipes.", android.widget.Toast.LENGTH_LONG).show()
             val ordered = head?.clips.orEmpty() + imported.clips + tail?.clips.orEmpty()
             val base = projectSession.append(importTarget, ordered, createNew = false)
-            val updated = if (request.createNew) base.copy(title = ProjectNaming.title(newProjectName)) else base
+            val updated = if (request.createNew) AutomaticPipMedia.forNewProject(context, base.copy(title = ProjectNaming.title(newProjectName))) else base
+            if (!origin.matches(project?.id.orEmpty(), screen, mediaAction)) return@startMediaTask
             if (request.createNew) projectSession.beginNew(ClipAudioBindings.pruneDeleted(updated))
             else if (!write(updated)) return@startMediaTask
             if (request.createNew) workspace.narrationMode = mediaOrigin == "narration_projects"; if (selectedClip.isBlank()) selectedClip = ordered.first().id

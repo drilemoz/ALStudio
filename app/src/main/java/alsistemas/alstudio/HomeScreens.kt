@@ -382,7 +382,7 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
         Heading("Configurações",back)
         ItemCard(Icons.Default.Tune,"Geral","Qualidade e armazenamento") {onClick("general")}
         ItemCard(Icons.Default.Layers, "PiP padrão",
-            "${pipDefaults.sizePercent}% · ${pipDefaults.positionLabel} · margem ${pipDefaults.marginPercent}%") { onClick("pip_defaults") }
+            (if (pipDefaults.automatic) "Automático · " else "") + "${pipDefaults.sizePercent}% · ${pipDefaults.positionLabel} · margem ${pipDefaults.marginPercent}%") { onClick("pip_defaults") }
         ItemCard(Icons.Default.Backup,"Salvamento e segurança",
             "Cópias automáticas, restauração e backup externo") { onClick("backup_settings") }
         ItemCard(Icons.Default.Palette,"Tela","Sistema, claro, escuro e AMOLED") {onClick("appearance")}

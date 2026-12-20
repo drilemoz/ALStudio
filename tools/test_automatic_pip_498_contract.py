@@ -1,0 +1,22 @@
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+src=root/"app/src/main/java/alsistemas/alstudio"
+read=lambda n:(src/n).read_text()
+assert 'AutomaticPipMedia.forNewProject(context, base.copy' in read("MainActivity.kt")
+assert 'if (request.createNew) AutomaticPipMedia.forNewProject' in read("MainActivity.kt")
+assert 'if (!defaults.automatic) return project' in read("AutomaticPipMedia.kt")
+assert 'AutomaticPip.follow(edited)' in read("EditorProjectViewModel.kt")
+assert 'startAtMs = 0L, durationMs = project.durationMs' in read("AutomaticPip.kt")
+assert 'project.overlays.isNotEmpty()' in read("AutomaticPip.kt")
+assert 'followProjectDuration = true' in read("AutomaticPip.kt")
+assert '.put("followProjectDuration", followProjectDuration)' in read("ProjectStore.kt")
+assert 'j.optBoolean("followProjectDuration", false)' in read("ProjectStore.kt")
+assert 'PipDefaultsStore(context).load().logoId != id' in read("PrivateOverlayLibrary.kt")
+assert 'PipDefaultsStore(context).load().logoId' in read("OverlayLibraryReferences.kt")
+assert 'PrivateOverlayLibrary.save(context, uri, false, false)' in read("PipDefaultsScreen.kt")
+assert 'PipDefaultsStore' in read("AutomaticPipMedia.kt")
+assert 'followProjectDuration = false' in read("PipScreen.kt")
+assert 'old.followProjectDuration && old.isImage' in read("TimelineDirectEdit.kt")
+assert 'timedLayers = project.overlays.filterNot' in read("OverlayOperations.kt")
+assert (root/"app/src/test/java/alsistemas/alstudio/AutomaticPipTest.kt").exists()
+print("OK: PiP automático, duração vinculada, proteção de mídia, edição individual")

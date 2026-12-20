@@ -39,6 +39,9 @@ internal class OverlayLibraryReferences(
         fun add(project: JSONObject, source: String) {
             inspect(project, OverlayLibraryUsage(project.getString("id"), project.optString("title", "Meu vídeo"), source))
         }
+        PipDefaultsStore(context).load().logoId?.let { id ->
+            result.getOrPut(id) { linkedSetOf() }.add(OverlayLibraryUsage("pip_defaults", "PiP padrão", "Configurações"))
+        }
         store.readForLibraryProtection().forEach { (raw, source) ->
             val catalog = JSONArray(raw)
             for (i in 0 until catalog.length()) add(catalog.getJSONObject(i), source)

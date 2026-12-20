@@ -39,6 +39,13 @@ class PrivateOverlayLibraryAndroidTest {
         val refs = OverlayLibraryReferences(context, store, draft, backups)
         val project = VideoProject(title = "Teste biblioteca", overlays = listOf(Overlay(uri, true, 1000)))
         try {
+            val pipStore = PipDefaultsStore(context)
+            val automatic = PipDefaults(logoId = file.name, automatic = true, opacityPercent = 80)
+            assertTrue(pipStore.save(automatic))
+            assertEquals(automatic, PipDefaultsStore(context).load())
+            assertTrue(refs.scan(emptyList()).getValue(file.name).any { it.source == "Configurações" })
+            assertTrue(runCatching { PrivateOverlayLibrary.delete(context, file.name, refs, emptyList()) }.isFailure)
+            assertTrue(pipStore.save(PipDefaults()))
             PrivateOverlayLibrary.rename(context, file.name, "  Marca  ")
             assertEquals("Marca", PrivateOverlayLibrary.displayName(context, file))
             assertEquals(OverlayLibraryMetadata(), PrivateOverlayLibrary.metadata(context, file.name))

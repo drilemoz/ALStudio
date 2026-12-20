@@ -1,6 +1,16 @@
 package alsistemas.alstudio
 
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -32,13 +42,85 @@ internal fun PipDefaultsScreen(back: () -> Unit) {
     var column by rememberSaveable { mutableIntStateOf(initial.column) }
     var margin by rememberSaveable { mutableIntStateOf(initial.marginPercent) }
     var portrait by rememberSaveable { mutableStateOf(true) }
-    val preset = PipDefaults(size, row, column, margin)
+    var logoId by rememberSaveable { mutableStateOf(initial.logoId) }
+    var automatic by rememberSaveable { mutableStateOf(initial.automatic) }
+    var opacity by rememberSaveable { mutableIntStateOf(initial.opacityPercent) }
+    var choosingLibrary by remember { mutableStateOf(false) }
+    var importing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val logo = remember(logoId, importing) { PrivateOverlayLibrary.entries(context).firstOrNull { it.name == logoId } }
+    val bitmap by produceState<ImageBitmap?>(null, logoId) {
+        value = null
+        if (logo != null) value = withContext(Dispatchers.IO) {
+            decodePipPreviewImage(context.contentResolver, PrivateOverlayLibrary.uri(context, logo))?.asImageBitmap()
+        }
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null && !importing) {
+            importing = true
+            scope.launch {
+                try {
+                    val file = withContext(Dispatchers.IO) {
+                        val check = decodePipPreviewImage(context.contentResolver, uri)
+                            ?: error("Imagem inválida")
+                        check.recycle()
+                        val entry = PrivateOverlayLibrary.save(context, uri, false, false)
+                        if (PrivateOverlayLibrary.displayName(context, entry) == entry.name.take(12)) {
+                            val name = runCatching { mediaName(context, uri) }.getOrNull()?.take(120)
+                            if (!name.isNullOrBlank()) runCatching { PrivateOverlayLibrary.rename(context, entry.name, name) }
+                        }
+                        entry
+                    }
+                    logoId = file.name
+                    automatic = true
+                } catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { Toast.makeText(context, "Não foi possível importar a imagem.", Toast.LENGTH_LONG).show() }
+                finally { importing = false }
+            }
+        }
+    }
+    if (choosingLibrary) {
+        val images = remember { PrivateOverlayLibrary.entries(context).filter {
+            context.contentResolver.getType(PrivateOverlayLibrary.uri(context, it))?.startsWith("image/") == true
+        } }
+        AlertDialog(onDismissRequest = { choosingLibrary = false },
+            title = { Text("Escolher da biblioteca") },
+            text = { Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
+                if (images.isEmpty()) Text("Nenhuma imagem na biblioteca.")
+                images.forEach { file ->
+                    TextButton(onClick = { logoId = file.name; automatic = true; choosingLibrary = false },
+                        modifier = Modifier.fillMaxWidth()) { Text(PrivateOverlayLibrary.displayName(context, file)) }
+                }
+            } }, confirmButton = { TextButton(onClick = { choosingLibrary = false }) { Text("Fechar") } })
+    }
+    val preset = PipDefaults(size, row, column, margin, logoId, automatic, opacity)
     val canvasAspect = if (portrait) 9f / 16f else 16f / 9f
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 18.dp)) {
         Heading("PiP padrão", back)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("Use estes ajustes iniciais ao adicionar imagens ou vídeos em PiP em qualquer projeto.",
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("PiP automático", style = MaterialTheme.typography.titleMedium)
+                    Text("Adicionar logo aos novos projetos", style = MaterialTheme.typography.bodySmall)
+                }
+                Switch(checked = automatic, onCheckedChange = { checked ->
+                    if (checked && logo == null) picker.launch(arrayOf("image/*")) else automatic = checked
+                }, enabled = !importing)
+            }
+            Text(logo?.let { PrivateOverlayLibrary.displayName(context, it) } ?: "Nenhuma imagem selecionada",
+                fontWeight = FontWeight.SemiBold)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { picker.launch(arrayOf("image/*")) }, enabled = !importing,
+                    modifier = Modifier.weight(1f)) { Text("Escolher imagem") }
+                OutlinedButton(onClick = { choosingLibrary = true }, enabled = !importing,
+                    modifier = Modifier.weight(1f)) { Text("Biblioteca") }
+            }
+            if (logoId != null) TextButton(onClick = { logoId = null; automatic = false }, enabled = !importing) { Text("Remover vínculo") }
+            if (importing) LinearProgressIndicator(Modifier.fillMaxWidth())
+            Text("Duração: vídeo inteiro, do começo ao fim. Ajustada automaticamente ao editar.",
+                style = MaterialTheme.typography.bodyMedium)
+            Text("Posição e tamanho também se aplicam aos PiPs inseridos manualmente.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Surface(shape = ALStudioShapes.card, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f)) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
@@ -48,10 +130,10 @@ internal fun PipDefaultsScreen(back: () -> Unit) {
                         Spacer(Modifier.width(10.dp))
                         FilterChip(selected = !portrait, onClick = { portrait = false }, label = { Text("16:9") })
                     }
-                    PipDefaultsPreview(preset, canvasAspect)
+                    PipDefaultsPreview(preset, canvasAspect, bitmap)
                     Text("${preset.positionLabel} · ${preset.sizePercent}%",
                         fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                    Text("Prévia ilustrativa · mídia de exemplo 4:3",
+                    Text(if (bitmap == null) "Prévia ilustrativa · mídia de exemplo 4:3" else "Prévia da imagem escolhida",
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -74,13 +156,14 @@ internal fun PipDefaultsScreen(back: () -> Unit) {
             }
             PipPercentControl("Tamanho", size, 5, 100) { size = it }
             PipPercentControl("Margem da borda", margin, 0, 10) { margin = it }
+            PipPercentControl("Opacidade da logo", opacity, 0, 100) { opacity = it }
             Text("0% encosta na borda. A margem usa o lado curto do vídeo, respeitando o espaço disponível.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text("O ajuste mantém a proporção da mídia e não altera PiPs existentes. Você pode editar cada camada depois.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedButton(onClick = {
                 val original = PipDefaults()
-                size = original.sizePercent; row = original.row; column = original.column; margin = original.marginPercent
+                size = original.sizePercent; row = original.row; column = original.column; margin = original.marginPercent; opacity = 100
             }, modifier = Modifier.fillMaxWidth()) { Text("Restaurar padrão") }
             Spacer(Modifier.height(4.dp))
         }
@@ -90,7 +173,7 @@ internal fun PipDefaultsScreen(back: () -> Unit) {
                 Toast.makeText(context, "Padrão de PiP salvo", Toast.LENGTH_SHORT).show()
                 back()
             } else Toast.makeText(context, "Não foi possível salvar. Tente novamente.", Toast.LENGTH_LONG).show()
-        }, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
+        }, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp), enabled = !importing && (!automatic || logo != null))
     }
 }
 
@@ -116,7 +199,7 @@ private fun PipPercentControl(title: String, value: Int, minValue: Int, maxValue
 }
 
 @Composable
-private fun PipDefaultsPreview(preset: PipDefaults, canvasAspect: Float) {
+private fun PipDefaultsPreview(preset: PipDefaults, canvasAspect: Float, bitmap: ImageBitmap?) {
     val background = MaterialTheme.colorScheme.surface
     val frame = MaterialTheme.colorScheme.outline
     val grid = MaterialTheme.colorScheme.outlineVariant
@@ -134,12 +217,15 @@ private fun PipDefaultsPreview(preset: PipDefaults, canvasAspect: Float) {
             drawLine(grid, origin + Offset(0f, h * i / 3), origin + Offset(w, h * i / 3), 1.dp.toPx())
         }
         drawRect(frame, origin, Size(w, h), style = Stroke(1.dp.toPx()))
-        val assetAspect = 4f / 3f
+        val assetAspect = bitmap?.let { it.width.toFloat() / it.height } ?: 4f / 3f
         val (ow, oh) = OverlayEditorLogic.dimensions(preset.scale, assetAspect, canvasAspect)
         val (x, y) = preset.position(assetAspect, canvasAspect)
         val overlayOrigin = origin + Offset((x - ow / 2) * w, (y - oh / 2) * h)
         val overlaySize = Size(ow * w, oh * h)
-        drawRect(overlay, overlayOrigin, overlaySize)
+        if (bitmap == null) drawRect(overlay, overlayOrigin, overlaySize)
+        else drawImage(bitmap, dstOffset = IntOffset(overlayOrigin.x.roundToInt(), overlayOrigin.y.roundToInt()),
+            dstSize = IntSize(overlaySize.width.roundToInt().coerceAtLeast(1), overlaySize.height.roundToInt().coerceAtLeast(1)),
+            alpha = preset.opacityPercent / 100f)
         drawRect(overlayBorder, overlayOrigin, overlaySize, style = Stroke(1.dp.toPx()))
     }
 }

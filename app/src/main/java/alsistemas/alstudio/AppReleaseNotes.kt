@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.497"
-    const val VERSION_CODE = 498
+    const val VERSION_NAME = "0.1.498"
+    const val VERSION_CODE = 499
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.498", listOf(ReleaseFeature("pip-automatic-498", "Logo automática", "Escolha uma imagem permanente para o PiP padrão, aplicada do início ao fim dos novos projetos. A duração acompanha os cortes e novos clipes; o vínculo é opcional em cada camada.", "layers"))),
         ReleaseSummary("0.1.497", listOf(ReleaseFeature("pip-defaults-497", "PiP padrão", "Defina nas Configurações a posição, tamanho e margem das novas camadas de PiP, com prévia vertical e horizontal. Os projetos existentes mantêm seus ajustes.", "layers"))),
         ReleaseSummary("0.1.496", listOf(ReleaseFeature("frame-preview-496", "Captura de quadro visual", "Veja o quadro real, compare antes/depois, ajuste os filtros e salve PNG na resolução da captura. A prévia usa cache privado e não altera o vídeo.", "film"))),
         ReleaseSummary("0.1.495", listOf(ReleaseFeature("media-background-495", "Processamento em segundo plano", "Exporte MP4, divida vídeos e extraia ou recorte áudio enquanto usa outro aplicativo. Novos PiPs começam com 20% no canto superior direito, com margem de 1%.", "film"))),

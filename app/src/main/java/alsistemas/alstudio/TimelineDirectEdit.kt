@@ -153,6 +153,8 @@ internal object TimelineDirectEdit {
         sourceDurationMs: Long?, aspectRatio: (Overlay)->Float = {1f},
         canvasAspect: Float = 9f/16f): TimelineEditResult {
         val old = project.overlays.firstOrNull { it.id == id } ?: return TimelineEditResult(project,"PiP indisponível")
+        if (old.followProjectDuration && old.isImage) return TimelineEditResult(project,
+            "PiP acompanha o projeto; desative o vínculo em Camadas → Duração.")
         val total = project.durationMs
         val min = if (old.isImage) MIN_IMAGE_MS else MIN_VIDEO_MS
         val end = old.startAtMs + old.durationMs

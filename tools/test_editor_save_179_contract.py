@@ -23,7 +23,7 @@ for label in ['CompactActionTile("Salvar"', 'CompactActionTile("Rascunho"',
     assert label in dialogs, label
 for token in ['fun begin(', 'fun stage(', 'fun committed(', 'fun discard()', 'val dirty']:
     assert token in draft
-assert 'fun stage(edited: VideoProject)' in vm and 'draft.stage(edited)' in vm
+assert 'fun stage(edited: VideoProject)' in vm and 'draft.stage(adjusted)' in vm and 'AutomaticPip.follow(edited)' in vm
 assert 'publish(session.save(edited))' in vm and 'publish(session.save(copy))' in vm
 assert 'fun finishWithoutSaving()' in vm and 'publish(session.reload())' in vm
 assert 'fun commitCopy(customName:' in vm and 'UUID.randomUUID()' in vm
