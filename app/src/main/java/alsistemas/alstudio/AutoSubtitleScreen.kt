@@ -542,6 +542,9 @@ fun AutoSubtitleScreen(project: VideoProject, back: () -> Unit,
                             onNew = { page = AutoSubtitleRoute.SETUP; message = ""; showDetails = false },
                             onRedo = { if (translationOriginal == null) page = AutoSubtitleRoute.REDO
                                 else message = "Restaure o original antes de refazer o intervalo." },
+                            originalResults = translationOriginal,
+                            language = detectedLanguages.takeIf { it.isNotEmpty() }?.let(SubtitleTranslationPolicy::label),
+                            narration = sources.firstOrNull { it.id == draftTrack },
                             translationControls = {
                                 if (engine == SubtitleEngine.GEMINI) {
                                     Text("Idioma original: " + (if (detectedLanguages.isEmpty()) "Ainda não identificado"

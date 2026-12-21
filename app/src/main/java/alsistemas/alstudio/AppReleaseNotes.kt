@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.506"
-    const val VERSION_CODE = 507
+    const val VERSION_NAME = "0.1.507"
+    const val VERSION_CODE = 508
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.507", listOf(ReleaseFeature("subtitle-review-player-507", "Player de revisão e idiomas", "Prévia fixa e ampliável, reouvir, pausar, repetir, mudar velocidade, navegar pelas frases e comparar original e tradução sem nova chamada ao Gemini.", "captions"))),
         ReleaseSummary("0.1.506", listOf(ReleaseFeature("gemini-diagnostic-506", "Correção do diagnóstico Gemini", "Respostas sem detalhes opcionais não interrompem a classificação de erros de legendas.", "check"))),
         ReleaseSummary("0.1.505", listOf(ReleaseFeature("frame-stability-505", "Estabilidade de captura e legendas", "Captura com decodificador alternativo, liberação da prévia, PNG sem recodificação quando não filtrado e reconhecimento automático do idioma no Gemini.", "film"))),
         ReleaseSummary("0.1.504", listOf(ReleaseFeature("compact-subtitle-504", "Controles compactos", "Selecione vídeo final e risadas lado a lado, configure o encerramento e revise legendas com ações diretas por ícones.", "captions"))),

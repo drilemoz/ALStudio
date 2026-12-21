@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -102,11 +103,27 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
     onDecision: (String, String) -> Unit, onName: (String, String) -> Unit,
     onNew: () -> Unit, onRedo: () -> Unit, onEdit: (SubtitleCue) -> Unit,
     onMerge: (SubtitleCue) -> Unit = {}, onSplit: (SubtitleCue, Int) -> Unit = { _, _ -> },
+    originalResults: List<SubtitleCue>? = null, language: String? = null, narration: AudioTrack? = null,
     translationControls: @Composable () -> Unit = {}) {
     var appearanceOpen by remember { mutableStateOf(false) }
     var expandedCueId by remember { mutableStateOf<String?>(null) }
     var previewCueId by remember { mutableStateOf<String?>(null) }
-    val previewCue = remember(results, previewCueId) { results.firstOrNull { it.id == previewCueId } }
+    val previewCue = remember(results, previewCueId, project.durationMs) {
+        results.firstOrNull { it.id == previewCueId && SubtitleReviewPlaybackPolicy.window(it, project.durationMs, false) != null }
+    }
+    val listState = rememberLazyListState()
+    var replayRequest by remember { mutableIntStateOf(0) }
+    fun openPreview(cue: SubtitleCue) {
+        expandedCueId = cue.id
+        previewCueId = cue.id
+        replayRequest++
+    }
+    LaunchedEffect(previewCueId) {
+        val index = results.indexOfFirst { it.id == previewCueId }
+        if (index >= 0 && previewCue != null) listState.scrollToItem(index + 1)
+    }
+    val previous = previewCue?.let { SubtitleReviewPlaybackPolicy.adjacent(results, it.id, -1, project.durationMs) }
+    val nextPreview = previewCue?.let { SubtitleReviewPlaybackPolicy.adjacent(results, it.id, 1, project.durationMs) }
     var splitCue by remember { mutableStateOf<SubtitleCue?>(null) }
     splitCue?.let { cue ->
         val words = SubtitleWordEffects.wordRanges(cue.text)
@@ -126,94 +143,97 @@ internal fun AutoSubtitleReviewList(results: List<SubtitleCue>, review: Set<Stri
             dismissButton = { TextButton(onClick = { splitCue = null }) { Text("Cancelar") } })
     }
     val hasSpeakers = remember(results) { results.any { it.speakerId != null } }
-    LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        item {
-            Text("Revisar ${results.size} legendas", style = MaterialTheme.typography.titleMedium)
-            if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall)
-            if (review.isNotEmpty()) Text("${review.size} com palavra alterada · confira o tempo pelo áudio",
-                color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                CompactIconTile("Nova transcrição", Icons.Default.Refresh, Modifier.weight(1f).fillMaxHeight(), onClick = onNew)
-                CompactIconTile("Refazer intervalo", Icons.Default.ContentCut, Modifier.weight(1f).fillMaxHeight(), onClick = onRedo)
-                CompactIconTile("Aparência", Icons.Default.TextFields, Modifier.weight(1f).fillMaxHeight(),
-                    detail = "$size sp", selected = appearanceOpen) { appearanceOpen = !appearanceOpen }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val playerHeight = (maxHeight.value * .76f).coerceAtLeast(0f)
+        val videoHeight = (maxHeight.value * .42f).coerceIn(100f, 310f)
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (previewCue != null) {
+                SubtitleReviewPlayer(project, previewCue, results.indexOfFirst { it.id == previewCue.id }, results.size,
+                    original = SubtitleReviewPlaybackPolicy.original(previewCue, originalResults),
+                    translated = originalResults != null, language = language, narration = narration,
+                    maxHeightDp = playerHeight, videoHeightDp = videoHeight, replayRequest = replayRequest,
+                    onPrevious = previous?.let { cue -> { openPreview(cue) } },
+                    onNext = nextPreview?.let { cue -> { openPreview(cue) } },
+                    onClose = { previewCueId = null })
             }
-            translationControls()
-            GeminiVoiceReviewUi(results, project.subtitleSpeakers, decisions, names, onDecision, onName)
-            if (appearanceOpen) {
-                listOf(SubtitleAppearanceMode.KARAOKE_ROSA to "Rosa do vídeo",
-                    SubtitleAppearanceMode.CLASSIC_SRT to "Clássica (SRT)",
-                    SubtitleAppearanceMode.KARAOKE_IA to "Karaokê IA").forEach { (mode, label) ->
-                    FilterChip(appearance == mode, { onAppearance(mode) }, label = { Text(label) })
+            LazyColumn(Modifier.fillMaxWidth().weight(1f), state = listState, contentPadding = PaddingValues(bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                item {
+                    Text("Revisar ${results.size} legendas", style = MaterialTheme.typography.titleMedium)
+                    if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall)
+                    if (review.isNotEmpty()) Text("${review.size} com palavra alterada · confira o tempo pelo áudio",
+                        color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        CompactIconTile("Nova transcrição", Icons.Default.Refresh, Modifier.weight(1f).fillMaxHeight(), onClick = onNew)
+                        CompactIconTile("Refazer intervalo", Icons.Default.ContentCut, Modifier.weight(1f).fillMaxHeight(), onClick = onRedo)
+                        CompactIconTile("Aparência", Icons.Default.TextFields, Modifier.weight(1f).fillMaxHeight(),
+                            detail = "$size sp", selected = appearanceOpen) { appearanceOpen = !appearanceOpen }
+                    }
+                    translationControls()
+                    GeminiVoiceReviewUi(results, project.subtitleSpeakers, decisions, names, onDecision, onName)
+                    if (appearanceOpen) {
+                        listOf(SubtitleAppearanceMode.KARAOKE_ROSA to "Rosa do vídeo",
+                            SubtitleAppearanceMode.CLASSIC_SRT to "Clássica (SRT)",
+                            SubtitleAppearanceMode.KARAOKE_IA to "Karaokê IA").forEach { (mode, label) ->
+                            FilterChip(appearance == mode, { onAppearance(mode) }, label = { Text(label) })
+                        }
+                        Text("Tamanho · $size sp")
+                        Slider(value = size.toFloat(), onValueChange = { onSize(it.toInt().coerceIn(12, 30)) },
+                            valueRange = 12f..30f)
+                    }
+                    if (project.subtitles.any(range::contains)) Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(replace, onReplace)
+                        Text("Substituir só legendas inteiras dentro do trecho",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
                 }
-                Text("Tamanho · $size sp")
-                Slider(value = size.toFloat(), onValueChange = { onSize(it.toInt().coerceIn(12, 30)) },
-                    valueRange = 12f..30f)
-            }
-            if (project.subtitles.any(range::contains)) Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(replace, onReplace)
-                Text("Substituir só legendas inteiras dentro do trecho",
-                    style = MaterialTheme.typography.bodySmall)
-            }
-        }
-        itemsIndexed(results, key = { _, cue -> cue.id }) { index, cue ->
-            val expanded = expandedCueId == cue.id
-            fun selectCue() {
-                if (expanded) { expandedCueId = null; previewCueId = null }
-                else { expandedCueId = cue.id; if (previewCueId != cue.id) previewCueId = null }
-            }
-            fun togglePreview() {
-                expandedCueId = cue.id
-                previewCueId = if (previewCueId == cue.id) null else cue.id
-            }
-            val next = results.getOrNull(index + 1)
-            val canSplit = SubtitleWordEffects.wordRanges(cue.text).size >= 2 && cue.endMs - cue.startMs >= 2
-            val canMerge = next != null && cue.speakerId == next.speakerId && cue.endMs <= next.startMs
-            Surface(modifier = Modifier.fillMaxWidth(), shape = ALStudioShapes.card,
-                color = MaterialTheme.colorScheme.surfaceVariant) {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f).clickable(onClickLabel = "Selecionar legenda") { selectCue() }
-                            .padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            if (hasSpeakers) {
-                                Text(GeminiDiarizationPolicy.reviewLabel(cue.speakerId, project.subtitleSpeakers,
-                                    decisions, names), color = MaterialTheme.colorScheme.primary,
-                                    style = MaterialTheme.typography.labelMedium)
-                            }
-                            Text(cue.text, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                            Text("${formatPipMs(cue.startMs)} – ${formatPipMs(cue.endMs)}",
-                                style = MaterialTheme.typography.labelSmall)
-                            if (cue.id in review) Text("Confira o karaokê", color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.labelSmall)
-                        }
-                        if (!expanded && cue.endMs > cue.startMs) {
-                            IconButton(onClick = { togglePreview() }) {
-                                Icon(Icons.Default.PlayArrow, "Ver trecho", tint = MaterialTheme.colorScheme.primary)
-                            }
-                        }
-                        IconButton(onClick = { selectCue() }) {
-                            Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                if (expanded) "Recolher ações da legenda" else "Mostrar ações da legenda")
-                        }
+                itemsIndexed(results, key = { _, cue -> cue.id }) { index, cue ->
+                    val expanded = expandedCueId == cue.id
+                    fun selectCue() {
+                        expandedCueId = if (expanded) null else cue.id
                     }
-                    if (expanded) {
-                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            CompactIconTile(if (previewCueId == cue.id) "Fechar prévia" else "Ver trecho",
-                                if (previewCueId == cue.id) Icons.Default.Close else Icons.Default.PlayArrow,
-                                Modifier.weight(1f).fillMaxHeight(), enabled = cue.endMs > cue.startMs) { togglePreview() }
-                            CompactIconTile("Editar", Icons.Default.Edit, Modifier.weight(1f).fillMaxHeight()) { onEdit(cue) }
-                            CompactIconTile("Dividir legenda", Icons.Default.ContentCut, Modifier.weight(1f).fillMaxHeight(),
-                                enabled = canSplit) { splitCue = cue }
-                            CompactIconTile("Unir à próxima", Icons.Default.CallMerge, Modifier.weight(1f).fillMaxHeight(),
-                                enabled = canMerge) { onMerge(cue) }
-                        }
-                    }
-                    if (previewCue?.id == cue.id) {
-                        key(cue.id, cue.startMs, cue.endMs) {
-                            AutoSubtitlePlayback(project, cue, cue.text,
-                                SubtitleSpeechRange(cue.startMs, cue.endMs), null, true)
+                    val next = results.getOrNull(index + 1)
+                    val canSplit = SubtitleWordEffects.wordRanges(cue.text).size >= 2 && cue.endMs - cue.startMs >= 2
+                    val canMerge = next != null && cue.speakerId == next.speakerId && cue.endMs <= next.startMs
+                    Surface(modifier = Modifier.fillMaxWidth(), shape = ALStudioShapes.card,
+                        color = if (previewCue?.id == cue.id) MaterialTheme.colorScheme.primaryContainer
+                            else MaterialTheme.colorScheme.surfaceVariant) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f).clickable(onClickLabel = "Selecionar legenda") { selectCue() }
+                                    .padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    if (hasSpeakers) {
+                                        Text(GeminiDiarizationPolicy.reviewLabel(cue.speakerId, project.subtitleSpeakers,
+                                            decisions, names), color = MaterialTheme.colorScheme.primary,
+                                            style = MaterialTheme.typography.labelMedium)
+                                    }
+                                    Text(cue.text, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                                    Text("${formatPipMs(cue.startMs)} – ${formatPipMs(cue.endMs)}",
+                                        style = MaterialTheme.typography.labelSmall)
+                                    if (cue.id in review) Text("Confira o karaokê", color = MaterialTheme.colorScheme.error,
+                                        style = MaterialTheme.typography.labelSmall)
+                                }
+                                if (SubtitleReviewPlaybackPolicy.window(cue, project.durationMs, false) != null) {
+                                    IconButton(onClick = { openPreview(cue) }) {
+                                        Icon(Icons.Default.PlayArrow, if (previewCue?.id == cue.id) "Reouvir trecho" else "Ver trecho",
+                                            tint = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                                IconButton(onClick = { selectCue() }) {
+                                    Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                        if (expanded) "Recolher ações da legenda" else "Mostrar ações da legenda")
+                                }
+                            }
+                            if (expanded) {
+                                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    ReviewPlayerAction("Editar", Icons.Default.Edit, Modifier.weight(1f).fillMaxHeight()) { onEdit(cue) }
+                                    ReviewPlayerAction("Dividir legenda", Icons.Default.ContentCut, Modifier.weight(1f).fillMaxHeight(),
+                                        enabled = canSplit) { splitCue = cue }
+                                    ReviewPlayerAction("Unir à próxima", Icons.Default.CallMerge, Modifier.weight(1f).fillMaxHeight(),
+                                        enabled = canMerge) { onMerge(cue) }
+                                }
+                            }
                         }
                     }
                 }
