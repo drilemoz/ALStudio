@@ -25,4 +25,18 @@ class GeminiRequestHintTest {
         assertEquals(GeminiRequestHint.INVALID_ARGUMENT, GeminiRequestHint.from(
             JSONObject("""{"error":{"status":"INVALID_ARGUMENT","message":"Unknown"}}""")))
     }
+    @Test fun optionalDetailsAreSafeAndLanguageFieldViolationsAreRecognized() {
+        val missing = JSONObject("""{"error":{"status":"INVALID_ARGUMENT","message":"Unknown"}}""")
+        assertEquals(GeminiRequestHint.INVALID_ARGUMENT, GeminiRequestHint.from(missing))
+        val nullDetails = JSONObject("""{"error":{"status":"INVALID_ARGUMENT","message":"Unknown","details":null}}""")
+        val emptyDetails = JSONObject("""{"error":{"status":"INVALID_ARGUMENT","message":"Unknown","details":[]}}""")
+        val nonArrayDetails = JSONObject("""{"error":{"status":"INVALID_ARGUMENT","message":"Unknown","details":{}}}""")
+        for (body in listOf(nullDetails, emptyDetails, nonArrayDetails)) {
+            assertEquals(GeminiRequestHint.INVALID_ARGUMENT, GeminiRequestHint.from(body))
+        }
+        val languageDetails = JSONObject("""{"error":{"status":"INVALID_ARGUMENT","message":"Unknown","details":[{"fieldViolations":[{"field":"transcription_config.language_codes"}]}]}}""")
+        assertEquals(GeminiRequestHint.LANGUAGE, GeminiRequestHint.from(languageDetails))
+        assertEquals(GeminiRequestHint.OTHER, GeminiRequestHint.from(JSONObject()))
+    }
+
 }

@@ -19,7 +19,7 @@ internal enum class GeminiRequestHint(val label: String) {
                 status == "PERMISSION_DENIED" || status == "UNAUTHENTICATED" -> PERMISSION
                 status == "RESOURCE_EXHAUSTED" -> QUOTA
                 status == "UNAVAILABLE" -> UNAVAILABLE
-                "language_codes" in text || "language code" in text || "language_codes" in error.optJSONArray("details").toString() -> LANGUAGE
+                "language_codes" in text || "language code" in text || "language_codes" in error.optJSONArray("details")?.toString().orEmpty() -> LANGUAGE
                 "file_uri" in text || "file uri" in text || "audio.uri" in text || "file reference" in text -> MEDIA_REFERENCE
                 "mime_type" in text || "mime type" in text || "audio format" in text -> MEDIA_FORMAT
                 "transcription_config" in text || "diarization" in text || "timestamp_granularities" in text -> TRANSCRIPTION_CONFIG

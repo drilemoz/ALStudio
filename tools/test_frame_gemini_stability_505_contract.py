@@ -22,4 +22,6 @@ assert '.put("type", "audio").put("mime_type", "audio/wav").put("uri", uri)' in 
 assert 'if (input.has("data"))' in read('GeminiLiteTranscription')
 assert 'input.getString("uri")' in read('GeminiLiteTranscription')
 assert (root/'app/src/androidTest/java/alsistemas/alstudio/CodecFrameDecoderAndroidTest.kt').exists()
+assert 'error.optJSONArray("details")?.toString().orEmpty()' in read('GeminiRequestHint')
+assert 'optionalDetailsAreSafeAndLanguageFieldViolationsAreRecognized' in (root/'app/src/test/java/alsistemas/alstudio/GeminiRequestHintTest.kt').read_text()
 print('OK: decodificação independente, cancelamento, PNG sem recodificação e diagnóstico seguro Gemini')
