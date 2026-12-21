@@ -4,6 +4,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerId
 import kotlin.math.abs
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.net.Uri
 import android.os.Build
 import android.media.MediaMetadataRetriever
@@ -100,6 +102,10 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
     var order by remember(prefs) { mutableStateOf(HomeShortcutPolicy.order(prefs.getString("order", "").orEmpty().split(','))) }
     var hidden by remember(prefs) { mutableStateOf(HomeShortcutPolicy.hidden(prefs.getStringSet("hidden", emptySet()).orEmpty())) }
     var panel by rememberSaveable { mutableStateOf("") }
+    var viewerUri by remember { mutableStateOf<Uri?>(null) }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewerUri = uri
+    }
     fun save(nextOrder: List<String>, nextHidden: Set<String>) {
         order = HomeShortcutPolicy.order(nextOrder)
         hidden = HomeShortcutPolicy.hidden(nextHidden)
@@ -133,15 +139,18 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
             byId.getValue("video"),
             HomeTool("extract", "Extrair áudio", Icons.Default.AudioFile, onQuickAudio)),
         "Áudio e voz" to listOf(byId.getValue("audio"), byId.getValue("voices"), byId.getValue("music")),
-        "Arquivos" to listOf(HomeTool("files", "Compartilhar arquivos", Icons.Default.Share) {
-            context.startActivity(android.content.Intent(context, LocalFileShareActivity::class.java))
-        }))
+        "Arquivos" to listOf(
+            HomeTool("image_viewer", "Visualizar imagem", Icons.Default.Image) { imagePicker.launch(arrayOf("image/*")) },
+            HomeTool("files", "Compartilhar arquivos", Icons.Default.Share) {
+                context.startActivity(android.content.Intent(context, LocalFileShareActivity::class.java))
+            }))
     val catalogDescriptions = mapOf(
         "video" to "Separar o vídeo em clipes",
         "extract" to "Salvar o áudio de um vídeo",
         "audio" to "Cortar, ajustar e exportar",
         "voices" to "Gerar áudio, clonar vozes e catálogo Gemini",
         "music" to "Músicas, playlists e organização",
+        "image_viewer" to "Abrir uma imagem sem editar",
         "files" to "Enviar e receber arquivos por Wi-Fi")
     if (panel == "create") {
         HomeCreateProjectDialog(onDismiss = { panel = "" }, onVideo = { panel = ""; onCreate() },
@@ -179,6 +188,7 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
                 }
             }, confirmButton = { TextButton(onClick = dismiss) { Text("Fechar") } }) }
     }
+    viewerUri?.let { ImageViewerDialog(it, onClose = { viewerUri = null }) }
     if (panel == "customize") AlertDialog(onDismissRequest = { panel = "all" }, title = { Text("Personalizar atalhos") },
         text = {
             Column(Modifier.heightIn(max = 430.dp).verticalScroll(rememberScrollState())) {
