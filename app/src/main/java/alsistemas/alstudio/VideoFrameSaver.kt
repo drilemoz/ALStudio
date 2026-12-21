@@ -18,6 +18,7 @@ import java.util.concurrent.CancellationException
 internal object VideoFrameSaver {
     private interface Source {
         fun <T> read(path: FrameDecodePolicy.Source, block: (MediaMetadataRetriever) -> T): T
+        fun readCodec(timeMs: Long, checkCancelled: () -> Unit): Bitmap
     }
 
     private fun <T> retriever(block: (MediaMetadataRetriever) -> T): T {
@@ -27,6 +28,7 @@ internal object VideoFrameSaver {
     }
 
     private fun fileSource(file: File): Source = object : Source {
+        override fun readCodec(timeMs: Long, checkCancelled: () -> Unit) = CodecFrameDecoder.read(file, timeMs, checkCancelled)
         override fun <T> read(path: FrameDecodePolicy.Source, block: (MediaMetadataRetriever) -> T): T =
             if (path == FrameDecodePolicy.Source.PRIMARY) retriever {
                 it.setDataSource(file.absolutePath)
@@ -40,6 +42,7 @@ internal object VideoFrameSaver {
     }
 
     private fun uriSource(context: Context, uri: Uri): Source = object : Source {
+        override fun readCodec(timeMs: Long, checkCancelled: () -> Unit) = CodecFrameDecoder.read(context, uri, timeMs, checkCancelled)
         override fun <T> read(path: FrameDecodePolicy.Source, block: (MediaMetadataRetriever) -> T): T {
             if (path == FrameDecodePolicy.Source.PRIMARY) return retriever {
                 it.setDataSource(context, uri)
@@ -71,10 +74,12 @@ internal object VideoFrameSaver {
         throw FrameCaptureFailure(kind, e)
     }
 
-    private fun decode(source: Source, requestedMs: Long, keyframe: Boolean = false): Bitmap {
+    private fun decode(source: Source, requestedMs: Long, keyframe: Boolean = false,
+        checkCancelled: () -> Unit = {}): Bitmap {
         var opened = false
         var last: Exception? = null
         for (attempt in FrameDecodePolicy.attempts(Build.VERSION.SDK_INT)) {
+            checkCancelled()
             val bitmap = try {
                 source.read(attempt.source) { retriever ->
                     opened = true
@@ -99,9 +104,22 @@ internal object VideoFrameSaver {
                 null
             }
             if (bitmap != null) {
+                try { checkCancelled() } catch (t: Throwable) { bitmap.recycle(); throw t }
                 DiagnosticRecorder.action("frame_capture",
                     "${if (keyframe) "keyframe" else "closest"}_${attempt.code}")
                 return bitmap
+            }
+            checkCancelled()
+            if (!keyframe && attempt.source == FrameDecodePolicy.Source.PRIMARY) {
+                try {
+                    return source.readCodec(requestedMs, checkCancelled)
+                } catch (e: CancellationException) { throw e }
+                catch (e: OutOfMemoryError) { throw FrameCaptureFailure(FrameFailureKind.MEMORY, e) }
+                catch (e: Exception) {
+                    if (e is FrameCaptureFailure && e.kind == FrameFailureKind.MEMORY) throw e
+                    last = e
+                    DiagnosticRecorder.exception("frame_codec_fallback", e)
+                }
             }
         }
         throw FrameCaptureFailure(if (opened) FrameFailureKind.DECODE else FrameFailureKind.SOURCE, last)
@@ -114,17 +132,17 @@ internal object VideoFrameSaver {
             retriever.getFrameAtTime(timeUs, option, params)
         } else retriever.getFrameAtTime(timeUs, option)
 
-    fun save(context: Context, target: FrameCaptureTarget, displayName: String, treatment: FrameTreatment = FrameTreatment()): Uri {
+    fun save(context: Context, target: FrameCaptureTarget, displayName: String, treatment: FrameTreatment = FrameTreatment(), checkCancelled: () -> Unit = {}): Uri {
         require(displayName.endsWith(".png", ignoreCase = true)) { "Nome PNG inválido" }
-        val bitmap = decode(uriSource(context, Uri.parse(target.uri)), target.sourceTimeMs)
-        return saveTreated(context, bitmap, displayName, treatment)
+        val bitmap = decode(uriSource(context, Uri.parse(target.uri)), target.sourceTimeMs, checkCancelled = checkCancelled)
+        return saveTreated(context, bitmap, displayName, treatment, checkCancelled)
     }
 
     /** Só chamada após confirmação: o quadro-chave pode corresponder a outro instante. */
-    fun saveNearestKeyframe(context: Context, target: FrameCaptureTarget, displayName: String, treatment: FrameTreatment): Uri {
+    fun saveNearestKeyframe(context: Context, target: FrameCaptureTarget, displayName: String, treatment: FrameTreatment, checkCancelled: () -> Unit = {}): Uri {
         val name = displayName.substringBeforeLast(".") + "_quadro_chave.png"
-        val bitmap = decode(uriSource(context, Uri.parse(target.uri)), target.sourceTimeMs, keyframe = true)
-        return saveTreated(context, bitmap, name, treatment)
+        val bitmap = decode(uriSource(context, Uri.parse(target.uri)), target.sourceTimeMs, keyframe = true, checkCancelled = checkCancelled)
+        return saveTreated(context, bitmap, name, treatment, checkCancelled)
     }
 
     /** Lado menor da mídia real para o compositor. A captura direta não é redimensionada. */
@@ -145,34 +163,50 @@ internal object VideoFrameSaver {
         return 720
     }
 
-    fun saveRenderedFrame(context: Context, file: File, frameMs: Long, name: String, treatment: FrameTreatment = FrameTreatment()): Uri {
-        val bitmap = decode(fileSource(file), frameMs)
-        return saveTreated(context, bitmap, name, treatment)
+    fun saveRenderedFrame(context: Context, file: File, frameMs: Long, name: String, treatment: FrameTreatment = FrameTreatment(), checkCancelled: () -> Unit = {}): Uri {
+        val bitmap = decode(fileSource(file), frameMs, checkCancelled = checkCancelled)
+        return saveTreated(context, bitmap, name, treatment, checkCancelled)
     }
 
     /** Leitura interna para preparar a captura privada, sem escrever na galeria. */
-    fun readSourceFrame(context: Context, target: FrameCaptureTarget): Bitmap =
-        decode(uriSource(context, Uri.parse(target.uri)), target.sourceTimeMs)
+    fun readSourceFrame(context: Context, target: FrameCaptureTarget, checkCancelled: () -> Unit = {}): Bitmap =
+        decode(uriSource(context, Uri.parse(target.uri)), target.sourceTimeMs, checkCancelled = checkCancelled)
 
-    fun readRenderedFrame(file: File, frameMs: Long): Bitmap = decode(fileSource(file), frameMs)
+    fun readRenderedFrame(file: File, frameMs: Long, checkCancelled: () -> Unit = {}): Bitmap =
+        decode(fileSource(file), frameMs, checkCancelled = checkCancelled)
 
     /** Reaproveita a captura completa exibida na prévia, sem renderizar novamente o vídeo. */
-    fun savePrepared(context: Context, file: File, name: String, treatment: FrameTreatment): Uri {
+    fun savePrepared(context: Context, file: File, name: String, treatment: FrameTreatment,
+        checkCancelled: () -> Unit = {}): Uri {
+        checkCancelled()
+        if (treatment.filter == FrameFilter.ORIGINAL || treatment.strength <= 0)
+            return publishPng(context, name, checkCancelled) { output ->
+                file.inputStream().use { input ->
+                    val bytes = ByteArray(32 * 1024)
+                    while (true) {
+                        checkCancelled()
+                        val count = input.read(bytes)
+                        if (count < 0) break
+                        output.write(bytes, 0, count)
+                    }
+                }
+            }
         val bitmap = stage(FrameFailureKind.DECODE) {
             BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply {
                 inPreferredConfig = Bitmap.Config.ARGB_8888
             }) ?: error("Captura temporária indisponível.")
         }
-        return saveTreated(context, bitmap, name, treatment)
+        return saveTreated(context, bitmap, name, treatment, checkCancelled)
     }
 
-    private fun saveTreated(context: Context, bitmap: Bitmap, name: String, treatment: FrameTreatment): Uri {
+    private fun saveTreated(context: Context, bitmap: Bitmap, name: String, treatment: FrameTreatment,
+        checkCancelled: () -> Unit = {}): Uri {
         if (treatment.filter == FrameFilter.ORIGINAL || treatment.strength <= 0)
-            return saveBitmap(context, bitmap, name)
+            return saveBitmap(context, bitmap, name, checkCancelled)
         val treated = try {
-            stage(FrameFailureKind.FILTER) { FrameEnhancement.apply(bitmap, treatment) }
+            stage(FrameFailureKind.FILTER) { FrameEnhancement.apply(bitmap, treatment, checkCancelled) }
         } finally { bitmap.recycle() }
-        return saveBitmap(context, treated, name)
+        return saveBitmap(context, treated, name, checkCancelled)
     }
 
     private fun encode(bitmap: Bitmap, output: java.io.OutputStream) = stage(FrameFailureKind.ENCODE) {
@@ -180,8 +214,14 @@ internal object VideoFrameSaver {
     }
 
     /** Publica apenas PNG completo e sempre libera o bitmap. */
-    fun saveBitmap(context: Context, bitmap: Bitmap, displayName: String): Uri {
-        try {
+    fun saveBitmap(context: Context, bitmap: Bitmap, displayName: String, checkCancelled: () -> Unit = {}): Uri {
+        try { return publishPng(context, displayName, checkCancelled) { encode(bitmap, it) } }
+        finally { bitmap.recycle() }
+    }
+
+    private fun publishPng(context: Context, displayName: String, checkCancelled: () -> Unit,
+        write: (java.io.OutputStream) -> Unit): Uri {
+            checkCancelled()
             require(displayName.endsWith(".png", ignoreCase = true)) { "Nome PNG inválido" }
             return stage(FrameFailureKind.STORAGE) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -195,8 +235,9 @@ internal object VideoFrameSaver {
                     val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
                         ?: error("Não foi possível criar a imagem na galeria")
                     try {
-                        resolver.openOutputStream(uri, "w")?.use { encode(bitmap, it) }
+                        resolver.openOutputStream(uri, "w")?.use { write(it) }
                             ?: error("Não foi possível gravar a imagem")
+                        checkCancelled()
                         check(resolver.update(uri, ContentValues().apply {
                             put(MediaStore.Images.Media.IS_PENDING, 0)
                         }, null, null) > 0) { "Falha ao finalizar a imagem na galeria" }
@@ -213,12 +254,12 @@ internal object VideoFrameSaver {
                 val file = File(dir, displayName)
                 val partial = File.createTempFile("alstudio-frame-", ".tmp", dir)
                 try {
-                    partial.outputStream().use { encode(bitmap, it) }
+                    partial.outputStream().use { write(it) }
+                    checkCancelled()
                     check(!file.exists() && partial.renameTo(file)) { "Não foi possível finalizar o PNG." }
                 } finally { partial.delete() }
                 MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("image/png"), null)
                 Uri.fromFile(file)
             }
-        } finally { bitmap.recycle() }
     }
 }

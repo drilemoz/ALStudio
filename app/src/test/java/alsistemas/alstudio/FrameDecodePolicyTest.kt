@@ -4,9 +4,9 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class FrameDecodePolicyTest {
-    @Test fun retriesStandardAndDescriptorOnAndroid12() {
+    @Test fun usesPrimaryAndDescriptorOnAndroid12() {
         val attempts = FrameDecodePolicy.attempts(31)
-        assertEquals(listOf("primary_argb", "primary_standard", "descriptor_argb", "descriptor_standard"),
+        assertEquals(listOf("primary_argb", "descriptor_standard"),
             attempts.map { it.code })
     }
 

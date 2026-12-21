@@ -19,7 +19,8 @@ internal enum class SubtitleCloudReason {
 }
 
 internal data class SubtitleCloudIssue(
-    val phase: SubtitleCloudPhase, val reason: SubtitleCloudReason, val http: Int? = null
+    val phase: SubtitleCloudPhase, val reason: SubtitleCloudReason, val http: Int? = null,
+    val requestHint: GeminiRequestHint? = null
 ) {
     /** Only an interrupted request or a rejected server operation can have an unknown outcome. */
     val needsRecoveryReview: Boolean get() =
@@ -29,7 +30,8 @@ internal data class SubtitleCloudIssue(
     fun message(): String = when (http ?: 0) {
         400, 413, 422 -> if (phase == SubtitleCloudPhase.PROOFREAD)
             "O modelo recusou a revisão de texto. Tente com um bloco menor."
-            else "O Gemini recusou o pedido. Confira a fonte e tente com um trecho curto."
+            else "O Gemini recusou o pedido. " + (requestHint?.let { "Categoria: ${it.label}. " } ?: "") +
+                "Confira a fonte e tente com um trecho curto."
         401, 403 -> "A chave ou o projeto não tem autorização. Confira em Configurações do Gemini."
         402 -> "Confira o faturamento do projeto Gemini."
         404 -> if (phase == SubtitleCloudPhase.TRANSCRIBE || phase == SubtitleCloudPhase.PROOFREAD)
@@ -56,13 +58,14 @@ internal data class SubtitleCloudIssue(
 
     fun diagnostic(): String =
         "step=${phase.name.lowercase(Locale.ROOT)} reason=${reason.name.lowercase(Locale.ROOT)}" +
-            (http?.takeIf { it in 400..599 }?.let { " http=$it" } ?: "")
+            (http?.takeIf { it in 400..599 }?.let { " http=$it" } ?: "") +
+            (requestHint?.let { " hint=${it.name.lowercase(Locale.ROOT)}" } ?: "")
 
     companion object {
         fun from(phase: SubtitleCloudPhase, failure: Throwable): SubtitleCloudIssue {
             if (failure is SubtitleCloudException) return failure.issue
             return when (failure) {
-                is GeminiHttpException -> SubtitleCloudIssue(phase, SubtitleCloudReason.HTTP, failure.statusCode)
+                is GeminiHttpException -> SubtitleCloudIssue(phase, SubtitleCloudReason.HTTP, failure.statusCode, failure.requestHint)
                 is GeminiApiError -> SubtitleCloudIssue(phase, SubtitleCloudReason.HTTP, failure.http)
                 is SocketTimeoutException -> SubtitleCloudIssue(phase, SubtitleCloudReason.TIMEOUT)
                 is UnknownHostException, is ConnectException -> SubtitleCloudIssue(phase, SubtitleCloudReason.NO_CONNECTION)

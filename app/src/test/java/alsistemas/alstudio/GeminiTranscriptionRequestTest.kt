@@ -8,7 +8,7 @@ import java.util.Base64
 class GeminiTranscriptionRequestTest {
     private fun config(body: JSONObject) = body.getJSONObject("generation_config").getJSONObject("transcription_config")
 
-    @Test fun buildsInlineWithPortugueseWordTimestampsAndSpeakers() {
+    @Test fun buildsInlineWithAutomaticLanguageWordTimestampsAndSpeakers() {
         val wav = byteArrayOf(82, 73, 70, 70, 0)
         val body = GeminiTranscriptionRequest.body(GeminiTranscriptionRequest.inline(wav), speakers = true)
         val input = body.getJSONArray("input").getJSONObject(0)
@@ -17,7 +17,7 @@ class GeminiTranscriptionRequestTest {
         assertEquals("audio", input.getString("type"))
         assertEquals("audio/wav", input.getString("mime_type"))
         assertArrayEquals(wav, Base64.getDecoder().decode(input.getString("data")))
-        assertEquals("pt-BR", config(body).getJSONArray("language_codes").getString(0))
+        assertFalse(config(body).has("language_codes"))
         assertEquals("verbatim", mode.getString("type"))
         assertEquals("word", mode.getJSONArray("timestamp_granularities").getString(0))
         assertEquals("speaker", mode.getString("diarization_mode"))
@@ -30,14 +30,15 @@ class GeminiTranscriptionRequestTest {
         assertFalse(GeminiTranscriptionRequest.useInline(ceiling + 1))
         val uri = "https://generativelanguage.googleapis.com/v1beta/files/example"
         val input = GeminiTranscriptionRequest.file(uri)
-        assertEquals("file", input.getString("type"))
-        assertEquals(uri, input.getString("file_uri"))
+        assertEquals("audio", input.getString("type"))
+        assertEquals("audio/wav", input.getString("mime_type"))
+        assertEquals(uri, input.getString("uri"))
         assertFalse(input.has("data"))
     }
 
     @Test fun probeUsesPortugueseWordTimestampsWithoutDiarization() {
         val config = config(GeminiTranscriptionRequest.body(
-            GeminiTranscriptionRequest.inline(byteArrayOf(1)), speakers = false))
+            GeminiTranscriptionRequest.inline(byteArrayOf(1)), speakers = false, sample = true))
         assertEquals("pt-BR", config.getJSONArray("language_codes").getString(0))
         val mode = config.getJSONObject("mode")
         assertFalse(mode.has("diarization_mode"))

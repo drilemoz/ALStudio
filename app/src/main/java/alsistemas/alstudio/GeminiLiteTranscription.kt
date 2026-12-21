@@ -19,11 +19,11 @@ internal object GeminiLiteTranscription {
             "Estime o início e o fim de cada frase em milissegundos inteiros a partir do começo do áudio. " +
             "Use startMs inclusivo e endMs exclusivo, de 0 a $durationMs, sem sobreposição. " +
             "Não invente fala durante o silêncio. Sem fala, devolva segments vazio."
-        val media = if (input.getString("type") == "audio")
+        val media = if (input.has("data"))
             JSONObject().put("inlineData", JSONObject().put("mimeType", "audio/wav")
                 .put("data", input.getString("data")))
         else JSONObject().put("fileData", JSONObject().put("mimeType", "audio/wav")
-            .put("fileUri", input.getString("file_uri")))
+            .put("fileUri", input.getString("uri")))
         val segment = JSONObject().put("type", "OBJECT")
             .put("properties", JSONObject()
                 .put("startMs", JSONObject().put("type", "INTEGER"))

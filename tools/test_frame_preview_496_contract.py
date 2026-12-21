@@ -20,16 +20,16 @@ assert 'MAX_PREVIEW_EDGE = 960' in read('FramePreviewPolicy.kt')
 assert 'app.cacheDir' in session and 'bitmap.compress(Bitmap.CompressFormat.PNG, 100' in session
 cache=session.split('fun cacheFrame(',1)[1].split('fun save(',1)[0]
 assert 'MediaStore' not in cache and 'VideoFrameSaver.save' not in cache
-assert 'bitmap.recycle()' in cache and 'if (closed) file.delete()' in cache
+assert 'bitmap.recycle()' in cache and 'if (!committed || closed) file.delete()' in cache
 assert 'alstudio-frame-draft-' in read('ExportOrphanCleanup.kt')
 assert 'frameCaptureProject = p' in editor and 'framePreviewSession = FramePreviewSession(context)' in editor
 assert 'FrameSnapshotRenderer.preview(context.applicationContext, job, session)' in editor
 assert 'val job = preview?.job ?: run' in editor
-assert 'session.save(name, treatment)' in editor and 'FrameSnapshotRenderer.save(context.applicationContext, job, name, treatment)' in editor
+assert 'session.save(name, treatment) { task.ensureActive() }' in editor and 'FrameSnapshotRenderer.save(context.applicationContext, job, name, treatment)' in editor
 assert 'session.close()' in editor and 'onDispose { framePreviewSession?.close() }' in editor
 assert 'VideoFrameSaver.readSourceFrame' in renderer and 'VideoFrameSaver.readRenderedFrame(file, job.targetInVideoMs)' in renderer
-assert 'return saveTreated(context, bitmap, name, treatment)' in saver
-assert 'FrameEnhancement.apply(bitmap, treatment)' in saver
+assert 'return saveTreated(context, bitmap, name, treatment, checkCancelled)' in saver
+assert 'FrameEnhancement.apply(bitmap, treatment, checkCancelled)' in saver
 assert 'VisibleFrameCapture.copy' not in editor
 assert (root/'app/src/androidTest/java/alsistemas/alstudio/FramePreviewSessionAndroidTest.kt').exists()
 print('OK: captura congelada, cache privado, prévia real, comparação, ajuste, resolução completa e cancelamento')

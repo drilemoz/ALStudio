@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.504"
-    const val VERSION_CODE = 505
+    const val VERSION_NAME = "0.1.505"
+    const val VERSION_CODE = 506
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.505", listOf(ReleaseFeature("frame-stability-505", "Estabilidade de captura e legendas", "Captura com decodificador alternativo, liberação da prévia, PNG sem recodificação quando não filtrado e reconhecimento automático do idioma no Gemini.", "film"))),
         ReleaseSummary("0.1.504", listOf(ReleaseFeature("compact-subtitle-504", "Controles compactos", "Selecione vídeo final e risadas lado a lado, configure o encerramento e revise legendas com ações diretas por ícones.", "captions"))),
         ReleaseSummary("0.1.503", listOf(ReleaseFeature("ci-compose-503", "Correção de compilação", "Corrige a compilação do teste Android da tela inicial sem alterar as funções do editor.", "check"))),
         ReleaseSummary("0.1.502", listOf(ReleaseFeature("home-simple-502", "Início e ferramentas simplificados", "Todos os projetos na lista rolável, atalhos diretos de áudio e vídeo, ajustes agrupados e tratamento de quadro opcional.", "check"))),

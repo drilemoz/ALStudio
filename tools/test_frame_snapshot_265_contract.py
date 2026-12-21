@@ -11,7 +11,7 @@ assert 'FrameSnapshotProject.prepare' in editor
 assert 'FrameSnapshotRenderer.save' in editor
 assert 'VisibleFrameCapture.copy' not in editor
 assert 'onRenderedFrame' in engine and 'onRenderedFrame(target)' in engine
-assert 'return saveBitmap(context, bitmap, name)' in saver
+assert 'return saveBitmap(context, bitmap, name, checkCancelled)' in saver
 assert 'MediaMetadataRetriever.OPTION_CLOSEST' in saver
 assert 'sourceShortSide(context' in editor
 assert 'project.copy(clips = listOf(' in snapshot

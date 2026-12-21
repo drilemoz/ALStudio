@@ -21,13 +21,13 @@ internal object GeminiTranscriptionRequest {
             .put("data", Base64.getEncoder().encodeToString(audio))
     }
 
-    fun file(uri: String): JSONObject = JSONObject().put("type", "file").put("file_uri", uri)
+    fun file(uri: String): JSONObject = JSONObject().put("type", "audio").put("mime_type", "audio/wav").put("uri", uri)
 
-    fun body(input: JSONObject, speakers: Boolean): JSONObject = JSONObject()
+    fun body(input: JSONObject, speakers: Boolean, sample: Boolean = false): JSONObject = JSONObject()
         .put("model", "models/$MODEL")
         .put("input", JSONArray().put(input))
         .put("generation_config", JSONObject().put("transcription_config",
-            JSONObject().put("language_codes", JSONArray().put("pt-BR"))
+            JSONObject().apply { if (sample) put("language_codes", JSONArray().put("pt-BR")) }
                 .put("mode", JSONObject().put("type", "verbatim")
                     .put("timestamp_granularities", JSONArray().put("word"))
                     .apply { if (speakers) put("diarization_mode", "speaker") })))

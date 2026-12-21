@@ -5,8 +5,9 @@ policy = (src/'FrameDecodePolicy.kt').read_text()
 editor = (src/'EditorScreen.kt').read_text()
 renderer = (src/'FrameSnapshotRenderer.kt').read_text()
 privacy = (src/'DiagnosticPrivacy.kt').read_text()
-assert 'if (sdk >= 30)' in policy
-assert 'listOf(Attempt(source, true), Attempt(source, false))' in policy
+assert 'sdk >= 30' in policy
+assert 'Attempt(Source.PRIMARY, sdk >= 30), Attempt(Source.DESCRIPTOR, false)' in policy
+assert 'source.readCodec(requestedMs, checkCancelled)' in saver
 assert 'source.read(attempt.source)' in saver
 assert 'openAssetFileDescriptor(uri, "r")' in saver
 assert 'it.setDataSource(asset.fileDescriptor, asset.startOffset, length)' in saver

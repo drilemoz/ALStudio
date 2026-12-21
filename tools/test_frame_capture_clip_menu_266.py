@@ -8,7 +8,7 @@ snapshot=(src/'FrameSnapshotProject.kt').read_text()
 renderer=(src/'FrameSnapshotRenderer.kt').read_text()
 engine=(src/'ExportEngine.kt').read_text()
 assert 'val directSourceFrame = !hasActivePip && !hasActiveSubtitle && !hasWatermark' in snapshot
-assert 'VideoFrameSaver.save(context.applicationContext, job.sourceFrame, fileName)' in renderer
+assert 'VideoFrameSaver.save(context.applicationContext, job.sourceFrame, fileName, treatment)' in renderer
 assert 'if (job.directSourceFrame)' in renderer
 assert 'setMaxDelayBetweenMuxerSamplesMs' in engine
 assert 'if (onRenderedFrame != null) setRemoveAudio(true)' in engine

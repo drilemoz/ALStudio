@@ -28,12 +28,13 @@ internal data class GeminiRecoveryFault(
     val outcome: GeminiRecoveryOutcome,
     val http: Int? = null,
     val modelUnavailable: Boolean = false,
-    val stage: String? = null
+    val stage: String? = null,
+    val requestHint: GeminiRequestHint? = null
 ) {
     companion object {
         fun from(error: Throwable): GeminiRecoveryFault = when (error) {
             is GeminiHttpException -> GeminiRecoveryFault(GeminiRecoveryOutcome.HTTP,
-                error.statusCode.takeIf { it in 400..599 }, error.modelUnavailable)
+                error.statusCode.takeIf { it in 400..599 }, error.modelUnavailable, requestHint = error.requestHint)
             is GeminiApiError -> GeminiRecoveryFault(GeminiRecoveryOutcome.HTTP,
                 error.http.takeIf { it in 400..599 })
             is SubtitleCloudException -> {
@@ -45,7 +46,7 @@ internal data class GeminiRecoveryFault(
                     SubtitleCloudReason.NO_CONNECTION -> GeminiRecoveryOutcome.NETWORK
                     SubtitleCloudReason.INVALID_RESULT -> GeminiRecoveryOutcome.INVALID
                     else -> GeminiRecoveryOutcome.UNKNOWN
-                }, issue.http?.takeIf { it in 400..599 }, stage = issue.phase.label)
+                }, issue.http?.takeIf { it in 400..599 }, stage = issue.phase.label, requestHint = issue.requestHint)
             }
             is SocketTimeoutException -> GeminiRecoveryFault(GeminiRecoveryOutcome.TIMEOUT)
             is UnknownHostException, is ConnectException -> GeminiRecoveryFault(GeminiRecoveryOutcome.NETWORK)
@@ -89,6 +90,7 @@ internal data class GeminiRecoveryTrace(
             attempt.fault.stage?.let { stage ->
                 if (SubtitleCloudPhase.entries.any { it.label == stage }) append(" · $stage")
             }
+            attempt.fault.requestHint?.let { append(" · ${it.label}") }
             appendLine(" · ${attempt.elapsedMs.coerceAtLeast(0)} ms")
         }
         if (failed && attempts.size == 1) appendLine("Não houve tentativa automática com outro modelo.")

@@ -40,6 +40,8 @@ import androidx.media3.common.util.UnstableApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.widget.Toast
@@ -80,6 +82,8 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
     var frameKeyframeFallback by remember(p.id) {
         mutableStateOf<FrameRecoveryCandidate?>(null)
     }
+    val captureOwnsDecoder = frameFilterOpen || savingFrame || frameKeyframeFallback != null || frameOriginalFallback != null
+    val previewSuspended = suspendPreviewForPanel || captureOwnsDecoder
     val playbackVm: EditorPlaybackViewModel = viewModel()
     LaunchedEffect(p.id) { playbackVm.selectProject(p.id) }
     val playbackSpeed = if (narrationPreview) 1f else playbackVm.speed
@@ -215,9 +219,9 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
         }
     }
     LaunchedEffect(player, p.clips.map { Triple(it.uri, it.startMs, it.endMs) },
-        p.clips.map { Triple(it.id, it.isImage, it.durationMs) }, suspendPreviewForPanel) {
+        p.clips.map { Triple(it.id, it.isImage, it.durationMs) }, previewSuspended) {
         restoringMedia = true
-        if (suspendPreviewForPanel) {
+        if (previewSuspended) {
             player.pause()
             player.stop()
             player.clearMediaItems()
@@ -249,8 +253,8 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
         }
     }
     // Uma preparação nova libera o carregamento preso sem reabrir o projeto.
-    LaunchedEffect(player, playbackState, playRequested, seekRevision, suspendPreviewForPanel, p.clips) {
-        if (!playRequested || playbackState != Player.STATE_BUFFERING || suspendPreviewForPanel) return@LaunchedEffect
+    LaunchedEffect(player, playbackState, playRequested, seekRevision, previewSuspended, p.clips) {
+        if (!playRequested || playbackState != Player.STATE_BUFFERING || previewSuspended) return@LaunchedEffect
         fun stillWaiting() = player.playWhenReady && player.playbackState == Player.STATE_BUFFERING &&
             !scrubbing && !restoringMedia && lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
         delay(6_000L)
@@ -566,6 +570,9 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                     .coerceIn(0L, p.durationMs.coerceAtLeast(0L))
                 player.pause()
                 onPosition(frozenMs)
+                restoringMedia = true
+                player.stop()
+                player.clearMediaItems()
                 captureAtMs = frozenMs
                 framePreviewSession?.close()
                 framePreviewSession = FramePreviewSession(context)
@@ -623,7 +630,8 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                                 nameOnFailure = name
                                 isComposedFrame = !job.directSourceFrame
                                 savedFrameUri = if (preview != null) withContext(Dispatchers.IO) {
-                                    session.save(name, treatment)
+                                    val task = currentCoroutineContext()
+                                    session.save(name, treatment) { task.ensureActive() }
                                 } else FrameSnapshotRenderer.save(context.applicationContext, job, name, treatment)
                                 DiagnosticRecorder.action("editor", "rendered_frame_saved")
                             } catch (e: CancellationException) {
@@ -814,7 +822,8 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                 captureScope.launch {
                     try {
                         savedFrameUri = withContext(Dispatchers.IO) {
-                            VideoFrameSaver.saveNearestKeyframe(context.applicationContext, source, pngName, treatment)
+                            val task = currentCoroutineContext()
+                            VideoFrameSaver.saveNearestKeyframe(context.applicationContext, source, pngName, treatment) { task.ensureActive() }
                         }
                         Toast.makeText(context, "Quadro-chave aproximado salvo.", Toast.LENGTH_LONG).show()
                         DiagnosticRecorder.action("editor", "keyframe_fallback_saved")
@@ -843,7 +852,8 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                 captureScope.launch {
                     try {
                         savedFrameUri = withContext(Dispatchers.IO) {
-                            VideoFrameSaver.save(context.applicationContext, source, pngName)
+                            val task = currentCoroutineContext()
+                            VideoFrameSaver.save(context.applicationContext, source, pngName) { task.ensureActive() }
                         }
                         Toast.makeText(context,
                             "Quadro original salvo sem legendas ou PiP.", Toast.LENGTH_LONG).show()

@@ -66,7 +66,10 @@ internal class GeminiSubtitleClient(context: Context? = null) {
                 in 500..599 -> "Servidor Gemini indisponível."
                 else -> "Servidor retornou HTTP $code."
             }
-            throw GeminiHttpException(code, name)
+            val hint = runCatching {
+                GeminiRequestHint.from(JSONObject(limited(conn.errorStream, 32 * 1024).toString(Charsets.UTF_8)))
+            }.getOrNull()
+            throw GeminiHttpException(code, name, requestHint = hint)
         }
         return JSONObject(limited(conn.inputStream).toString(Charsets.UTF_8))
     }
@@ -228,8 +231,10 @@ internal class GeminiSubtitleClient(context: Context? = null) {
         check(lite || model == GeminiTranscriptionRequest.MODEL)
         val started = System.nanoTime()
         fun elapsed() = ((System.nanoTime() - started) / 1_000_000L).coerceAtLeast(0)
+        DiagnosticRecorder.action("autosubtitle",
+            "gemini_${if (input.has("data")) "inline" else "uploaded"}_${if (sample) "probe" else "auto"}_${if (withSpeakerLabels) "speakers" else "no_speakers"}")
         val body = if (lite) GeminiLiteTranscription.body(input, durationMs, sample)
-            else GeminiTranscriptionRequest.body(input, withSpeakerLabels)
+            else GeminiTranscriptionRequest.body(input, withSpeakerLabels, sample)
         val response = try {
             if (lite) post("models/$model:generateContent", body, valid)
             else post("interactions", body, valid)

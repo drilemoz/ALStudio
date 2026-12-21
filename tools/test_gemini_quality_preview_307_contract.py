@@ -4,7 +4,7 @@ base=Path(__file__).resolve().parents[1]/'app/src/main/java/alsistemas/alstudio'
 read=lambda name: (base/(name+'.kt')).read_text()
 client=read('GeminiSubtitleClient')
 request=read('GeminiTranscriptionRequest')
-assert '.put("type", "file")' in request and '.put("file_uri", uri)' in request
+assert '.put("type", "audio")' in request and '.put("uri", uri)' in request
 assert 'val state = response.optString("state").ifBlank' in client
 assert 'DiagnosticRecorder.subtitleCloudFailure("transcribe", issue)' in client
 fault=read('SubtitleCloudFailure')

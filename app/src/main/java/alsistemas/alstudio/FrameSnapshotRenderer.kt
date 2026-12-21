@@ -8,6 +8,9 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -20,14 +23,13 @@ internal object FrameSnapshotRenderer {
             // Sem PiP, legenda nem marca d'água no instante: decodificar diretamente
             // o quadro original evita recodificação, muxer e perda de qualidade.
             return withContext(Dispatchers.IO) {
-                if (treatment.filter == FrameFilter.ORIGINAL)
-                    VideoFrameSaver.save(context.applicationContext, job.sourceFrame, fileName)
-                else VideoFrameSaver.save(context.applicationContext, job.sourceFrame, fileName, treatment)
+                val task = currentCoroutineContext()
+                VideoFrameSaver.save(context.applicationContext, job.sourceFrame, fileName, treatment) { task.ensureActive() }
             }
         }
         return renderFrame(context, job,
-            consume = { file ->
-                VideoFrameSaver.saveRenderedFrame(context.applicationContext, file, job.targetInVideoMs, fileName, treatment)
+            consume = { file, checkCancelled ->
+                VideoFrameSaver.saveRenderedFrame(context.applicationContext, file, job.targetInVideoMs, fileName, treatment, checkCancelled)
             },
             discard = { saved -> runCatching { context.contentResolver.delete(saved, null, null) } })
     }
@@ -35,15 +37,22 @@ internal object FrameSnapshotRenderer {
     /** Mesmo compositor da captura final; guarda a imagem em cache privado em vez de publicar. */
     suspend fun preview(context: Context, job: FrameSnapshotJob, session: FramePreviewSession): FramePreviewData {
         if (job.directSourceFrame) return withContext(Dispatchers.IO) {
-            session.cacheFrame(VideoFrameSaver.readSourceFrame(context.applicationContext, job.sourceFrame), job)
+            val task = currentCoroutineContext()
+            session.cacheFrame(VideoFrameSaver.readSourceFrame(context.applicationContext, job.sourceFrame) {
+                task.ensureActive(); session.ensureOpen()
+            }, job) { task.ensureActive() }
         }
         return renderFrame(context, job,
-            consume = { file -> session.cacheFrame(VideoFrameSaver.readRenderedFrame(file, job.targetInVideoMs), job) },
-            discard = { session.close() })
+            consume = { file, checkCancelled ->
+                session.cacheFrame(VideoFrameSaver.readRenderedFrame(file, job.targetInVideoMs) {
+                    checkCancelled(); session.ensureOpen()
+                }, job, checkCancelled)
+            },
+            discard = { it.bitmap.recycle() })
     }
 
     private suspend fun <T> renderFrame(context: Context, job: FrameSnapshotJob,
-        consume: (File) -> T, discard: (T) -> Unit): T = withContext(Dispatchers.Main.immediate) {
+        consume: (File, () -> Unit) -> T, discard: (T) -> Unit): T = withContext(Dispatchers.Main.immediate) {
         suspendCancellableCoroutine<T> { continuation ->
             val engine = ExportEngine(context.applicationContext)
             continuation.invokeOnCancellation {
@@ -65,7 +74,9 @@ internal object FrameSnapshotRenderer {
                     onRenderedFrame = { file ->
                         // Executado em thread de IO pelo ExportEngine, nunca no Compose.
                         val result = try {
-                            consume(file)
+                            consume(file) {
+                                if (!continuation.isActive) throw CancellationException("Captura cancelada")
+                            }
                         } catch (e: FrameCaptureFailure) {
                             if (continuation.isActive) continuation.resumeWithException(e)
                             throw e // O motor ainda limpa o MP4 temporário.

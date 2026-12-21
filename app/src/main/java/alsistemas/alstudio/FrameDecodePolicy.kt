@@ -7,10 +7,9 @@ internal object FrameDecodePolicy {
         val code: String get() = "${source.name.lowercase()}_${if (preferArgb) "argb" else "standard"}"
     }
 
-    fun attempts(sdk: Int): List<Attempt> = Source.entries.flatMap { source ->
-        if (sdk >= 30) listOf(Attempt(source, true), Attempt(source, false))
-        else listOf(Attempt(source, false))
-    }
+    // Um caminho primário e um descritor; o codec independente é tentado entre eles.
+    fun attempts(sdk: Int): List<Attempt> = listOf(
+        Attempt(Source.PRIMARY, sdk >= 30), Attempt(Source.DESCRIPTOR, false))
 
     fun timeUs(requestedMs: Long, durationMs: Long?): Long {
         val maximum = if (durationMs != null && durationMs > 0L) durationMs - 1L
