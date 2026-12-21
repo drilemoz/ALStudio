@@ -14,15 +14,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.*
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.*
@@ -312,6 +309,7 @@ class MainActivity : ComponentActivity() {
             if (!origin.matches(project?.id.orEmpty(), screen, mediaAction)) return@startMediaTask
             if (request.createNew) projectSession.beginNew(ClipAudioBindings.pruneDeleted(updated))
             else if (!write(updated)) return@startMediaTask
+            AutoLastFrame.enqueue(context, updated, imported.clips)
             if (request.createNew) workspace.narrationMode = mediaOrigin == "narration_projects"; if (selectedClip.isBlank()) selectedClip = ordered.first().id
             screen = if (request.createNew && workspace.narrationMode) "narration_mode" else "editor"
             if (imported.rejected > 0) android.widget.Toast.makeText(context,
@@ -449,6 +447,7 @@ class MainActivity : ComponentActivity() {
         onInserted = { changed, first, index ->
             write(changed).also { saved ->
                 if (saved) {
+                    pendingVideoInsertion?.let { AutoLastFrame.enqueue(context, changed, it.clips) }
                     selectedClip = first.id
                     positionMs = changed.clips.take(index).sumOf { it.durationMs }
                     pendingVideoInsertion = null

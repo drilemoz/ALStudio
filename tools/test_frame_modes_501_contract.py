@@ -10,7 +10,7 @@ assert 'LaunchedEffect(session, retry, captureMode)' in ui
 assert 'preview = loadPreview(captureMode)' in ui
 assert 'onSave(currentTreatment, preview, captureMode)' in ui
 assert editor.count('prepare(frozenProject, frozenMs, shortSide, captureMode)') == 2
-assert 'CLEAN -> project.copy(overlays = emptyList(), subtitles = emptyList(),' in policy
+assert 'CLEAN -> project.copy(clips = project.clips.map { it.copy(localizedBlur = null) }, overlays = emptyList(), subtitles = emptyList(),' in policy
 assert 'textWatermark = null, transitions = emptyList()' in policy
 assert 'NO_PIP -> project.copy(overlays = emptyList())' in policy
 assert 'COMPLETE -> project' in policy

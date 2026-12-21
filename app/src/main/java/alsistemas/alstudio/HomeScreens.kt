@@ -1,4 +1,6 @@
 package alsistemas.alstudio
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerId
@@ -393,6 +395,19 @@ private data class HomeTool(val id: String, val label: String, val icon: ImageVe
         ItemCard(Icons.Default.Tune,"Geral","Qualidade e armazenamento") {onClick("general")}
         ItemCard(Icons.Default.Palette,"Tela","Sistema, claro, escuro e AMOLED") {onClick("appearance")}
         SettingsGroupHeading("Modelos automáticos")
+        var autoFrame by remember { mutableStateOf(AutoLastFrame.enabled(context)) }
+        Row(Modifier.fillMaxWidth().padding(horizontal=8.dp),
+            verticalAlignment=Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end=12.dp)) {
+                Text("Salvar último quadro", style=MaterialTheme.typography.titleSmall)
+                Text("Ao inserir um vídeo, salvar um PNG limpo em ${MediaOutputFolders.imageLabel}.",
+                    style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Switch(checked=autoFrame, onCheckedChange={ enabled ->
+                AutoLastFrame.setEnabled(context,enabled)
+                autoFrame=enabled
+            }, modifier=Modifier.semantics { contentDescription="Salvar último quadro automaticamente" })
+        }
         ItemCard(Icons.Default.Layers, "PiP padrão",
             (if (pipDefaults.automatic) "Automático · " else "") + "${pipDefaults.sizePercent}% · ${pipDefaults.positionLabel} · margem ${pipDefaults.marginPercent}%") { onClick("pip_defaults") }
         ItemCard(Icons.Default.Movie, "Encerramento padrão",

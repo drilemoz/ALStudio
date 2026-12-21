@@ -3,6 +3,8 @@ package alsistemas.alstudio
 import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -32,6 +34,7 @@ internal fun ExportSampleDialog(project: VideoProject, position: Long, quality: 
     val maxStart = project.durationMs - duration
     var selected by remember { mutableLongStateOf(position) }
     val start = selected.coerceIn(0, maxStart)
+    var measured by remember { mutableStateOf<String?>(null) }
     var requested by remember { mutableStateOf(false) }
     var file by remember { mutableStateOf<File?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -55,6 +58,7 @@ internal fun ExportSampleDialog(project: VideoProject, position: Long, quality: 
     LaunchedEffect(requested) {
         if (!requested) return@LaunchedEffect
         try {
+            val started = android.os.SystemClock.elapsedRealtime()
             val (sample, aspect) = withContext(Dispatchers.IO) {
                 val first = project.clips.first()
                 ExportSamplePlan.prepare(project, start, duration) { uri ->
@@ -66,6 +70,9 @@ internal fun ExportSampleDialog(project: VideoProject, position: Long, quality: 
                 originalAspectOverride = aspect, balanceClipAudio = balanceClipAudio, onSuccess = { _, _ -> }, onError = { error = it },
                 onPreviewReady = { mp4 ->
                     file = mp4
+                    val elapsed = android.os.SystemClock.elapsedRealtime() - started
+                    measured = java.lang.String.format(java.util.Locale.forLanguageTag("pt-BR"),
+                        "MP4 de teste · %.2f MiB · gerado em %.1f s",mp4.length()/1048576.0,elapsed/1000.0)
                     val trim = MediaItem.ClippingConfiguration.Builder()
                         .setStartPositionMs(sample.playFromMs).setEndPositionMs(sample.playUntilMs).build()
                     player.setMediaItem(MediaItem.Builder().setUri(Uri.fromFile(mp4)).setClippingConfiguration(trim).build())
@@ -77,8 +84,9 @@ internal fun ExportSampleDialog(project: VideoProject, position: Long, quality: 
         catch (e: Exception) { error = e.message ?: "Falha ao gerar o trecho." }
     }
     AlertDialog(onDismissRequest = close, title = { Text("Testar trecho") }, text = {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("${sampleTime(start)} – ${sampleTime(start + duration)} · ${quality}p · ${preset.label}")
+            measured?.let { Text(it, style=MaterialTheme.typography.bodySmall) }
             when {
                 error != null -> Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
                 !requested -> {
@@ -86,6 +94,11 @@ internal fun ExportSampleDialog(project: VideoProject, position: Long, quality: 
                         for (s in 3..5) FilterChip(selected = s == seconds, onClick = { seconds = s }, label = { Text("${s} s") })
                     }
                     if (maxStart > 0) {
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+                            TextButton(onClick={ selected=0L }) { Text("Início") }
+                            TextButton(onClick={ selected=maxStart/2L }) { Text("Meio") }
+                            TextButton(onClick={ selected=maxStart }) { Text("Final") }
+                        }
                         Text("Início do trecho")
                         Slider(value = start.toFloat(), onValueChange = { selected = it.toLong() },
                             valueRange = 0f..maxStart.toFloat())
@@ -101,7 +114,7 @@ internal fun ExportSampleDialog(project: VideoProject, position: Long, quality: 
         if (!requested) TextButton(onClick = { requested = true }) { Text("Gerar teste") }
         else if (file != null || error != null) TextButton(onClick = {
             engine.cancel(); player.stop(); player.clearMediaItems(); file?.delete()
-            file = null; error = null; requested = false
+            file = null; error = null; measured = null; requested = false
         }) { Text("Outro trecho") }
     }, dismissButton = { TextButton(onClick = close) { Text(if (requested && file == null && error == null) "Cancelar" else "Fechar") } })
 }

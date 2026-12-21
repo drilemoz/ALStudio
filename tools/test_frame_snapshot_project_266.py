@@ -19,7 +19,7 @@ else:
 data class VoiceTone(val enabled:Boolean=false)
 data class Clip(val uri:String, val title:String="V",val id:String="C",val isImage:Boolean=false,
     val startMs:Long=0L,val endMs:Long=10000L,val volume:Float=1f,
-    val voiceTone:VoiceTone=VoiceTone()) {
+    val voiceTone:VoiceTone=VoiceTone(), val localizedBlur:String?=null) {
     val durationMs:Long get()=endMs-startMs
 }
 data class Overlay(val uri:String,val startAtMs:Long,val durationMs:Long,

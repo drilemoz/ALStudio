@@ -16,11 +16,14 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.509"
-    const val VERSION_CODE = 510
+    const val VERSION_NAME = "0.1.512"
+    const val VERSION_CODE = 513
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.512", listOf(ReleaseFeature("last-frame-512", "Último quadro automático", "Cada vídeo inserido salva um PNG limpo em ALStudio Imagens. Desative em Ajustes se preferir.", "film"))),
+        ReleaseSummary("0.1.511", listOf(ReleaseFeature("export-integrity-511", "Exportação de vídeos", "Confira as taxas dos clipes e teste início, meio e final. Verificação de duração e de faixas de áudio e vídeo reforçada.", "film"))),
+        ReleaseSummary("0.1.510", listOf(ReleaseFeature("localized-blur-510", "Desfoque localizado", "Selecione uma região do vídeo, ajuste a intensidade e compare antes/depois. O desfoque é aplicado na exportação sem modificar a fonte.", "film"))),
         ReleaseSummary("0.1.509", listOf(ReleaseFeature("watermark-safe-509", "Marca d’água e aviso de IA", "Aviso sugerido, fonte menor, contorno discreto e área segura proporcional com renderização compartilhada entre prévia e exportação.", "film"))),
         ReleaseSummary("0.1.508", listOf(ReleaseFeature("image-viewer-508", "Visualizador de imagens", "O PNG salvo abre automaticamente em uma janela interna, móvel, ampliável e com zoom. Abra outras imagens pelo catálogo de ferramentas.", "film"))),
         ReleaseSummary("0.1.507", listOf(ReleaseFeature("subtitle-review-player-507", "Player de revisão e idiomas", "Prévia fixa e ampliável, reouvir, pausar, repetir, mudar velocidade, navegar pelas frases e comparar original e tradução sem nova chamada ao Gemini.", "captions"))),

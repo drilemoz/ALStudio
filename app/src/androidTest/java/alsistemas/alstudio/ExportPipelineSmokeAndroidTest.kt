@@ -56,6 +56,11 @@ class ExportPipelineSmokeAndroidTest {
             assertTrue(streams.video)
             assertTrue(streams.audio)
             assertTrue(streams.durationMs > 0L)
+            assertTrue(streams.videoMime == "video/avc")
+            ExportMp4Inspector.requirePlayable(streams, expectedAudio = true, expectedMs = 1600L)
+            assertTrue(runCatching {
+                ExportMp4Inspector.requirePlayable(streams, expectedAudio = true, expectedMs = 5000L)
+            }.isFailure)
         } finally { file.delete() }
     }
 

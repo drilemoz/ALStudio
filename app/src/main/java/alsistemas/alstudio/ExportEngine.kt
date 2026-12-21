@@ -167,7 +167,9 @@ class ExportEngine(private val context: Context) {
         val held: Map<JunctionTransitionPlan.Side, File> = emptyMap(),
         val canvas: Pair<Int, Int>? = null,
         val photosTopFirst: List<TimedImagePipOverlay> = emptyList(),
-        val clipGains: Map<Int, Float> = emptyMap()
+        val clipGains: Map<Int, Float> = emptyMap(),
+        val pipAudio: Map<String, Boolean> = emptyMap(),
+        val audioDurations: Map<String, Long> = emptyMap()
     )
 
     private fun clearTransitionFrames() {
@@ -301,12 +303,8 @@ class ExportEngine(private val context: Context) {
         fun begin(visuals: PreparedVisuals) =
             startPrepared(project, height, fileName, preset, destination, frameMode, onSaving,
                 onSuccess, onError, onRenderedFrame, onPreviewReady, visuals.joins, visuals.held,
-                visuals.canvas, visuals.photosTopFirst, visuals.clipGains)
+                visuals.canvas, visuals.photosTopFirst, visuals.clipGains, visuals.pipAudio, visuals.audioDurations)
         val balance = balanceClipAudio && onRenderedFrame == null
-        if (joins.isEmpty() && photos.isEmpty() && !balance) {
-            begin(PreparedVisuals(joins, canvas = previewCanvas))
-            return
-        }
         val dir = if (joins.isEmpty()) null else try {
             require(context.cacheDir.usableSpace >= VideoExportQuality.minimumFreeBytes(
                 project.durationMs, height, onRenderedFrame == null, preset,
@@ -323,6 +321,27 @@ class ExportEngine(private val context: Context) {
             var handedOff = false
             try {
                 val visuals = withContext(Dispatchers.IO) {
+                    validateSources(project)
+                    currentCoroutineContext().ensureActive()
+                    val pipAudioAvailability = mutableMapOf<String, Boolean>()
+                    topFirst.filter { !it.isImage && !it.muted && ExportAudioPolicy.audible(it.volume) }
+                        .forEachIndexed { index, pip ->
+                            pipAudioAvailability.getOrPut(pip.uri) {
+                                try { ExportMp4Inspector.sourceHasAudio(context, Uri.parse(pip.uri)) }
+                                catch (error: Exception) {
+                                    throw IllegalStateException(
+                                        "Não foi possível inspecionar o áudio do PiP ${index + 1}.", error)
+                                }
+                            }
+                        }
+                    val durations = mutableMapOf<String, Long>()
+                    ExportAudioPolicy.activeExtraTracks(project).forEach { audio ->
+                        currentCoroutineContext().ensureActive()
+                        durations.getOrPut(audio.uri) { verifiedMediaDuration(context, Uri.parse(audio.uri)) }
+                    }
+                    ExportAudioPolicy.activeMusic(project)?.takeUnless { it.loops }?.let { music ->
+                        durations.getOrPut(music.uri) { verifiedMediaDuration(context, Uri.parse(music.uri)) }
+                    }
                     val clipGains = if (balance) ClipLevelBalance.analyze(context, project.clips) else emptyMap()
                     val maxEdge = (height * 2).coerceIn(720, 2560)
                     val photoLayers = photos.map { photo ->
@@ -340,7 +359,8 @@ class ExportEngine(private val context: Context) {
                         }
                     }
                     if (dir == null) return@withContext PreparedVisuals(
-                        joins, canvas = previewCanvas, photosTopFirst = photoLayers, clipGains = clipGains)
+                        joins, canvas = previewCanvas, photosTopFirst = photoLayers, clipGains = clipGains,
+                        pipAudio = pipAudioAvailability, audioDurations = durations)
                     val first = project.clips.first()
                     val geometry = VideoExportFormatPolicy.dimensions(destination, height)
                         ?: transitionOutputSize(originalAspectOverride
@@ -358,7 +378,7 @@ class ExportEngine(private val context: Context) {
                         DiagnosticRecorder.transitionStage(preview, TransitionStage.FRAME_PREP_FAILED,
                             TransitionDiagnosticContext(join.boundary, join.kind))
                     }
-                    PreparedVisuals(prepared, held, geometry, photoLayers, clipGains)
+                    PreparedVisuals(prepared, held, geometry, photoLayers, clipGains, pipAudioAvailability, durations)
                 }
                 preparingVisuals = null
                 begin(visuals)
@@ -381,7 +401,8 @@ class ExportEngine(private val context: Context) {
               onError: (String) -> Unit, onRenderedFrame: ((File) -> Unit)?,
               onPreviewReady: ((File) -> Unit)?, joins: List<JunctionTransitionPlan.Join>,
               heldFrames: Map<JunctionTransitionPlan.Side, File>, transitionCanvas: Pair<Int, Int>?,
-              timedPhotosTopFirst: List<TimedImagePipOverlay>, clipGains: Map<Int, Float>) {
+              timedPhotosTopFirst: List<TimedImagePipOverlay>, clipGains: Map<Int, Float>,
+              pipAudioAvailability: Map<String, Boolean>, inspectedAudioDurations: Map<String, Long>) {
         require(!isSavingToGallery) { "Aguarde a conclusão do salvamento anterior." }
         require(project.clips.isNotEmpty()) { "Projeto sem vídeos" }
         val bitrateBps = VideoExportQuality.videoBitrateBps(height, preset)
@@ -393,24 +414,12 @@ class ExportEngine(private val context: Context) {
                 "Libere armazenamento ou escolha um perfil/resolução menor."
         }
         require(project.overlays.size <= OverlayPlacement.MAX_PIPS) { "O limite é de 4 PiPs" }
-        validateSources(project)
         val pipsTopFirst = ExportLayerOrder.media3TopFirst(project.overlays.take(OverlayPlacement.MAX_PIPS))
         // Topmost stills are painted after composition, so they cannot drive timestamps
         // when their media would otherwise enter a previously empty sequence.
         val compositorPips = pipsTopFirst.drop(timedPhotosTopFirst.size)
         // Alguns MP4s PiP são somente vídeo; não criar trilha sonora artificial
         // nem exigir AAC no MP4 salvo quando a origem não oferece áudio.
-        val pipAudioAvailability = mutableMapOf<String, Boolean>()
-        pipsTopFirst.filter { !it.isImage && !it.muted && ExportAudioPolicy.audible(it.volume) }
-            .forEachIndexed { index, pip ->
-                pipAudioAvailability.getOrPut(pip.uri) {
-                    try { ExportMp4Inspector.sourceHasAudio(context, Uri.parse(pip.uri)) }
-                    catch (error: Exception) {
-                        throw IllegalStateException(
-                            "Não foi possível inspecionar o áudio do PiP ${index + 1}.", error)
-                    }
-                }
-            }
         val expectedAudio = ExportAudioPolicy.hasRequiredAudio(project) ||
             pipAudioAvailability.values.any { it }
         val postCompositionText = pipsTopFirst.isNotEmpty() || joins.isNotEmpty()
@@ -444,6 +453,9 @@ class ExportEngine(private val context: Context) {
                     } ?: mediaAspect(context, clip.uri, true)
                 effects += ImageFrameEffect(clip, mediaAspect(context, clip.uri, true), targetAspect)
             }
+            // Também cobre os quadros congelados e vídeos auxiliares das junções:
+            // renderClip preserva a região ao copiar o clipe.
+            clip.localizedBlur?.safe()?.let { effects.add(0, LocalizedBlurEffect(it)) }
             return effects
         }
         val narrationMix = ProjectNarrationMix(project)
@@ -550,14 +562,11 @@ class ExportEngine(private val context: Context) {
         // Duração desconhecida não deve virar 1000 ms. Rejeitar com erro claro
         // antes de iniciar o Transformer, mantendo a origem e o projeto intactos.
         val activeAudio = ExportAudioPolicy.activeExtraTracks(project)
-        val inspectedAudioDurations = mutableMapOf<String, Long>()
         // Validate all source windows before building sequences. Keep ordinary tracks
         // independent; consecutive narration chapters share an audio-only sequence.
         val exportDuration = project.durationMs
         val audioWindows = activeAudio.mapIndexed { index, audio ->
-            val sourceDuration = inspectedAudioDurations.getOrPut(audio.uri) {
-                verifiedMediaDuration(context, Uri.parse(audio.uri))
-            }
+            val sourceDuration = inspectedAudioDurations.getValue(audio.uri)
             require(sourceDuration > 0L) {
                 "Não foi possível verificar a duração do áudio ${index + 1}. " +
                     "Selecione novamente um arquivo de áudio compatível antes de exportar."
@@ -612,9 +621,7 @@ class ExportEngine(private val context: Context) {
                 sequences += EditedMediaItemSequence.withAudioFrom(listOf(track))
                     .buildUpon().setIsLooping(true).build()
             } else {
-                val sourceDuration = inspectedAudioDurations.getOrPut(music.uri) {
-                    verifiedMediaDuration(context, Uri.parse(music.uri))
-                }
+                val sourceDuration = inspectedAudioDurations.getValue(music.uri)
                 require(sourceDuration > 0L) {
                     "Não foi possível verificar a duração da música. Escolha o arquivo novamente."
                 }
@@ -760,8 +767,16 @@ class ExportEngine(private val context: Context) {
                         var saveError: Exception? = null
                         try {
                             // Recusar contêiner incompleto antes de publicar.
-                            ExportMp4Inspector.requirePlayable(
-                                ExportMp4Inspector.inspectFile(context, target), expectedAudio)
+                            val temporary = ExportMp4Inspector.inspectFile(context, target)
+                            // Probe original sources only when the resulting file has no audio.
+                            val originalAudioMissing = !temporary.audio && !expectedAudio &&
+                                project.clips.asSequence().filter { !it.isImage &&
+                                    ExportAudioPolicy.audible(GeneratedVoiceMix.baseVolume(it)) }
+                                    .map { it.uri }.distinct().any { source ->
+                                        ExportMp4Inspector.sourceHasAudio(context, Uri.parse(source))
+                                    }
+                            ExportMp4Inspector.requirePlayable(temporary, expectedAudio || originalAudioMissing,
+                                project.durationMs)
                             require(context.cacheDir.usableSpace >= VideoExportQuality.publicationFreeBytes(target.length())) {
                                 "Espaço insuficiente para copiar o MP4 final à galeria. Libere armazenamento e tente novamente."
                             }
@@ -770,7 +785,7 @@ class ExportEngine(private val context: Context) {
                                 .coerceAtLeast(0L)
                             // Verificar também o arquivo efetivamente salvo no MediaStore.
                             savedStreams = ExportMp4Inspector.inspectSaved(context, requireNotNull(savedUri))
-                            ExportMp4Inspector.requirePlayable(requireNotNull(savedStreams), expectedAudio)
+                            ExportMp4Inspector.requirePlayable(requireNotNull(savedStreams), expectedAudio || temporary.audio, project.durationMs)
                             galleryGeometry = runCatching {
                                 savedMp4Geometry(context, requireNotNull(savedUri))
                             }.getOrNull()
@@ -795,6 +810,7 @@ class ExportEngine(private val context: Context) {
                                         savedFileWidth = galleryGeometry?.first ?: 0,
                                         savedFileHeight = galleryGeometry?.second ?: 0,
                                         savedRotationDegrees = galleryGeometry?.third,
+                                        videoMimeType = savedStreams?.videoMime ?: report.videoMimeType,
                                         verifiedAudioTrack = savedStreams?.audio,
                                         verifiedDurationMs = savedStreams?.durationMs ?: 0L,
                                         requiredExternalAudio = expectedAudio,

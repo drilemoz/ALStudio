@@ -23,7 +23,8 @@ data class Clip(
     val imagePanY: Float = 0f,
     /** Efeitos opcionais apenas no áudio original deste clipe. */
     val voiceTone: VoiceTone = VoiceTone(),
-    val preDubVolume: Float? = null
+    val preDubVolume: Float? = null,
+    val localizedBlur: LocalizedBlur? = null
 ) {
     val durationMs: Long get() = (endMs - startMs).coerceAtLeast(1L)
     fun json() = JSONObject().put("id", id).put("uri", uri).put("title", title)
@@ -36,6 +37,7 @@ data class Clip(
         .put("imagePanY", ImageFraming.pan(imagePanY).toDouble())
         .put("preDubVolume", preDubVolume?.toDouble())
         .put("voiceTone", voiceTone.json())
+        .put("localizedBlur", localizedBlur?.safe()?.json())
     companion object {
         fun read(j: JSONObject) = Clip(j.optString("id", UUID.randomUUID().toString()),
             j.getString("uri"), j.optString("title", "Vídeo"), j.optLong("sourceDurationMs", 1000L),
@@ -46,7 +48,8 @@ data class Clip(
             ImageFraming.pan(j.optDouble("imagePanX", 0.0).toFloat()),
             ImageFraming.pan(j.optDouble("imagePanY", 0.0).toFloat()),
             VoiceTone.read(j.optJSONObject("voiceTone")),
-            if (j.isNull("preDubVolume")) null else j.optDouble("preDubVolume", 1.0).toFloat().coerceIn(0f, 1f))
+            if (j.isNull("preDubVolume")) null else j.optDouble("preDubVolume", 1.0).toFloat().coerceIn(0f, 1f),
+            LocalizedBlur.read(j.optJSONObject("localizedBlur")))
     }
 }
 

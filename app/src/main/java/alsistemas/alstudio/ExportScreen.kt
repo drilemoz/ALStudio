@@ -110,15 +110,29 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
     val previewPlayer=remember { diagnosticPlayer(context) }
     var previewPlaying by remember { mutableStateOf(false) }
     var exportClipIndex by remember(p.id) { mutableIntStateOf(0) }
-    var exportPreviewMs by remember(p.id) { mutableLongStateOf(0L) }
-    LaunchedEffect(previewPlayer, p.clips) {
-        while(true) {
-            if (p.clips.isNotEmpty()) {
-                exportClipIndex=previewPlayer.currentMediaItemIndex.coerceIn(0,p.clips.lastIndex)
-                exportPreviewMs=ExportTimingPolicy.projectTime(p.clips,exportClipIndex,
-                    previewPlayer.currentPosition)
-            }
-            delay(100)
+    var previewExpanded by rememberSaveable(p.id) { mutableStateOf(false) }
+    var sampleStart by remember(p.id) { mutableStateOf<Long?>(null) }
+    var exportPreviewMs by remember(p.id) { mutableLongStateOf(initialPositionMs.coerceIn(0L,p.durationMs)) }
+    val previewActive = previewExpanded && p.outputDestination.hasFixedFrame &&
+        !working && sampleStart == null && p.clips.isNotEmpty()
+    LaunchedEffect(previewPlayer, p.clips, previewActive) {
+        if (!previewActive) {
+            previewPlaying = false
+            previewPlayer.pause()
+            previewPlayer.stop()
+            previewPlayer.clearMediaItems()
+            return@LaunchedEffect
+        }
+        val durations = p.clips.map { it.durationMs }
+        val index = TimelinePositionIndex(durations)
+        val seek = TimelinePlaybackCoordinator.target(durations,exportPreviewMs) ?: return@LaunchedEffect
+        previewPlayer.setMediaItems(p.clips.map(ClipMediaItems::playback),seek.clipIndex,seek.localMs)
+        previewPlayer.prepare()
+        while (true) {
+            exportClipIndex = previewPlayer.currentMediaItemIndex.coerceIn(0,p.clips.lastIndex)
+            exportPreviewMs = index.projectPosition(exportClipIndex,previewPlayer.currentPosition)
+            if (previewPlayer.playbackState == androidx.media3.common.Player.STATE_ENDED) previewPlaying=false
+            delay(if (previewPlayer.isPlaying) 100L else 300L)
         }
     }
     val watermarkCue = remember(p.clips, p.textWatermark) { p.textWatermark?.toSubtitle(p.clips) }
@@ -133,24 +147,11 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
     val frameMode = p.outputFrameMode
     val previewAspect = destination.aspectRatio ?: exportPreviewAspect
     DisposableEffect(previewPlayer) { onDispose {previewPlayer.release()} }
-    LaunchedEffect(p.clips) {
-        previewPlayer.setMediaItems(p.clips.map { clip ->
-            ClipMediaItems.playback(clip)
-        })
-        previewPlayer.prepare()
-    }
     var name by rememberSaveable(p.id) { mutableStateOf(ProjectNaming.exportName(p.title).removeSuffix(".mp4")) }
     var quality by rememberSaveable(p.id) {mutableIntStateOf(if (defaultQuality in listOf(720, 1080)) defaultQuality else if (defaultQuality < 720) 720 else 1080)}
     var bitratePresetName by rememberSaveable(p.id) { mutableStateOf(ExportBitratePreset.HIGH.name) }
     var framingHelpExpanded by rememberSaveable(p.id) { mutableStateOf(false) }
-    var previewExpanded by rememberSaveable(p.id) { mutableStateOf(false) }
     var guideKind by rememberSaveable(p.id) { mutableStateOf("BOTH") }
-    LaunchedEffect(previewExpanded) {
-        if (!previewExpanded) {
-            previewPlayer.pause()
-            previewPlaying = false
-        }
-    }
     val bitratePreset = ExportBitratePreset.fromId(bitratePresetName)
     val subtitleSummary = remember(p.subtitles, p.clips) {
         ExportSubtitlePolicy.summarize(p.subtitles, p.durationMs)
@@ -161,10 +162,12 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
         !it.isImage && !it.muted && ExportAudioPolicy.audible(it.volume)
     }
     var sourceShortSide by remember(p.id, p.clips) { mutableStateOf<Int?>(null) }
+    var sourceRates by remember(p.id, p.clips) { mutableStateOf<List<Int>>(emptyList()) }
     // Só consulta metadados locais em IO: não bloqueia a tela e não faz upload da mídia.
     LaunchedEffect(p.id, p.clips) {
+        val sources = p.clips.filterNot { it.isImage }.distinctBy { it.uri }
         sourceShortSide = withContext(Dispatchers.IO) {
-            p.clips.filterNot { it.isImage }.mapNotNull { clip ->
+            sources.mapNotNull { clip ->
                 runCatching {
                     val retriever = MediaMetadataRetriever()
                     try {
@@ -179,8 +182,10 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                 }.getOrNull()
             }.minOrNull()
         }
+        sourceRates = withContext(Dispatchers.IO) {
+            sources.mapNotNull { VideoFrameRate.read(context, it.uri)?.toInt() }.distinct().sorted()
+        }
     }
-    var sampleStart by remember(p.id) { mutableStateOf<Long?>(null) }
     var showStutter by remember(p.id) { mutableStateOf(false) }
     var confirmCancelExport by remember {mutableStateOf(false)}
     var confirmStartExport by remember {mutableStateOf(false)}
@@ -243,6 +248,15 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                     bitratePresetName = ExportBitratePreset.MAXIMUM.name
                 }, enabled = !working) { Text("Priorizar nitidez · 1080p / 28 Mb/s") }
             }
+            val rates = sourceRates
+            val timing = when (rates.size) {
+                0 -> ""
+                1 -> " · Origem: ${rates.first()} fps"
+                else -> " · Origens: ${rates.first()}–${rates.last()} fps"
+            }
+            Text("MP4 · H.264 · AAC alvo 192 kb/s$timing", style=MaterialTheme.typography.bodySmall)
+            if (rates.size > 1) Text("Há clipes com taxas diferentes. Teste um trecho na mudança de cena.",
+                style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.tertiary)
             ExportSourceQualityPolicy.warning(sourceShortSide, quality)?.let { notice ->
                 Text(notice,fontSize=11.sp,color=MaterialTheme.colorScheme.tertiary,
                     modifier=Modifier.padding(top=5.dp))
@@ -348,6 +362,7 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                 }
             }
             if(previewExpanded) {
+                if (previewActive) {
                 Spacer(Modifier.height(8.dp))
                 if(destination.isVertical && showFrameGuides) {
                     Row(horizontalArrangement=Arrangement.spacedBy(5.dp),
@@ -414,7 +429,11 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                         Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) {
                             IconButton(onClick={
                                 previewPlaying=!previewPlaying
-                                if(previewPlaying)previewPlayer.play() else previewPlayer.pause()
+                                if(previewPlaying) {
+                                    if (previewPlayer.playbackState == androidx.media3.common.Player.STATE_ENDED)
+                                        previewPlayer.seekTo(0,0L)
+                                    previewPlayer.play()
+                                } else previewPlayer.pause()
                             }) {
                                 Icon(if(previewPlaying)Icons.Default.PauseCircle else Icons.Default.PlayCircle,
                                     "Reproduzir prévia",tint=Color.White,
@@ -424,6 +443,10 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                     }
                     }
                 }
+                }
+                if (p.clips.any { it.localizedBlur != null }) Text(
+                    "Desfoque ativo: a prévia rápida não exibe esse efeito. Confira o vídeo renderizado.",
+                    style=MaterialTheme.typography.labelSmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("Esta prévia reproduz os clipes, mas NÃO a mixagem final de narração, música e áudios extras. " +
                     "Guias não entram no MP4. Confira o som e as legendas no arquivo salvo.",
                     style=MaterialTheme.typography.labelSmall,

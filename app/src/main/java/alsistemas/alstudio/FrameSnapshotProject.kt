@@ -1,12 +1,12 @@
 package alsistemas.alstudio
 
 internal enum class FrameCaptureMode(val label: String, val detail: String) {
-    CLEAN("Imagem limpa", "Quadro original, sem PiP, legendas, marca-d’água ou transições."),
+    CLEAN("Imagem limpa", "Quadro original, sem PiP, legendas, marca-d’água, desfoque ou transições."),
     NO_PIP("Sem PiP", "Mantém legendas e marca-d’água."),
     COMPLETE("Imagem completa", "Inclui PiP, legendas e marca-d’água.");
 
     fun captureProject(project: VideoProject): VideoProject = when (this) {
-        CLEAN -> project.copy(overlays = emptyList(), subtitles = emptyList(),
+        CLEAN -> project.copy(clips = project.clips.map { it.copy(localizedBlur = null) }, overlays = emptyList(), subtitles = emptyList(),
             textWatermark = null, transitions = emptyList())
         NO_PIP -> project.copy(overlays = emptyList())
         COMPLETE -> project
@@ -86,7 +86,7 @@ internal object FrameSnapshotProject {
         }
         val hasActiveSubtitle = SubtitlePreviewPolicy.firstAt(project.subtitles, atMs) != null
         val hasWatermark = project.textWatermark?.toSubtitle(listOf(clip)) != null
-        val directSourceFrame = !hasActivePip && !hasActiveSubtitle && !hasWatermark
+        val directSourceFrame = !hasActivePip && !hasActiveSubtitle && !hasWatermark && clip.localizedBlur == null
         val shortSide = FrameSnapshotTiming.snapshotTier(sourceShortSide)
         return FrameSnapshotJob(
             project.copy(clips = listOf(clip.copy(startMs = slice.startMs,

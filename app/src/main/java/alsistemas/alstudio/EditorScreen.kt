@@ -82,7 +82,9 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
     var frameKeyframeFallback by remember(p.id) {
         mutableStateOf<FrameRecoveryCandidate?>(null)
     }
-    val captureOwnsDecoder = frameFilterOpen || savingFrame || frameKeyframeFallback != null || frameOriginalFallback != null
+    var blurClipId by remember(p.id) { mutableStateOf<String?>(null) }
+    var blurSourceMs by remember(p.id) { mutableLongStateOf(0L) }
+    val captureOwnsDecoder = blurClipId != null || frameFilterOpen || savingFrame || frameKeyframeFallback != null || frameOriginalFallback != null
     val previewSuspended = suspendPreviewForPanel || captureOwnsDecoder
     val playbackVm: EditorPlaybackViewModel = viewModel()
     LaunchedEffect(p.id) { playbackVm.selectProject(p.id) }
@@ -145,6 +147,22 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
         if (timelineUndo.size > 15) timelineUndo.removeAt(0)
         timelineRedo.clear()
         return true
+    }
+    fun openBlur(clip: Clip) {
+        player.pause()
+        val index=p.clips.indexOfFirst { it.id==clip.id }
+        val local=if (index==activeFrameIndex) currentMs-p.clips.take(index).sumOf { it.durationMs }
+            else clip.durationMs/2
+        blurSourceMs=clip.startMs+local.coerceIn(0L,(clip.durationMs-1L).coerceAtLeast(0L))
+        blurClipId=clip.id
+    }
+    if (!narrationPreview) p.clips.firstOrNull { it.id==blurClipId && !it.isImage }?.let { clip ->
+        LocalizedBlurDialog(clip,blurSourceMs,p.clips.count { !it.isImage }>1,
+            onDismiss={ blurClipId=null }, onApply={ region, all ->
+                commitWithUndo(p.copy(clips=p.clips.map {
+                    if(!it.isImage && (all || it.id==clip.id)) it.copy(localizedBlur=region) else it
+                }))
+            })
     }
     fun timelineCommit(result: TimelineEditResult) {
         if (result.changed && !commitWithUndo(result.project)) {
@@ -316,6 +334,10 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                             text = { Text("Modelos de edição") },
                             onClick = { editorMoreMenu = false; editingModelsOpen = true })
                         DropdownMenuItem(
+                            text = { Text("Desfoque localizado") },
+                            enabled = activeFrame != null && !activeFrame.isImage,
+                            onClick = { editorMoreMenu = false; activeFrame?.let(::openBlur) })
+                        DropdownMenuItem(
                             text = { Text("Reparar arquivos de mídia") },
                             leadingIcon = { Icon(Icons.Default.FolderOpen, null) },
                             onClick = { editorMoreMenu = false; onRepairMedia() })
@@ -324,6 +346,11 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
             }
             if (!narrationPreview && imageFrameDraft == null) BlueButton("Exportar",{ onEdit("export") },
                 Modifier.width(102.dp),enabled=p.clips.isNotEmpty())
+        }
+        if (!narrationPreview && activeFrame?.localizedBlur!=null) {
+            TextButton(onClick={ activeFrame?.let(::openBlur) },modifier=Modifier.fillMaxWidth()) {
+                Text("Desfoque ativo · conferir prévia")
+            }
         }
         if (!narrationPreview && imageFrameDraft == null) {
             Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
@@ -923,6 +950,11 @@ internal fun EditorScreen(p:VideoProject, selectedId:String, currentMs:Long,
                     ClipSheetAction("Excluir",Icons.Default.Delete) {
                         deletionRequested = active.id
                     }
+                }
+                if (!active.isImage) OutlinedButton(onClick = {
+                    clipMenuId=null; openBlur(active)
+                }, modifier=Modifier.fillMaxWidth()) {
+                    Text(if(active.localizedBlur!=null) "Editar desfoque localizado" else "Desfoque localizado")
                 }
                 // A narração vinculada ao clipe era acessível diretamente antes da
                 // simplificação do menu. Não a esconder dentro do submenu "Editar".
