@@ -8,7 +8,7 @@ source=(root/'app/src/main/java/alsistemas/alstudio/ExportEngine.kt').read_text(
 ui_files = [
     'MainActivity.kt', 'HomeScreens.kt', 'TextWatermarkScreen.kt', 'EditorScreen.kt', 'UnifiedEditorTimeline.kt',
     'EditorTimelineUi.kt', 'TrimScreen.kt', 'AudioScreen.kt', 'PipScreen.kt',
-    'TransitionScreen.kt', 'SubtitleScreen.kt', 'SubtitleVisualEditor.kt', 'SubtitleStyleGallery.kt', 'ExportScreen.kt', 'PreviewMediaUtils.kt'
+    'TransitionScreen.kt', 'SubtitleScreen.kt', 'SubtitleSingleLinePreview.kt', 'SubtitleVisualEditor.kt', 'SubtitleStyleGallery.kt', 'ExportScreen.kt', 'PreviewMediaUtils.kt'
 ]
 ui='\n'.join((root/'app/src/main/java/alsistemas/alstudio'/name).read_text() for name in ui_files)
 assert all((root/'app/src/main/java/alsistemas/alstudio'/name).exists() for name in ui_files)
@@ -159,11 +159,11 @@ print('OK: v0.1.24 / versionCode 25, timeline de áudio arrastável, seleção e
 precision=(root/'app/src/main/java/alsistemas/alstudio/TimelinePrecision.kt').read_text()
 assert 'LiveSubtitleLayers(p.subtitles, subtitleClock, currentMs, captionPlaying)' in ui
 assert 'SubtitlePositionPreview(p, selected,' in ui
-assert 'SubtitlePlacement.anchorPixels(' in ui
+assert 'WatermarkFramePolicy.place(' in ui and 'fun anchorPixels(' in precision
 assert 'SubtitlePlacement.drag(' in ui
 assert 'fun step(positionMs:' in precision and 'FrameStepPolicy.target(' in ui
 assert 'Modifier.offset(x=((cue.x-.5f)*240).dp' not in ui
-assert 'onDragEnd' in ui and 'latestCommit(draftX,draftY)' in ui
+assert 'onDragEnd' in ui and 'latestCommit(draftX, draftY)' in ui
 assert 'setOverlayFrameAnchor(0f,-1f)' in fx
 assert 'fun sourceAt(' in precision and 'fun anchorPixels(' in precision
 assert (root/'app/src/test/java/alsistemas/alstudio/TimelinePrecisionTest.kt').exists()
@@ -184,7 +184,8 @@ styles=(root/'app/src/main/java/alsistemas/alstudio/SubtitleStyles.kt').read_tex
 assert 'val backgroundColor: Int = SubtitleStyles.DEFAULT_BACKGROUND' in model
 assert '.put("backgroundColor", backgroundColor).put("bold", bold)' in model
 assert 'j.optBoolean("bold", true)' in model
-assert 'Color(cue.backgroundColor)' in ui and 'if (cue.bold) FontWeight.Bold' in ui
+single_line=(root/'app/src/main/java/alsistemas/alstudio/SubtitleSingleLineRenderer.kt').read_text()
+assert 'rectPaint.color = cue.backgroundColor' in single_line and 'bold -> Typeface.BOLD' in single_line
 assert 'SubtitleStyleGallery(draft,onChange)' in ui and 'SubtitleStyles.applySelectedToAll(' in ui
 assert 'BackgroundColorSpan(active.backgroundColor)' in fx and 'StyleSpan(when' in fx
 assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleStylesTest.kt').exists()
@@ -199,7 +200,7 @@ assert 'j.optInt("outlineWidth", 0).coerceIn(0, 4)' in model
 assert 'SubtitleStyles.fonts.map' in ui and 'SubtitleValueSlider("Contorno"' in ui
 single_line=(root/'app/src/main/java/alsistemas/alstudio/SubtitleSingleLineRenderer.kt').read_text()
 assert 'SubtitleStyles.androidFamily(cue.fontFamily)' in single_line and 'Paint.Style.STROKE' in single_line
-assert 'drawStyle=Stroke(' in ui
+assert 'inkPaint.strokeJoin = Paint.Join.ROUND' in single_line
 assert 'TypefaceSpan(family)' in fx and 'SubtitleOutlineSpan(' in fx
 assert 'fontFamily = source.fontFamily' in styles and 'outlineWidth = source.outlineWidth' in styles
 assert (root/'app/src/test/java/alsistemas/alstudio/SubtitleTypographyTest.kt').exists()
@@ -215,9 +216,9 @@ assert 'j.optInt("shadowOffsetDp", 0).coerceIn(0, 6)' in model
 assert 'SubtitleStyles.normalizeLineSpacing(j.optInt(' in model
 assert all(x in ui for x in [
     'SubtitleValueSlider("Sombra"',
-    'SubtitleStyles.alignments.map', 'Shadow(', 'lineHeight=textLineHeight',
-    'textAlign=alignment'
+    'SubtitleStyles.alignments.map'
 ])
+assert 'SubtitleCaptionInk.shadowOffset' in single_line and 'ALIGN_NORMAL' in single_line
 assert all(x in fx for x in ['class SubtitleShadowSpan(', 'class SubtitleLineSpacingSpan(',
     'AlignmentSpan.Standard(layoutAlign)', 'SubtitleStyles.ALIGN_LEFT -> left.toFloat()',
     'SubtitleStyles.ALIGN_RIGHT -> right - width', 'active.textAlignment,active.italic,karaoke),0,text.length,0)'])
@@ -230,8 +231,7 @@ assert f'versionCode = {current_code}' in gradle and 'isUniversalApk = true' in 
 print('OK: versão atual 0.1.64 / versionCode 74, compatibilidade das legendas, JSON legado, APKs')
 
 # build 26: Compose UI usa StrokeJoin, não PathJoin. Falha anterior em Debug/Release.
-assert 'import androidx.compose.ui.graphics.StrokeJoin' in ui
-assert 'join=StrokeJoin.Round' in ui
+assert 'Paint.Join.ROUND' in single_line
 assert 'PathJoin' not in ui
 print('OK: build 26 — tipo StrokeJoin.Round existente no Compose, sem PathJoin')
 
@@ -287,9 +287,9 @@ assert 'LayerPreviewFrame(canvasAspect, Modifier.weight(1f))' in ui
 assert 'InlineVideoPreview(previewAspect)' in ui
 assert 'val previewAspect = destination.aspectRatio ?: exportPreviewAspect' in ui
 assert 'val fit=AdaptiveVideoLayout.fit(' in ui
-assert 'previewSubtitleScale(cue,textLimitPx,' in ui
-assert 'SubtitleFrameTypography.previewSizeSp(' in ui
-assert 'frameWidthDp * SubtitleFrameTypography.SIDE_PADDING' in ui
+assert 'WatermarkFrameRenderer()' in ui and 'WatermarkFramePolicy.place(' in ui
+assert 'SubtitleSingleLineRenderer()' in ui
+assert 'SubtitleFrameTypography.fontPixelsForFrame' in single_line
 assert (root/'app/src/test/java/alsistemas/alstudio/AdaptiveVideoLayoutTest.kt').exists()
 assert 'mediaAspect(context' in ui and 'METADATA_KEY_VIDEO_ROTATION' in ui
 print('OK: v0.1.64 / versionCode 74, proporção da prévia e largura de legenda responsivas')
@@ -316,7 +316,7 @@ assert 'SubtitleStyles.applySelectedToAll(updated,draft,copyOptions)' in ui
 assert 'Dialog(onDismissRequest=onDismiss' in ui
 assert 'if(confirm) AlertDialog(' in ui
 assert 'TimeDigitsField("Fim",draft.endMs,totalMs' in ui
-assert 'SubtitleAnimations.frame(cue,playbackMs)' in ui
+assert 'SubtitleAnimations.frame(cue, playbackMs)' in ui
 assert 'SubtitleAnimations.frame(it,' in fx
 assert 'setScale(frame?.scale' in fx and 'setAlphaScale(if (active == null' in fx
 assert 'internal fun SubtitleEditDialog(' in ui and 'onSave(draft,null)' in ui
@@ -910,7 +910,7 @@ assert 'it.alpha = pip.opacity.coerceIn(0f, 1f)' in full_ui
 assert 'alpha = pip.opacity.coerceIn(0f, 1f)' in full_ui
 assert 'pip.opacity.coerceIn(0f, 1f) else 0f' in source
 assert 'Opacidade do PiP' in full_ui
-assert 'Rodapé · 8%' in full_ui and 'SubtitleAutoFit.factor(' in full_ui
+assert 'Rodapé · 8%' in full_ui and 'WatermarkFramePolicy.place(' in full_ui
 assert 'SubtitleAutoFit.factor(' in (root/'app/src/main/java/alsistemas/alstudio/SubtitleExportSizing.kt').read_text()
 assert 'val frozenMs = projectPosition(player, p.clips, p.durationMs)' in full_ui
 assert 'player.pause()' in full_ui and 'val frozenMs = projectPosition' in full_ui
@@ -1027,7 +1027,7 @@ assert 'j.optJSONArray("wordTimings")' in model and 'j.optJSONArray("wordColors"
 assert 'val italic: Boolean = false' in model
 assert 'SubtitleWordEffects.activeWordIndex(cue, absoluteMs)' in sub_animation
 assert 'wordTimings = selected.map' in auto and 'animation = SubtitleAnimations.KARAOKE' in auto
-assert 'SubtitleWordEffects.colors(cue.copy(text=animationFrame.text' in (app_files/'SubtitleScreen.kt').read_text()
+assert 'SubtitleWordEffects.colors(cue.copy(text = shown' in (app_files/'SubtitleSingleLineRenderer.kt').read_text()
 assert 'SubtitleTextCasePolicy.display(cue.text, cue.textCase)' in sub_animation
 assert 'SubtitleWordEffects.colors(active.copy(text=rendered' in fx and 'frame.highlightColorOverride ?: active.highlightColor' in fx
 assert 'SubtitleStyleGallery(draft,onChange)' in (app_files/'SubtitleVisualEditor.kt').read_text() and 'SubtitleWordColorEditor(draft,onChange)' in (app_files/'SubtitleVisualEditor.kt').read_text()

@@ -9,5 +9,8 @@ assert 'import androidx.compose.foundation.drawBehind' not in src, 'import invá
 assert 'return drawBehind {' in src and 'drawRoundRect(' in src
 preview = (root / 'app/src/main/java/alsistemas/alstudio/SubtitleScreen.kt').read_text(encoding='utf-8')
 gallery = (root / 'app/src/main/java/alsistemas/alstudio/SubtitleStyleGallery.kt').read_text(encoding='utf-8')
-assert '.subtitleKaraokeBadge(' in preview and 'SubtitleSingleLineRenderer()' in gallery
+renderer = (root / 'app/src/main/java/alsistemas/alstudio/SubtitleSingleLineRenderer.kt').read_text()
+inline_preview = (root / 'app/src/main/java/alsistemas/alstudio/SubtitleSingleLinePreview.kt').read_text()
+assert 'SubtitleOverlayOnFrame(' in preview and 'SubtitleSingleLineRenderer()' in inline_preview and 'SubtitleSingleLineRenderer()' in gallery
+assert 'outline.getSelectionPath(' in renderer and 'drawRoundRect(' in renderer
 print('OK: CI 203 — import Compose UI correto e tarja rosa integrada em prévia/galeria')

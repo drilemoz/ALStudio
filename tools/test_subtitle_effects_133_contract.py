@@ -12,7 +12,8 @@ p=(b/'SubtitleScreen.kt').read_text()
 for n in ['RISE','DROP','SLIDE_LEFT','SLIDE_RIGHT','WORD_REVEAL','ELASTIC','FLOAT','SWAY','SOFT_SHAKE']:
     assert f'const val {n}' in a
 assert 'val groups:' in a and 'val slideX: Float = 0f' in a
-assert 'translationX=animationFrame.slideX * frameSize.width' in p
+assert 'SubtitleOverlayOnFrame(' in p
+assert 'frame.slideX, frame.slideY' in (b/'SubtitleSingleLinePreview.kt').read_text()
 assert 'frame?.slideX ?: 0f' in v
 assert 'translationX=sample.slideX' in u and 'translationX=frame.slideX' in g
 assert 'val shown=frame.text.ifBlank' not in g and 'if (frame.text.isBlank()) return' in g

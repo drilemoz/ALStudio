@@ -7,6 +7,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,6 +32,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.IntOffset
@@ -90,135 +92,54 @@ internal fun InlineVideoPreview(aspect: Float, modifier: Modifier = Modifier,
     }
 }
 
-/** Mede a maior palavra para impedir que a prévia estreita quebre sílabas.
- * A redução é apenas visual; sizeSp e o arquivo SRT não são modificados. */
-internal fun previewSubtitleScale(cue: SubtitleCue, widthPx: Int, textSizePx: Float): Float {
-    if (widthPx <= 0 || textSizePx <= 0f || !textSizePx.isFinite()) return 1f
-    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = textSizePx
-        typeface = android.graphics.Typeface.create(SubtitleStyles.androidFamily(cue.fontFamily), when { cue.bold && cue.italic -> android.graphics.Typeface.BOLD_ITALIC
-            cue.italic -> android.graphics.Typeface.ITALIC
-            cue.bold -> android.graphics.Typeface.BOLD
-            else -> android.graphics.Typeface.NORMAL })
-    }
-    val displayText = alsistemas.alstudio.subtitles.core.SubtitleTextCasePolicy.display(cue.text, cue.textCase)
-    val longest = displayText.split(Regex("\\s+")).maxOfOrNull { paint.measureText(it) } ?: 0f
-    val total = if (cue.animation == SubtitleAnimations.SINGLE_WORD) longest
-        else displayText.lines().sumOf { paint.measureText(it).toDouble() }.toFloat()
-    val available = (widthPx - textSizePx * .65f).coerceAtLeast(1f)
-    return SubtitleAutoFit.factor(longest, total, available)
-}
-
-/** A mesma coordenada x/y usada pelo exportador Media3: centro na horizontal,
- * base do texto na vertical. Nunca usar deslocamento fixo em dp para a legenda. */
+/** Same bitmap and safe placement used by the exported watermark. */
 @Composable
 internal fun TextWatermarkOverlayOnFrame(cue: SubtitleCue, editable: Boolean,
     playbackMs: Long = cue.startMs, onPositionCommit: (Float,Float)->Unit = { _,_ -> }) {
-    val animationFrame=SubtitleAnimations.frame(cue,playbackMs)
     var frameSize by remember { mutableStateOf(IntSize.Zero) }
-    var textSize by remember { mutableStateOf(IntSize.Zero) }
     var draftX by remember(cue.id) { mutableFloatStateOf(cue.x) }
     var draftY by remember(cue.id) { mutableFloatStateOf(cue.y) }
     var dragging by remember(cue.id) { mutableStateOf(false) }
+    val latestCue by rememberUpdatedState(cue)
     val latestCommit by rememberUpdatedState(onPositionCommit)
-    LaunchedEffect(cue.id,cue.x,cue.y) {
-        if (!dragging) { draftX=cue.x; draftY=cue.y }
+    LaunchedEffect(cue.id, cue.x, cue.y) {
+        if (!dragging) { draftX = cue.x; draftY = cue.y }
     }
-    Box(Modifier.fillMaxSize().onSizeChanged { frameSize=it }) {
-        if (animationFrame.text.isNotBlank()) {
-            val rawLocation=SubtitlePlacement.anchorPixels(frameSize.width,frameSize.height,
-                textSize.width,textSize.height,draftX,draftY)
-            val location=rawLocation.first.coerceIn(0,(frameSize.width-textSize.width).coerceAtLeast(0)) to
-                rawLocation.second.coerceIn(0,(frameSize.height-textSize.height).coerceAtLeast(0))
-            val density=LocalDensity.current
-            val frameWidthDp=with(density) { frameSize.width.toDp() }
-            val proportionalSizeSp = SubtitleFrameTypography.previewSizeSp(
-                cue.sizeSp, frameWidthDp.value, density.fontScale)
-            val textLimitPx=SubtitleFrameTypography.allowedTextWidth(frameSize.width)
-            val fontScale=previewSubtitleScale(cue,textLimitPx,
-                with(density) { proportionalSizeSp.sp.toPx() })
-            val previewFontSp=proportionalSizeSp * fontScale
-            val family = subtitleFont(cue.fontFamily, cue.bold, cue.italic)
-            val textWeight = if (cue.bold) FontWeight.Bold else FontWeight.Normal
-            val fontStyle = if (cue.italic) androidx.compose.ui.text.font.FontStyle.Italic
-                else androidx.compose.ui.text.font.FontStyle.Normal
-            val fontPx = with(density) { previewFontSp.sp.toPx() }
-            val karaoke = SubtitleAnimations.isKaraoke(cue.animation)
-            val outlineWidthPx = if (karaoke) SubtitleCaptionInk.outlineRadius(cue.outlineWidth, fontPx)
-                else minOf(with(density) { cue.outlineWidth.dp.toPx() } * fontScale, fontPx * .07f)
-            val shadowPx = if (karaoke) SubtitleCaptionInk.shadowOffset(cue.shadowOffsetDp, fontPx)
-                else with(density) { cue.shadowOffsetDp.dp.toPx() } * fontScale
-            val alignment = when (SubtitleStyles.normalizeAlignment(cue.textAlignment)) {
-                SubtitleStyles.ALIGN_LEFT -> TextAlign.Left
-                SubtitleStyles.ALIGN_RIGHT -> TextAlign.Right
-                else -> TextAlign.Center
-            }
-            val spacing = SubtitleStyles.normalizeLineSpacing(cue.lineSpacingPercent) / 100f
-            val textLineHeight = if (cue.lineSpacingPercent > 100)
-                (previewFontSp * 1.2f * spacing).sp else TextUnit.Unspecified
-            var badgeLayout by remember(cue.id,animationFrame.text) {
-                mutableStateOf<TextLayoutResult?>(null)
-            }
-            val badgeMode = cue.animation == SubtitleAnimations.KARAOKE_BADGE
-            val fillStyle = TextStyle(lineHeight = textLineHeight,
-                shadow = if (cue.shadowOffsetDp > 0) Shadow(
-                    color=Color(cue.shadowColor), offset=Offset(shadowPx,shadowPx),blurRadius=0f
-                ) else null)
-            Box(modifier=Modifier.offset { IntOffset(location.first,location.second) }
-                .widthIn(max=(frameWidthDp * SubtitleFrameTypography.SIDE_PADDING).coerceAtLeast(14.dp))
-                .onSizeChanged { textSize=it }
-                .graphicsLayer {
-                    alpha=animationFrame.alpha
-                    scaleX=animationFrame.scale
-                    scaleY=animationFrame.scale
-                    translationY=animationFrame.slideY * frameSize.height
-                    translationX=animationFrame.slideX * frameSize.width
-                }
-                .then(if (editable) Modifier.pointerInput(cue.id,frameSize) {
-                    detectDragGestures(
-                        onDragStart={dragging=true},
-                        onDragEnd={dragging=false;latestCommit(draftX,draftY)},
-                        onDragCancel={dragging=false;draftX=cue.x;draftY=cue.y},
-                        onDrag={change,delta->
-                            change.consume()
-                            val next=SubtitlePlacement.drag(draftX,draftY,delta.x,delta.y,
-                                frameSize.width,frameSize.height)
-                            draftX=next.first;draftY=next.second
-                        })
-                } else Modifier)
-                .background(Color(cue.backgroundColor),RoundedCornerShape(3.dp))
-                .padding(horizontal=7.dp,vertical=2.dp)
-                .subtitleKaraokeBadge(cue,animationFrame,badgeLayout)) {
-                if (cue.outlineWidth > 0) {
-                    Text(animationFrame.text,color=Color(cue.outlineColor),fontSize=previewFontSp.sp,
-                        fontFamily=family,fontWeight=textWeight,fontStyle=fontStyle,textAlign=alignment,
-                        style=TextStyle(lineHeight=textLineHeight,
-                            drawStyle=Stroke(width=outlineWidthPx*2f,join=StrokeJoin.Round)))
-                }
-                val animatedText=buildAnnotatedString {
-                    append(animationFrame.text)
-                    SubtitleWordEffects.colors(cue.copy(text=animationFrame.text, textCase="original"),animationFrame.text,
-                        if (badgeMode) null else animationFrame.highlighted,
-                        animationFrame.highlightColorOverride ?: cue.highlightColor)
-                        .forEach { colored ->
-                            addStyle(SpanStyle(color=Color(colored.color)),
-                                colored.range.first,colored.range.last+1)
-                        }
-                    animationFrame.highlighted?.takeIf {
-                        it.first >= 0 && it.last < animationFrame.text.length
-                    }?.let { selected ->
-                        if (badgeMode) addStyle(SpanStyle(color=Color.White),selected.first,selected.last+1)
-                        if (animationFrame.boldActiveWord || animationFrame.underlineActiveWord)
-                            addStyle(SpanStyle(
-                                fontWeight=if (animationFrame.boldActiveWord) FontWeight.Bold else null,
-                                textDecoration=if (animationFrame.underlineActiveWord)
-                                    androidx.compose.ui.text.style.TextDecoration.Underline else null
-                            ),selected.first,selected.last+1)
-                    }
-                }
-                Text(animatedText,color=Color(cue.color),fontSize=previewFontSp.sp,
-                    fontFamily=family,fontWeight=textWeight,fontStyle=fontStyle,textAlign=alignment,
-                    style=fillStyle,onTextLayout={badgeLayout=it})
+    val renderer = remember { WatermarkFrameRenderer() }
+    Box(Modifier.fillMaxSize().onSizeChanged { frameSize = it }) {
+        if (playbackMs >= cue.startMs && playbackMs < cue.endMs && frameSize.width >= 16 && frameSize.height >= 16) {
+            val bitmap = renderer.render(cue, frameSize.width, frameSize.height)
+            if (bitmap != null) {
+                val position = WatermarkFramePolicy.place(draftX, draftY, bitmap.width, bitmap.height,
+                    frameSize.width, frameSize.height)
+                val width = bitmap.width * position.scale
+                val height = bitmap.height * position.scale
+                val density = LocalDensity.current
+                val image = remember(bitmap) { bitmap.asImageBitmap() }
+                Image(image, contentDescription = cue.text,
+                    contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
+                    modifier = Modifier.offset {
+                        IntOffset((position.centerX * frameSize.width - width / 2f).roundToInt(),
+                            (position.bottomY * frameSize.height - height).roundToInt())
+                    }.requiredSize(with(density) { width.toDp() }, with(density) { height.toDp() })
+                        .then(if (editable) Modifier.pointerInput(cue.id, frameSize, bitmap.width, bitmap.height) {
+                            detectDragGestures(
+                                onDragStart = {
+                                    dragging = true
+                                    val actual = WatermarkFramePolicy.place(draftX, draftY, bitmap.width, bitmap.height,
+                                        frameSize.width, frameSize.height)
+                                    draftX = actual.centerX; draftY = actual.bottomY
+                                },
+                                onDragEnd = { dragging = false; latestCommit(draftX, draftY) },
+                                onDragCancel = { dragging = false; draftX = latestCue.x; draftY = latestCue.y },
+                                onDrag = { change, delta ->
+                                    change.consume()
+                                    val next = WatermarkFramePolicy.place(draftX + delta.x / frameSize.width,
+                                        draftY + delta.y / frameSize.height, bitmap.width, bitmap.height,
+                                        frameSize.width, frameSize.height)
+                                    draftX = next.centerX; draftY = next.bottomY
+                                })
+                        } else Modifier))
             }
         }
     }

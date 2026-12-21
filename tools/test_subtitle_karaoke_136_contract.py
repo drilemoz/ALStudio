@@ -14,12 +14,13 @@ for name in ('KARAOKE_PULSE','KARAOKE_BOLD','KARAOKE_UNDERLINE'):
     assert 'const val '+name in a
     assert 'SubtitleAnimations.'+name in style
 assert 'highlightColorOverride' in a and 'blendColor' in w
-assert 'frame.highlightColorOverride' in v and 'animationFrame.highlightColorOverride' in ui
-assert 'frame.underlineActiveWord' in v and 'animationFrame.underlineActiveWord' in ui
-assert 'frame.boldActiveWord' in v and 'animationFrame.boldActiveWord' in ui
+assert 'frame.highlightColorOverride' in v and 'frame.highlightColorOverride' in raster
+assert 'frame.underlineActiveWord' in v and 'frame.underlineActiveWord' in raster
+assert 'frame.boldActiveWord' in v and 'frame.boldActiveWord' in raster
 assert 'UnderlineSpan()' in v
 assert 'active?.hashCode()' in v and 'frame?.highlightColorOverride' in v
 assert 'SubtitleSingleLineRenderer()' in g
+assert 'SubtitleOverlayOnFrame(' in ui and 'SubtitleSingleLineRenderer()' in (s/'SubtitleSingleLinePreview.kt').read_text()
 assert 'frame.underlineActiveWord' in raster and 'frame.boldActiveWord' in raster
 assert 'SubtitleAnimations.isKaraoke' in (s/'SubtitleVisualEditor.kt').read_text()
 assert 'SubtitleAnimations.isKaraoke(cue.animation)' in (s/'SubtitleWordTimingEditor.kt').read_text()

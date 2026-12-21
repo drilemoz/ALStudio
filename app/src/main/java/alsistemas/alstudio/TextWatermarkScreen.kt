@@ -33,10 +33,10 @@ internal fun TextWatermarkScreen(p: VideoProject, back: () -> Unit, atMs: Long,
     tabs: @Composable () -> Unit = {}, onApply: (VideoProject) -> Unit) {
     val context = LocalContext.current
     val savedPresets = remember(context) { WatermarkDefaultsStore(context) }
-    var draft by remember(p.id) { mutableStateOf(p.textWatermark ?: TextWatermark()) }
+    var draft by remember(p.id) { mutableStateOf(p.textWatermark ?: TextWatermark.aiNotice()) }
     var panel by remember(p.id) { mutableStateOf<String?>(null) }
     var previewExpanded by remember(p.id) { mutableStateOf(false) }
-    var guides by remember(p.id) { mutableStateOf(false) }
+    var guides by remember(p.id) { mutableStateOf(true) }
     var removeConfirm by remember(p.id) { mutableStateOf(false) }
     val player = remember(p.id) { diagnosticPlayer(context) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -136,8 +136,15 @@ internal fun TextWatermarkScreen(p: VideoProject, back: () -> Unit, atMs: Long,
                     }
                 }
             }
-            if (guides) Box(Modifier.fillMaxSize().padding(12.dp)
-                .border(1.dp, Color.White.copy(alpha = .70f), RoundedCornerShape(5.dp)))
+            if (guides) Canvas(Modifier.fillMaxSize()) {
+                val left = size.width * WatermarkFramePolicy.SIDE
+                val top = size.height * WatermarkFramePolicy.TOP
+                drawRect(Color.White.copy(alpha = .75f),
+                    topLeft = androidx.compose.ui.geometry.Offset(left, top),
+                    size = androidx.compose.ui.geometry.Size(size.width * (1f - 2f * WatermarkFramePolicy.SIDE),
+                        size.height * (1f - WatermarkFramePolicy.TOP - WatermarkFramePolicy.BOTTOM)),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()))
+            }
             cue?.takeIf { frameMs >= it.startMs && frameMs < it.endMs }?.let { watermark ->
                 TextWatermarkOverlayOnFrame(watermark, editable = true, playbackMs = frameMs,
                     onPositionCommit = { x, y -> draft = draft.copy(x = x, y = y) })
@@ -222,16 +229,28 @@ internal fun TextWatermarkScreen(p: VideoProject, back: () -> Unit, atMs: Long,
                     IconButton(onClick = { panel = null }) { Icon(Icons.Default.Close, "Fechar painel") }
                 }
                 when (current) {
-                    "text" -> OutlinedTextField(value = draft.text,
-                        onValueChange = { draft = draft.copy(text = it.take(80)) },
-                        label = { Text("Texto da marca d'água") }, modifier = Modifier.fillMaxWidth(),
-                        maxLines = 2, supportingText = { Text("${draft.text.length}/80") })
+                    "text" -> {
+                        OutlinedTextField(value = draft.text,
+                            onValueChange = { draft = draft.copy(text = it.take(80)) },
+                            label = { Text("Texto da marca d'água") }, modifier = Modifier.fillMaxWidth(),
+                            maxLines = 2, supportingText = { Text("${draft.text.length}/80") })
+                        OutlinedButton(onClick = { draft = TextWatermark.aiNotice(draft.clipId) },
+                            modifier = Modifier.fillMaxWidth()) { Text("Usar aviso de IA recomendado") }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            TextButton(onClick = { draft = draft.copy(text = "Vídeo gerado por IA") },
+                                modifier = Modifier.weight(1f)) { Text("Vídeo gerado por IA") }
+                            TextButton(onClick = { draft = draft.copy(text = "Humor criado com IA") },
+                                modifier = Modifier.weight(1f)) { Text("Humor criado com IA") }
+                        }
+                    }
                     "position" -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("Guias de segurança (apenas prévia)", Modifier.weight(1f),
                                 style = MaterialTheme.typography.bodySmall)
                             Switch(checked = guides, onCheckedChange = { guides = it })
                         }
+                        Text("Área segura estimada: 4% nas laterais, 15% abaixo. Os controles das redes variam.",
+                            style = MaterialTheme.typography.labelSmall)
                         if (sideAnchors != null) {
                             Text("Laterais do vídeo", style = MaterialTheme.typography.titleSmall)
                             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -244,7 +263,7 @@ internal fun TextWatermarkScreen(p: VideoProject, back: () -> Unit, atMs: Long,
                         val positions = listOf(
                             Triple("↖", .15f, .18f), Triple("↑", .50f, .18f), Triple("↗", .85f, .18f),
                             Triple("←", .15f, .52f), Triple("•", .50f, .52f), Triple("→", .85f, .52f),
-                            Triple("↙", .15f, .90f), Triple("↓", .50f, .90f), Triple("↘", .85f, .90f))
+                            Triple("↙", .10f, .85f), Triple("↓", .50f, .85f), Triple("↘", .90f, .85f))
                         val names = listOf("Superior esquerdo", "Superior central", "Superior direito",
                                         "Meio esquerdo", "Centro", "Meio direito",
                                         "Inferior esquerdo", "Inferior central", "Inferior direito")

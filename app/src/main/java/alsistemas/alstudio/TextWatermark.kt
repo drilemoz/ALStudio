@@ -7,13 +7,13 @@ import org.json.JSONObject
  */
 data class TextWatermark(
     val text: String = "",
-    val sizeSp: Int = 14,
+    val sizeSp: Int = 10,
     val color: Int = 0xFFFFFFFF.toInt(),
-    val opacity: Float = 0.75f,
-    val x: Float = 0.82f,
-    val y: Float = 0.90f,
+    val opacity: Float = 0.85f,
+    val x: Float = 0.10f,
+    val y: Float = 0.85f,
     val fontFamily: String = SubtitleStyles.FONT_SANS,
-    val outlineWidth: Int = 0,
+    val outlineWidth: Int = 1,
     val outlineColor: Int = 0xFF000000.toInt(),
     val shadowOffsetDp: Int = 0,
     val shadowColor: Int = 0xFF000000.toInt(),
@@ -21,7 +21,7 @@ data class TextWatermark(
 ) {
     fun normalized(): TextWatermark = copy(
         text = text.trim().take(80),
-        sizeSp = sizeSp.coerceIn(12, 36),
+        sizeSp = sizeSp.coerceIn(WatermarkFramePolicy.MIN_SIZE, WatermarkFramePolicy.MAX_SIZE),
         color = color or 0xFF000000.toInt(),
         opacity = if (opacity.isFinite()) opacity.coerceIn(0f, 1f) else 0.75f,
         x = if (x.isFinite()) x.coerceIn(0.1f, 0.9f) else 0.82f,
@@ -76,6 +76,12 @@ data class TextWatermark(
     }
 
     companion object {
+        const val AI_NOTICE = "Cena fictícia criada com IA"
+
+        /** Suggested draft only: never inserts a watermark in a project automatically. */
+        fun aiNotice(clipId: String? = null): TextWatermark =
+            TextWatermark(text = AI_NOTICE, clipId = clipId)
+
         fun read(json: JSONObject): TextWatermark = TextWatermark(
             text = json.optString("text"),
             sizeSp = json.optInt("sizeSp", 14),

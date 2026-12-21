@@ -61,7 +61,7 @@ internal fun WatermarkStylePanel(draft: TextWatermark, onUpdate: (TextWatermark)
         }
     }
     LayerOptionRow("Tamanho", draft.sizeSp.toString(), open == "size") { toggle("size") }
-    if (open == "size") WatermarkStepSlider("Tamanho", draft.sizeSp, 12, 36) {
+    if (open == "size") WatermarkStepSlider("Tamanho", draft.sizeSp, WatermarkFramePolicy.MIN_SIZE, WatermarkFramePolicy.MAX_SIZE) {
         onUpdate(draft.copy(sizeSp = it))
     }
     LayerOptionRow("Opacidade", "${(draft.opacity * 100).toInt()}%", open == "opacity") { toggle("opacity") }

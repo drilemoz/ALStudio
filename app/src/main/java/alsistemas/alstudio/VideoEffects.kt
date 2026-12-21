@@ -230,6 +230,7 @@ class TimedSubtitleOverlay(
     private var videoWidth = 720
     private var videoHeight = 1280
     private val singleLineRenderer = SubtitleSingleLineRenderer()
+    private val watermarkRenderer = WatermarkFrameRenderer()
     private var cachedBitmap: Bitmap? = null
     private var cachedKey: String? = null
     // O bitmap lógico conserva as métricas do editor. A textura enviada à GPU
@@ -262,11 +263,13 @@ class TimedSubtitleOverlay(
         }
     }
 
-    /** Legendas reais e prévia compartilham o bitmap. A marca de texto mantém seu layout antigo. */
+    /** Legendas e marca de texto compartilham seus respectivos renderizadores com a prévia. */
     override fun getBitmap(presentationTimeUs: Long): Bitmap {
         val timelineMs = presentationTimeUs / 1000L
         val active = cueAt(timelineMs)
         val frame = active?.let { SubtitleAnimations.frame(it, timelineMs) }
+        if (!singleLine && active?.id == "watermark-text")
+            return watermarkRenderer.render(active, videoWidth, videoHeight)?.let(::exportTexture) ?: emptyBitmap
         if (singleLine) return if (active != null && frame != null)
             singleLineRenderer.render(active, frame, videoWidth)?.let(::exportTexture) ?: emptyBitmap else emptyBitmap
         if (!SubtitleOverlayTextSafety.isVisible(frame?.text.orEmpty())) return emptyBitmap
@@ -401,6 +404,19 @@ class TimedSubtitleOverlay(
         val timelineMs = presentationTimeUs / 1000L
         val active = cueAt(timelineMs)
         val frame = active?.let { SubtitleAnimations.frame(it, timelineMs) }
+        if (!singleLine && active?.id == "watermark-text") {
+            val bitmap = watermarkRenderer.render(active, videoWidth, videoHeight)
+                ?: return StaticOverlaySettings.Builder().setAlphaScale(0f).build()
+            val position = WatermarkFramePolicy.place(active.x, active.y, bitmap.width, bitmap.height,
+                videoWidth, videoHeight)
+            val texture = exportTexture(bitmap)
+            return StaticOverlaySettings.Builder()
+                .setBackgroundFrameAnchor(position.centerX * 2f - 1f, 1f - position.bottomY * 2f)
+                .setOverlayFrameAnchor(bitmap.width.toFloat() / texture.width - 1f,
+                    1f - 2f * bitmap.height / texture.height)
+                .setScale(position.scale, position.scale)
+                .setAlphaScale(1f).build()
+        }
         if (singleLine) {
             val bitmap = if (active != null && frame != null)
                 singleLineRenderer.render(active, frame, videoWidth) else null

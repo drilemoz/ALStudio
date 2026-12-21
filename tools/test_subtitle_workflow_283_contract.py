@@ -21,5 +21,5 @@ assert 'Manter horários e importar' in review and 'Enviar áudio e conferir' in
 assert 'AutoSubtitleEngine.transcribe' in review and 'gemini.transcribe' in review
 assert 'source.offsetMs' in review and 'window.timelineStartMs' in read('SubtitleSpeechSource.kt')
 assert 'proposals[indexed.index]' in read('SrtSpeechAlignment.kt')
-assert 'SubtitleCaptionInk.outlineRadius' in editor and 'SubtitleCaptionInk.outlineRadius' in read('VideoEffects.kt')
+assert 'SubtitleOverlayOnFrame(' in editor and 'SubtitleCaptionInk.outlineRadius' in read('SubtitleSingleLineRenderer.kt') and 'SubtitleCaptionInk.outlineRadius' in read('VideoEffects.kt')
 print('OK: tamanho 14, prévia MP4 privada, verificação de fala e métricas de karaokê')

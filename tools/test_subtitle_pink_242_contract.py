@@ -19,7 +19,8 @@ assert 'text.setSpan(SubtitleActiveWordBadgeSpan' in v
 assert 'if(badgeMode) null else frame.highlighted' in v
 assert 'SubtitleAnimations.frame(it,' in v
 assert 'drawRoundRect' in bridge and 'getBoundingBox' in bridge
-assert '.subtitleKaraokeBadge(cue,animationFrame,badgeLayout)' in preview
+assert 'SubtitleOverlayOnFrame(' in preview and 'SubtitleSingleLineRenderer()' in read('SubtitleSingleLinePreview.kt')
+assert 'drawRoundRect(' in read('SubtitleSingleLineRenderer.kt')
 assert 'SubtitleSingleLineRenderer()' in style
 assert 'outline.getSelectionPath(' in read('SubtitleSingleLineRenderer.kt')
 assert 'SubtitleAppearanceMode.KARAOKE_ROSA' in ui

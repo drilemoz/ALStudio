@@ -20,7 +20,9 @@ assert 'manager.restartDownload(release)' in updates
 assert 'manager.resumeDownload(release)' in updates
 preview=(s/'SubtitleScreen.kt').read_text();sizing=(s/'SubtitleExportSizing.kt').read_text()
 policy=(s/'SubtitleFrameTypography.kt').read_text()
-assert 'previewSizeSp(' in preview and 'allowedTextWidth(' in preview
+raster=(s/'SubtitleSingleLineRenderer.kt').read_text()
+assert 'SubtitleOverlayOnFrame(' in preview and 'WatermarkFrameRenderer()' in preview
+assert 'fontPixelsForFrame(' in raster and 'allowedTextWidth(' in raster
 assert 'fontPixelsForFrame' in sizing and 'allowedTextWidth(' in sizing
 assert 'REFERENCE_WIDTH = 280f' in policy
 export=(s/'ExportScreen.kt').read_text()

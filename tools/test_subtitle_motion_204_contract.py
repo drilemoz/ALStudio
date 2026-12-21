@@ -14,10 +14,11 @@ for token in ('SOFT_POP','CINEMATIC','SOFT_FADE','IMPACT','GLIDE'):
     assert 'const val '+token in core
     assert 'SubtitleMotionPolicy.'+token in anim
 assert 'SubtitleMotionPolicy.evaluate(cue.animation, elapsed, duration, rate)' in anim
-assert 'SubtitleAnimations.frame(cue,playbackMs)' in preview
+inline_preview=(a/'SubtitleSingleLinePreview.kt').read_text()
+assert 'SubtitleOverlayOnFrame(' in preview and 'SubtitleAnimations.frame(cue, playbackMs)' in inline_preview
 assert 'SubtitleAnimations.frame(it,' in export
 assert 'frame?.slideX ?: 0f' in export and 'setAlphaScale' in export
-assert 'animationFrame.slideX * frameSize.width' in preview
+assert 'frame.slideX, frame.slideY' in inline_preview
 assert 'SubtitleAnimations.CINEMATIC' in editor
 assert 'SubtitleStudioPresets.recommended' in gallery
 for legacy in ('TYPEWRITER','KARAOKE','FADE','POP','RISE','WORD_REVEAL'):
