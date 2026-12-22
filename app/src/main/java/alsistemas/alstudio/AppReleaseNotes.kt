@@ -16,11 +16,14 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.512"
-    const val VERSION_CODE = 513
+    const val VERSION_NAME = "0.1.515"
+    const val VERSION_CODE = 516
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.515", listOf(ReleaseFeature("music-qr-515", "Controle musical por QR Code", "Conecte dois celulares no Wi-Fi por QR Code em uma janela compacta, sem sair do player. Código manual disponível.", "music"))),
+        ReleaseSummary("0.1.514", listOf(ReleaseFeature("share-editor-514", "Compartilhar direto no editor", "Crie projetos ou insira vídeos compartilhados em projetos existentes. Ferramentas em ícones, miniatura e captura do último quadro.", "film"))),
+        ReleaseSummary("0.1.513", listOf(ReleaseFeature("first-frame-513", "Captura desde o primeiro vídeo", "Captura antes de abrir o editor no novo projeto e avisa quando o PNG estiver salvo, inclusive nos vídeos adicionados depois.", "film"))),
         ReleaseSummary("0.1.512", listOf(ReleaseFeature("last-frame-512", "Último quadro automático", "Cada vídeo inserido salva um PNG limpo em ALStudio Imagens. Desative em Ajustes se preferir.", "film"))),
         ReleaseSummary("0.1.511", listOf(ReleaseFeature("export-integrity-511", "Exportação de vídeos", "Confira as taxas dos clipes e teste início, meio e final. Verificação de duração e de faixas de áudio e vídeo reforçada.", "film"))),
         ReleaseSummary("0.1.510", listOf(ReleaseFeature("localized-blur-510", "Desfoque localizado", "Selecione uma região do vídeo, ajuste a intensidade e compare antes/depois. O desfoque é aplicado na exportação sem modificar a fonte.", "film"))),

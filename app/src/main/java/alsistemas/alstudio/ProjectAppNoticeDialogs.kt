@@ -21,13 +21,13 @@ internal fun CatalogStorageWarning(warning: String, onDismiss: () -> Unit) {
 }
 
 @Composable
-internal fun ActiveMediaImportDialog(onCancel: () -> Unit) {
+internal fun ActiveMediaImportDialog(capturingFrame: Boolean = false, onCancel: () -> Unit) {
     AlertDialog(onDismissRequest = {},
         title = { Text("Importando mídia") },
         text = { Row(verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             CircularProgressIndicator(modifier = Modifier.size(28.dp))
-            Text("Lendo duração e informações dos arquivos locais…")
+            Text(if (capturingFrame) "Capturando o último quadro…" else "Lendo duração e informações dos arquivos locais…")
         } },
         confirmButton = { TextButton(onClick = onCancel) { Text("Cancelar importação") } })
 }

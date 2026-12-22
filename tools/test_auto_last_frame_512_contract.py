@@ -11,5 +11,5 @@ assert 'clip.id in ids && !clip.isImage' in auto
 assert 'Executors.newSingleThreadExecutor()' in auto and 'if (key in recent) continue' in auto
 assert 'getFrameAtIndex(count-1)' in auto and 'FrameCaptureTarget(clip.uri,clip.endMs-1L)' in auto
 assert 'VideoFrameSaver.saveBitmap' in auto and 'VideoFrameSaver.save(' in auto
-assert not any(x in auto for x in ['Toast','AlertDialog','requestPermissions','startActivity','saveNearestKeyframe'])
+assert not any(x in auto for x in ['AlertDialog','requestPermissions','startActivity','saveNearestKeyframe'])
 print('OK: captura após inserção aceita, lote serial, quadro limpo, sem diálogo')

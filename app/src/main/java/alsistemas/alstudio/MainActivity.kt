@@ -20,7 +20,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.*
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.*
 class MainActivity : ComponentActivity() {
@@ -43,7 +42,7 @@ class MainActivity : ComponentActivity() {
     val importScope = rememberCoroutineScope()
     AppForegroundMaintenance(context, githubUpdates, importScope)
     val mediaTasks = remember(mediaController) { MediaImportTasks(mediaController) }
-    var activeMediaTask by remember { mutableStateOf<MediaTaskKind?>(null) }
+    var activeMediaTask by remember { mutableStateOf<MediaTaskKind?>(null) }; var capturingInitialFrame by remember { mutableStateOf(false) }
     val mediaTaskCoordinator = remember(importScope) {
         MediaTaskCoordinator(importScope,
             onActiveChange = { activeMediaTask = it },
@@ -105,14 +104,11 @@ class MainActivity : ComponentActivity() {
     var pendingOverlap by remember { mutableStateOf<OverlapConfirmation?>(null) }
     var pendingSequential by remember { mutableStateOf<SequentialConfirmation?>(null) }
     var pendingProjectDelete by remember { mutableStateOf<VideoProject?>(null) }
-    var pendingProjectRename by remember { mutableStateOf<VideoProject?>(null) }
-    var projectRenameInput by rememberSaveable { mutableStateOf("") }
+    var pendingProjectRename by remember { mutableStateOf<VideoProject?>(null) }; var projectRenameInput by rememberSaveable { mutableStateOf("") }
     var pendingDeleteAll by remember { mutableStateOf(false) }
     var pendingExitEditor by remember { mutableStateOf(false) }
-    var useEndingVideo by rememberSaveable { mutableStateOf(false) }
-    var useEndingLaugh by rememberSaveable { mutableStateOf(false) }
-    var pendingNewProjectName by rememberSaveable { mutableStateOf(false) }
-    var endingSetupOrigin by rememberSaveable { mutableStateOf<String?>(null) }
+    var useEndingVideo by rememberSaveable { mutableStateOf(false) }; var useEndingLaugh by rememberSaveable { mutableStateOf(false) }
+    var pendingNewProjectName by rememberSaveable { mutableStateOf(false) }; var endingSetupOrigin by rememberSaveable { mutableStateOf<String?>(null) }
     var newProjectName by rememberSaveable { mutableStateOf("Meu vídeo") }
     var newCompilation by rememberSaveable { mutableStateOf(false) }
     val compilationPrefs = remember(context) { context.getSharedPreferences("compilation_bookends", 0) }
@@ -123,14 +119,7 @@ class MainActivity : ComponentActivity() {
     var showBookends by rememberSaveable { mutableStateOf(false) }
     var pickingIntro by rememberSaveable { mutableStateOf(true) }
     var catalogAlertDismissed by rememberSaveable { mutableStateOf(false) }
-    val dark = when (theme) {
-        "Claro" -> false
-        "Escuro", "AMOLED" -> true
-        else -> isSystemInDarkTheme()
-    }
-    val palette = if (dark) darkColorScheme(primary = Color(0xFF72A5FF), background = if(theme=="AMOLED") Color.Black else Ink,
-        surface = if(theme=="AMOLED") Color.Black else Color(0xFF202124))
-    else lightColorScheme(primary = Blue, background = LightBg, surface = Color.White)
+    val palette = alStudioColorScheme(theme)
     fun write(p: VideoProject): Boolean = try {
         projectSession.stage(ClipAudioBindings.pruneDeleted(p))
         DiagnosticRecorder.action(screen, "project_draft_changed")
@@ -307,9 +296,12 @@ class MainActivity : ComponentActivity() {
             } else assembled
             val updated = if (request.createNew) AutomaticPipMedia.forNewProject(context, base.copy(title = ProjectNaming.title(newProjectName))) else base
             if (!origin.matches(project?.id.orEmpty(), screen, mediaAction)) return@startMediaTask
+            val initialCapture = if (request.createNew) AutoLastFrame.captureBeforeEditor(context, updated, imported.clips) { capturingInitialFrame = it } else null
+            if (!origin.matches(project?.id.orEmpty(), screen, mediaAction)) return@startMediaTask
             if (request.createNew) projectSession.beginNew(ClipAudioBindings.pruneDeleted(updated))
             else if (!write(updated)) return@startMediaTask
-            AutoLastFrame.enqueue(context, updated, imported.clips)
+            if (request.createNew) initialCapture?.let { AutoLastFrame.notifyResult(context, it) }
+            else AutoLastFrame.enqueue(context, updated, imported.clips)
             if (request.createNew) workspace.narrationMode = mediaOrigin == "narration_projects"; if (selectedClip.isBlank()) selectedClip = ordered.first().id
             screen = if (request.createNew && workspace.narrationMode) "narration_mode" else "editor"
             if (imported.rejected > 0) android.widget.Toast.makeText(context,
@@ -321,6 +313,13 @@ class MainActivity : ComponentActivity() {
         mediaAction = action
         screen = "media"
     }
+    SharedVideoEditorFlow(project, projects, screen, mediaAction, activeMediaTask != null || protectingMedia || pendingVideoInsertion != null,
+        projectSession.hasPendingChanges, interruptedDraft != null || invalidRecovery,
+        onResolveDraft = { pendingExitEditor = true },
+        onNew = { title -> screen = "home"; newCompilation = false; newProjectName = title; useEndingVideo = false; useEndingLaugh = false; pendingNewProjectName = true },
+        onExisting = { id -> if (project?.id != id || !projectSession.isEditingDraft) openProject(id); workspace.narrationMode = false; pendingPicker = "append"; openGallery("editor", "append") },
+        onMissing = { android.widget.Toast.makeText(context, "Projeto não encontrado. Compartilhe novamente.", android.widget.Toast.LENGTH_LONG).show() },
+        onImport = { importVideoClips(it, persistDocumentAccess = false) })
     val mainImageDocumentPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null && mediaAction == "image_insert") {
             mediaController.persistReadAccess(uri)
@@ -390,6 +389,7 @@ class MainActivity : ComponentActivity() {
             overlayLibraryOpen = false; loadOverlay(uri)
         })
     fun back() {
+        if (screen == "media" && SharedVideoEditorTransfer.prepared) SharedVideoEditorTransfer.cancel()
         if (screen == "ending_defaults") endingSetupOrigin?.let { origin ->
             val ending = EndingDefaultsStore(context).load()
             useEndingVideo = useEndingVideo && ending.video.isNotBlank(); useEndingLaugh = useEndingLaugh && ending.laugh != null
@@ -617,7 +617,7 @@ class MainActivity : ComponentActivity() {
                             openGallery("pip", if (replace) "replace" else "add")
                         }
                     }) }
-                "media" -> DeviceMediaBrowser(::back, onSelect = { chosen ->
+                "media" -> if (SharedVideoEditorTransfer.prepared || activeMediaTask == MediaTaskKind.VIDEO) Box(Modifier.fillMaxSize()) else DeviceMediaBrowser(::back, onSelect = { chosen ->
                     when (mediaAction) {
                         "new", "append" -> importVideoClips(chosen.map { it.uri }, persistDocumentAccess = false)
                         "image_insert" -> {
@@ -686,7 +686,7 @@ class MainActivity : ComponentActivity() {
         if (pendingExitEditor) ConfirmEditorExit(projectSession.hasSavedOriginal,
             projectTitle = project?.title ?: "Meu vídeo", onDecision = { leaveEditor(it) },
             onNamedDraft = { leaveEditor("copy", it) }) {
-            pendingExitEditor = false
+            pendingExitEditor = false; SharedVideoEditorTransfer.cancel()
         }
         if (screen == "home" && interruptedDraft != null) {
             val recovery = interruptedDraft!!
@@ -708,7 +708,7 @@ class MainActivity : ComponentActivity() {
         }
         if (projectSession.storageWarning != null && !catalogAlertDismissed)
             CatalogStorageWarning(projectSession.storageWarning.orEmpty()) { catalogAlertDismissed = true }
-        if (activeMediaTask != null) ActiveMediaImportDialog { mediaTaskCoordinator.cancel() }
+        if (activeMediaTask != null) ActiveMediaImportDialog(capturingFrame = capturingInitialFrame) { mediaTaskCoordinator.cancel() }
         GitHubUpdatePrompt(githubUpdates) {
             previous = screen
             screen = "updates"
@@ -723,7 +723,8 @@ class MainActivity : ComponentActivity() {
                 pendingNewProjectName = false
                 if (newCompilation) { showBookends = true }
                 else { pendingPicker = "new"; selectedClip = ""; openGallery(if (screen == "narration_projects") "narration_projects" else "home", "new") }
-            }, onCancel = { pendingNewProjectName = false })
+            }, onCancel = { pendingNewProjectName = false; SharedVideoEditorTransfer.cancel() },
+            confirmLabel = if (SharedVideoEditorTransfer.prepared && SharedVideoEditorTransfer.pending?.projectId == null) "Criar projeto" else "Escolher vídeos")
         if (showBookends) CompilationBookendsDialog(
             introUri, outroUri, includeIntro, includeOutro, standardEnding = useEndingVideo,
             onIntro = { includeIntro = it; compilationPrefs.edit().putBoolean("include_intro", it).apply() },

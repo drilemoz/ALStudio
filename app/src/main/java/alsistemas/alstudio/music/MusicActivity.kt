@@ -148,6 +148,7 @@ class MusicActivity: ComponentActivity() {
         val ctx=this; val library=remember { Library(ctx) }; val prefs=remember { getSharedPreferences("library",MODE_PRIVATE) }; val scope=rememberCoroutineScope()
         var source by remember { mutableStateOf(prefs.getString("source",null)?.let(Uri::parse)) }; var dest by remember { mutableStateOf(prefs.getString("dest",null)?.let(Uri::parse)) }
         var songs by remember { mutableStateOf(emptyList<Song>()) }; var selected by remember { mutableStateOf(emptySet<Uri>()) }; var edits by remember { mutableStateOf(emptyMap<Uri,Song>()) }; var filenames by remember { mutableStateOf(emptyMap<Uri,String>()) }
+        var remoteDialogOpen by remember { mutableStateOf(false) }
         var screen by remember { mutableStateOf(if(intent.getBooleanExtra("player",false)) "Player" else if(intent.getBooleanExtra("operations",false)) "Operações" else if(picking) "Biblioteca" else "Início") }; var query by remember { mutableStateOf("") }; var group by remember { mutableStateOf("Todas") }; var localBusy by remember { mutableStateOf(false) }; var status by remember { mutableStateOf("") }; var progress by remember { mutableStateOf(0) }; var confirm by remember { mutableStateOf<String?>(null) }; var editor by remember { mutableStateOf<Song?>(null) }; var history by remember { mutableStateOf("") }; var duplicates by remember { mutableStateOf(emptySet<Uri>()) }; var dupFilter by remember { mutableStateOf(false) }
         var refreshMode by remember { mutableStateOf(LibraryRefreshMode.from(prefs.getString("refreshMode",null))) }
         var indexDirty by remember { mutableStateOf(false) }
@@ -432,7 +433,6 @@ class MusicActivity: ComponentActivity() {
             browse(label); query=""; showSearch=false; screen="Biblioteca"
             if(selectAll) { val ids=quality.ids(label); selected=songs.filter { it.uri.toString() in ids }.map { it.uri }.toSet(); selectionMode=selected.isNotEmpty() }
         }
-        BackHandler(screen=="Controle remoto") { screen="Início" }
         BackHandler(screen=="Estatísticas") { screen="Início" }
         BackHandler(screen=="Listas inteligentes") { if(openedSmart!=null) openedSmart=null else { openedPlaylist=null;screen="Playlists" } }
         var smartNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -647,9 +647,8 @@ class MusicActivity: ComponentActivity() {
                     }
                 }
                 when(screen) {
-                    "Controle remoto" -> { item { RemoteMusicPanel() } }
                     "Player" -> {
-                        if (!picking) item { Action("Controle remoto","Controlar a música em outro celular",R.drawable.ic_music_note) { screen="Controle remoto" } }
+                        if (!picking) item { Action("Controle remoto","Conectar por QR Code",R.drawable.ic_music_note) { remoteDialogOpen=true } }
                         item { PlaybackPanel(playbackController,playerView,playerSong,coverCache,operation.active) { screen="Biblioteca" } }
                     }
                     "Listas inteligentes" -> {
@@ -700,7 +699,7 @@ class MusicActivity: ComponentActivity() {
                                 HomeShortcut("Playlists","${favoriteIds.size} favoritas · ${playlists.count { it.id!=PlaylistRules.FAVORITES }} listas",R.drawable.ic_favorite,Modifier.weight(1f).fillMaxHeight()) { openedPlaylist=null;screen="Playlists" }
                             }
                         }
-                        if (!picking) item { HomeAction("Controle remoto","Conectar dois celulares pelo Wi-Fi",R.drawable.ic_music_note) { screen="Controle remoto" } }
+                        if (!picking) item { HomeAction("Controle remoto","Conectar por QR Code no Wi-Fi",R.drawable.ic_music_note) { remoteDialogOpen=true } }
                         item { HomeAction("Playlists inteligentes","Regras dinâmicas para ouvir sua coleção",R.drawable.ic_playlist) { openedSmart=null;screen="Listas inteligentes" } }
                         item { Text("Organize sua coleção",style=MaterialTheme.typography.titleMedium,modifier=Modifier.padding(top=4.dp)) }
                         item { HomeAction("Organização inteligente","Pastas por artista e álbum",R.drawable.ic_folder) { screen="Organizar" } }
@@ -1108,6 +1107,7 @@ class MusicActivity: ComponentActivity() {
                 normalizationGroup=null; clearSelection(); status=""; screen="Operações"; startOperations()
             })
         }
+        if (!picking) RemoteMusicPanel(remoteDialogOpen) { remoteDialogOpen=false }
         metadataSongs?.let { list ->
             MetadataDialog(list, onDismiss={metadataSongs=null}, onSave={ tagPlans ->
                 if (!busy) {

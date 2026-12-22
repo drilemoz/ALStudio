@@ -3,7 +3,7 @@ root = Path(__file__).resolve().parents[1]
 src = root / 'app/src/main/java/alsistemas/alstudio'
 read = lambda name: (src / (name + '.kt')).read_text()
 main = read('MainActivity')
-assert main.count('useEndingVideo = false; useEndingLaugh = false; pendingNewProjectName = true') == 3
+assert main.count('useEndingVideo = false; useEndingLaugh = false; pendingNewProjectName = true') == 4
 assert 'request.createNew && useEndingLaugh' in main
 assert 'request.createNew && useEndingVideo' in main
 assert 'ending.applyLaugh(assembled, tail?.clips?.size ?: 0' in main

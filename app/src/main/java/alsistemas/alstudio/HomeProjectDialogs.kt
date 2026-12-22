@@ -32,7 +32,7 @@ internal fun CreateProjectNameDialog(name: String, onNameChange: (String)->Unit,
     onConfirm: ()->Unit, onCancel: ()->Unit,
     endingVideo: Boolean = false, endingLaugh: Boolean = false,
     onVideo: (Boolean) -> Unit = {}, onLaugh: (Boolean) -> Unit = {},
-    onConfigureEnding: () -> Unit = {}) {
+    onConfigureEnding: () -> Unit = {}, confirmLabel: String = "Escolher vídeos") {
     val context = LocalContext.current
     val ending = remember(context) { EndingDefaultsStore(context).load() }
     val colors = MaterialTheme.colorScheme
@@ -81,7 +81,7 @@ internal fun CreateProjectNameDialog(name: String, onNameChange: (String)->Unit,
         confirmButton = {
             Button(onClick = onConfirm,
                 enabled = ProjectNaming.validTitle(name),
-                shape = ALStudioShapes.button) { Text("Escolher vídeos") }
+                shape = ALStudioShapes.button) { Text(confirmLabel) }
         },
         dismissButton = { TextButton(onClick = onCancel, shape = ALStudioShapes.button) { Text("Cancelar") } })
 }
