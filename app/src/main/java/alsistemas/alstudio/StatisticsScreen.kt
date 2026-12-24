@@ -277,10 +277,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
     }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         if (channelsSettings) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { channelsSettings = false }, enabled = !busy) { Icon(Icons.Default.ArrowBack, "Voltar aos canais") }
-                Text("Configurações de canais", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            }
+            Heading("Configurações de canais", { channelsSettings = false }, Modifier.padding(horizontal = 16.dp), backEnabled = !busy)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Marcas e contas", fontWeight = FontWeight.Bold)
@@ -343,7 +340,7 @@ internal fun statsDate(time: Long): String = DateFormat.getDateTimeInstance(Date
             }
         } else {
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Canais", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text("Canais", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                 IconButton(onClick = {
                     when (chartPlatform) {
                         StatsPlatform.YOUTUBE -> if (youtubeProfile == null) channelsSettings = true else if (syncTarget == null) youtubeDialog = true else manualSyncRequest++

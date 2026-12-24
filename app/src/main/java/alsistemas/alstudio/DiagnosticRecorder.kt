@@ -253,7 +253,15 @@ object DiagnosticRecorder {
                 ApplicationExitInfo.REASON_EXIT_SELF -> "exit_self"
                 else -> "other"
             }
-            write("${Instant.now()} PROCESS_EXIT reason=$reason")
+            // Distingue queda durante o uso de um processo em segundo plano reciclado pelo Android.
+            val state = when {
+                info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND -> "foreground"
+                info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND_SERVICE -> "foreground_service"
+                info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE -> "visible"
+                else -> "background"
+            }
+            write("${Instant.now()} PROCESS_EXIT reason=$reason state=$state " +
+                "rss_mb=${info.rss / 1024L} at=${Instant.ofEpochMilli(info.timestamp)}")
             prefs.edit().putLong("last_exit_timestamp", info.timestamp).apply()
         }
     }

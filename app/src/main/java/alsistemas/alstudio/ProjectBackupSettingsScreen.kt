@@ -87,7 +87,7 @@ internal fun ProjectBackupSettingsScreen(
         }
     }
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
-        .padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        .padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Heading("Salvamento e segurança", back)
         Text("Edições são temporárias até você escolher Salvar ao sair. Cópias históricas são feitas somente de projetos confirmados.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

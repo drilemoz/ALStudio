@@ -12,7 +12,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -44,8 +43,7 @@ class LocalFileShareActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContent {
             val preference = remember { ProjectStore(this).theme() }
-            val dark = preference == "Escuro" || preference == "AMOLED" || (preference != "Claro" && isSystemInDarkTheme())
-            MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) { Surface(Modifier.fillMaxSize()) { Screen() } }
+            MaterialTheme(colorScheme = alStudioColorScheme(preference), shapes = ALStudioShapes.theme) { Surface(Modifier.fillMaxSize()) { Screen() } }
         }
     }
     override fun onDestroy() { connection?.close(); received?.delete(); super.onDestroy() }
@@ -99,9 +97,8 @@ class LocalFileShareActivity : ComponentActivity() {
                 source.delete(); received = null; receivedInfo = null; status = "Arquivo salvo."
             }
         }
-        Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            TextButton(onClick = { finish() }) { Text("Voltar") }
-            Text("Compartilhar arquivos", style = MaterialTheme.typography.headlineSmall)
+        Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Heading("Compartilhar arquivos", { finish() })
             Text("Dois celulares na mesma rede Wi-Fi. Um arquivo por vez, até 512 MiB. Mantenha esta tela aberta nos dois aparelhos.")
             HorizontalDivider()
             Text("Enviar", style = MaterialTheme.typography.titleMedium)

@@ -104,15 +104,7 @@ internal fun ClipAudioScreen(
     }
     LaunchedEffect(volume) { preview.volume = volume.coerceIn(0f, 1f) }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Voltar") }
-            Column {
-                Text("Áudio do clipe", style = MaterialTheme.typography.titleLarge)
-                Text("Somente no vídeo selecionado", style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
+        Heading("Áudio do clipe", onBack, Modifier.padding(horizontal = 16.dp), subtitle = "Somente no vídeo selecionado")
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (clip == null) {

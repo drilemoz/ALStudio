@@ -68,7 +68,7 @@ internal fun SpeechModelSettingsScreen(back: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-        .padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        .padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Heading("Reconhecimento de voz", { if (!busy) back() })
         Text("Português brasileiro · Vosk", fontWeight = FontWeight.SemiBold)
         Text("Modelo de aproximadamente 31 MB. Depois de instalado, o reconhecimento " +

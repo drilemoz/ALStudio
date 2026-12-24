@@ -95,7 +95,7 @@ internal fun PipDefaultsScreen(back: () -> Unit) {
     }
     val preset = PipDefaults(size, row, column, margin, logoId, automatic, opacity)
     val canvasAspect = if (portrait) 9f / 16f else 16f / 9f
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 18.dp)) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp)) {
         Heading("PiP padrão", back)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {

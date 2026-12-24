@@ -537,7 +537,7 @@ internal fun SubtitleScreen(p:VideoProject,back:()->Unit,update:(VideoProject)->
             editorOpen=false
         }
     }
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal=14.dp)) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal=16.dp)) {
         Heading("Legendas",back) {
             IconButton(onClick = { onOpenNarration(selected?.id, cursorMs) }) {
                 Icon(Icons.Default.RecordVoiceOver, "Estúdio de Narração")

@@ -19,7 +19,7 @@ import kotlin.math.roundToLong
 @Composable
 internal fun NarrationProjectPicker(projects: List<VideoProject>, onBack: () -> Unit,
     onNew: () -> Unit, onOpen: (VideoProject) -> Unit) {
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 14.dp)) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp)) {
         Heading("Modo Narração", onBack)
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(bottom = 16.dp)) {
@@ -78,7 +78,7 @@ internal fun NarrationModeScreen(project: VideoProject, cursorMs: Long, script: 
         script.entryPanel.value = panel
         onNavigate("narration_script")
     }
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 14.dp)) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp)) {
         Heading("Modo Narração", onBack) {
             IconButton(onClick = { showHelp = true }) { Icon(Icons.Default.HelpOutline, "Ajuda do Modo Narração") }
         }

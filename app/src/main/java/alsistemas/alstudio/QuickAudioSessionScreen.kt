@@ -106,7 +106,7 @@ internal fun QuickAudioResultScreen(
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Heading("Resultado da extração", onFinish)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
-            .padding(horizontal = 18.dp, vertical = 18.dp),
+            .padding(horizontal = 16.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Icon(if (success) Icons.Default.CheckCircle else Icons.Default.ErrorOutline,
                 contentDescription = null, modifier = Modifier.size(48.dp),
@@ -169,7 +169,7 @@ internal fun QuickAudioResultScreen(
         }
         Surface(tonalElevation = 3.dp, color = colors.surface) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding()
-                .padding(horizontal = 18.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onFinish, enabled = !deletingIncomplete,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),

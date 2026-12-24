@@ -44,12 +44,23 @@ internal fun mediaName(context: android.content.Context, uri: Uri): String {
 }
 
 @Composable
-internal fun Heading(title: String, back: () -> Unit, accessory: @Composable (() -> Unit)? = null) {
-    Row(Modifier.fillMaxWidth().height(62.dp), horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, "Voltar") }
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
-        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { accessory?.invoke() }
+internal fun Heading(title: String, back: () -> Unit, modifier: Modifier = Modifier, subtitle: String? = null,
+    backEnabled: Boolean = true, accessoryWidth: androidx.compose.ui.unit.Dp = 48.dp,
+    accessory: @Composable (() -> Unit)? = null) {
+    Box(modifier.fillMaxWidth().heightIn(min = 62.dp), contentAlignment = Alignment.Center) {
+        IconButton(onClick = back, enabled = backEnabled, modifier = Modifier.align(Alignment.CenterStart)) {
+            Icon(Icons.Default.ArrowBack, "Voltar")
+        }
+        // Margem igual nos dois lados mantém o título no centro mesmo com duas ações.
+        Column(Modifier.fillMaxWidth().padding(horizontal = accessoryWidth), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            subtitle?.let { Text(it, style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+        }
+        Row(Modifier.align(Alignment.CenterEnd).widthIn(min = 48.dp), horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically) { accessory?.invoke() }
     }
 }
 

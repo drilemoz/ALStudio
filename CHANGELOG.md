@@ -1,3 +1,11 @@
+# ALStudio · versão 0.1.517 — Telas padronizadas
+
+Base 0.1.516. Cabeçalho comum (com subtítulo e ações) em Diagnóstico, Áudio do clipe, Descrição e hashtags, Central de Vozes, Vozes IA, Exportação, Configurações de canais, Compartilhar arquivos e Abrir no ALStudio. Compartilhar arquivos e Músicas usam o tema e os formatos do aplicativo, preservando AMOLED. Margens laterais de 16 dp. SDK 36, versionCode 518, sem novas dependências. Compilação e teste visual no aparelho pendentes.
+
+# ALStudio · versão 0.1.516 — Diagnóstico de encerramentos
+
+Base 0.1.515. O registro PROCESS_EXIT passa a informar o estado do processo (foreground, foreground_service, visible, background), a memória RSS em MB e o horário real do encerramento. Somente dados técnicos, sem mídia ou texto do usuário. SDK 36, versionCode 517, sem novas dependências. Compilação e teste no aparelho pendentes.
+
 # ALStudio · versão 0.1.515 — Controle musical por QR Code
 
 Base 0.1.514. Músicas → Início ou Player → Controle remoto abre um diálogo compacto e rolável sobre a tela atual. “Neste celular” gera QR após autorização explícita; “Outro celular” lê QR pela câmera integrada, com código manual como alternativa. Somente códigos ALM1 válidos da rede privada são encaminhados ao protocolo AES-GCM existente. Mantém os comandos de reprodução e revogação/expiração do acesso (até uma hora), sem servidor externo. Fechar a janela libera a câmera e interrompe consultas periódicas, preservando o vínculo do controlador em memória enquanto a atividade existir e a sessão autorizada do serviço. O QR é protegido contra captura de tela e não é persistido. Permissão de câmera solicitada apenas ao ler, câmera opcional no manifesto. CameraX 1.4.2 e ZXing core 3.5.3. SDK 36, versionCode 516. Compilação e teste entre dois aparelhos pendentes; teste unitário de ida e volta QR/padding incluído.

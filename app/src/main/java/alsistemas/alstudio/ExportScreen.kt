@@ -194,12 +194,7 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())
             .padding(horizontal=16.dp)) {
-            Row(Modifier.fillMaxWidth().height(46.dp), verticalAlignment=Alignment.CenterVertically) {
-                IconButton(onClick={ if(!working) back() else confirmCancelExport=true }) {
-                    Icon(Icons.Default.ArrowBack, "Voltar")
-                }
-                Text("Exportar vídeo",style=MaterialTheme.typography.titleMedium,
-                    fontWeight=FontWeight.SemiBold,modifier=Modifier.weight(1f))
+            Heading("Exportar vídeo", { if(!working) back() else confirmCancelExport=true }) {
                 Icon(Icons.Default.MovieCreation,contentDescription=null,tint=Blue)
             }
             Text("Nome do arquivo", style=MaterialTheme.typography.labelMedium,

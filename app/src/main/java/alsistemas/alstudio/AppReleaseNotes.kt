@@ -16,11 +16,13 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.515"
-    const val VERSION_CODE = 516
+    const val VERSION_NAME = "0.1.517"
+    const val VERSION_CODE = 518
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.517", listOf(ReleaseFeature("screens-517", "Telas padronizadas", "Mesmo cabeçalho, cores e margens em ferramentas, voz, canais, compartilhamento e Músicas.", "settings"))),
+        ReleaseSummary("0.1.516", listOf(ReleaseFeature("exit-detail-516", "Diagnóstico de encerramentos", "O relatório informa se o app estava em uso ou em segundo plano quando foi encerrado, a memória usada e o horário.", "settings"))),
         ReleaseSummary("0.1.515", listOf(ReleaseFeature("music-qr-515", "Controle musical por QR Code", "Conecte dois celulares no Wi-Fi por QR Code em uma janela compacta, sem sair do player. Código manual disponível.", "music"))),
         ReleaseSummary("0.1.514", listOf(ReleaseFeature("share-editor-514", "Compartilhar direto no editor", "Crie projetos ou insira vídeos compartilhados em projetos existentes. Ferramentas em ícones, miniatura e captura do último quadro.", "film"))),
         ReleaseSummary("0.1.513", listOf(ReleaseFeature("first-frame-513", "Captura desde o primeiro vídeo", "Captura antes de abrir o editor no novo projeto e avisa quando o PNG estiver salvo, inclusive nos vídeos adicionados depois.", "film"))),

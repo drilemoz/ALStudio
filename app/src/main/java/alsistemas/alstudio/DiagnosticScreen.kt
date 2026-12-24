@@ -37,11 +37,8 @@ fun DiagnosticScreen(onBack: () -> Unit, onEnabledChanged: (Boolean) -> Unit) {
                 .onFailure { feedback = "Falha ao salvar o relatório."; DiagnosticRecorder.exception("diagnostic_save", it) }
         }
     }
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 18.dp)) {
-        Row(Modifier.fillMaxWidth().height(62.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Voltar") }
-            Text("Diagnóstico", style = MaterialTheme.typography.titleLarge)
-        }
+    Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp)) {
+        Heading("Diagnóstico", onBack)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Captura local de erros e ações", style = MaterialTheme.typography.titleMedium,

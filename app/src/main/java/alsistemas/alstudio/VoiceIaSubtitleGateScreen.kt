@@ -20,7 +20,7 @@ internal object VoiceIaSubtitleGate {
 
 @Composable
 internal fun VoiceIaSubtitleGateScreen(onBack: () -> Unit, onOpenSubtitles: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(18.dp),
+    Column(Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Heading("Vozes IA",onBack)
         Icon(Icons.Default.ClosedCaption,contentDescription=null,

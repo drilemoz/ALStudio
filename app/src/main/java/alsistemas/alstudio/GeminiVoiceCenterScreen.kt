@@ -436,16 +436,10 @@ internal fun GeminiVoiceCenterScreen(
         }
     }
 
-    Column(modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp),
+    Column(modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Voltar") }
-            Column(Modifier.weight(1f)) {
-                Text("Central de Vozes", style = MaterialTheme.typography.titleLarge,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
-                Text(if (onChoose == null) "Biblioteca Gemini" else "Selecionar voz",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-            }
+        Heading("Central de Vozes", onBack, subtitle = if (onChoose == null) "Biblioteca Gemini" else "Selecionar voz",
+            accessoryWidth = 96.dp) {
             IconButton(enabled = !working, onClick = { scope.launch { fetchFromGoogle() } }) {
                 Icon(Icons.Default.Refresh, "Atualizar catálogo manualmente")
             }

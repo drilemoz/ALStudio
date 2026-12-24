@@ -37,7 +37,7 @@ internal fun SubtitleNarrationCenterScreen(project: VideoProject, cursorMs: Long
     var pending by remember(project.id, project.subtitles, project.durationMs) {
         mutableStateOf<SubtitleNarrationCenterPolicy.Batch?>(null)
     }
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 14.dp)) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp)) {
         Heading("Narração", onBack)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {

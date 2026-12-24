@@ -45,7 +45,7 @@ import kotlinx.coroutines.withContext
 }
 
 @Composable internal fun AppIdentityScreen(back: () -> Unit) {
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 12.dp)) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp)) {
         Heading("Identificação do aplicativo", back)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             AppIdentityContent()

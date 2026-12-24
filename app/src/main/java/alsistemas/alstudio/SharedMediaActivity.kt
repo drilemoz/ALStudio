@@ -180,10 +180,9 @@ class SharedMediaActivity : ComponentActivity() {
             if (selected != null && uris.size > 1) selected = null else finish()
         }
         BackHandler { goBack() }
-        Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
+        Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            TextButton(onClick = { goBack() }) { Text("Voltar") }
-            Text("Abrir no ALStudio", style = MaterialTheme.typography.headlineSmall)
+            Heading("Abrir no ALStudio", { goBack() })
             when {
                 uris.isEmpty() -> Text(input.exceptionOrNull()?.message ?: "Nenhum áudio ou vídeo com permissão de leitura foi recebido.")
                 selected == null -> {

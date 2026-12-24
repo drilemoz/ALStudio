@@ -329,7 +329,7 @@ internal fun QuickVideoToolsScreen(mode: QuickToolMode, onBack: () -> Unit, init
         // Opções roláveis, execução sempre visível. Não criar nem modificar um projeto.
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             Surface(

@@ -56,18 +56,9 @@ internal fun ProjectPublicationScreen(
     BackHandler { if (persist()) back() }
     val valid = VideoCaptionPolicy.isValid(description, hashtags)
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-        .verticalScroll(rememberScrollState()).padding(18.dp),
+        .verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { if (persist()) back() }) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Voltar ao editor")
-            }
-            Column(Modifier.weight(1f)) {
-                Text("Descrição e hashtags", style = MaterialTheme.typography.titleLarge)
-                Text(project.title, style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
+        Heading("Descrição e hashtags", { if (persist()) back() }, subtitle = project.title)
         Text("Você pode editar e copiar o texto sem exportar o vídeo de novo nem usar a API Gemini.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall)

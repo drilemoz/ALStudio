@@ -169,7 +169,7 @@ internal fun QuickSplitResultScreen(
         }
         Surface(tonalElevation = 3.dp, color = colors.surface) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding()
-                .padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                .padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("MP4: Filmes/ALStudio Vídeos/Divididos" +
                     (if (audios > 0) " · M4A: Música/ALStudio Áudios/Divididos" else ""),
                     style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)

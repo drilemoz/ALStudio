@@ -106,9 +106,7 @@ class MusicActivity: ComponentActivity() {
                 val bars = if (darkMode) SystemBarStyle.dark(Color.Transparent.toArgb()) else SystemBarStyle.light(Color.Transparent.toArgb(), Color(0xFF202124).toArgb())
                 enableEdgeToEdge(statusBarStyle=bars, navigationBarStyle=bars)
             }
-            val colors = if (darkMode) darkColorScheme(primary=Color(0xFF72A5FF), background=if(theme=="AMOLED") Color.Black else Color(0xFF101318), surface=if(theme=="AMOLED") Color.Black else Color(0xFF202124))
-                else lightColorScheme(primary=Color(0xFF2563EB), background=Color(0xFFF5F7FA), surface=Color.White)
-            MaterialTheme(colorScheme=colors) { Screen() }
+            MaterialTheme(colorScheme=alsistemas.alstudio.alStudioColorScheme(theme), shapes=alsistemas.alstudio.ALStudioShapes.theme) { Screen() }
         }
     }
     private fun chooseForEditor(song: Song) {
@@ -573,9 +571,6 @@ class MusicActivity: ComponentActivity() {
                 stickyHeader {
                     Row(Modifier.fillMaxWidth().background(scheme.background).padding(vertical=4.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                         IconButton(onClick={finish()}) { Icon(Icons.Default.ArrowBack,contentDescription="Voltar ao ALStudio") }
-                        Surface(color=scheme.primary,contentColor=scheme.onPrimary,shape=RoundedCornerShape(12.dp),modifier=Modifier.size(38.dp)) {
-                            Box(contentAlignment=Alignment.Center) { Icon(painterResource(R.drawable.ic_music_note),contentDescription=null,modifier=Modifier.size(22.dp)) }
-                        }
                         Column(Modifier.weight(1f)) {
                             Text(screen,style=MaterialTheme.typography.titleLarge)
                             Text(if(picking && screen=="Biblioteca") "Escolha uma música para o editor" else if(screen=="Biblioteca") "${current.size} músicas" else "ALStudio · Música",color=scheme.onSurfaceVariant,style=MaterialTheme.typography.labelMedium)

@@ -790,15 +790,8 @@ internal fun VoiceIaScreen(project: VideoProject, back: () -> Unit,
         }
     }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = back, enabled = !busy && !catalogBusy) {
-                Icon(Icons.Default.ArrowBack, "Voltar")
-            }
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Vozes IA", style = MaterialTheme.typography.titleLarge)
-                Text("Legendas do projeto · somente leitura", style = MaterialTheme.typography.labelSmall)
-            }
+        Heading("Vozes IA", back, Modifier.padding(horizontal = 16.dp), subtitle = "Legendas do projeto · somente leitura",
+            backEnabled = !busy && !catalogBusy) {
             IconButton(onClick = openGeminiSettings, enabled = !busy) {
                 Icon(Icons.Default.Settings, "Configurar Gemini")
             }
