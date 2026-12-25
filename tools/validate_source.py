@@ -115,10 +115,7 @@ assert ui.count('setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)') == 1
 assert 'previewPlayer(it, transparentShutter = true)' in ui
 print('OK: build 16 Lint Media3 isolado e 5 saídas ABI/universal Release sem APK duplicado')
 
-transition_player = (root/'app/src/main/java/alsistemas/alstudio/TransitionVideoPreview.kt').read_text()
-assert 'internal fun TransitionVideoPreview(' in transition_player
-assert 'onPreviewReady = { file = it }' in transition_player
-assert 'TransitionVideoPreview(p, safeBoundary' in ui
+assert 'TransitionAnimation(frames, from, to, kind' in ui
 print('OK: prévia de vídeo renderizada para o corte entre clipes')
 
 # v0.1.23: recorte de faixas adicionais entre origem, posição e exportação.
@@ -601,7 +598,7 @@ boundary=(app_files/'TransitionBoundaryPolicy.kt').read_text()
 transition=(app_files/'TransitionScreen.kt').read_text()
 assert 'TransitionBoundaryPolicy.clamp(selectedBoundary, project.clips.size)' in state
 assert 'fun clamp(index: Int, clipCount: Int)' in boundary
-assert 'TransitionVideoPreview(p, safeBoundary, kind, durationMs' in transition
+assert 'TransitionAnimation(frames, from, to, kind, durationMs' in transition
 assert 'onTransition = { index -> selectedBoundary = index; transitionPanelOpen = true }' in main
 assert 'LaunchedEffect(project) {' in main
 assert 'mediaTasks.videos(uris, persistDocumentAccess, importTarget.id)' in main and 'MediaImportTasks(mediaController)' in main

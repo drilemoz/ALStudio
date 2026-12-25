@@ -18,8 +18,7 @@ sample = files('JunctionPreviewProject')
 assert 'TransitionBatch.apply(project, index' in sample
 assert 'copy(' not in sample.split('fun compactDirectCut',1)[0]
 assert 'return original' in sample and 'p.audioTracks.isNotEmpty()' in sample
-assert 'setStartPositionMs(job.playbackStartMs).setEndPositionMs(job.playbackEndMs)' in files('TransitionVideoPreview')
-assert all('frameMode = outputMode.frameMode' in files(x) for x in ('TransitionVideoPreview', 'SubtitleExportPreview'))
+assert all('frameMode = outputMode.frameMode' in files(x) for x in ('SubtitleExportPreview',))
 assert 'CompactActionTile("Rascunho"' in files('ProjectDraftUi')
 assert 'CompactActionTile("Apagar", Icons.Default.DeleteOutline, danger = true)' in files('DiagnosticScreen')
 assert 'CompactActionTile("Reiniciar"' in files('GitHubUpdateUi')
@@ -31,4 +30,4 @@ assert 'cues.count(SubtitleWordEffects::hasIndividualTimes)' in files('Diagnosti
 assert 'cursor_delta_ms' in files('DiagnosticRecorder') and 'operation=protection' in files('DiagnosticRecorder')
 assert (root / 'app/src/androidTest/java/alsistemas/alstudio/SubtitlePreviewSync295AndroidTest.kt').is_file()
 assert (root / 'docs/VALIDATION_0.1.295.md').is_file()
-print('OK: relógio do player, palavra isolada, mixagem da junção e ações compactas')
+print('OK: relógio do player, palavra isolada, projeto curto da junção e ações compactas')

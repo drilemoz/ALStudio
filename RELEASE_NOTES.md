@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.518 — Painel de transição simplificado
+
+Base 0.1.517. A prévia renderizada deu lugar a uma animação com o último e o primeiro quadro das cenas, usando o mesmo cálculo de movimento e mistura da exportação. Saíram os formatos de saída, o som e os controles duplicados. A exportação dos efeitos não mudou. SDK 36, versionCode 519, sem novas dependências. Compilação e teste no aparelho pendentes.
+
 # ALStudio · versão 0.1.517 — Telas padronizadas
 
 Base 0.1.516. Cabeçalho comum (com subtítulo e ações) em Diagnóstico, Áudio do clipe, Descrição e hashtags, Central de Vozes, Vozes IA, Exportação, Configurações de canais, Compartilhar arquivos e Abrir no ALStudio. Compartilhar arquivos e Músicas usam o tema e os formatos do aplicativo, preservando AMOLED. Margens laterais de 16 dp. SDK 36, versionCode 518, sem novas dependências. Compilação e teste visual no aparelho pendentes.

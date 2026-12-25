@@ -1,6 +1,6 @@
 package alsistemas.alstudio
 
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
@@ -12,10 +12,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 /** Aproxima a tintura das transições na prévia do ExoPlayer.
- * Para ver a composição exata, use a prévia renderizada da junção;
+ * O painel de transição mostra uma animação com quadros parados;
  * a renderização em vídeo usa Media3 no MP4 exportado.
  */
 @Composable
@@ -67,8 +68,6 @@ internal fun TransitionScreen(p: VideoProject, back: () -> Unit, update: (VideoP
             }
             var applyAll by remember { mutableStateOf(false) }
             var onlyUnconfigured by remember { mutableStateOf(false) }
-            var audioOn by remember { mutableStateOf(false) }
-            var outputMode by remember { mutableStateOf(PreviewOutputMode.ORIGINAL) }
             var saveFailed by remember { mutableStateOf(false) }
             val first = p.clips.first()
             val aspect by produceState<Float?>(null, first.uri, first.isImage) {
@@ -90,43 +89,32 @@ internal fun TransitionScreen(p: VideoProject, back: () -> Unit, update: (VideoP
             val valid = if (useUnconfigured) unconfiguredCount > 0 else (!modern || join != null) && allValid
             Column(Modifier.fillMaxWidth().heightIn(max = 680.dp).padding(horizontal = 16.dp)) {
                 Text("Transição", style = MaterialTheme.typography.titleLarge)
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { boundary = safeBoundary - 1 }, enabled = safeBoundary > 0) {
-                        Icon(Icons.Default.ChevronLeft, "Junção anterior")
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text("Junção ${safeBoundary + 1} de ${p.clips.lastIndex}",
-                            style = MaterialTheme.typography.labelLarge)
-                        Text("${from.title} → ${to.title}", maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.bodySmall)
-                    }
-                    IconButton(onClick = { boundary = safeBoundary + 1 }, enabled = safeBoundary < p.clips.lastIndex - 1) {
-                        Icon(Icons.Default.ChevronRight, "Próxima junção")
-                    }
-                }
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        PreviewOutputMode.entries.forEach { mode ->
-                            FilterChip(outputMode == mode, { outputMode = mode }, label = { Text(mode.label) })
+                    val frames = rememberTransitionFrames(from, to)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween) {
+                        IconButton(onClick = { boundary = safeBoundary - 1 }, enabled = safeBoundary > 0) {
+                            Icon(Icons.Default.ChevronLeft, "Junção anterior")
+                        }
+                        TransitionThumbnail(frames.first, Modifier.size(56.dp))
+                        Text("Junção ${safeBoundary + 1} de ${p.clips.lastIndex}",
+                            style = MaterialTheme.typography.labelLarge)
+                        TransitionThumbnail(frames.second, Modifier.size(56.dp))
+                        IconButton(onClick = { boundary = safeBoundary + 1 }, enabled = safeBoundary < p.clips.lastIndex - 1) {
+                            Icon(Icons.Default.ChevronRight, "Próxima junção")
                         }
                     }
-                    val renderAspect = aspect
-                    if ((!modern || join != null) && renderAspect != null) {
-                        key(p, safeBoundary, kind, durationMs, renderAspect, outputMode) {
-                            TransitionVideoPreview(p, safeBoundary, kind, durationMs, renderAspect, outputMode,
-                                audioOn = audioOn, onAudio = { audioOn = it },
-                                applyAll = useAll, onApplyAll = { applyAll = it }, canApplyAll = selectable)
-                        }
-                    } else if (modern && join == null) {
+                    val previewAspect = aspect
+                    if (modern && join == null) {
                         LaunchedEffect(safeBoundary, kind, durationMs) {
                             DiagnosticRecorder.transitionStage(true, EditorDiagnosticPolicy.TransitionStage.PLAN_FAILED,
                                 TransitionDiagnosticContext(safeBoundary, kind))
                         }
                         Text("Os clipes são curtos demais para esta transição.",
                             color = MaterialTheme.colorScheme.error)
+                    } else if (selectable && previewAspect != null) {
+                        TransitionAnimation(frames, from, to, kind, durationMs, previewAspect)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(kind == TransitionEffects.CUT, { kind = TransitionEffects.CUT },
@@ -158,40 +146,32 @@ internal fun TransitionScreen(p: VideoProject, back: () -> Unit, update: (VideoP
                         }
                     }
                     if (selectable && kind != TransitionEffects.CUT) {
-                        Text(TransitionEffects.description(kind), style = MaterialTheme.typography.bodySmall)
                         val effective = join?.durationMs ?: if (!modern)
                             2L * EditFeatures.transitionMs(ClipTransition(from.id, to.id, kind,
                                 durationMs.coerceIn(250L, 1000L)), from.durationMs, to.durationMs)
                         else 0L
-                        Text("Duração na junção · $effective ms", style = MaterialTheme.typography.labelLarge)
+                        Text("Duração · $effective ms", style = MaterialTheme.typography.labelLarge)
                         val range = if (modern) 120f..1000f else 250f..1000f
                         var slidingMs by remember(kind, durationMs) { mutableFloatStateOf(durationMs.toFloat()) }
                         Slider(value = slidingMs.coerceIn(range.start, range.endInclusive), valueRange = range,
                             onValueChange = { slidingMs = it }, onValueChangeFinished = {
                                 durationMs = ((slidingMs.toLong() + 5L) / 10L) * 10L
                             })
-                        if (modern) Text(
-                            "Para não adiantar ou repetir movimentos de fala, clipes com áudio usam quadros de apoio.",
-                            style = MaterialTheme.typography.bodySmall)
                     }
-                    Text("Mantém a duração, as legendas e os áudios no mesmo horário.",
-                        style = MaterialTheme.typography.bodySmall)
-                    if (modern) Text("As transições combinadas são exportadas em SDR.",
-                        style = MaterialTheme.typography.bodySmall)
                 }
                 if (selectable) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        FilterChip(useAll, { applyAll = !useAll }, label = { Text("Todas (${p.clips.lastIndex})") })
-                        if (useAll && kind != TransitionEffects.CUT) {
-                            Spacer(Modifier.width(6.dp))
-                            FilterChip(useUnconfigured, { onlyUnconfigured = !onlyUnconfigured },
-                                label = { Text("Só sem efeito") })
-                        }
+                    Row(Modifier.fillMaxWidth().toggleable(applyAll, role = Role.Checkbox) { applyAll = it },
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(applyAll, null, Modifier.padding(12.dp))
+                        Text("Usar em todas as junções")
                     }
-                    if (useUnconfigured) Text("$unconfiguredCount junções compatíveis sem efeito. As demais serão mantidas.",
-                        style = MaterialTheme.typography.bodySmall)
-                    else if (useAll) Text("Todas as ${p.clips.lastIndex} junções serão alteradas.",
-                        style = MaterialTheme.typography.bodySmall)
+                    if (useAll && kind != TransitionEffects.CUT) Row(Modifier.fillMaxWidth()
+                        .toggleable(onlyUnconfigured, role = Role.Checkbox) { onlyUnconfigured = it },
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(onlyUnconfigured, null, Modifier.padding(12.dp))
+                        Text(if (useUnconfigured) "Só nas junções sem efeito ($unconfiguredCount)"
+                            else "Só nas junções sem efeito")
+                    }
                 }
                 if (!allValid) Text("Há junções curtas demais. Aplique somente nesta junção.",
                     color = MaterialTheme.colorScheme.error)

@@ -15,10 +15,8 @@ assert 'Ajuda sobre transcrição Gemini' in auto and 'Nenhuma legenda alterada.
 assert 'Corrigir português · Gemini' in read('SubtitleScreen')
 assert 'Aplicar selecionadas' in read('SubtitleProofreadDialog')
 assert 'after ?: cue' in read('SubtitleProofreadPolicy')
-preview=read('TransitionVideoPreview')
-for check in ('JunctionPreviewProject.compactDirectCut(', 'override fun onRenderedFirstFrame()',
-              'withTimeoutOrNull(45_000L)', 'withTimeoutOrNull(9_000L)', 'renderRequested = false'):
-    assert check in preview, check
+animation=read('TransitionAnimation')
+assert 'JunctionTransitionPlan.placement(' in animation and 'ExportEngine' not in animation
 assert 'Priorizar nitidez · 1080p / 28 Mb/s' in read('ExportScreen')
 assert 'bitratePresetName=VideoExportFormatPolicy.recommendedBitrate' not in read('ExportScreen')
 assert 'requested_kbps=' in read('DiagnosticRecorder') and 'measured_kbps=' in read('DiagnosticRecorder')

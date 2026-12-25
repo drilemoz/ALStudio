@@ -6,7 +6,7 @@ app = root / 'app/src/main/java/alsistemas/alstudio'
 plan = (app / 'JunctionTransitionPlan.kt').read_text()
 render = (app / 'JunctionTransitionRender.kt').read_text()
 engine = (app / 'ExportEngine.kt').read_text()
-preview = (app / 'TransitionVideoPreview.kt').read_text()
+preview = (app / 'TransitionAnimation.kt').read_text()
 sample = (app / 'JunctionPreviewProject.kt').read_text()
 sheet = (app / 'TransitionScreen.kt').read_text()
 model = (app / 'ProjectStore.kt').read_text()
@@ -26,15 +26,13 @@ assert 'outputLayers += TimedSubtitleOverlay(project.subtitles)' in engine
 assert engine.index('sequences += mainSequence') < engine.index('sequences += junctionVideoTrack(')
 assert engine.count('clearTransitionFrames()') >= 4
 assert 'val durationMs get() = clips.sumOf { it.durationMs }' in model
-assert 'JunctionPreviewProject.prepare(' in preview
-assert 'engine.start(job.project, 360' in preview and 'onPreviewReady = { file = it }' in preview
-assert 'REPEAT_MODE_ALL' in preview and 'file?.delete()' in preview
 assert 'minOf(a.durationMs, 1100L)' in sample and 'TransitionBatch.apply(project, index' in sample
-assert 'setStartPositionMs(job.playbackStartMs).setEndPositionMs(job.playbackEndMs)' in preview
 assert 'TransitionFramePreview' not in sheet and 'ModalBottomSheet(' in sheet and 'Aplicar nesta junção' in sheet
 assert 'suspendPreviewForPanel' in editor and 'player.clearMediaItems()' in editor
 assert (root / 'app/src/test/java/alsistemas/alstudio/JunctionTransition293Test.kt').is_file()
 assert (root / 'app/src/androidTest/java/alsistemas/alstudio/JunctionTransition293AndroidTest.kt').is_file()
 for color in ('red', 'blue'):
     assert (root / f'app/src/androidTest/assets/junction_293_{color}.mp4').is_file()
-print('OK: sobreposição na junção, relógio preservado, vídeo de prévia e descarte de temporários')
+print('OK: sobreposição na junção, relógio preservado, prévia animada sem renderização')
+
+assert 'TransitionAnimation(' in sheet and 'infiniteRepeatable' in preview

@@ -18,9 +18,8 @@ assert "onDragEnd = { try { dragMs?.let(activeSeek) } finally { finish() } }" in
 assert "if (dragMs != null)" in ruler and "formatPipMs(shownMs)" in ruler
 assert "onGestureStart={scrubbing=true;player.pause()}" in editor
 assert "val maxLaneViewport" in timeline and "horizontalScroll(scroll)" in timeline
-preview, engine = read("TransitionVideoPreview"), read("ExportEngine")
-assert "TransitionDiagnosticContext(boundary, kind)" in preview
-assert all(x in preview for x in ("PLAY_FAILED", "RENDER_FAILED", "RENDER_READY", "CANCELLED"))
+preview, engine = read("TransitionScreen"), read("ExportEngine")
+assert "TransitionDiagnosticContext(safeBoundary, kind)" in preview
 assert "TransitionDiagnosticContext(join.boundary, join.kind)" in engine
 assert "TransitionStage.FRAME_PREP_FAILED" in engine and "TransitionStage.PLAN_FAILED" in engine
 assert "decodePipPreviewImage(context.contentResolver" in read("EditorTimelineUi")
