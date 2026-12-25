@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.Build
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -26,6 +27,14 @@ import kotlinx.coroutines.withContext
 private const val THUMB_PX = 480
 private const val STILL_MS = 600
 
+/** Android 8.0 só entrega o quadro no tamanho original: reduz e libera o grande. */
+private fun shrinkFrame(frame: Bitmap): Bitmap {
+    val scale = THUMB_PX.toFloat() / maxOf(frame.width, frame.height)
+    if (scale >= 1f) return frame
+    return Bitmap.createScaledBitmap(frame, maxOf(1, (frame.width * scale).toInt()),
+        maxOf(1, (frame.height * scale).toInt()), true).also { frame.recycle() }
+}
+
 /** Um quadro reduzido do clipe; null quando a mídia não pode ser lida. */
 private fun transitionFrame(context: Context, clip: Clip, atMs: Long): Bitmap? = runCatching {
     val uri = Uri.parse(clip.uri)
@@ -40,7 +49,10 @@ private fun transitionFrame(context: Context, clip: Clip, atMs: Long): Bitmap? =
         val retriever = MediaMetadataRetriever()
         try {
             retriever.setDataSource(context, uri)
-            retriever.getScaledFrameAtTime(atMs * 1000L, MediaMetadataRetriever.OPTION_CLOSEST, THUMB_PX, THUMB_PX)
+            if (Build.VERSION.SDK_INT >= 27) retriever.getScaledFrameAtTime(atMs * 1000L,
+                MediaMetadataRetriever.OPTION_CLOSEST, THUMB_PX, THUMB_PX)
+            else retriever.getFrameAtTime(atMs * 1000L, MediaMetadataRetriever.OPTION_CLOSEST)
+                ?.let(::shrinkFrame)
         } finally { retriever.release() }
     }
 }.getOrNull()
