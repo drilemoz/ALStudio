@@ -125,15 +125,22 @@ internal fun TransitionScreen(p: VideoProject, back: () -> Unit, update: (VideoP
                         }, label = { Text("Dissolver") }, modifier = Modifier.weight(1f))
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(kind == JunctionTransitionPlan.ZOOM_DISSOLVE, {
+                            kind = JunctionTransitionPlan.ZOOM_DISSOLVE
+                            durationMs = stored?.takeIf { it.kind == kind }?.durationMs ?: 500L
+                        }, label = { Text("Dissolver com zoom") }, modifier = Modifier.weight(1f))
                         FilterChip(kind in listOf(JunctionTransitionPlan.PUSH_LEFT, JunctionTransitionPlan.PUSH_RIGHT), {
                             kind = stored?.kind?.takeIf { it == JunctionTransitionPlan.PUSH_LEFT ||
                                 it == JunctionTransitionPlan.PUSH_RIGHT } ?: JunctionTransitionPlan.PUSH_LEFT
                             durationMs = stored?.takeIf { it.kind == kind }?.durationMs ?: 250L
                         }, label = { Text("Empurrão lateral") }, modifier = Modifier.weight(1f))
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(kind == TransitionEffects.BLACK, {
                             kind = TransitionEffects.BLACK
                             durationMs = stored?.takeIf { it.kind == kind }?.durationMs ?: 400L
                         }, label = { Text("Fade preto") }, modifier = Modifier.weight(1f))
+                        Spacer(Modifier.weight(1f))
                     }
                     if (!selectable) Text("Efeito antigo mantido nesta junção até você escolher outro.",
                         style = MaterialTheme.typography.bodySmall)

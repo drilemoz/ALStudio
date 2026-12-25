@@ -28,6 +28,9 @@ class JunctionTransition293AndroidTest {
     @Test fun rightPushMovesTwoVideoImagesWithSourceMargins() =
         render(JunctionTransitionPlan.PUSH_RIGHT, useMargins = true)
 
+    @Test fun zoomDissolveRendersBothSources() =
+        render(JunctionTransitionPlan.ZOOM_DISSOLVE, useMargins = false)
+
     private fun render(kind: String, useMargins: Boolean) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
@@ -85,7 +88,7 @@ class JunctionTransition293AndroidTest {
                 assertTrue(blue(pixels(cut + 400L).second))
                 val (left, right) = pixels(cut)
                 when (kind) {
-                    JunctionTransitionPlan.DISSOLVE -> assertTrue(
+                    JunctionTransitionPlan.DISSOLVE, JunctionTransitionPlan.ZOOM_DISSOLVE -> assertTrue(
                         "Esperava os canais das duas fontes no mesmo quadro",
                         Color.red(left) > 65 && Color.blue(left) > 65)
                     JunctionTransitionPlan.PUSH_LEFT -> assertTrue(red(left) && blue(right))

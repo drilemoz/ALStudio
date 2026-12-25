@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.519 — Dissolver com zoom
+
+Base 0.1.518. Nova transição que mistura as cenas com aproximação de até 6%, sem abrir bordas, com o mesmo cálculo na animação e na exportação. Duração inicial de 500 ms. Legendas, marca d'água e PiP não são ampliados. SDK 36, versionCode 520, sem novas dependências. Compilação do APK e teste no aparelho pendentes.
+
 # ALStudio · versão 0.1.518 — Painel de transição simplificado
 
 Base 0.1.517. A prévia renderizada deu lugar a uma animação com o último e o primeiro quadro das cenas, usando o mesmo cálculo de movimento e mistura da exportação. Saíram os formatos de saída, o som e os controles duplicados. A exportação dos efeitos não mudou. SDK 36, versionCode 519, sem novas dependências. Compilação e teste no aparelho pendentes.

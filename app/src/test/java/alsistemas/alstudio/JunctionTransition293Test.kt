@@ -81,6 +81,24 @@ class JunctionTransition293Test {
         }
     }
 
+    @Test fun zoomDissolveKeepsBothScenesContinuousAcrossTheCut() {
+        val join = requireNotNull(JunctionTransitionPlan.boundary(clip("a"), clip("b"), 1000L,
+            JunctionTransitionPlan.ZOOM_DISSOLVE, 500L))
+        fun at(us: Long) = JunctionTransitionPlan.placement(listOf(join), us)
+        val start = at(750_000L)
+        assertEquals(1f, start.mainScale, .0001f)
+        val before = at(999_999L)
+        val after = at(1_000_000L)
+        assertEquals(before.mainScale, after.supportScale, .0001f)
+        assertEquals(before.supportScale, after.mainScale, .0001f)
+        assertEquals(1f, at(1_249_999L).mainScale, .0001f)
+        assertEquals(1f, at(1_250_000L).mainScale, 0f)
+        for (us in 750_000L..1_250_000L step 10_000L) {
+            assertTrue(at(us).mainScale >= 1f && at(us).supportScale >= 1f)
+            assertEquals(0f, at(us).mainX, 0f)
+        }
+    }
+
     @Test fun neighboringWindowsDoNotOverlapEvenOnShortClips() {
         val clips = listOf(clip("a"), clip("b", 0L, 200L, 200L), clip("c"))
         val p = TransitionBatch.apply(VideoProject(clips = clips), 0, JunctionTransitionPlan.DISSOLVE, 1000L, true)

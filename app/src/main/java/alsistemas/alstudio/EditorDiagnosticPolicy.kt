@@ -47,6 +47,7 @@ internal object EditorDiagnosticPolicy {
         JunctionTransitionPlan.DISSOLVE -> "dissolve"
         JunctionTransitionPlan.PUSH_LEFT -> "push_left"
         JunctionTransitionPlan.PUSH_RIGHT -> "push_right"
+        JunctionTransitionPlan.ZOOM_DISSOLVE -> "dissolve_zoom"
         else -> if (TransitionEffects.supported(kind)) "legacy" else "unknown"
     }
 }

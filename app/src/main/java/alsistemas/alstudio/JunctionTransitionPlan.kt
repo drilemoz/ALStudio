@@ -7,7 +7,10 @@ internal object JunctionTransitionPlan {
     const val DISSOLVE = "Dissolver"
     const val PUSH_LEFT = "Empurrão para esquerda"
     const val PUSH_RIGHT = "Empurrão para direita"
-    val kinds = listOf(DISSOLVE, PUSH_LEFT, PUSH_RIGHT)
+    const val ZOOM_DISSOLVE = "Dissolver com zoom"
+    /** Aproximação máxima de cada cena. Nunca reduz abaixo de 1, para não abrir bordas. */
+    const val ZOOM_AMOUNT = .06f
+    val kinds = listOf(DISSOLVE, PUSH_LEFT, PUSH_RIGHT, ZOOM_DISSOLVE)
 
     data class Side(val timelineStartMs: Long, val lengthMs: Long, val clip: Clip,
                     val sourceStartMs: Long, val heldFrame: Boolean)
@@ -21,7 +24,8 @@ internal object JunctionTransitionPlan {
         val usesHold get() = incoming.heldFrame || outgoing.heldFrame
     }
     data class Placement(val mainAlpha: Float = 1f, val mainX: Float = 0f, val supportX: Float = 0f,
-                         val supportVisible: Boolean = false)
+                         val supportVisible: Boolean = false,
+                         val mainScale: Float = 1f, val supportScale: Float = 1f)
 
     fun contains(kind: String) = kind in kinds
     fun duration(requestedMs: Long) = requestedMs.coerceIn(120L, 1000L)
@@ -87,6 +91,15 @@ internal object JunctionTransitionPlan {
                     val before = atUs < join.cutMs * 1000L
                     if (join.kind == DISSOLVE) return Placement(
                         mainAlpha = if (before) 1f - p else p, supportVisible = true)
+                    if (join.kind == ZOOM_DISSOLVE) {
+                        // A cena que sai continua se aproximando e a que entra assenta em 100%.
+                        // As escalas trocam de camada no corte junto com as imagens.
+                        val leaving = 1f + ZOOM_AMOUNT * p
+                        val entering = 1f + ZOOM_AMOUNT * (1f - p)
+                        return Placement(mainAlpha = if (before) 1f - p else p, supportVisible = true,
+                            mainScale = if (before) leaving else entering,
+                            supportScale = if (before) entering else leaving)
+                    }
                     val direction = if (join.kind == PUSH_RIGHT) -1f else 1f
                     val a = -2f * direction * p
                     val b = 2f * direction * (1f - p)

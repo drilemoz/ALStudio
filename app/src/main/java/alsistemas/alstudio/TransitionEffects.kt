@@ -56,6 +56,7 @@ object TransitionEffects {
         JunctionTransitionPlan.DISSOLVE -> "As duas cenas se misturam na junção."
         JunctionTransitionPlan.PUSH_LEFT -> "A próxima cena entra pela direita e empurra a anterior."
         JunctionTransitionPlan.PUSH_RIGHT -> "A próxima cena entra pela esquerda e empurra a anterior."
+        JunctionTransitionPlan.ZOOM_DISSOLVE -> "As cenas se misturam com uma aproximação suave."
         CUT -> "Troca imediata de um vídeo para o próximo, sem efeito."
         BLACK -> "Escurece até preto na junção e clareia no clipe seguinte."
         WHITE -> "Clareia até branco na junção e volta à imagem seguinte."

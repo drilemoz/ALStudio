@@ -122,7 +122,9 @@ internal class JunctionVideoCompositor(private val pips: List<Overlay>,
         // Moving an entire canvas needs ±2 NDC. Both individual anchors must
         // stay within Media3's ±1 range, so split the translation between them.
         val x = (if (main) placement.mainX else placement.supportX) / 2f
+        val scale = if (main) placement.mainScale else placement.supportScale
         return StaticOverlaySettings.Builder()
+            .setScale(scale, scale)
             .setOverlayFrameAnchor(-x, 0f)
             .setBackgroundFrameAnchor(x, 0f)
             .setAlphaScale(if (main) placement.mainAlpha else if (placement.supportVisible) 1f else 0f)

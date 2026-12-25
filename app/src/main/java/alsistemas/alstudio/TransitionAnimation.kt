@@ -94,10 +94,16 @@ internal fun TransitionAnimation(frames: Pair<Bitmap?, Bitmap?>, from: Clip, to:
                 JunctionTransitionPlan.placement(listOf(it), ((it.cutMs + fromCut) * 1000f).toLong())
             } ?: JunctionTransitionPlan.Placement()
             if (placement.supportVisible) TransitionThumbnail(support, Modifier.fillMaxSize()
-                .graphicsLayer { translationX = placement.supportX / 2f * size.width })
+                .graphicsLayer {
+                    translationX = placement.supportX / 2f * size.width
+                    scaleX = placement.supportScale
+                    scaleY = placement.supportScale
+                })
             TransitionThumbnail(main, Modifier.fillMaxSize().graphicsLayer {
                 alpha = placement.mainAlpha
                 translationX = placement.mainX / 2f * size.width
+                scaleX = placement.mainScale
+                scaleY = placement.mainScale
             })
             if (blackMs > 0L) {
                 val shade = TransitionEffects.intensity(kind,
