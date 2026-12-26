@@ -23,7 +23,7 @@ assert 'context.contentResolver.delete(uri, null, null)' in e
 assert 'fun audible(volume: Float)' in a and 'fun window(' in a
 assert 'java.util.PriorityQueue<Long>' in s
 assert 'fun inspectSaved(' in r and 'streams.durationMs > 0L' in r
-assert 'Áudio e legendas na exportação' in ui and 'NÃO a mixagem final' in ui
+assert 'Equilibrar volume dos clipes' in ui and 'NÃO a mixagem final' in ui
 assert 'subtitleSummary.warnings' in ui
 assert 'Faixa de áudio no MP4 salvo:' in report
 for f in ('ExportAudioPolicyTest.kt', 'ExportSubtitlePolicyTest.kt'):

@@ -17,7 +17,7 @@ assert 'Aplicar selecionadas' in read('SubtitleProofreadDialog')
 assert 'after ?: cue' in read('SubtitleProofreadPolicy')
 animation=read('TransitionAnimation')
 assert 'JunctionTransitionPlan.placement(' in animation and 'ExportEngine' not in animation
-assert 'Priorizar nitidez · 1080p / 28 Mb/s' in read('ExportScreen')
+assert 'ExportBitratePreset.values()' in read('ExportScreen')
 assert 'bitratePresetName=VideoExportFormatPolicy.recommendedBitrate' not in read('ExportScreen')
 assert 'requested_kbps=' in read('DiagnosticRecorder') and 'measured_kbps=' in read('DiagnosticRecorder')
 print('OK: transcrição REST, revisão de texto, diagnósticos de qualidade e primeiro quadro')

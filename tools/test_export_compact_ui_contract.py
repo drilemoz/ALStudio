@@ -7,10 +7,10 @@ s=(r/'app/src/main/java/alsistemas/alstudio/ExportScreen.kt').read_text()
 e=(r/'app/src/main/java/alsistemas/alstudio/ExportEngine.kt').read_text()
 p=(r/'app/src/main/java/alsistemas/alstudio/VideoExportFormatPolicy.kt').read_text()
 assert 'CompactExportOption(' in s and 'CompactExportLabel(' in s
-assert all(x in s for x in ['"Original"','"Vertical 9:16"','"Mostrar tudo"','"Preencher"'])
+assert all(x in s for x in ['"Original"','"9:16"','"Mostrar tudo"','"Preencher"'])
 assert 'Text("${q}p"' not in s # valores não ficam com bitrate no cartão de resolução
 assert 'CompactExportOption("${q}p"' in s
-assert 'CompactExportOption("${preset.label} · ${mbps}M"' in s
+assert 'CompactExportOption(label,null,bitratePreset==preset' in s
 assert 'var previewExpanded by rememberSaveable' in s
 assert 'if(previewExpanded)' in s and 'InlineVideoPreview(previewAspect)' in s
 assert 'configureExportPreviewFrame' in s and 'AspectRatioFrameLayout.RESIZE_MODE_ZOOM' in (r/'app/src/main/java/alsistemas/alstudio/PreviewMediaUtils.kt').read_text()

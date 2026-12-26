@@ -27,6 +27,7 @@ import android.net.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 // Extraído da MainActivity na v0.1.53 para reutilização de componentes.
@@ -150,6 +151,7 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
     var name by rememberSaveable(p.id) { mutableStateOf(ProjectNaming.exportName(p.title).removeSuffix(".mp4")) }
     var quality by rememberSaveable(p.id) {mutableIntStateOf(if (defaultQuality in listOf(720, 1080)) defaultQuality else if (defaultQuality < 720) 720 else 1080)}
     var bitratePresetName by rememberSaveable(p.id) { mutableStateOf(ExportBitratePreset.HIGH.name) }
+    var advancedExpanded by rememberSaveable(p.id) { mutableStateOf(false) }
     var framingHelpExpanded by rememberSaveable(p.id) { mutableStateOf(false) }
     var guideKind by rememberSaveable(p.id) { mutableStateOf("BOTH") }
     val bitratePreset = ExportBitratePreset.fromId(bitratePresetName)
@@ -194,66 +196,26 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())
             .padding(horizontal=16.dp)) {
-            Heading("Exportar vídeo", { if(!working) back() else confirmCancelExport=true }) {
-                Icon(Icons.Default.MovieCreation,contentDescription=null,tint=Blue)
-            }
+            Heading("Exportar vídeo", { if(!working) back() else confirmCancelExport=true })
             Text("Nome do arquivo", style=MaterialTheme.typography.labelMedium,
                 color=MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(4.dp))
             OutlinedTextField(value=name,onValueChange={name=it},singleLine=true,
                 modifier=Modifier.fillMaxWidth(),textStyle=MaterialTheme.typography.bodyMedium,
-                leadingIcon={Icon(Icons.Default.Description,contentDescription=null,modifier=Modifier.size(19.dp))},
-                shape=ALStudioShapes.card,enabled=!working,
-                supportingText={Text("A extensão .mp4 será adicionada automaticamente.")})
+                suffix={Text(".mp4")},
+                shape=ALStudioShapes.card,enabled=!working)
             Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    CompactExportLabel("Resolução",Icons.Default.AspectRatio)
-                    Spacer(Modifier.height(5.dp))
-                    Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                        listOf(720,1080).forEach { q ->
-                            CompactExportOption("${q}p",Icons.Default.Movie,
-                                q==quality,!working,Modifier.weight(1f).height(58.dp)) {
-                                quality=q
-                            }
-                        }
-                    }
-                }
-            }
-            Text(when(quality) {
-                    720 -> "720p · equilíbrio entre nitidez e tamanho"
-                    else -> "1080p · melhor definição, com maior consumo de espaço"
-                },fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier=Modifier.padding(top=5.dp))
-            Spacer(Modifier.height(11.dp))
-            CompactExportLabel("Compressão",Icons.Default.Tune)
+            CompactExportLabel("Qualidade",Icons.Default.AspectRatio)
             Spacer(Modifier.height(5.dp))
-            Row(horizontalArrangement=Arrangement.spacedBy(6.dp),modifier=Modifier.fillMaxWidth()) {
-                ExportBitratePreset.values().forEach { preset ->
-                    val mbps=VideoExportQuality.videoBitrateBps(quality,preset)/1_000_000
-                    CompactExportOption("${preset.label} · ${mbps}M",null,
-                        bitratePreset==preset,!working,Modifier.weight(1f).height(50.dp),horizontal=true) {
-                        bitratePresetName=preset.name
-                    }
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.fillMaxWidth()) {
+                listOf(720,1080).forEach { q ->
+                    CompactExportOption("${q}p",null,q==quality,!working,
+                        Modifier.weight(1f).height(48.dp),horizontal=true) { quality=q }
                 }
             }
-            if (quality != 1080 || bitratePreset != ExportBitratePreset.MAXIMUM) {
-                TextButton(onClick = {
-                    quality = 1080
-                    bitratePresetName = ExportBitratePreset.MAXIMUM.name
-                }, enabled = !working) { Text("Priorizar nitidez · 1080p / 28 Mb/s") }
-            }
-            val rates = sourceRates
-            val timing = when (rates.size) {
-                0 -> ""
-                1 -> " · Origem: ${rates.first()} fps"
-                else -> " · Origens: ${rates.first()}–${rates.last()} fps"
-            }
-            Text("MP4 · H.264 · AAC alvo 192 kb/s$timing", style=MaterialTheme.typography.bodySmall)
-            if (rates.size > 1) Text("Há clipes com taxas diferentes. Teste um trecho na mudança de cena.",
-                style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.tertiary)
-            ExportSourceQualityPolicy.warning(sourceShortSide, quality)?.let { notice ->
-                Text(notice,fontSize=11.sp,color=MaterialTheme.colorScheme.tertiary,
+            if (ExportSourceQualityPolicy.warning(sourceShortSide, quality) != null) {
+                Text("Há clipes em ${sourceShortSide}p; eles serão ampliados.",
+                    style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.tertiary,
                     modifier=Modifier.padding(top=5.dp))
             }
             Spacer(Modifier.height(12.dp))
@@ -261,21 +223,18 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
             Spacer(Modifier.height(5.dp))
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.fillMaxWidth()) {
                 listOf(
-                    Triple(ExportDestination.ORIGINAL,Icons.Default.Movie,"Original"),
-                    Triple(ExportDestination.VERTICAL,Icons.Default.Videocam,"Vertical 9:16"),
-                    Triple(ExportDestination.HORIZONTAL,Icons.Default.AspectRatio,"Horizontal 16:9")
-                ).forEach { (item, icon, label) ->
-                    CompactExportOption(label,icon,destination==item,!working,
-                        Modifier.weight(1f).height(62.dp)) {
+                    ExportDestination.ORIGINAL to "Original",
+                    ExportDestination.VERTICAL to "9:16",
+                    ExportDestination.HORIZONTAL to "16:9"
+                ).forEach { (item, label) ->
+                    CompactExportOption(label,null,destination==item,!working,
+                        Modifier.weight(1f).height(48.dp),horizontal=true) {
                         if (destination != item) {
                             onOutputChange(item.name, frameMode.name)
                         }
                     }
                 }
             }
-            Text(if(destination.hasFixedFrame) VideoExportFormatPolicy.requestedLabel(destination, quality) else "Mantém a proporção do vídeo",
-                fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier=Modifier.padding(top=4.dp))
             Spacer(Modifier.height(10.dp))
             if (destination.hasFixedFrame) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
@@ -448,56 +407,51 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                     color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
             }
-            Spacer(Modifier.height(12.dp))
-            CompactExportLabel("Áudio e legendas na exportação", Icons.Default.Subtitles)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Equilibrar volume dos clipes")
-                    Text("Adapta o volume ao nível típico dos clipes, reduzindo apenas os mais altos. Preserva ajustes manuais, silêncio, música e dublagem. A análise local pode demorar.",
-                        style = MaterialTheme.typography.bodySmall)
-                }
-                Switch(checked = balanceClipAudio, onCheckedChange = { balanceClipAudio = it }, enabled = !working)
-            }
-            Text("${activeAudios.size} faixa(s) extra(s) · música ${if(musicEnabled) "ligada" else "desligada"} · " +
-                "${subtitleSummary.valid} legenda(s)" + if(pipAudios>0) " · $pipAudios PiP com áudio" else "",
-                style=MaterialTheme.typography.bodySmall,
-                color=MaterialTheme.colorScheme.onSurfaceVariant)
             subtitleSummary.warnings.forEach { warning ->
                 Text("Atenção: $warning", style=MaterialTheme.typography.bodySmall,
                     color=MaterialTheme.colorScheme.error)
             }
-            OutlinedButton(onClick = {
-                previewPlayer.pause()
-                showStutter = true
-            }, modifier = Modifier.fillMaxWidth(),
-                enabled = !working && p.clips.any { !it.isImage && it.durationMs >= 500L }) {
-                Text("Analisar engasgos")
-            }
             if(result.isNotBlank()) Text(result,modifier=Modifier.padding(vertical=5.dp),
                 color=if(result.startsWith("Erro"))MaterialTheme.colorScheme.error
                     else MaterialTheme.colorScheme.onSurface)
-            qualityReport?.let { report ->
-                Spacer(Modifier.height(5.dp))
-                Text("Último MP4 · diagnóstico",fontWeight=FontWeight.SemiBold)
-                report.lines().forEach { line ->
-                    Text(line,style=MaterialTheme.typography.bodySmall,
-                        color=if(report.fellBackInResolution && line.startsWith("Aviso:"))
-                            MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+            qualityReport?.takeIf { it.fellBackInResolution }?.lines()?.filter { it.startsWith("Aviso:") }
+                ?.forEach { line -> Text(line, style=MaterialTheme.typography.bodySmall,
+                    color=MaterialTheme.colorScheme.error) }
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth().clip(ALStudioShapes.card)
+                .clickable { advancedExpanded = !advancedExpanded }.heightIn(min=48.dp),
+                verticalAlignment=Alignment.CenterVertically) {
+                Icon(Icons.Default.Tune,null,tint=Blue,modifier=Modifier.size(17.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Opções avançadas",fontSize=14.sp,fontWeight=FontWeight.SemiBold,
+                    modifier=Modifier.weight(1f))
+                Icon(if(advancedExpanded)Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    if(advancedExpanded)"Recolher opções avançadas" else "Expandir opções avançadas")
             }
-            Spacer(Modifier.height(10.dp))
-        }
-        Surface(shadowElevation=8.dp,color=MaterialTheme.colorScheme.surface) {
-            Column(Modifier.fillMaxWidth().navigationBarsPadding()
-                .padding(horizontal=16.dp,vertical=7.dp)) {
-                Text("${VideoExportFormatPolicy.requestedLabel(destination,quality)} · " +
-                    "${VideoExportQuality.videoBitrateBps(quality,bitratePreset)/1_000_000} Mb/s · MP4",
-                    fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis,
-                    color=MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Estimativa: ~${VideoExportQuality.estimatedMiBForDuration(p.durationMs,quality,true,bitratePreset)} MiB para este projeto · ~${VideoExportQuality.estimatedMiBPerMinute(quality,true,bitratePreset)} MiB/min",
-                    fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis,
-                    color=MaterialTheme.colorScheme.onSurfaceVariant)
+            if (advancedExpanded) {
+                Text("Tamanho e nitidez",style=MaterialTheme.typography.labelMedium)
                 Spacer(Modifier.height(5.dp))
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.fillMaxWidth()) {
+                    ExportBitratePreset.values().forEach { preset ->
+                        val label = if (preset == ExportBitratePreset.COMPACT) "Menor" else preset.label
+                        CompactExportOption(label,null,bitratePreset==preset,!working,
+                            Modifier.weight(1f).height(48.dp),horizontal=true) {
+                            bitratePresetName=preset.name
+                        }
+                    }
+                }
+                if (sourceRates.size > 1) Text("Há clipes com taxas de quadros diferentes. Teste a mudança de cena.",
+                    style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.tertiary)
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Equilibrar volume dos clipes")
+                        Text("Reduz os clipes mais altos. A análise pode demorar.",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                    Switch(checked = balanceClipAudio, onCheckedChange = { balanceClipAudio = it }, enabled = !working)
+                }
+                Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
                         previewPlayer.pause()
@@ -507,6 +461,33 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = ALStudioShapes.card) {
                         Text("Testar trecho")
                     }
+                    OutlinedButton(onClick = {
+                        previewPlayer.pause()
+                        showStutter = true
+                    }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = ALStudioShapes.card,
+                        enabled = !working && p.clips.any { !it.isImage && it.durationMs >= 500L }) {
+                        Text("Analisar engasgos")
+                    }
+                }
+                qualityReport?.let { report ->
+                    Spacer(Modifier.height(10.dp))
+                    Text("Último MP4 · diagnóstico",fontWeight=FontWeight.SemiBold)
+                    report.lines().forEach { line ->
+                        Text(line,style=MaterialTheme.typography.bodySmall,
+                            color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+        }
+        Surface(shadowElevation=8.dp,color=MaterialTheme.colorScheme.surface) {
+            Column(Modifier.fillMaxWidth().navigationBarsPadding()
+                .padding(horizontal=16.dp,vertical=7.dp)) {
+                Text("≈ ${(VideoExportQuality.estimatedMiBForDuration(p.durationMs,quality,true,bitratePreset) * 1.048576).roundToInt()} MB",
+                    style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold,
+                    modifier=Modifier.align(Alignment.CenterHorizontally))
+                Spacer(Modifier.height(5.dp))
+                Row(Modifier.fillMaxWidth()) {
                     Button(onClick={
                         if(name.isNotBlank() && p.clips.isNotEmpty() && !working)
                             confirmStartExport=true
@@ -585,7 +566,7 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                             Text("Solicitado", style = MaterialTheme.typography.labelSmall)
                         }
                         Column(Modifier.weight(1f)) {
-                            Text("~$estimated MiB", fontWeight = FontWeight.Bold)
+                            Text("≈ ${(estimated * 1.048576).roundToInt()} MB", fontWeight = FontWeight.Bold)
                             Text("Estimativa", style = MaterialTheme.typography.labelSmall)
                         }
                     }

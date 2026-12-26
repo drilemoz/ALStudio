@@ -502,8 +502,8 @@ class ProjectStore(private val context: Context) {
 
     fun theme(): String = prefs.getString("theme", "Sistema") ?: "Sistema"
     fun setTheme(t: String) = prefs.edit().putString("theme", t).apply()
-    fun quality(): Int = prefs.getInt("quality", 1080).takeIf { it == 720 || it == 1080 } ?: 1080
-    fun setQuality(q: Int) { require(q == 720 || q == 1080); prefs.edit().putInt("quality", q).apply() }
+    fun quality(): Int = prefs.getInt("export_quality", 720).takeIf { it == 720 || it == 1080 } ?: 720
+    fun setQuality(q: Int) { require(q == 720 || q == 1080); prefs.edit().putInt("export_quality", q).apply() }
 }
 
 /** Retorna zero quando a duração não é verificável. Recomendado para importações novas. */

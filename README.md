@@ -1,3 +1,11 @@
+# ALStudio · versão 0.1.521 — Exportação simplificada
+
+Base 0.1.520. A tela mostra nome, qualidade, formato e tamanho estimado em MB. Compressão, volume, teste de trecho, engasgos e diagnóstico ficam em Opções avançadas. 720p passa a ser o padrão, inclusive para quem tinha 1080p salvo; a escolha em Configurações continua valendo depois. SDK 36, versionCode 522, sem novas dependências. Compilação do APK e teste no aparelho pendentes.
+
+# ALStudio · versão 0.1.520 — Efeitos em cards
+
+Base 0.1.519. Os botões de efeito viraram cards retangulares em rolagem lateral, cada um com miniatura animada usando as cenas da junção. A exportação não mudou. SDK 36, versionCode 521, sem novas dependências. Compilação do APK e teste no aparelho pendentes.
+
 # ALStudio · versão 0.1.519 — Dissolver com zoom
 
 Base 0.1.518. Nova transição que mistura as cenas com aproximação de até 6%, sem abrir bordas, com o mesmo cálculo na animação e na exportação. Duração inicial de 500 ms. Legendas, marca d'água e PiP não são ampliados. SDK 36, versionCode 520, sem novas dependências. Compilação do APK e teste no aparelho pendentes.

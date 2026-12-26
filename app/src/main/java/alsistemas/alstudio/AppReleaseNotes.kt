@@ -16,11 +16,13 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.519"
-    const val VERSION_CODE = 520
+    const val VERSION_NAME = "0.1.521"
+    const val VERSION_CODE = 522
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.521", listOf(ReleaseFeature("export-simple-521", "Exportação mais simples", "Qualidade, formato e tamanho em destaque; o restante em Opções avançadas. 720p como padrão.", "settings"))),
+        ReleaseSummary("0.1.520", listOf(ReleaseFeature("transition-cards-520", "Efeitos em cards", "Cards com miniatura animada e rolagem lateral para escolher a transição.", "settings"))),
         ReleaseSummary("0.1.519", listOf(ReleaseFeature("zoom-dissolve-519", "Dissolver com zoom", "Nova transição suave: as cenas se misturam com uma leve aproximação.", "settings"))),
         ReleaseSummary("0.1.518", listOf(ReleaseFeature("transition-518", "Painel de transição mais simples", "Animação imediata no lugar da prévia renderizada, miniaturas das cenas e menos controles.", "settings"))),
         ReleaseSummary("0.1.517", listOf(ReleaseFeature("screens-517", "Telas padronizadas", "Mesmo cabeçalho, cores e margens em ferramentas, voz, canais, compartilhamento e Músicas.", "settings"))),

@@ -585,7 +585,7 @@ export_ui=(root/'app/src/main/java/alsistemas/alstudio/ExportScreen.kt').read_te
 assert '720 -> when (preset)' in quality and '1080 -> when (preset)' in quality
 assert 'ExportBitratePreset.HIGH -> 8_000_000' in quality and 'ExportBitratePreset.HIGH -> 18_000_000' in quality
 assert '.setRequestedVideoEncoderSettings(' in source and '.setEncoderFactory(encoderFactory)' in source
-assert 'estimatedMiBPerMinute(' in export_ui and '1080' in (root/'app/src/main/java/alsistemas/alstudio/ProjectStore.kt').read_text()
+assert 'estimatedMiBForDuration(' in export_ui and '1080' in (root/'app/src/main/java/alsistemas/alstudio/ProjectStore.kt').read_text()
 assert (root/'app/src/test/java/alsistemas/alstudio/VideoExportQualityTest.kt').exists()
 print('OK: v0.1.56, qualidade explícita 720p/1080p, armazenamento temporário e testes')
 
@@ -955,7 +955,7 @@ assert 'else -> VideoExportQuality.REQUESTED_KEYFRAME_INTERVAL_SECONDS' in expor
 assert 'project.subtitles.any { SubtitleAnimations.isKaraoke(it.animation) }' in export
 assert 'exportVm.start(p, quality, safeName, bitratePreset, destination, frameMode, balanceClipAudio)' in export_screen
 assert 'destination = destination, frameMode = frameMode' in export_vm
-assert 'estimatedMiBPerMinute(quality,true,bitratePreset)' in export_screen
+assert 'estimatedMiBForDuration(p.durationMs,quality,true,bitratePreset)' in export_screen
 assert 'engine.start(project, quality, requestedName, preset = preset' in viewmodel_export
 assert 'requestedVideoBitrateBps' in report_export and 'bitrateWellBelowRequest' in report_export
 assert (root/'app/src/test/java/alsistemas/alstudio/VideoExportQualityTest.kt').exists()

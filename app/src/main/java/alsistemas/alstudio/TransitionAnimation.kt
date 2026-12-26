@@ -5,6 +5,12 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.BorderStroke
 import android.os.Build
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Image
@@ -82,7 +88,8 @@ internal fun TransitionThumbnail(bitmap: Bitmap?, modifier: Modifier = Modifier)
  * intensidade da exportação, sem renderizar vídeo. */
 @Composable
 internal fun TransitionAnimation(frames: Pair<Bitmap?, Bitmap?>, from: Clip, to: Clip, kind: String,
-    durationMs: Long, aspect: Float) {
+    durationMs: Long, aspect: Float,
+    modifier: Modifier = Modifier.fillMaxWidth().height(220.dp), showLoading: Boolean = true) {
     val join = JunctionTransitionPlan.boundary(from, to, from.durationMs, kind, durationMs)
     val blackMs = if (kind == TransitionEffects.BLACK) EditFeatures.transitionMs(
         ClipTransition(from.id, to.id, kind, durationMs.coerceIn(250L, 1000L)), from.durationMs, to.durationMs) else 0L
@@ -92,7 +99,7 @@ internal fun TransitionAnimation(frames: Pair<Bitmap?, Bitmap?>, from: Clip, to:
         rememberInfiniteTransition(label = "transition").animateFloat(0f, total.toFloat(),
             infiniteRepeatable(tween(total, easing = LinearEasing)), label = "time")
     }
-    BoxWithConstraints(Modifier.fillMaxWidth().height(220.dp).background(Color.Black),
+    BoxWithConstraints(modifier.background(Color.Black),
         contentAlignment = Alignment.Center) {
         val ratio = aspect.coerceIn(.3f, 3f)
         val width = minOf(maxWidth, maxHeight * ratio)
@@ -123,7 +130,27 @@ internal fun TransitionAnimation(frames: Pair<Bitmap?, Bitmap?>, from: Clip, to:
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = shade.coerceIn(0f, 1f))))
             }
         }
-        if (frames.first == null && frames.second == null)
+        if (showLoading && frames.first == null && frames.second == null)
             Text("Carregando as cenas…", color = Color.White, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** Card de um efeito: miniatura animada e nome, com destaque no escolhido. */
+@Composable
+internal fun TransitionEffectCard(label: String, selected: Boolean, onSelect: () -> Unit,
+    preview: @Composable () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = RoundedCornerShape(14.dp),
+        color = if (selected) colors.secondaryContainer else colors.surface,
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) colors.primary else colors.outlineVariant),
+        modifier = Modifier.width(112.dp).clip(RoundedCornerShape(14.dp))
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)) {
+        Column(Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.fillMaxWidth().height(112.dp).clip(RoundedCornerShape(10.dp))) { preview() }
+            Box(Modifier.fillMaxWidth().heightIn(min = 40.dp), contentAlignment = Alignment.Center) {
+                Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center,
+                    color = if (selected) colors.onSecondaryContainer else colors.onSurface, maxLines = 2)
+            }
+        }
     }
 }

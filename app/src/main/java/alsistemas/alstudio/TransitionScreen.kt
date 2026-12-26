@@ -1,5 +1,7 @@
 package alsistemas.alstudio
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
@@ -116,31 +118,28 @@ internal fun TransitionScreen(p: VideoProject, back: () -> Unit, update: (VideoP
                     } else if (selectable && previewAspect != null) {
                         TransitionAnimation(frames, from, to, kind, durationMs, previewAspect)
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(kind == TransitionEffects.CUT, { kind = TransitionEffects.CUT },
-                            label = { Text("Corte direto") }, modifier = Modifier.weight(1f))
-                        FilterChip(kind == JunctionTransitionPlan.DISSOLVE, {
-                            kind = JunctionTransitionPlan.DISSOLVE
-                            durationMs = stored?.takeIf { it.kind == kind }?.durationMs ?: 300L
-                        }, label = { Text("Dissolver") }, modifier = Modifier.weight(1f))
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(kind == JunctionTransitionPlan.ZOOM_DISSOLVE, {
-                            kind = JunctionTransitionPlan.ZOOM_DISSOLVE
-                            durationMs = stored?.takeIf { it.kind == kind }?.durationMs ?: 500L
-                        }, label = { Text("Dissolver com zoom") }, modifier = Modifier.weight(1f))
-                        FilterChip(kind in listOf(JunctionTransitionPlan.PUSH_LEFT, JunctionTransitionPlan.PUSH_RIGHT), {
-                            kind = stored?.kind?.takeIf { it == JunctionTransitionPlan.PUSH_LEFT ||
-                                it == JunctionTransitionPlan.PUSH_RIGHT } ?: JunctionTransitionPlan.PUSH_LEFT
-                            durationMs = stored?.takeIf { it.kind == kind }?.durationMs ?: 250L
-                        }, label = { Text("Empurrão lateral") }, modifier = Modifier.weight(1f))
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(kind == TransitionEffects.BLACK, {
-                            kind = TransitionEffects.BLACK
-                            durationMs = stored?.takeIf { it.kind == kind }?.durationMs ?: 400L
-                        }, label = { Text("Fade preto") }, modifier = Modifier.weight(1f))
-                        Spacer(Modifier.weight(1f))
+                    val push = if (kind == JunctionTransitionPlan.PUSH_RIGHT ||
+                        kind != JunctionTransitionPlan.PUSH_LEFT && stored?.kind == JunctionTransitionPlan.PUSH_RIGHT)
+                        JunctionTransitionPlan.PUSH_RIGHT else JunctionTransitionPlan.PUSH_LEFT
+                    val cards = listOf(
+                        Triple("Corte direto", TransitionEffects.CUT, 300L),
+                        Triple("Dissolver", JunctionTransitionPlan.DISSOLVE, 300L),
+                        Triple("Dissolver com zoom", JunctionTransitionPlan.ZOOM_DISSOLVE, 500L),
+                        Triple("Empurrão lateral", push, 250L),
+                        Triple("Fade preto", TransitionEffects.BLACK, 400L))
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        cards.forEach { (label, cardKind, defaultMs) ->
+                            val selected = kind == cardKind
+                            val cardMs = if (selected) durationMs
+                                else stored?.takeIf { it.kind == cardKind }?.durationMs ?: defaultMs
+                            TransitionEffectCard(label, selected, {
+                                if (!selected) { kind = cardKind; durationMs = cardMs }
+                            }) {
+                                TransitionAnimation(frames, from, to, cardKind, cardMs, aspect ?: 1f,
+                                    Modifier.fillMaxSize(), showLoading = false)
+                            }
+                        }
                     }
                     if (!selectable) Text("Efeito antigo mantido nesta junção até você escolher outro.",
                         style = MaterialTheme.typography.bodySmall)
