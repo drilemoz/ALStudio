@@ -8,7 +8,7 @@ def read(name):
     return (src / name).read_text(encoding="utf-8")
 
 ui = read("ExportScreen.kt")
-assert 'Text("Analisar engasgos")' in ui and "ExportStutterDialog(" in ui
+assert 'Text("Analisar engasgos",' in ui and "ExportStutterDialog(" in ui
 assert "onAnalyze" in read("VideoSavedDialog.kt")
 dialog = read("ExportStutterDialog.kt")
 assert all(x in dialog for x in ("OpenDocument()", 'arrayOf("video/mp4")', "job?.cancel()", "Copiar diagnóstico"))

@@ -151,7 +151,7 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
     var name by rememberSaveable(p.id) { mutableStateOf(ProjectNaming.exportName(p.title).removeSuffix(".mp4")) }
     var quality by rememberSaveable(p.id) {mutableIntStateOf(if (defaultQuality in listOf(720, 1080)) defaultQuality else if (defaultQuality < 720) 720 else 1080)}
     var bitratePresetName by rememberSaveable(p.id) { mutableStateOf(ExportBitratePreset.HIGH.name) }
-    var advancedExpanded by rememberSaveable(p.id) { mutableStateOf(false) }
+    var reportExpanded by rememberSaveable(p.id) { mutableStateOf(false) }
     var framingHelpExpanded by rememberSaveable(p.id) { mutableStateOf(false) }
     var guideKind by rememberSaveable(p.id) { mutableStateOf("BOTH") }
     val bitratePreset = ExportBitratePreset.fromId(bitratePresetName)
@@ -209,7 +209,8 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
             Spacer(Modifier.height(5.dp))
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.fillMaxWidth()) {
                 listOf(720,1080).forEach { q ->
-                    CompactExportOption("${q}p",null,q==quality,!working,
+                    CompactExportOption("${q}p",
+                        if (q == 720) Icons.Default.Hd else Icons.Default.HighQuality,q==quality,!working,
                         Modifier.weight(1f).height(48.dp),horizontal=true) { quality=q }
                 }
             }
@@ -223,11 +224,11 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
             Spacer(Modifier.height(5.dp))
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.fillMaxWidth()) {
                 listOf(
-                    ExportDestination.ORIGINAL to "Original",
-                    ExportDestination.VERTICAL to "9:16",
-                    ExportDestination.HORIZONTAL to "16:9"
-                ).forEach { (item, label) ->
-                    CompactExportOption(label,null,destination==item,!working,
+                    Triple(ExportDestination.ORIGINAL,Icons.Default.CropOriginal,"Original"),
+                    Triple(ExportDestination.VERTICAL,Icons.Default.CropPortrait,"9:16"),
+                    Triple(ExportDestination.HORIZONTAL,Icons.Default.CropLandscape,"16:9")
+                ).forEach { (item, icon, label) ->
+                    CompactExportOption(label,icon,destination==item,!working,
                         Modifier.weight(1f).height(48.dp),horizontal=true) {
                         if (destination != item) {
                             onOutputChange(item.name, frameMode.name)
@@ -418,64 +419,68 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                 ?.forEach { line -> Text(line, style=MaterialTheme.typography.bodySmall,
                     color=MaterialTheme.colorScheme.error) }
             Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth().clip(ALStudioShapes.card)
-                .clickable { advancedExpanded = !advancedExpanded }.heightIn(min=48.dp),
-                verticalAlignment=Alignment.CenterVertically) {
-                Icon(Icons.Default.Tune,null,tint=Blue,modifier=Modifier.size(17.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("Opções avançadas",fontSize=14.sp,fontWeight=FontWeight.SemiBold,
-                    modifier=Modifier.weight(1f))
-                Icon(if(advancedExpanded)Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    if(advancedExpanded)"Recolher opções avançadas" else "Expandir opções avançadas")
+            CompactExportLabel("Tamanho e nitidez",Icons.Default.Tune)
+            Spacer(Modifier.height(5.dp))
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.fillMaxWidth()) {
+                ExportBitratePreset.values().forEach { preset ->
+                    val label = if (preset == ExportBitratePreset.COMPACT) "Menor" else preset.label
+                    val icon = when (preset) {
+                        ExportBitratePreset.COMPACT -> Icons.Default.Compress
+                        ExportBitratePreset.HIGH -> Icons.Default.Star
+                        else -> Icons.Default.AutoAwesome
+                    }
+                    CompactExportOption(label,icon,bitratePreset==preset,!working,
+                        Modifier.weight(1f).height(48.dp),horizontal=true) {
+                        bitratePresetName=preset.name
+                    }
+                }
             }
-            if (advancedExpanded) {
-                Text("Tamanho e nitidez",style=MaterialTheme.typography.labelMedium)
-                Spacer(Modifier.height(5.dp))
-                Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.fillMaxWidth()) {
-                    ExportBitratePreset.values().forEach { preset ->
-                        val label = if (preset == ExportBitratePreset.COMPACT) "Menor" else preset.label
-                        CompactExportOption(label,null,bitratePreset==preset,!working,
-                            Modifier.weight(1f).height(48.dp),horizontal=true) {
-                            bitratePresetName=preset.name
-                        }
-                    }
+            if (sourceRates.size > 1) Text("Há clipes com taxas de quadros diferentes. Teste a mudança de cena.",
+                style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.tertiary)
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.VolumeUp,null,tint=Blue,modifier=Modifier.size(22.dp))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Equilibrar volume dos clipes")
+                    Text("Reduz os clipes mais altos. A análise pode demorar.",
+                        style = MaterialTheme.typography.bodySmall)
                 }
-                if (sourceRates.size > 1) Text("Há clipes com taxas de quadros diferentes. Teste a mudança de cena.",
-                    style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.tertiary)
-                Spacer(Modifier.height(10.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Equilibrar volume dos clipes")
-                        Text("Reduz os clipes mais altos. A análise pode demorar.",
-                            style = MaterialTheme.typography.bodySmall)
-                    }
-                    Switch(checked = balanceClipAudio, onCheckedChange = { balanceClipAudio = it }, enabled = !working)
+                Switch(checked = balanceClipAudio, onCheckedChange = { balanceClipAudio = it }, enabled = !working)
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = {
+                    previewPlayer.pause()
+                    previewPlaying = false
+                    sampleStart = if (previewExpanded) exportPreviewMs else initialPositionMs
+                }, enabled = !working && p.durationMs > 0,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = ALStudioShapes.card,
+                    contentPadding = PaddingValues(horizontal = 8.dp)) {
+                    Icon(Icons.Default.PlayCircle,null,Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Testar trecho",maxLines=1,fontSize=13.sp)
                 }
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = {
-                        previewPlayer.pause()
-                        previewPlaying = false
-                        sampleStart = if (previewExpanded) exportPreviewMs else initialPositionMs
-                    }, enabled = !working && p.durationMs > 0,
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = ALStudioShapes.card) {
-                        Text("Testar trecho")
-                    }
-                    OutlinedButton(onClick = {
-                        previewPlayer.pause()
-                        showStutter = true
-                    }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = ALStudioShapes.card,
-                        enabled = !working && p.clips.any { !it.isImage && it.durationMs >= 500L }) {
-                        Text("Analisar engasgos")
-                    }
+                OutlinedButton(onClick = {
+                    previewPlayer.pause()
+                    showStutter = true
+                }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = ALStudioShapes.card,
+                    contentPadding = PaddingValues(horizontal = 8.dp),
+                    enabled = !working && p.clips.any { !it.isImage && it.durationMs >= 500L }) {
+                    Icon(Icons.Default.Speed,null,Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Analisar engasgos",maxLines=1,fontSize=13.sp)
                 }
-                qualityReport?.let { report ->
-                    Spacer(Modifier.height(10.dp))
-                    Text("Último MP4 · diagnóstico",fontWeight=FontWeight.SemiBold)
-                    report.lines().forEach { line ->
-                        Text(line,style=MaterialTheme.typography.bodySmall,
-                            color=MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+            }
+            qualityReport?.let { report ->
+                TextButton(onClick = { reportExpanded = !reportExpanded }) {
+                    Icon(Icons.Default.Info,null,Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (reportExpanded) "Ocultar detalhes do último MP4" else "Ver detalhes do último MP4")
+                }
+                if (reportExpanded) report.lines().forEach { line ->
+                    Text(line,style=MaterialTheme.typography.bodySmall,
+                        color=MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Spacer(Modifier.height(10.dp))

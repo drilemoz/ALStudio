@@ -6,5 +6,5 @@ assert 'listOf(720,1080).forEach' in s and 'listOf(360,480,720,1080)' not in s.r
 assert 'Detalhes e compatibilidade' not in s and 'Ocultar detalhes técnicos' not in s and 'qualityHelpExpanded' not in s
 assert '"9:16"' in s and '"Shorts"' not in s and '"Reels"' not in s and '"TikTok"' not in s
 assert 'if(destination.hasFixedFrame) {\n            Surface(onClick={previewExpanded' in s
-assert s.index('CompactExportLabel("Qualidade"') < s.index('CompactExportLabel("Formato"') < s.index('"Opções avançadas"')
+assert s.index('CompactExportLabel("Qualidade"') < s.index('CompactExportLabel("Formato"') < s.index('CompactExportLabel("Tamanho e nitidez"')
 print('OK: v0.1.277 Exportar só 720p/1080p, Formato Original/Vertical/Horizontal, sem detalhes técnicos')

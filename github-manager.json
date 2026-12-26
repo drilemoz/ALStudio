@@ -2,15 +2,15 @@
   "product": "ALStudio",
   "name": "ALStudio",
   "displayName": "ALStudio",
-  "version": "0.1.521",
+  "version": "0.1.522",
   "packageFormat": 2,
   "projectType": "android",
   "framework": "Jetpack Compose",
   "language": "Kotlin",
   "android": {
     "applicationId": "alsistemas.alstudio",
-    "versionName": "0.1.521",
-    "versionCode": 522,
+    "versionName": "0.1.522",
+    "versionCode": 523,
     "compileSdk": 36,
     "targetSdk": 36
   }

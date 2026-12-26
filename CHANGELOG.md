@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.522 — Ícones na exportação
+
+Base 0.1.521. A seção recolhível saiu e as opções ficam à mostra, com ícones em qualidade, formato, tamanho, volume, teste e engasgos. O diagnóstico do último MP4 continua sob um botão. SDK 36, versionCode 523, sem novas dependências. Compilação do APK e teste no aparelho pendentes.
+
 # ALStudio · versão 0.1.521 — Exportação simplificada
 
 Base 0.1.520. A tela mostra nome, qualidade, formato e tamanho estimado em MB. Compressão, volume, teste de trecho, engasgos e diagnóstico ficam em Opções avançadas. 720p passa a ser o padrão, inclusive para quem tinha 1080p salvo; a escolha em Configurações continua valendo depois. SDK 36, versionCode 522, sem novas dependências. Compilação do APK e teste no aparelho pendentes.
