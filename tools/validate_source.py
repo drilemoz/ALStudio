@@ -73,7 +73,7 @@ trim_screen = (root/'app/src/main/java/alsistemas/alstudio/TrimScreen.kt').read_
 trim_visual = (root/'app/src/main/java/alsistemas/alstudio/TrimVisualTimeline.kt').read_text()
 assert 'internal fun TrimScreen(' in trim_screen
 assert 'TrimVisualTimeline(' in trim_screen and 'awaitEachGesture' in trim_visual
-assert all(label in trim_screen for label in ['Dividir aqui', 'Remover antes', 'Remover depois', 'Remover trecho', 'Pronto', 'Ajuste preciso'])
+assert all(label in trim_screen for label in ['Separar em 2', 'Começar aqui', 'Terminar aqui', 'Apagar trecho', 'Salvar', 'Ajuste preciso'])
 assert 'TimeDigitsField(' in trim_screen and 'NumericTimeMask' in ui
 assert 'TrimRemoveRange.apply(it, clip.id, removal.startMs, removal.endMs)' in trim_screen
 assert 'TrimMarksPolicy.applyAll(p, marks)' in trim_screen

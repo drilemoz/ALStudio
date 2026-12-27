@@ -14,3 +14,10 @@ internal fun parseTrimClock(text: String): Long? {
     if (minutes.isNotEmpty() && seconds.toLong() >= 60L) return null
     return ((minutes.toLongOrNull() ?: 0L)*60 + seconds.toLong())*1000 + ms.padEnd(3,'0').toLong()
 }
+
+/** Tempo curto para leitura na tela de corte: "6,15 s" ou "1:05,20". */
+internal fun trimSeconds(ms: Long): String {
+    val hundredths = (ms.coerceAtLeast(0L) + 5L) / 10L
+    return if (hundredths < 6000L) String.format(Locale.ROOT, "%d,%02d s", hundredths / 100, hundredths % 100)
+    else String.format(Locale.ROOT, "%d:%02d,%02d", hundredths / 6000, hundredths / 100 % 60, hundredths % 100)
+}

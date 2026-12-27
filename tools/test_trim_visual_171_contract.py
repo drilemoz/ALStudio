@@ -6,7 +6,7 @@ source = (root/'app/src/main/java/alsistemas/alstudio/TrimScreen.kt').read_text(
 visual = (root/'app/src/main/java/alsistemas/alstudio/TrimVisualTimeline.kt').read_text()
 core = (root/'app/src/main/java/alsistemas/alstudio/TrimTimelineEdit.kt').read_text()
 app = (root/'app/src/main/java/alsistemas/alstudio/MainActivity.kt').read_text()
-for label in ('Dividir aqui','Remover antes','Remover depois','Remover trecho','Pronto','Prévia do corte','Ajuste preciso',
+for label in ('Separar em 2','Começar aqui','Terminar aqui','Apagar trecho','Salvar','Ver resultado','Ajuste preciso',
               'Remover esse pedaço?','Desfazer','Refazer','Voltar ao editor'):
     assert label in source, label
 for token in ('awaitEachGesture', 'awaitFirstDown', 'currentRange', 'currentSeek',

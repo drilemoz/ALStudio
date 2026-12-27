@@ -16,11 +16,12 @@ internal data class ReleaseSummary(
 )
 
 internal object AppReleaseNotes {
-    const val VERSION_NAME = "0.1.524"
-    const val VERSION_CODE = 525
+    const val VERSION_NAME = "0.1.525"
+    const val VERSION_CODE = 526
 
     /** Atualizar a entrada mais recente quando houver uma novidade publicável. */
     val recent: List<ReleaseSummary> = listOf(
+        ReleaseSummary("0.1.525", listOf(ReleaseFeature("trim-words-525", "Corte mais fácil de entender", "Nomes simples, tempos em segundos, dica na tela e velocidade no menu.", "settings"))),
         ReleaseSummary("0.1.524", listOf(ReleaseFeature("trim-steps-524", "Corte mais preciso", "Passos de um quadro e de 0,1 s; segure o botão para continuar andando.", "settings"))),
         ReleaseSummary("0.1.523", listOf(ReleaseFeature("export-large-523", "Botões maiores na exportação", "Ícones grandes e botões mais altos aproveitam melhor a tela.", "settings"))),
         ReleaseSummary("0.1.522", listOf(ReleaseFeature("export-icons-522", "Ícones na exportação", "Todas as opções à mostra, cada uma com seu ícone.", "settings"))),

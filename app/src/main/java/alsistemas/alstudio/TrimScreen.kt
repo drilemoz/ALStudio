@@ -65,6 +65,8 @@ internal fun TrimScreen(
     val canRemove = removing?.let { TrimMarksPolicy.canRemove(keep, it, p.clips.size > 1) } ?: false
     var playbackRequest by remember(clip?.id) { mutableIntStateOf(0) }
     var removeRequest by remember(clip?.id) { mutableIntStateOf(0) }
+    var speed by remember(clip?.id) { mutableFloatStateOf(1f) }
+    var loop by remember(clip?.id) { mutableStateOf(false) }
     fun checkpoint() {
         undo.add(TrimHistoryFrame(p, clip?.id.orEmpty(), marks.toMap()))
         if (undo.size > 15) undo.removeAt(0)
@@ -111,8 +113,6 @@ internal fun TrimScreen(
             Column(Modifier.weight(1f).padding(start = 3.dp)) {
                 Text("Cortar vídeo", maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.titleMedium)
-                Text(if (removing == null) "Ajuste as alças" else "Escolha o que sai", fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
             IconButton(onClick = {
                 if (removing != null) { removing = null; playbackRequest++ }
@@ -128,6 +128,17 @@ internal fun TrimScreen(
                     Icon(Icons.Default.MoreVert, "Mais ferramentas")
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    if (clip != null && !clip.isImage) {
+                        DropdownMenuItem(text = { Text("Repetir o resultado") },
+                            leadingIcon = { Icon(if (loop) Icons.Default.Check else Icons.Default.Repeat, null) },
+                            onClick = { menuOpen = false; loop = !loop })
+                        PreviewPlayback.SPEEDS.forEach { factor ->
+                            DropdownMenuItem(text = { Text("Velocidade ${PreviewPlayback.label(factor)}") },
+                                leadingIcon = { Icon(if (speed == factor) Icons.Default.Check else Icons.Default.Speed, null) },
+                                onClick = { menuOpen = false; speed = factor })
+                        }
+                        HorizontalDivider()
+                    }
                     DropdownMenuItem(text = { Text("Ajuste preciso") },
                         leadingIcon = { Icon(Icons.Default.Edit, null) },
                         onClick = { menuOpen = false; showPrecise = true }, enabled = clip != null && !clip.isImage && removing == null)
@@ -177,7 +188,7 @@ internal fun TrimScreen(
                 else onDone(amended)
             }, enabled = removing == null, shape = ALStudioShapes.card,
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 12.dp)) {
-                Text("Pronto", maxLines = 1)
+                Text("Salvar", maxLines = 1)
             }
         }
         if (clip == null) {
@@ -201,10 +212,7 @@ internal fun TrimScreen(
         }
         var cursorMs by remember(clip.id, clip.uri) { mutableLongStateOf(TrimTimelineEdit.cursorFor(p, clip)) }
         var isPlaying by remember(clip.id) { mutableStateOf(false) }
-        var speed by remember(clip.id) { mutableFloatStateOf(1f) }
         var activeMediaWindow by remember(player) { mutableStateOf<TrimWindow?>(null) }
-        var loop by remember(clip.id) { mutableStateOf(false) }
-        var speedMenu by remember { mutableStateOf(false) }
         var playingCut by remember(player) { mutableStateOf(false) }
         val frameFps by produceState<Float?>(null, clip.uri) {
             value = withContext(Dispatchers.IO) { VideoFrameRate.read(context, clip.uri) }
@@ -348,10 +356,12 @@ internal fun TrimScreen(
                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("Trecho ${p.clips.indexOfFirst { it.id == clip.id } + 1}/${p.clips.size}",
+                    Text(if (removing != null) "Escolha o que sai"
+                        else if (p.clips.size > 1) "Trecho ${p.clips.indexOfFirst { it.id == clip.id } + 1}/${p.clips.size}"
+                        else "Arraste as bordas amarelas",
                         fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.weight(1f))
-                    Text("${trimClock(cursorMs - clip.startMs)} / ${trimClock(clip.durationMs)}",
+                    Text("${trimSeconds(cursorMs - clip.startMs)} / ${trimSeconds(clip.durationMs)}",
                         fontWeight = FontWeight.Medium, style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary)
                 }
@@ -374,7 +384,7 @@ internal fun TrimScreen(
                     TrimTimeCell("Fim", shownRange.endMs - clip.startMs, Modifier.weight(1f)) {
                         pauseAtCursor(); editStart = false
                     }
-                    TrimTimeCell("Duração final", if (removing == null) keep.durationMs else keep.durationMs - shownRange.durationMs,
+                    TrimTimeCell("Vai ficar com", if (removing == null) keep.durationMs else keep.durationMs - shownRange.durationMs,
                         Modifier.weight(1f), null)
                 }
                 // Trechos: botões pequenos e tocáveis, sem os cartões antigos ocupando a tela.
@@ -404,7 +414,7 @@ internal fun TrimScreen(
                     val canForward = cursorMs < currentWindow.endMs
                     RepeatStepButton("−0,1 s", "Voltar um décimo de segundo", canBack,
                         Modifier.weight(1f)) { seek(cursorMs - 100L) }
-                    RepeatStepButton("−1\nquadro", "Voltar aproximadamente um quadro", canBack,
+                    RepeatStepButton("Voltar\num tiquinho", "Voltar aproximadamente um quadro", canBack,
                         Modifier.weight(1f)) { seek(TrimMarksPolicy.step(currentWindow, cursorMs, -1, frameFps)) }
                     FilledIconButton(onClick = {
                         if (player.playWhenReady) pauseAtCursor() else {
@@ -416,28 +426,16 @@ internal fun TrimScreen(
                         Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                             if (isPlaying) "Pausar" else "Reproduzir seleção")
                     }
-                    RepeatStepButton("+1\nquadro", "Avançar aproximadamente um quadro", canForward,
+                    RepeatStepButton("Avançar\num tiquinho", "Avançar aproximadamente um quadro", canForward,
                         Modifier.weight(1f)) { seek(TrimMarksPolicy.step(currentWindow, cursorMs, 1, frameFps)) }
                     RepeatStepButton("+0,1 s", "Avançar um décimo de segundo", canForward,
                         Modifier.weight(1f)) { seek(cursorMs + 100L) }
                 }
-                Row(Modifier.fillMaxWidth(),verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceEvenly) {
-                    TextButton(onClick = ::previewCut, contentPadding = PaddingValues(4.dp)) {
-                        Text(if (playingCut && isPlaying) "Pausar prévia" else if (removing != null) "Ver trecho" else "Prévia do corte")
-                    }
-                    FilterChip(selected = loop, onClick = { loop = !loop }, label = { Text("Repetir") })
-                    Box {
-                        TextButton(onClick = { speedMenu = true }, contentPadding = PaddingValues(4.dp)) {
-                            Text(PreviewPlayback.label(speed))
-                        }
-                        DropdownMenu(expanded = speedMenu, onDismissRequest = { speedMenu = false }) {
-                            PreviewPlayback.SPEEDS.forEach { factor ->
-                                DropdownMenuItem(text = { Text(PreviewPlayback.label(factor)) },
-                                    onClick = { speed = factor; speedMenu = false })
-                            }
-                        }
-                    }
+                OutlinedButton(onClick = ::previewCut, shape = ALStudioShapes.card,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Icon(Icons.Default.Visibility, null, Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(if (playingCut && isPlaying) "Pausar" else if (removing != null) "Ver trecho" else "Ver resultado")
                 }
                 if (removing != null) {
                     Text("A faixa laranja marca o intervalo que vai sair.", style = MaterialTheme.typography.labelMedium)
@@ -447,20 +445,24 @@ internal fun TrimScreen(
                         }
                         Button(onClick = { askRemove = true }, enabled = canRemove, modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) {
-                            Text("Remover trecho")
+                            Text("Apagar trecho")
                         }
                     }
                 } else {
+                    if (!TrimLogic.canSplit(keep.startMs, keep.endMs, cursorMs)) Text(
+                        "Para cortar, arraste a linha branca para o meio do vídeo.",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        TrimMainAction(Icons.Default.FirstPage, "Remover antes",
+                        TrimMainAction(Icons.Default.FirstPage, "Começar aqui",
                             cursorMs > keep.startMs && cursorMs <= keep.endMs - TrimLogic.MIN_SEGMENT_MS,
                             Modifier.weight(1f)) { mark(true) }
-                        TrimMainAction(Icons.Default.LastPage, "Remover depois",
+                        TrimMainAction(Icons.Default.LastPage, "Terminar aqui",
                             cursorMs < keep.endMs && cursorMs >= keep.startMs + TrimLogic.MIN_SEGMENT_MS,
                             Modifier.weight(1f)) { mark(false) }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        TrimMainAction(Icons.Default.ContentCut, "Dividir aqui",
+                        TrimMainAction(Icons.Default.ContentCut, "Separar em 2",
                             TrimLogic.canSplit(keep.startMs, keep.endMs, cursorMs), Modifier.weight(1f)) {
                             val point = pauseAtCursor()
                             val base = if (hasMarks) TrimSaveLogic.applyPending(p, clip.id, keep.startMs, keep.endMs) else p
@@ -468,7 +470,7 @@ internal fun TrimScreen(
                             if (next == null) notifyUser("Escolha um ponto dentro da parte mantida.")
                             else if (commit(next.project, next.selectedClipId)) marks.remove(clip.id)
                         }
-                        TrimMainAction(Icons.Default.DeleteOutline, "Excluir trecho",
+                        TrimMainAction(Icons.Default.DeleteOutline, "Apagar um pedaço",
                             keep.durationMs >= 2 * TrimLogic.MIN_SEGMENT_MS, Modifier.weight(1f)) { removeRequest++ }
                     }
                 }
@@ -486,7 +488,7 @@ internal fun TrimScreen(
                     askRemove = false
                     val base = if (hasMarks) TrimSaveLogic.applyPending(p, clip.id, keep.startMs, keep.endMs) else p
                     val next = base?.let { TrimRemoveRange.apply(it, clip.id, removal.startMs, removal.endMs) }
-                    if (next == null) notifyUser("Ajuste as alças para preservar os trechos restantes.")
+                    if (next == null) notifyUser("Arraste as bordas para preservar os trechos restantes.")
                     else if (commit(next.project, next.selectedClipId)) {
                         marks.remove(clip.id)
                         removing = null
@@ -547,7 +549,7 @@ private fun TrimTimeCell(label: String, ms: Long, modifier: Modifier, edit: (() 
     val body: @Composable () -> Unit = {
         Column(Modifier.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(label, style = MaterialTheme.typography.labelSmall)
-            Text(trimClock(ms), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(trimSeconds(ms), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
     }
     if (edit != null) Surface(onClick = edit, modifier = modifier.heightIn(min = 48.dp),

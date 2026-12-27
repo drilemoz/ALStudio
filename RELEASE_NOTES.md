@@ -1,3 +1,7 @@
+# ALStudio · versão 0.1.525 — Corte mais fácil de entender
+
+Base 0.1.524. Botões renomeados (Começar aqui, Terminar aqui, Separar em 2, Apagar um pedaço, Ver resultado, Salvar), tempos em segundos, instrução e dica quando não dá para separar, velocidade e repetição no menu. SDK 36, versionCode 526, sem novas dependências. Compilação do APK e teste no aparelho pendentes.
+
 # ALStudio · versão 0.1.524 — Corte mais preciso
 
 Base 0.1.523. Na tela de corte, os passos de 1 s deram lugar a 0,1 s, e os botões de quadro passam a mostrar o nome. Segurar qualquer um repete o passo após 400 ms. SDK 36, versionCode 525, sem novas dependências. Compilação do APK e teste no aparelho pendentes.
