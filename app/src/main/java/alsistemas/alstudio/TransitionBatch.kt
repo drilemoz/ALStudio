@@ -15,19 +15,21 @@ object TransitionBatch {
         }
     }
 
-    fun applyUnconfigured(project: VideoProject, kind: String, durationMs: Long): VideoProject {
+    fun applyUnconfigured(project: VideoProject, kind: String, durationMs: Long,
+                          keepMotion: Boolean = false): VideoProject {
         val indices = unconfiguredBoundaries(project, kind, durationMs)
         if (indices.isEmpty()) return project
         val ms = if (JunctionTransitionPlan.contains(kind)) JunctionTransitionPlan.duration(durationMs)
             else durationMs.coerceIn(250L, 1000L)
         return project.copy(transitions = project.transitions + indices.map { index ->
-            ClipTransition(project.clips[index].id, project.clips[index + 1].id, kind, ms)
+            ClipTransition(project.clips[index].id, project.clips[index + 1].id, kind, ms,
+                keepMotion && JunctionTransitionPlan.contains(kind))
         })
     }
 
     fun apply(
         project: VideoProject, boundary: Int,
-        kind: String, durationMs: Long, applyAll: Boolean
+        kind: String, durationMs: Long, applyAll: Boolean, keepMotion: Boolean = false
     ): VideoProject {
         if (project.clips.size < 2 || !TransitionEffects.supported(kind)) return project
         if (!applyAll && boundary !in 0 until project.clips.lastIndex) return project
@@ -39,7 +41,7 @@ object TransitionBatch {
         val ms = if (JunctionTransitionPlan.contains(kind)) JunctionTransitionPlan.duration(durationMs)
             else durationMs.coerceIn(250L, 1000L)
         return project.copy(transitions = remaining + selected.map { (a,b) ->
-            ClipTransition(a,b,kind,ms)
+            ClipTransition(a,b,kind,ms, keepMotion && JunctionTransitionPlan.contains(kind))
         })
     }
 }

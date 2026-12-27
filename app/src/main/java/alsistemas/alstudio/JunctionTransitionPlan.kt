@@ -17,11 +17,14 @@ internal object JunctionTransitionPlan {
     class InvalidJoin(val boundary: Int, val kind: String, cutMs: Long) : IllegalArgumentException(
         "Clipes curtos demais para a transição em ${cutMs} ms. Escolha Corte direto ou revise o corte.")
     data class Join(val kind: String, val cutMs: Long, val halfMs: Long,
-                    val incoming: Side, val outgoing: Side, val boundary: Int = -1) {
+                    val incoming: Side, val outgoing: Side, val boundary: Int = -1,
+                    val keepMotion: Boolean = false) {
         val startMs get() = cutMs - halfMs
         val endMs get() = cutMs + halfMs
         val durationMs get() = halfMs * 2L
         val usesHold get() = incoming.heldFrame || outgoing.heldFrame
+        /** Há vídeo sobrando fora do corte em pelo menos um lado. Fotos não contam. */
+        val hasSpareFootage get() = listOf(incoming, outgoing).any { !it.clip.isImage && !it.heldFrame }
     }
     data class Placement(val mainAlpha: Float = 1f, val mainX: Float = 0f, val supportX: Float = 0f,
                          val supportVisible: Boolean = false,
@@ -55,7 +58,7 @@ internal object JunctionTransitionPlan {
             if (transition.kind !in kinds) return@forEachIndexed
             val join = boundary(a, b, cutMs, transition.kind, transition.durationMs)
                 ?: throw InvalidJoin(index, transition.kind, cutMs)
-            add(join.copy(boundary = index))
+            add(join.copy(boundary = index, keepMotion = transition.keepMotion))
         }
     }
 
@@ -63,6 +66,8 @@ internal object JunctionTransitionPlan {
      * on the opposite side of the cut is held for clips with audible content. */
     fun holdAudioBackedImages(joins: List<Join>, hasAudio: (Clip) -> Boolean): List<Join> {
         return joins.map { join ->
+            // Escolha do usuário: usar o trecho cortado para manter as duas cenas em movimento.
+            if (join.keepMotion) return@map join
             fun hold(side: Side, at: Long): Side =
                 if (side.heldFrame || side.clip.isImage || !hasAudio(side.clip)) side
                 else side.copy(sourceStartMs = at, heldFrame = true)

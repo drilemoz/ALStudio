@@ -99,6 +99,13 @@ class JunctionTransition293Test {
         }
     }
 
+    @Test fun keepMotionUsesSpareFootageOnlyWhenChosen() {
+        val join = requireNotNull(JunctionTransitionPlan.boundary(clip("a"), clip("b"), 1000L,
+            JunctionTransitionPlan.DISSOLVE, 300L)).copy(keepMotion = true)
+        val kept = JunctionTransitionPlan.holdAudioBackedImages(listOf(join)) { true }.single()
+        assertEquals(join, kept)
+    }
+
     @Test fun neighboringWindowsDoNotOverlapEvenOnShortClips() {
         val clips = listOf(clip("a"), clip("b", 0L, 200L, 200L), clip("c"))
         val p = TransitionBatch.apply(VideoProject(clips = clips), 0, JunctionTransitionPlan.DISSOLVE, 1000L, true)

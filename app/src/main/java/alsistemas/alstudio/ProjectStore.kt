@@ -192,13 +192,15 @@ data class SubtitleSpeaker(val id: String, val name: String, val color: Int) {
 /** Identifica a fronteira entre dois clipes por IDs (não por índices mutáveis). */
 data class ClipTransition(
     val fromId: String, val toId: String,
-    val kind: String = "Corte direto", val durationMs: Long = 500L
+    val kind: String = "Corte direto", val durationMs: Long = 500L,
+    val keepMotion: Boolean = false
 ) {
     fun json() = JSONObject().put("fromId", fromId).put("toId", toId)
-        .put("kind", kind).put("durationMs", durationMs)
+        .put("kind", kind).put("durationMs", durationMs).put("keepMotion", keepMotion)
     companion object { fun read(j: JSONObject) = ClipTransition(
         j.optString("fromId"), j.optString("toId"), j.optString("kind", "Corte direto"),
-        j.optLong("durationMs", 500L).coerceIn(100L, 1500L)) }
+        j.optLong("durationMs", 500L).coerceIn(100L, 1500L),
+        j.optBoolean("keepMotion", false)) }
 }
 
 /** Faixa de áudio: startMs é posição no projeto; sourceStartMs é a entrada no arquivo de origem.

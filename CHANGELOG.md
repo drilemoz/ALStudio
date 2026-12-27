@@ -1,3 +1,11 @@
+# ALStudio · versão 0.1.527 — Movimento na transição
+
+Base 0.1.526. Novo interruptor por junção, desligado por padrão: usa o vídeo que sobrou fora do corte durante a transição, em vez de quadro parado. A faixa de apoio continua sem áudio e a duração do projeto não muda. O trecho usado pode mostrar algo que foi cortado. Sem sobra, o quadro continua parado. Projetos antigos abrem com a opção desligada. SDK 36, versionCode 528, sem novas dependências. Compilação do APK e teste no aparelho pendentes.
+
+# ALStudio · versão 0.1.526 — Corte mais limpo
+
+Base 0.1.525. Removido o botão Ver resultado, porque o play já reproduz a parte mantida. A lista de trechos passa a usar o mesmo formato de tempo da tela. SDK 36, versionCode 527, sem novas dependências. Compilação do APK e teste no aparelho pendentes.
+
 # ALStudio · versão 0.1.525 — Corte mais fácil de entender
 
 Base 0.1.524. Botões renomeados (Começar aqui, Terminar aqui, Separar em 2, Apagar um pedaço, Ver resultado, Salvar), tempos em segundos, instrução e dica quando não dá para separar, velocidade e repetição no menu. SDK 36, versionCode 526, sem novas dependências. Compilação do APK e teste no aparelho pendentes.

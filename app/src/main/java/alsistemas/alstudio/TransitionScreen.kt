@@ -68,6 +68,7 @@ internal fun TransitionScreen(p: VideoProject, back: () -> Unit, update: (VideoP
             var durationMs by remember(p.id, from.id, to.id) {
                 mutableLongStateOf(stored?.durationMs ?: 300L)
             }
+            var keepMotion by remember(p.id, from.id, to.id) { mutableStateOf(stored?.keepMotion == true) }
             var applyAll by remember { mutableStateOf(false) }
             var onlyUnconfigured by remember { mutableStateOf(false) }
             var saveFailed by remember { mutableStateOf(false) }
@@ -164,6 +165,22 @@ internal fun TransitionScreen(p: VideoProject, back: () -> Unit, update: (VideoP
                                 durationMs = ((slidingMs.toLong() + 5L) / 10L) * 10L
                             })
                     }
+                    if (JunctionTransitionPlan.contains(kind)) {
+                        val spare = join?.hasSpareFootage == true
+                        // Em todas as junções a escolha vale onde houver sobra.
+                        val canChoose = spare || useAll
+                        Row(Modifier.fillMaxWidth().toggleable(keepMotion, enabled = canChoose,
+                            role = Role.Switch) { keepMotion = it }, verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Manter movimento na transição")
+                                Text(if (canChoose) "Usa um pedacinho do que foi cortado."
+                                    else "Não há sobra de vídeo nesta junção.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(checked = keepMotion && canChoose, onCheckedChange = null, enabled = canChoose)
+                        }
+                    }
                 }
                 if (selectable) {
                     Row(Modifier.fillMaxWidth().toggleable(applyAll, role = Role.Checkbox) { applyAll = it },
@@ -185,8 +202,8 @@ internal fun TransitionScreen(p: VideoProject, back: () -> Unit, update: (VideoP
                     color = MaterialTheme.colorScheme.error)
                 Button(onClick = {
                     val amended = if (!selectable) p
-                        else if (useUnconfigured) TransitionBatch.applyUnconfigured(p, kind, durationMs)
-                        else TransitionBatch.apply(p, safeBoundary, kind, durationMs, useAll)
+                        else if (useUnconfigured) TransitionBatch.applyUnconfigured(p, kind, durationMs, keepMotion)
+                        else TransitionBatch.apply(p, safeBoundary, kind, durationMs, useAll, keepMotion)
                     if (amended == p || update(amended)) back() else saveFailed = true
                 }, enabled = valid, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
                     Icon(Icons.Default.Check, null)

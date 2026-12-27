@@ -8,7 +8,7 @@ plan = read('JunctionTransitionPlan')
 engine = read('ExportEngine')
 assert 'Mais efeitos' not in sheet and 'showMore' not in sheet
 assert all(label in sheet for label in ('Corte direto', 'Dissolver', 'Empurrão lateral', 'Fade preto'))
-assert 'TransitionBatch.apply(p, safeBoundary, kind, durationMs, useAll)' in sheet
+assert 'TransitionBatch.apply(p, safeBoundary, kind, durationMs, useAll, keepMotion)' in sheet
 assert 'side.copy(sourceStartMs = at, heldFrame = true)' in plan
 assert 'JunctionTransitionPlan.holdAudioBackedImages(joins)' in engine
 assert 'ExportMp4Inspector.sourceHasAudio(context, Uri.parse(clip.uri))' in engine

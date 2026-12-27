@@ -5,12 +5,12 @@ root = Path(__file__).resolve().parents[1]
 src = root / 'app/src/main/java/alsistemas/alstudio'
 read = lambda n: (src / (n + '.kt')).read_text(encoding='utf-8')
 trim, timeline, policy, media = map(read, ('TrimScreen','TrimVisualTimeline','TrimMarksPolicy','StaticImageClip'))
-assert 'Começar aqui' in trim and 'Terminar aqui' in trim and 'Ver resultado' in trim
+assert 'Começar aqui' in trim and 'Terminar aqui' in trim
 assert '"Aparar"' not in trim and 'Replay10' not in trim and 'Forward10' not in trim
 assert 'TrimMarksPolicy.step(currentWindow, cursorMs, -1, frameFps)' in trim
 assert 'TrimMarksPolicy.step(currentWindow, cursorMs, 1, frameFps)' in trim
 assert 'TrimMarksPolicy.applyAll(p, marks)' in trim and 'onDone(amended)' in trim
-assert 'load(keep, keep.startMs, true)' in trim and 'playbackState == Player.STATE_ENDED' in trim
+assert 'load(shownRange, at, true)' in trim and 'playbackState == Player.STATE_ENDED' in trim
 assert 'ClipMediaItems.playback(clip.copy(startMs = window.startMs, endMs = window.endMs))' in trim
 assert 'player.setMediaItem(media, cursorMs - window.startMs)' in trim
 assert '.setStartPositionMs(clip.startMs).setEndPositionMs(clip.endMs)' in media

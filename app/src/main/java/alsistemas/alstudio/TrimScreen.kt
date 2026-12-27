@@ -330,15 +330,6 @@ internal fun TrimScreen(
         LaunchedEffect(removing != null, showPrecise, askRemove) {
             if (showPrecise || askRemove || playingCut) pauseAtCursor()
         }
-        fun previewCut() {
-            if (playingCut && player.playWhenReady) {
-                pauseAtCursor()
-                return
-            }
-            playingCut = true
-            if (removing == null) load(keep, keep.startMs, true)
-            else load(shownRange, shownRange.startMs, true)
-        }
         // A prévia ocupa a área livre e mantém a proporção original no Media3 PlayerView.
         Box(Modifier.fillMaxWidth().weight(1f).background(Color(0xFF111115))
             .padding(vertical = 2.dp), contentAlignment = Alignment.Center) {
@@ -402,7 +393,7 @@ internal fun TrimScreen(
                                 Text("${index + 1}", fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp)
                                 Spacer(Modifier.width(6.dp))
-                                Text(formatPipMs(item.durationMs), fontSize = 11.sp,
+                                Text(trimSeconds(item.durationMs), fontSize = 11.sp,
                                     maxLines = 1)
                             }
                         }
@@ -430,12 +421,6 @@ internal fun TrimScreen(
                         Modifier.weight(1f)) { seek(TrimMarksPolicy.step(currentWindow, cursorMs, 1, frameFps)) }
                     RepeatStepButton("+0,1 s", "Avançar um décimo de segundo", canForward,
                         Modifier.weight(1f)) { seek(cursorMs + 100L) }
-                }
-                OutlinedButton(onClick = ::previewCut, shape = ALStudioShapes.card,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                    Icon(Icons.Default.Visibility, null, Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(if (playingCut && isPlaying) "Pausar" else if (removing != null) "Ver trecho" else "Ver resultado")
                 }
                 if (removing != null) {
                     Text("A faixa laranja marca o intervalo que vai sair.", style = MaterialTheme.typography.labelMedium)
@@ -481,8 +466,8 @@ internal fun TrimScreen(
     if (clip != null && askRemove && removal != null) {
         AlertDialog(onDismissRequest = { askRemove = false },
             title = { Text("Remover esse pedaço?") },
-            text = { Text("De ${formatPipMs(removal.startMs - clip.startMs)} até " +
-                "${formatPipMs(removal.endMs - clip.startMs)}. O restante será unido. O original não muda.") },
+            text = { Text("De ${trimSeconds(removal.startMs - clip.startMs)} até " +
+                "${trimSeconds(removal.endMs - clip.startMs)}. O restante será unido. O original não muda.") },
             confirmButton = {
                 Button(onClick = {
                     askRemove = false
