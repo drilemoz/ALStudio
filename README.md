@@ -1,3 +1,11 @@
+# ALStudio · versão 0.1.524 — Corte mais preciso
+
+Base 0.1.523. Na tela de corte, os passos de 1 s deram lugar a 0,1 s, e os botões de quadro passam a mostrar o nome. Segurar qualquer um repete o passo após 400 ms. SDK 36, versionCode 525, sem novas dependências. Compilação do APK e teste no aparelho pendentes.
+
+# ALStudio · versão 0.1.523 — Botões maiores na exportação
+
+Base 0.1.522. Opções com 92 dp de altura e ícone de 40 dp em cima do texto; teste e engasgos com 88 dp; mais espaço entre as seções. A tela continua rolando em aparelhos menores. SDK 36, versionCode 524, sem novas dependências. Compilação do APK e teste no aparelho pendentes.
+
 # ALStudio · versão 0.1.522 — Ícones na exportação
 
 Base 0.1.521. A seção recolhível saiu e as opções ficam à mostra, com ícones em qualidade, formato, tamanho, volume, teste e engasgos. O diagnóstico do último MP4 continua sob um botão. SDK 36, versionCode 523, sem novas dependências. Compilação do APK e teste no aparelho pendentes.

@@ -64,9 +64,10 @@ private fun CompactExportOption(label: String,icon: ImageVector?,selected: Boole
         } else {
             Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,
                 verticalArrangement=Arrangement.Center) {
-                if(icon!=null) Icon(icon,contentDescription=null,modifier=Modifier.size(25.dp),
+                if(icon!=null) Icon(icon,contentDescription=null,modifier=Modifier.size(40.dp),
                     tint=if(selected)Blue else MaterialTheme.colorScheme.onSurface)
-                Text(label,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis,
+                Spacer(Modifier.height(6.dp))
+                Text(label,fontSize=14.sp,maxLines=1,overflow=TextOverflow.Ellipsis,
                     fontWeight=if(selected)FontWeight.SemiBold else FontWeight.Normal)
             }
         }
@@ -204,14 +205,14 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                 modifier=Modifier.fillMaxWidth(),textStyle=MaterialTheme.typography.bodyMedium,
                 suffix={Text(".mp4")},
                 shape=ALStudioShapes.card,enabled=!working)
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(20.dp))
             CompactExportLabel("Qualidade",Icons.Default.AspectRatio)
             Spacer(Modifier.height(5.dp))
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.fillMaxWidth()) {
                 listOf(720,1080).forEach { q ->
                     CompactExportOption("${q}p",
                         if (q == 720) Icons.Default.Hd else Icons.Default.HighQuality,q==quality,!working,
-                        Modifier.weight(1f).height(48.dp),horizontal=true) { quality=q }
+                        Modifier.weight(1f).height(92.dp)) { quality=q }
                 }
             }
             if (ExportSourceQualityPolicy.warning(sourceShortSide, quality) != null) {
@@ -219,7 +220,7 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                     style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.tertiary,
                     modifier=Modifier.padding(top=5.dp))
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(20.dp))
             CompactExportLabel("Formato",Icons.Default.MovieFilter)
             Spacer(Modifier.height(5.dp))
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.fillMaxWidth()) {
@@ -229,14 +230,14 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                     Triple(ExportDestination.HORIZONTAL,Icons.Default.CropLandscape,"16:9")
                 ).forEach { (item, icon, label) ->
                     CompactExportOption(label,icon,destination==item,!working,
-                        Modifier.weight(1f).height(48.dp),horizontal=true) {
+                        Modifier.weight(1f).height(92.dp)) {
                         if (destination != item) {
                             onOutputChange(item.name, frameMode.name)
                         }
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(20.dp))
             if (destination.hasFixedFrame) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.SpaceBetween) {
@@ -430,16 +431,16 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                         else -> Icons.Default.AutoAwesome
                     }
                     CompactExportOption(label,icon,bitratePreset==preset,!working,
-                        Modifier.weight(1f).height(48.dp),horizontal=true) {
+                        Modifier.weight(1f).height(92.dp)) {
                         bitratePresetName=preset.name
                     }
                 }
             }
             if (sourceRates.size > 1) Text("Há clipes com taxas de quadros diferentes. Teste a mudança de cena.",
                 style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.tertiary)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(20.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.VolumeUp,null,tint=Blue,modifier=Modifier.size(22.dp))
+                Icon(Icons.Default.VolumeUp,null,tint=Blue,modifier=Modifier.size(34.dp))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Equilibrar volume dos clipes")
@@ -455,21 +456,25 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                     previewPlaying = false
                     sampleStart = if (previewExpanded) exportPreviewMs else initialPositionMs
                 }, enabled = !working && p.durationMs > 0,
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = ALStudioShapes.card,
+                    modifier = Modifier.weight(1f).heightIn(min = 88.dp), shape = ALStudioShapes.card,
                     contentPadding = PaddingValues(horizontal = 8.dp)) {
-                    Icon(Icons.Default.PlayCircle,null,Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Testar trecho",maxLines=1,fontSize=13.sp)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Default.PlayCircle,null,Modifier.size(36.dp))
+                        Spacer(Modifier.height(6.dp))
+                        Text("Testar trecho",maxLines=1,fontSize=13.sp)
+                    }
                 }
                 OutlinedButton(onClick = {
                     previewPlayer.pause()
                     showStutter = true
-                }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = ALStudioShapes.card,
+                }, modifier = Modifier.weight(1f).heightIn(min = 88.dp), shape = ALStudioShapes.card,
                     contentPadding = PaddingValues(horizontal = 8.dp),
                     enabled = !working && p.clips.any { !it.isImage && it.durationMs >= 500L }) {
-                    Icon(Icons.Default.Speed,null,Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Analisar engasgos",maxLines=1,fontSize=13.sp)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Default.Speed,null,Modifier.size(36.dp))
+                        Spacer(Modifier.height(6.dp))
+                        Text("Analisar engasgos",maxLines=1,fontSize=13.sp)
+                    }
                 }
             }
             qualityReport?.let { report ->
@@ -483,7 +488,7 @@ internal fun ExportScreen(p:VideoProject, defaultQuality:Int, back:()->Unit,
                         color=MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(20.dp))
         }
         Surface(shadowElevation=8.dp,color=MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding()

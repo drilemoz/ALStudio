@@ -5,7 +5,7 @@ r=Path(__file__).resolve().parents[1]
 src=r/'app/src/main/java/alsistemas/alstudio'
 s=(src/'ExportScreen.kt').read_text()
 assert 'listOf(720,1080).forEach' in s
-assert 'Modifier.weight(1f).height(48.dp)' in s
+assert 'Modifier.weight(1f).height(92.dp)' in s
 assert 'ExportProgressUi.progressExplanation(exportPhase)' in s
 assert 'ExportProgressUi.renderPercent(exportPhase,progress)' in s
 assert 'exportVm.start(p, quality, safeName, bitratePreset, destination, frameMode, balanceClipAudio)' in s

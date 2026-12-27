@@ -399,29 +399,27 @@ internal fun TrimScreen(
                     }
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center) {
-                    TextButton(onClick = { seek(cursorMs - 1000L) }, enabled = cursorMs > currentWindow.startMs,
-                        contentPadding = PaddingValues(4.dp)) { Text("−1 s") }
-                    IconButton(onClick = { seek(TrimMarksPolicy.step(currentWindow, cursorMs, -1, frameFps)) },
-                        enabled = cursorMs > currentWindow.startMs) {
-                        Icon(Icons.Default.SkipPrevious, "Voltar aproximadamente um quadro")
-                    }
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val canBack = cursorMs > currentWindow.startMs
+                    val canForward = cursorMs < currentWindow.endMs
+                    RepeatStepButton("−0,1 s", "Voltar um décimo de segundo", canBack,
+                        Modifier.weight(1f)) { seek(cursorMs - 100L) }
+                    RepeatStepButton("−1\nquadro", "Voltar aproximadamente um quadro", canBack,
+                        Modifier.weight(1f)) { seek(TrimMarksPolicy.step(currentWindow, cursorMs, -1, frameFps)) }
                     FilledIconButton(onClick = {
                         if (player.playWhenReady) pauseAtCursor() else {
                             val at = cursorMs.takeIf { it >= shownRange.startMs && it < shownRange.endMs } ?: shownRange.startMs
                             playingCut = true
                             load(shownRange, at, true)
                         }
-                    }, modifier = Modifier.size(48.dp)) {
+                    }, modifier = Modifier.size(56.dp)) {
                         Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                             if (isPlaying) "Pausar" else "Reproduzir seleção")
                     }
-                    IconButton(onClick = { seek(TrimMarksPolicy.step(currentWindow, cursorMs, 1, frameFps)) },
-                        enabled = cursorMs < currentWindow.endMs) {
-                        Icon(Icons.Default.SkipNext, "Avançar aproximadamente um quadro")
-                    }
-                    TextButton(onClick = { seek(cursorMs + 1000L) }, enabled = cursorMs < currentWindow.endMs,
-                        contentPadding = PaddingValues(4.dp)) { Text("+1 s") }
+                    RepeatStepButton("+1\nquadro", "Avançar aproximadamente um quadro", canForward,
+                        Modifier.weight(1f)) { seek(TrimMarksPolicy.step(currentWindow, cursorMs, 1, frameFps)) }
+                    RepeatStepButton("+0,1 s", "Avançar um décimo de segundo", canForward,
+                        Modifier.weight(1f)) { seek(cursorMs + 100L) }
                 }
                 Row(Modifier.fillMaxWidth(),verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceEvenly) {
